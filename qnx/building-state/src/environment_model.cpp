@@ -300,6 +300,27 @@ core::Status EnvironmentModelTracker::update_hazard_region(HazardRegion region) 
     return core::Status::success();
 }
 
+core::Status EnvironmentModelTracker::restore_snapshot(const EnvironmentSnapshot& snapshot) {
+    const EnvironmentValidator val(&static_model_);
+    const auto rep = val.validate(
+        snapshot, validation::ValidationContext{"Restore", "EnvironmentSnapshot"});
+    if (!rep.is_valid()) {
+        return core::Status::failure(core::ErrorCode::ConfigValidationFailed,
+                                     "Environment snapshot validation failed on restore");
+    }
+    std::lock_guard<std::mutex> lock(mutex_);
+    zone_conditions_.clear();
+    hazard_regions_.clear();
+    for (const auto& zc : snapshot.zone_conditions) {
+        zone_conditions_[zc.zone_id] = zc;
+    }
+    for (const auto& hr : snapshot.hazard_regions) {
+        hazard_regions_[hr.id] = hr;
+    }
+    version_ = snapshot.version;
+    return core::Status::success();
+}
+
 EnvironmentSnapshot EnvironmentModelTracker::snapshot(const time::Timestamp& now) const {
     std::lock_guard<std::mutex> lock(mutex_);
     EnvironmentSnapshot snap;

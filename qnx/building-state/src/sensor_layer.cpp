@@ -118,6 +118,27 @@ core::Status SensorRegistry::update_health(domain::ids::SensorId sensor_id,
     return core::Status::success();
 }
 
+core::Status SensorRegistry::restore_sensors(const std::vector<SensorRegistrationRecord>& records) {
+    if (records.size() > kMaxRegisteredSensors) {
+        return core::Status::failure(core::ErrorCode::InvalidArgument,
+                                     "Restored sensor count exceeds capacity");
+    }
+    std::map<domain::ids::SensorId, SensorRegistrationRecord> next_sensors;
+    for (const auto& r : records) {
+        if (!r.id.is_valid() || r.type == SensorType::Unspecified ||
+            !has_floor(static_model_.model(), r.floor_id)) {
+            return core::Status::failure(core::ErrorCode::ConfigValidationFailed,
+                                         "Invalid sensor record on restore");
+        }
+        next_sensors[r.id] = r;
+    }
+    std::lock_guard<std::mutex> lock(mutex_);
+    sensors_ = std::move(next_sensors);
+    seen_sequences_.clear();
+    measurements_.clear();
+    return core::Status::success();
+}
+
 core::Result<RawSensorMeasurement> SensorRegistry::ingest_measurement(
     RawSensorMeasurement measurement,
     const time::Timestamp& now) {

@@ -357,6 +357,35 @@ void WorldStateManager::set_degraded(bool degraded, std::string reason) {
     commit_version_locked(degraded_ ? "WorldState.Degraded" : "WorldState.Recovered", 0U);
 }
 
+core::Status WorldStateManager::restore_from_snapshot(const WorldStateSnapshot& snapshot) {
+    if (snapshot.building_id != static_model_.model().identity.id) {
+        return core::Status::failure(core::ErrorCode::ConfigValidationFailed,
+                                     "Checkpoint BuildingId does not match static model");
+    }
+
+    std::lock_guard<std::mutex> lock(mutex_);
+    const core::Status dyn_st = dynamic_tracker_.restore_snapshot(snapshot.dynamic_state);
+    if (!dyn_st.ok()) {
+        return dyn_st;
+    }
+    const core::Status sen_st = sensor_registry_.restore_sensors(snapshot.sensors);
+    if (!sen_st.ok()) {
+        return sen_st;
+    }
+    const core::Status env_st = env_tracker_.restore_snapshot(snapshot.environment);
+    if (!env_st.ok()) {
+        return env_st;
+    }
+
+    bsm_version_ = snapshot.bsm_version;
+    degraded_ = snapshot.degraded;
+    degraded_reason_ = snapshot.degraded_reason;
+    sm_state_ = degraded_ ? kStateDegraded : kStateActive;
+    dedup_set_.clear();
+    dedup_queue_.clear();
+    return core::Status::success();
+}
+
 WorldStateSnapshot WorldStateManager::snapshot() const {
     return snapshot_at(time_provider_.steady_clock().now());
 }

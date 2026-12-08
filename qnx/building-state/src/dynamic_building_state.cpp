@@ -410,6 +410,50 @@ void DynamicBuildingStateTracker::mark_stale_entries(const time::Timestamp& now)
     }
 }
 
+core::Status DynamicBuildingStateTracker::restore_snapshot(
+    const DynamicBuildingStateSnapshot& snapshot) {
+    const DynamicBuildingStateValidator val(&static_model_);
+    const auto rep = val.validate(
+        snapshot, validation::ValidationContext{"Restore", "DynamicBuildingStateSnapshot"});
+    if (!rep.is_valid()) {
+        return core::Status::failure(core::ErrorCode::ConfigValidationFailed,
+                                     "Dynamic snapshot validation failed on restore");
+    }
+
+    std::lock_guard<std::mutex> lock(mutex_);
+    doors_.clear();
+    elevators_.clear();
+    stairs_.clear();
+    exits_.clear();
+    occupants_.clear();
+    firefighters_.clear();
+    commanders_.clear();
+
+    for (const auto& d : snapshot.doors) {
+        doors_[d.door_id] = d;
+    }
+    for (const auto& e : snapshot.elevators) {
+        elevators_[e.elevator_id] = e;
+    }
+    for (const auto& s : snapshot.stairs) {
+        stairs_[s.stair_id] = s;
+    }
+    for (const auto& ex : snapshot.exits) {
+        exits_[ex.exit_id] = ex;
+    }
+    for (const auto& o : snapshot.occupants) {
+        occupants_[o.occupant_id] = o;
+    }
+    for (const auto& f : snapshot.firefighters) {
+        firefighters_[f.firefighter_id] = f;
+    }
+    for (const auto& c : snapshot.commanders) {
+        commanders_[c.commander_id] = c;
+    }
+    version_ = snapshot.version;
+    return core::Status::success();
+}
+
 DynamicBuildingStateSnapshot DynamicBuildingStateTracker::snapshot(
     const time::Timestamp& now) const {
     std::lock_guard<std::mutex> lock(mutex_);

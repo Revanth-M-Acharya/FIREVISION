@@ -132,6 +132,7 @@ public:
 
     [[nodiscard]] core::Status update_zone_condition(EnvironmentalZoneCondition condition);
     [[nodiscard]] core::Status update_hazard_region(HazardRegion region);
+    [[nodiscard]] core::Status restore_snapshot(const EnvironmentSnapshot& snapshot);
 
     [[nodiscard]] EnvironmentSnapshot snapshot(const time::Timestamp& now) const;
     [[nodiscard]] std::uint64_t current_version() const noexcept;

@@ -92,6 +92,7 @@ public:
                                                     HazardRegion region);
 
     void set_degraded(bool degraded, std::string reason);
+    [[nodiscard]] core::Status restore_from_snapshot(const WorldStateSnapshot& snapshot);
 
     [[nodiscard]] WorldStateSnapshot snapshot() const;
     [[nodiscard]] WorldStateSnapshot snapshot_at(const time::Timestamp& now) const;

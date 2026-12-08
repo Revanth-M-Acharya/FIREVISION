@@ -159,6 +159,8 @@ public:
     [[nodiscard]] core::Status register_sensor(const SensorRegistrationRecord& record);
     [[nodiscard]] core::Status update_health(domain::ids::SensorId sensor_id,
                                              SensorHealthStatus new_health);
+    [[nodiscard]] core::Status restore_sensors(
+        const std::vector<SensorRegistrationRecord>& records);
     [[nodiscard]] core::Result<RawSensorMeasurement> ingest_measurement(
         RawSensorMeasurement measurement,
         const time::Timestamp& now);

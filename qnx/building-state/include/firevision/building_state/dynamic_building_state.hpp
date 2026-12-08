@@ -241,6 +241,7 @@ public:
     [[nodiscard]] core::Status update_commander(const CommanderDynamicState& update);
 
     void mark_stale_entries(const time::Timestamp& now);
+    [[nodiscard]] core::Status restore_snapshot(const DynamicBuildingStateSnapshot& snapshot);
 
     [[nodiscard]] DynamicBuildingStateSnapshot snapshot(const time::Timestamp& now) const;
     [[nodiscard]] std::vector<DynamicStateChangeRecord> recent_history() const;
