@@ -1,0 +1,9 @@
+# FireVision Future Production Configuration Template (No Secrets)
+# Copy to a site-managed path outside version control and replace placeholders.
+environment = production
+log_level = INFO
+heartbeat_interval_ms = 500
+heartbeat_timeout_ms = 1500
+ipc_namespace = firevision/prod
+log_file_enabled = true
+log_file_path = /var/log/firevision/core.log

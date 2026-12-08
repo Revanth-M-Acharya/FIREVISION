@@ -63,6 +63,19 @@ else()
     target_compile_definitions(firevision_phase0_metadata INTERFACE FIREVISION_TARGET_QNX=0)
 endif()
 
+# Phase 1 shared infrastructure libraries
+add_subdirectory(shared/core)
+add_subdirectory(shared/logger)
+add_subdirectory(shared/config)
+add_subdirectory(shared/ipc)
+
+# Phase 1 independent native QNX services
+add_subdirectory(qnx/building-state)
+add_subdirectory(qnx/logger)
+add_subdirectory(qnx/watchdog)
+add_subdirectory(qnx/config-service)
+add_subdirectory(qnx/ipc-service)
+
 if(FIREVISION_BUILD_TESTS)
     include(CTest)
     enable_testing()

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FireVision Phase 1 Core Service Configuration",
+  "type": "object",
+  "required": [
+    "environment",
+    "log_level",
+    "heartbeat_interval_ms",
+    "heartbeat_timeout_ms",
+    "ipc_namespace"
+  ],
+  "properties": {
+    "environment": {
+      "type": "string",
+      "enum": ["development", "validation", "production"]
+    },
+    "log_level": {
+      "type": "string",
+      "enum": ["DEBUG", "INFO", "WARN", "ERROR"]
+    },
+    "heartbeat_interval_ms": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 60000
+    },
+    "heartbeat_timeout_ms": {
+      "type": "integer",
+      "minimum": 300,
+      "maximum": 180000
+    },
+    "ipc_namespace": {
+      "type": "string",
+      "minLength": 1
+    },
+    "log_file_enabled": {
+      "type": "boolean"
+    },
+    "log_file_path": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}
