@@ -1,0 +1,65 @@
+# macOS / OS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+
+# Environment & secrets (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.crt
+*credentials*.json
+*secret*
+
+# Build outputs (out-of-source builds only)
+build/
+out/
+cmake-build-*/
+dist/
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.exe
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+compile_commands.json
+
+# QNX Momentics / Eclipse local IDE state
+.metadata/
+.settings/
+.cproject
+.project
+*.launch
+
+# Python / FastAPI
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Web (React + Vite + TypeScript)
+node_modules/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Editor / IDE local state
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
