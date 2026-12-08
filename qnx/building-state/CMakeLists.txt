@@ -1,5 +1,6 @@
 add_library(firevision_building_state_lib STATIC
     src/building_state_service.cpp
+    src/building_identity.cpp
 )
 
 target_include_directories(firevision_building_state_lib
@@ -10,6 +11,12 @@ target_include_directories(firevision_building_state_lib
 target_link_libraries(firevision_building_state_lib
     PUBLIC
         firevision_ipc
+        firevision_domain
+        firevision_geometry
+        firevision_units
+        firevision_validation
+        firevision_serialization
+        firevision_time
 )
 
 add_executable(BuildingStateService

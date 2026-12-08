@@ -51,3 +51,7 @@ target_link_libraries(phase1_6_foundation_test
         firevision_algorithms
 )
 add_test(NAME phase1_6_foundation_test COMMAND phase1_6_foundation_test)
+
+add_executable(phase2_1_1_building_identity_test phase2_1_1_building_identity_test.cpp)
+target_link_libraries(phase2_1_1_building_identity_test PRIVATE firevision_building_state_lib)
+add_test(NAME phase2_1_1_building_identity_test COMMAND phase2_1_1_building_identity_test)
