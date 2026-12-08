@@ -5,6 +5,7 @@ add_library(firevision_building_state_lib STATIC
     src/room_model.cpp
     src/infrastructure_model.cpp
     src/zone_model.cpp
+    src/building_graph.cpp
 )
 
 target_include_directories(firevision_building_state_lib
@@ -17,6 +18,7 @@ target_link_libraries(firevision_building_state_lib
         firevision_ipc
         firevision_domain
         firevision_geometry
+        firevision_graph
         firevision_units
         firevision_validation
         firevision_serialization
