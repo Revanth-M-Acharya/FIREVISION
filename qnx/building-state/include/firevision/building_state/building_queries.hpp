@@ -3,12 +3,15 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <vector>
 
 #include "firevision/building_state/world_state_manager.hpp"
 #include "firevision/core/status.hpp"
 #include "firevision/geometry/geometry.hpp"
 #include "firevision/spatial/spatial.hpp"
+#include "firevision/spatial/spatial_acceleration.hpp"
+#include "firevision/units/units.hpp"
 
 namespace firevision::building_state {
 
@@ -43,9 +46,25 @@ struct AdjacentSpaceInfo {
     BuildingGraphEdge via_edge{};
 };
 
+template <typename T>
+struct SpatialQueryMatch {
+    T item{};
+    double distance_m{0.0};
+    spatial::SpatialIndexKind index_used{spatial::SpatialIndexKind::KDTree};
+};
+
+struct BuildingSpatialIndexStats {
+    spatial::SpatialIndexKind sensors_index{spatial::SpatialIndexKind::KDTree};
+    spatial::SpatialIndexKind exits_index{spatial::SpatialIndexKind::KDTree};
+    spatial::SpatialIndexKind occupants_index{spatial::SpatialIndexKind::Octree};
+    spatial::SpatialIndexKind rooms_index{spatial::SpatialIndexKind::Octree};
+    spatial::SpatialCacheStatistics cache{};
+};
+
 /**
- * @brief Bounded, deterministic, strictly read-only query facade over an immutable BSM snapshot (Phase 2.6).
- * @note Contains no routing, pathfinding, risk scoring, or state mutation.
+ * @brief Bounded, deterministic, strictly read-only query facade over an immutable BSM snapshot.
+ * @note Uses automatic spatial index selection (KDTree, QuadTree, Octree, GridIndex) and
+ *       versioned SpatialCache in Phase 2.9.3; contains no routing or mutation.
  */
 class BuildingQueryEngine {
 public:
@@ -90,11 +109,42 @@ public:
     [[nodiscard]] core::Result<BoundedQueryList<AdjacentSpaceInfo>> adjacent_spaces(
         SpaceRef space, domain::ids::FloorId floor_id, const QueryOptions& opts = {}) const;
 
-    // Bounded spatial query over sensors using shared/geometry & shared/spatial bounds
+    // Accelerated spatial queries (Phase 2.9.3: automatic spatial index + cache, zero brute force)
     [[nodiscard]] core::Result<BoundedQueryList<SensorRegistrationRecord>> sensors_in_box(
         const geometry::BoundingBox& box, const QueryOptions& opts = {}) const;
 
+    [[nodiscard]] core::Result<BoundedQueryList<SpatialQueryMatch<SensorRegistrationRecord>>>
+    nearest_sensors(const geometry::Point3D& target,
+                    std::size_t k,
+                    const QueryOptions& opts = {}) const;
+
+    [[nodiscard]] core::Result<BoundedQueryList<SpatialQueryMatch<ExitModel>>>
+    nearest_exits(const geometry::Point3D& target,
+                  std::size_t k,
+                  const QueryOptions& opts = {}) const;
+
+    [[nodiscard]] core::Result<BoundedQueryList<SpatialQueryMatch<OccupantDynamicState>>>
+    nearest_occupants(const geometry::Point3D& target,
+                      std::size_t k,
+                      const QueryOptions& opts = {}) const;
+
+    [[nodiscard]] core::Result<BoundedQueryList<OccupantDynamicState>>
+    occupants_inside_zone(domain::ids::ZoneId zone_id, const QueryOptions& opts = {}) const;
+
+    [[nodiscard]] core::Result<BoundedQueryList<SpatialQueryMatch<RoomModel>>>
+    rooms_in_radius(const geometry::Point3D& center,
+                    units::Distance radius,
+                    const QueryOptions& opts = {}) const;
+
+    [[nodiscard]] core::Result<BoundedQueryList<SpatialQueryMatch<SensorRegistrationRecord>>>
+    sensors_near_fire(units::Distance radius, const QueryOptions& opts = {}) const;
+
+    [[nodiscard]] BuildingSpatialIndexStats spatial_statistics() const;
+
 private:
+    struct SpatialAccelState;
+
+    void ensure_accel_built() const;
     core::Status validate_options(const QueryOptions& opts) const;
 
     template <typename T>
@@ -120,6 +170,7 @@ private:
 
     const StaticBuildingDigitalModel& static_dm_;
     const WorldStateSnapshot& snapshot_;
+    mutable std::shared_ptr<SpatialAccelState> accel_{};
 };
 
 } // namespace firevision::building_state
