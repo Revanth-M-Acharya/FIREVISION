@@ -39,7 +39,7 @@ Host-only checks validate repository structure, Markdown links, CMake orchestrat
 - `cmake` >= 3.23
 - C++17 host compiler (`clang++` or `g++`)
 - `python3` (for link and hygiene checks)
-- Recommended for C++ formatting/linting (Phase 1+): `clang-format`, `clang-tidy`
+- Optional: `clang-format`, `clang-tidy`, Node.js/npm (for future `frontend/`), Python `uv`/pip (for future `gateway/`)
 
 ### Host-Only Build & Test Commands
 
@@ -55,12 +55,12 @@ ctest --preset host-only-debug --output-on-failure
 ./tools/verify-phase0.sh
 ```
 
-## 3. Gateway (`gateway/`) and Web Client (`web/`) Setup (Phase 1+)
+## 3. Gateway (`gateway/`) and Web Client (`frontend/`) Setup (Phase 1+)
 
-These layers are **non-safety-critical** and are not scaffolded with application code in Phase 0:
+These layers are **non-safety-critical** and have only Phase 0 skeletons:
 
 - **Gateway (`gateway/`):** Python + FastAPI. Pin all dependencies and commit lockfiles (`uv.lock` or pinned `requirements.lock`).
-- **Web Client (`web/`):** React + Vite + TypeScript (`strict: true`). Install from committed `package-lock.json` (`npm ci`) and run `tsc --noEmit`, linter, tests, and `npm run build` before merge.
+- **Web Client (`frontend/`):** React + Vite + TypeScript (`strict: true`). Install from committed `package-lock.json` (`npm ci`) and run `tsc --noEmit`, linter, tests, and `npm run build` before merge.
 
 ## 4. Dependency Selection and Supply-Chain Policy
 

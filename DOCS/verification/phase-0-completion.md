@@ -10,7 +10,7 @@
 - **Git & Hygiene:** `.gitignore`, `.editorconfig`, `.clang-format`, `.clang-tidy`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`
 - **GitHub Templates & CI:** `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/bug_report.md`, `.github/ISSUE_TEMPLATE/adr_proposal.md`, `.github/workflows/ci-hygiene.yml`
 - **CMake & QNX Toolchain:** `CMakeLists.txt`, `CMakePresets.json`, `qnx/cmake/qnx-sdp8-toolchain.cmake`, `tests/CMakeLists.txt`, `tests/unit/CMakeLists.txt`, `tests/unit/phase0_foundation_test.cpp`
-- **Boundary Documentation:** `qnx/README.md`, `qnx/momentics/README.md`, `qnx/services/README.md`, `shared/contracts/README.md`, `gateway/README.md`, `web/README.md`, `simulator/README.md`, `tests/README.md`, `deploy/README.md`, `tools/README.md`
+- **Boundary Documentation & Skeletons:** `assets/README.md`, `qnx/README.md`, `qnx/momentics/README.md`, `qnx/services/README.md`, `qnx/mission-core/`, `qnx/building-state/`, `qnx/mission-graph/`, `qnx/risk-engine/`, `qnx/route-planner/`, `qnx/scheduler/`, `qnx/logger/`, `qnx/watchdog/`, `qnx/gateway/`, `shared/contracts/` (`contract_version.hpp`), `shared/models/`, `shared/algorithms/`, `shared/protocol/`, `shared/constants/`, `shared/utilities/`, `gateway/` (`pyproject.toml`, `app/__init__.py`), `frontend/` (`package.json`, `tsconfig.json`), `simulation/README.md`, `tests/README.md`, `deploy/README.md`, `tools/README.md`
 - **Tooling & Governance Docs:** `tools/verify-phase0.sh`, `DOCS/decisions/0000-adr-template.md`, `DOCS/decisions/0001-phase0-repository-and-build-baseline.md`, `DOCS/development/setup-and-toolchain.md`
 
 ## 2. Recorded Document Discrepancies (No Silent Resolution)

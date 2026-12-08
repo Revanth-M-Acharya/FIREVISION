@@ -1,0 +1,6 @@
+[project]
+name = "firevision-gateway"
+version = "0.1.0"
+description = "FireVision non-safety-critical visualization/API bridge boundary (Phase 0 skeleton)"
+requires-python = ">=3.11"
+dependencies = []

@@ -22,7 +22,7 @@ Do not silently reinterpret frozen requirements or move safety-critical logic of
 
 - **C++ / QNX:** Follow `.clang-format` and `.clang-tidy`. Use RAII, explicit error handling, bounded resources, and warnings-as-errors for owned code. Keep QNX-specific interfaces explicit and reviewable.
 - **CMake:** Target-based modern CMake (`add_library`, `add_executable`, `target_*`). Never silently fall back to a host compiler for a QNX target.
-- **Frontend (`web/`):** React, Vite, TypeScript with `strict` mode enabled. Presentation only; no mission policy or command authority.
+- **Frontend (`frontend/`):** React, Vite, TypeScript with `strict` mode enabled. Presentation only; no mission policy or command authority.
 - **Gateway (`gateway/`):** FastAPI with pinned dependencies and committed lockfiles. Integration/read-model boundary only.
 - **Secrets & Data:** Never commit `.env`, private keys, tokens, credentials, local IDE metadata, build outputs, or real incident data.
 

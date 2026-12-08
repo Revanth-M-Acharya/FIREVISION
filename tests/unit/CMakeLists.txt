@@ -1,4 +1,5 @@
 add_executable(phase0_foundation_test phase0_foundation_test.cpp)
+target_include_directories(phase0_foundation_test PRIVATE "${CMAKE_SOURCE_DIR}")
 target_link_libraries(phase0_foundation_test PRIVATE firevision_phase0_metadata)
 
 add_test(NAME phase0_foundation_test COMMAND phase0_foundation_test)

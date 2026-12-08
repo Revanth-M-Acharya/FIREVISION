@@ -53,12 +53,27 @@ FireVision/
 ├── qnx/
 │   ├── cmake/                  # QNX SDP 8.0 toolchain file (no silent host fallback)
 │   ├── momentics/              # QNX Momentics workspace guidance (no machine state)
-│   └── services/               # Future native C++ QNX services by bounded responsibility
+│   ├── services/               # Service architecture overview
+│   ├── mission-core/           # MOC lifecycle & policy (native QNX C++)
+│   ├── building-state/         # Building State Model (native QNX C++)
+│   ├── mission-graph/          # Dynamic Mission Graph (native QNX C++)
+│   ├── risk-engine/            # Hazard & risk assessment (native QNX C++)
+│   ├── route-planner/          # Deterministic route feasibility (native QNX C++)
+│   ├── scheduler/              # Bounded task/resource scheduler (native QNX C++)
+│   ├── logger/                 # Emergency Black Box client (native QNX C++)
+│   ├── watchdog/               # Supervision & health monitoring (native QNX C++)
+│   └── gateway/                # QNX-side bounded IPC bridge
 ├── shared/
-│   └── contracts/              # Versioned schemas and IPC/API contract rules
-├── gateway/                    # Non-safety-critical FastAPI boundary (later phase)
-├── web/                        # Non-safety-critical React/Vite/TS client (later phase)
-├── simulator/                  # Isolated Digital Incident Simulator (validation/demo only)
+│   ├── contracts/              # Versioned schemas and contract headers
+│   ├── models/                 # Canonical data model docs
+│   ├── algorithms/             # Deterministic algorithm docs
+│   ├── protocol/               # IPC & wire protocol specs
+│   ├── constants/              # Shared bounds & enums
+│   └── utilities/              # Portable C++17/POSIX utilities
+├── gateway/                    # Non-safety-critical FastAPI visualization bridge
+├── frontend/                   # Non-safety-critical React/TS/Vite Command Center UI
+├── simulation/                 # Isolated Digital Incident Simulator (validation/demo only)
+├── assets/                     # Static diagrams & non-sensitive floorplan templates
 ├── tests/                      # Unit, integration, contract tests, and fixtures
 ├── tools/                      # Reproducible verification scripts
 └── deploy/                     # Deployment and environment templates (no secrets)
@@ -71,7 +86,7 @@ FireVision/
   - CMake >= 3.23
   - Host C++17 compiler (Clang or GCC)
   - Python 3 (for repository hygiene/link verification)
-  - Optional: `clang-format`, `clang-tidy`, Node.js/npm (for future `web/`), Python `uv`/pip (for future `gateway/`)
+  - Optional: `clang-format`, `clang-tidy`, Node.js/npm (for future `frontend/`), Python `uv`/pip (for future `gateway/`)
 
 ## Quick Verification (Phase 0)
 
