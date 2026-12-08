@@ -12,6 +12,7 @@ add_library(firevision_building_state_lib STATIC
     src/sensor_layer.cpp
     src/environment_model.cpp
     src/world_state_manager.cpp
+    src/building_queries.cpp
 )
 
 target_include_directories(firevision_building_state_lib
@@ -24,6 +25,7 @@ target_link_libraries(firevision_building_state_lib
         firevision_ipc
         firevision_domain
         firevision_geometry
+        firevision_spatial
         firevision_graph
         firevision_units
         firevision_validation
