@@ -1,5 +1,6 @@
 add_library(firevision_time STATIC
     src/time.cpp
+    src/time_sync.cpp
 )
 
 target_include_directories(firevision_time

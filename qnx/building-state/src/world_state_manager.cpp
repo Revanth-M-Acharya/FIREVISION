@@ -148,152 +148,180 @@ void WorldStateManager::commit_version_locked(const std::string& event_name,
     }
 }
 
-namespace {
+core::Result<time::TimeSyncMetadata> WorldStateManager::resolve_time_sync_locked(
+    const UpdateEnvelope& env,
+    const time::Timestamp& origin_ts,
+    double confidence) const {
+    if (env.time_sync.has_value()) {
+        if (!env.time_sync->is_valid()) {
+            return core::Status::failure(core::ErrorCode::InvalidArgument,
+                                         "UpdateEnvelope TimeSyncMetadata is invalid");
+        }
+        if (!env.source_id.empty() && env.time_sync->source != env.source_id) {
+            return core::Status::failure(core::ErrorCode::InvalidArgument,
+                                         "TimeSyncMetadata source does not match UpdateEnvelope source_id");
+        }
+        return *env.time_sync;
+    }
+
+    const std::uint64_t seq = (env.event_sequence > 0U) ? env.event_sequence : (bsm_version_ + 1U);
+    if (const auto* sync_tp = dynamic_cast<const time::SynchronizedTimeProvider*>(&time_provider_);
+        sync_tp != nullptr) {
+        return sync_tp->stamp_update(env.source_id, seq, origin_ts, confidence);
+    }
+
+    const time::Timestamp sys_now = time_provider_.system_clock().now();
+    const time::Timestamp mono_now = time_provider_.steady_clock().now();
+    time::Duration lat = time::Duration::from_nanoseconds(0);
+    if (origin_ts.nanoseconds() > 0ULL && origin_ts.domain() == mono_now.domain()) {
+        const auto d = mono_now.elapsed_since(origin_ts);
+        if (d.nanoseconds() >= 0) {
+            lat = d;
+        }
+    } else if (origin_ts.nanoseconds() > 0ULL && origin_ts.domain() == sys_now.domain()) {
+        const auto d = sys_now.elapsed_since(origin_ts);
+        if (d.nanoseconds() >= 0) {
+            lat = d;
+        }
+    }
+    const double clamped_conf =
+        (confidence < 0.0) ? 0.0 : ((confidence > 1.0) ? 1.0 : confidence);
+
+    return time::TimeSyncMetadata{
+        sys_now,
+        "default-host-clock",
+        time::ClockKind::Real,
+        mono_now,
+        env.source_id,
+        seq,
+        lat,
+        clamped_conf,
+        time::ClockSyncStatus::Unsynchronized};
+}
+
+void WorldStateManager::record_time_sync_locked(const time::TimeSyncMetadata& sync) {
+    last_update_time_ = sync;
+    if (update_time_history_.size() >= kMaxUpdateTimeHistory) {
+        update_time_history_.pop_front();
+    }
+    update_time_history_.push_back(sync);
+}
 
 template <typename Fn>
-core::Status run_dedup_update_locked(const UpdateEnvelope& env,
-                                     std::set<std::pair<std::string, std::uint64_t>>& dedup_set,
-                                     std::deque<std::pair<std::string, std::uint64_t>>& dedup_queue,
-                                     std::uint64_t& rejected_count,
-                                     Fn&& fn) {
-    if (env.source_id.empty()) {
-        ++rejected_count;
-        return core::Status::failure(core::ErrorCode::InvalidArgument,
-                                     "UpdateEnvelope source_id must be non-empty");
+core::Status WorldStateManager::apply_timed_update_locked(const UpdateEnvelope& env,
+                                                          const time::Timestamp& origin_ts,
+                                                          double confidence,
+                                                          const std::string& event_name,
+                                                          std::uint64_t entity_id,
+                                                          Fn&& fn) {
+    const core::Status dedup_st = check_and_record_dedup_locked(env);
+    if (!dedup_st.ok()) {
+        return dedup_st;
     }
-
-    const std::pair<std::string, std::uint64_t> key{env.source_id, env.event_sequence};
-    if (dedup_set.count(key) != 0U) {
-        ++rejected_count;
-        return core::Status::failure(core::ErrorCode::AlreadyExists,
-                                     "Duplicate (source_id, event_sequence) rejected");
+    const auto sync_res = resolve_time_sync_locked(env, origin_ts, confidence);
+    if (!sync_res.ok()) {
+        ++updates_rejected_;
+        return sync_res.status();
     }
-
     const core::Status st = fn();
     if (!st.ok()) {
-        ++rejected_count;
+        ++updates_rejected_;
         return st;
     }
 
-    dedup_set.insert(key);
-    if (dedup_queue.size() >= kMaxWorldDedupEntries) {
-        dedup_set.erase(dedup_queue.front());
-        dedup_queue.pop_front();
+    const DedupKey key{env.source_id, env.event_sequence};
+    dedup_set_.insert(key);
+    if (dedup_queue_.size() >= kMaxWorldDedupEntries) {
+        dedup_set_.erase(dedup_queue_.front());
+        dedup_queue_.pop_front();
     }
-    dedup_queue.push_back(key);
+    dedup_queue_.push_back(key);
+    record_time_sync_locked(sync_res.value());
+    commit_version_locked(event_name, entity_id);
     return core::Status::success();
 }
-
-} // namespace
 
 core::Status WorldStateManager::apply_door_update(const UpdateEnvelope& env,
                                                   const DoorDynamicState& update) {
     std::lock_guard<std::mutex> lock(mutex_);
-    const core::Status st = run_dedup_update_locked(
-        env, dedup_set_, dedup_queue_, updates_rejected_,
+    return apply_timed_update_locked(
+        env, update.meta.event_time, update.meta.confidence,
+        "WorldState.DoorUpdated", update.door_id.value(),
         [&]() { return dynamic_tracker_.update_door(update); });
-    if (st.ok()) {
-        commit_version_locked("WorldState.DoorUpdated", update.door_id.value());
-    }
-    return st;
 }
 
 core::Status WorldStateManager::apply_elevator_update(const UpdateEnvelope& env,
                                                       const ElevatorDynamicState& update) {
     std::lock_guard<std::mutex> lock(mutex_);
-    const core::Status st = run_dedup_update_locked(
-        env, dedup_set_, dedup_queue_, updates_rejected_,
+    return apply_timed_update_locked(
+        env, update.meta.event_time, update.meta.confidence,
+        "WorldState.ElevatorUpdated", update.elevator_id.value(),
         [&]() { return dynamic_tracker_.update_elevator(update); });
-    if (st.ok()) {
-        commit_version_locked("WorldState.ElevatorUpdated", update.elevator_id.value());
-    }
-    return st;
 }
 
 core::Status WorldStateManager::apply_stair_update(const UpdateEnvelope& env,
                                                    const StairDynamicState& update) {
     std::lock_guard<std::mutex> lock(mutex_);
-    const core::Status st = run_dedup_update_locked(
-        env, dedup_set_, dedup_queue_, updates_rejected_,
+    return apply_timed_update_locked(
+        env, update.meta.event_time, update.meta.confidence,
+        "WorldState.StairUpdated", update.stair_id.value(),
         [&]() { return dynamic_tracker_.update_stair(update); });
-    if (st.ok()) {
-        commit_version_locked("WorldState.StairUpdated", update.stair_id.value());
-    }
-    return st;
 }
 
 core::Status WorldStateManager::apply_exit_update(const UpdateEnvelope& env,
                                                   const ExitDynamicState& update) {
     std::lock_guard<std::mutex> lock(mutex_);
-    const core::Status st = run_dedup_update_locked(
-        env, dedup_set_, dedup_queue_, updates_rejected_,
+    return apply_timed_update_locked(
+        env, update.meta.event_time, update.meta.confidence,
+        "WorldState.ExitUpdated", update.exit_id.value(),
         [&]() { return dynamic_tracker_.update_exit(update); });
-    if (st.ok()) {
-        commit_version_locked("WorldState.ExitUpdated", update.exit_id.value());
-    }
-    return st;
 }
 
 core::Status WorldStateManager::apply_occupant_update(const UpdateEnvelope& env,
                                                       const OccupantDynamicState& update) {
     std::lock_guard<std::mutex> lock(mutex_);
-    const core::Status st = run_dedup_update_locked(
-        env, dedup_set_, dedup_queue_, updates_rejected_,
+    return apply_timed_update_locked(
+        env, update.meta.event_time, update.meta.confidence,
+        "WorldState.OccupantUpdated", update.occupant_id.value(),
         [&]() { return dynamic_tracker_.update_occupant(update); });
-    if (st.ok()) {
-        commit_version_locked("WorldState.OccupantUpdated", update.occupant_id.value());
-    }
-    return st;
 }
 
 core::Status WorldStateManager::apply_firefighter_update(
     const UpdateEnvelope& env,
     const FirefighterDynamicState& update) {
     std::lock_guard<std::mutex> lock(mutex_);
-    const core::Status st = run_dedup_update_locked(
-        env, dedup_set_, dedup_queue_, updates_rejected_,
+    return apply_timed_update_locked(
+        env, update.meta.event_time, update.meta.confidence,
+        "WorldState.FirefighterUpdated", update.firefighter_id.value(),
         [&]() { return dynamic_tracker_.update_firefighter(update); });
-    if (st.ok()) {
-        commit_version_locked("WorldState.FirefighterUpdated", update.firefighter_id.value());
-    }
-    return st;
 }
 
 core::Status WorldStateManager::apply_commander_update(const UpdateEnvelope& env,
                                                        const CommanderDynamicState& update) {
     std::lock_guard<std::mutex> lock(mutex_);
-    const core::Status st = run_dedup_update_locked(
-        env, dedup_set_, dedup_queue_, updates_rejected_,
+    return apply_timed_update_locked(
+        env, update.meta.event_time, update.meta.confidence,
+        "WorldState.CommanderUpdated", update.commander_id.value(),
         [&]() { return dynamic_tracker_.update_commander(update); });
-    if (st.ok()) {
-        commit_version_locked("WorldState.CommanderUpdated", update.commander_id.value());
-    }
-    return st;
 }
 
 core::Status WorldStateManager::register_sensor(const UpdateEnvelope& env,
                                                 const SensorRegistrationRecord& record) {
     std::lock_guard<std::mutex> lock(mutex_);
-    const core::Status st = run_dedup_update_locked(
-        env, dedup_set_, dedup_queue_, updates_rejected_,
+    return apply_timed_update_locked(
+        env, record.calibration.calibrated_at, 1.0,
+        "WorldState.SensorRegistered", record.id.value(),
         [&]() { return sensor_registry_.register_sensor(record); });
-    if (st.ok()) {
-        commit_version_locked("WorldState.SensorRegistered", record.id.value());
-    }
-    return st;
 }
 
 core::Status WorldStateManager::update_sensor_health(const UpdateEnvelope& env,
                                                      domain::ids::SensorId sensor_id,
                                                      SensorHealthStatus new_health) {
     std::lock_guard<std::mutex> lock(mutex_);
-    const core::Status st = run_dedup_update_locked(
-        env, dedup_set_, dedup_queue_, updates_rejected_,
+    return apply_timed_update_locked(
+        env, time::Timestamp{}, 1.0,
+        "WorldState.SensorHealthUpdated", sensor_id.value(),
         [&]() { return sensor_registry_.update_health(sensor_id, new_health); });
-    if (st.ok()) {
-        commit_version_locked("WorldState.SensorHealthUpdated", sensor_id.value());
-    }
-    return st;
 }
 
 core::Result<RawSensorMeasurement> WorldStateManager::ingest_sensor_measurement(
@@ -303,6 +331,12 @@ core::Result<RawSensorMeasurement> WorldStateManager::ingest_sensor_measurement(
     const core::Status dedup_st = check_and_record_dedup_locked(env);
     if (!dedup_st.ok()) {
         return dedup_st;
+    }
+    const auto sync_res = resolve_time_sync_locked(
+        env, measurement.event_time, measurement.confidence);
+    if (!sync_res.ok()) {
+        ++updates_rejected_;
+        return sync_res.status();
     }
 
     const auto now = time_provider_.steady_clock().now();
@@ -320,6 +354,7 @@ core::Result<RawSensorMeasurement> WorldStateManager::ingest_sensor_measurement(
     }
     dedup_queue_.push_back(key);
 
+    record_time_sync_locked(sync_res.value());
     commit_version_locked("WorldState.SensorMeasurementIngested", res.value().sensor_id.value());
     return res;
 }
@@ -327,26 +362,22 @@ core::Result<RawSensorMeasurement> WorldStateManager::ingest_sensor_measurement(
 core::Status WorldStateManager::update_zone_condition(const UpdateEnvelope& env,
                                                       EnvironmentalZoneCondition condition) {
     std::lock_guard<std::mutex> lock(mutex_);
-    const core::Status st = run_dedup_update_locked(
-        env, dedup_set_, dedup_queue_, updates_rejected_,
+    const time::Timestamp ts = condition.meta.event_time;
+    const double conf = condition.meta.confidence;
+    return apply_timed_update_locked(
+        env, ts, conf, "WorldState.ZoneConditionUpdated", 0U,
         [&]() { return env_tracker_.update_zone_condition(std::move(condition)); });
-    if (st.ok()) {
-        commit_version_locked("WorldState.ZoneConditionUpdated", 0U);
-    }
-    return st;
 }
 
 core::Status WorldStateManager::update_hazard_region(const UpdateEnvelope& env,
                                                    HazardRegion region) {
     std::lock_guard<std::mutex> lock(mutex_);
     const std::uint64_t hid = region.id.value();
-    const core::Status st = run_dedup_update_locked(
-        env, dedup_set_, dedup_queue_, updates_rejected_,
+    const time::Timestamp ts = region.meta.event_time;
+    const double conf = region.meta.confidence;
+    return apply_timed_update_locked(
+        env, ts, conf, "WorldState.HazardRegionUpdated", hid,
         [&]() { return env_tracker_.update_hazard_region(std::move(region)); });
-    if (st.ok()) {
-        commit_version_locked("WorldState.HazardRegionUpdated", hid);
-    }
-    return st;
 }
 
 void WorldStateManager::set_degraded(bool degraded, std::string reason) {
@@ -383,6 +414,9 @@ core::Status WorldStateManager::restore_from_snapshot(const WorldStateSnapshot& 
     sm_state_ = degraded_ ? kStateDegraded : kStateActive;
     dedup_set_.clear();
     dedup_queue_.clear();
+    last_update_time_ = snapshot.last_update_time;
+    update_time_history_.assign(snapshot.update_time_history.begin(),
+                                snapshot.update_time_history.end());
     return core::Status::success();
 }
 
@@ -404,7 +438,14 @@ WorldStateSnapshot WorldStateManager::snapshot_at(const time::Timestamp& now) co
     snap.degraded = degraded_;
     snap.degraded_reason = degraded_reason_;
     snap.integrity_hash = compute_snapshot_hash(snap);
+    snap.last_update_time = last_update_time_;
+    snap.update_time_history.assign(update_time_history_.begin(), update_time_history_.end());
     return snap;
+}
+
+time::TimeSyncMetadata WorldStateManager::last_update_time() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return last_update_time_;
 }
 
 std::uint64_t WorldStateManager::bsm_version() const noexcept {

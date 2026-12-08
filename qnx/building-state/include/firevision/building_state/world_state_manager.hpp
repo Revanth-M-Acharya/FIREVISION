@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <deque>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
@@ -20,14 +21,23 @@
 #include "firevision/events/events.hpp"
 #include "firevision/state_machine/state_machine.hpp"
 #include "firevision/time/time.hpp"
+#include "firevision/time/time_sync.hpp"
 
 namespace firevision::building_state {
 
 inline constexpr std::size_t kMaxWorldDedupEntries = 8192U;
+inline constexpr std::size_t kMaxUpdateTimeHistory = 1024U;
 
 struct UpdateEnvelope {
     std::string source_id{};
     std::uint64_t event_sequence{0U};
+    std::optional<time::TimeSyncMetadata> time_sync{};
+
+    UpdateEnvelope() = default;
+    UpdateEnvelope(std::string src, std::uint64_t seq)
+        : source_id(std::move(src)), event_sequence(seq) {}
+    UpdateEnvelope(std::string src, std::uint64_t seq, time::TimeSyncMetadata sync)
+        : source_id(std::move(src)), event_sequence(seq), time_sync(std::move(sync)) {}
 };
 
 /**
@@ -45,6 +55,8 @@ struct WorldStateSnapshot {
     bool degraded{false};
     std::string degraded_reason{};
     std::uint64_t integrity_hash{0U};
+    time::TimeSyncMetadata last_update_time{};
+    std::vector<time::TimeSyncMetadata> update_time_history{};
 
     [[nodiscard]] domain::BuildingState to_domain_building_state(
         const StaticBuildingDigitalModel& static_dm) const;
@@ -99,6 +111,7 @@ public:
     [[nodiscard]] std::uint64_t bsm_version() const noexcept;
     [[nodiscard]] state_machine::StateId lifecycle_state() const noexcept;
     [[nodiscard]] const StaticBuildingDigitalModel& static_digital_model() const noexcept;
+    [[nodiscard]] time::TimeSyncMetadata last_update_time() const;
 
     // diagnostics::DiagnosticProvider
     [[nodiscard]] diagnostics::ServiceStatus current_status() const noexcept override;
@@ -111,7 +124,20 @@ private:
     using DedupKey = std::pair<std::string, std::uint64_t>;
 
     core::Status check_and_record_dedup_locked(const UpdateEnvelope& env);
+    core::Result<time::TimeSyncMetadata> resolve_time_sync_locked(
+        const UpdateEnvelope& env,
+        const time::Timestamp& origin_ts,
+        double confidence) const;
+    void record_time_sync_locked(const time::TimeSyncMetadata& sync);
     void commit_version_locked(const std::string& event_name, std::uint64_t entity_id);
+
+    template <typename Fn>
+    core::Status apply_timed_update_locked(const UpdateEnvelope& env,
+                                           const time::Timestamp& origin_ts,
+                                           double confidence,
+                                           const std::string& event_name,
+                                           std::uint64_t entity_id,
+                                           Fn&& fn);
 
     StaticBuildingDigitalModel static_model_;
     const time::TimeProvider& time_provider_;
@@ -132,6 +158,8 @@ private:
 
     std::set<DedupKey> dedup_set_;
     std::deque<DedupKey> dedup_queue_;
+    time::TimeSyncMetadata last_update_time_{};
+    std::deque<time::TimeSyncMetadata> update_time_history_{};
 };
 
 } // namespace firevision::building_state
