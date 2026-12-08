@@ -84,3 +84,7 @@ add_executable(phase2_1_8_integration_test phase2_1_8_integration_test.cpp)
 target_compile_definitions(phase2_1_8_integration_test PRIVATE FIREVISION_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 target_link_libraries(phase2_1_8_integration_test PRIVATE firevision_building_state_lib)
 add_test(NAME phase2_1_8_integration_test COMMAND phase2_1_8_integration_test)
+
+add_executable(phase2_2_dynamic_state_test phase2_2_dynamic_state_test.cpp)
+target_link_libraries(phase2_2_dynamic_state_test PRIVATE firevision_building_state_lib)
+add_test(NAME phase2_2_dynamic_state_test COMMAND phase2_2_dynamic_state_test)
