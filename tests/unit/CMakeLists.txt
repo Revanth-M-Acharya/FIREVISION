@@ -23,3 +23,16 @@ target_link_libraries(phase1_ipc_and_services_test
         firevision_ipc_service_lib
 )
 add_test(NAME phase1_ipc_and_services_test COMMAND phase1_ipc_and_services_test)
+
+add_executable(phase1_5_architecture_test phase1_5_architecture_test.cpp)
+target_include_directories(phase1_5_architecture_test PRIVATE "${CMAKE_SOURCE_DIR}")
+target_link_libraries(phase1_5_architecture_test
+    PRIVATE
+        firevision_domain
+        firevision_time
+        firevision_errors
+        firevision_diagnostics
+        firevision_events
+        firevision_interfaces
+)
+add_test(NAME phase1_5_architecture_test COMMAND phase1_5_architecture_test)

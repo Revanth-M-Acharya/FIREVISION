@@ -64,7 +64,17 @@ FireVision/
 │   ├── watchdog/               # Supervision & health monitoring (native QNX C++)
 │   └── gateway/                # QNX-side bounded IPC bridge
 ├── shared/
-│   ├── contracts/              # Versioned schemas and contract headers
+│   ├── domain/                 # Canonical domain entities & strongly typed IDs (innermost layer)
+│   ├── interfaces/             # Pure abstract service & infrastructure interfaces
+│   ├── events/                 # Internal event Publish/Subscribe/Dispatch interfaces
+│   ├── diagnostics/            # Service status, health snapshot, version & metrics models
+│   ├── errors/                 # Structured FireVisionException & ErrorContext
+│   ├── time/                   # Clock, SteadyClock, SystemClock, Timestamp, Duration
+│   ├── contracts/              # Versioned schemas, ContractVersion & compatibility rules
+│   ├── core/                   # Status, Result, ServiceLifecycle
+│   ├── logger/                 # Structured thread-safe logger
+│   ├── config/                 # ConfigLoader & ConfigSchema validation
+│   ├── ipc/                    # QNX Neutrino native IPC & Ping/Status/Heartbeat
 │   ├── models/                 # Canonical data model docs
 │   ├── algorithms/             # Deterministic algorithm docs
 │   ├── protocol/               # IPC & wire protocol specs
