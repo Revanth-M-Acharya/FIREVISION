@@ -4,6 +4,7 @@ add_library(firevision_building_state_lib STATIC
     src/floor_model.cpp
     src/room_model.cpp
     src/infrastructure_model.cpp
+    src/zone_model.cpp
 )
 
 target_include_directories(firevision_building_state_lib
