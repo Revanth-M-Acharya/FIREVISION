@@ -13,6 +13,7 @@ add_library(firevision_building_state_lib STATIC
     src/environment_model.cpp
     src/world_state_manager.cpp
     src/building_queries.cpp
+    src/bsm_persistence.cpp
 )
 
 target_include_directories(firevision_building_state_lib
