@@ -14,6 +14,8 @@ add_library(firevision_building_state_lib STATIC
     src/world_state_manager.cpp
     src/building_queries.cpp
     src/bsm_persistence.cpp
+    src/json_reader.cpp
+    src/building_importer.cpp
 )
 
 target_include_directories(firevision_building_state_lib

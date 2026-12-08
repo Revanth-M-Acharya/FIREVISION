@@ -4,6 +4,7 @@
 #include "firevision/building_state/bsm_persistence.hpp"
 #include "firevision/building_state/building_graph.hpp"
 #include "firevision/building_state/building_identity.hpp"
+#include "firevision/building_state/building_importer.hpp"
 #include "firevision/building_state/building_queries.hpp"
 #include "firevision/building_state/dynamic_building_state.hpp"
 #include "firevision/building_state/environment_model.hpp"

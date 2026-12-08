@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0.0",
+  "identity": {
+    "id": 901,
+    "name": "Synthetic Import Facility",
+    "classification": "Institutional",
+    "declared_floor_count": 2,
+    "site": {
+      "site_id": "site-import-01",
+      "street_address": "100 Safety Blvd",
+      "city": "LabCity",
+      "postal_code": "10001"
+    },
+    "reference_frame": {
+      "world_origin": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "elevation_offset_m": 0.0
+    },
+    "provenance": {
+      "source_id": "fixture-synthetic-building-v1",
+      "kind": "SyntheticDemo",
+      "map_revision": 1
+    }
+  },
+  "floors": [
+    {
+      "id": 1,
+      "order_index": 0,
+      "label": "G",
+      "kind": "Ground",
+      "elevation_m": 0.0,
+      "height_m": 4.0,
+      "footprint": { "x": 0.0, "y": 0.0, "width_m": 60.0, "height_m": 40.0 }
+    },
+    {
+      "id": 2,
+      "order_index": 1,
+      "label": "1",
+      "kind": "Standard",
+      "elevation_m": 4.0,
+      "height_m": 3.5,
+      "footprint": { "x": 0.0, "y": 0.0, "width_m": 60.0, "height_m": 40.0 }
+    }
+  ],
+  "zones": [
+    {
+      "id": 10,
+      "floor_id": 1,
+      "name": "Zone-G",
+      "classification": "FireCompartment",
+      "boundary": [
+        { "x": 0.0, "y": 0.0 },
+        { "x": 26.0, "y": 0.0 },
+        { "x": 26.0, "y": 15.0 },
+        { "x": 0.0, "y": 15.0 }
+      ],
+      "member_rooms": [101],
+      "member_corridors": [201]
+    }
+  ],
+  "rooms": [
+    {
+      "id": 101,
+      "floor_id": 1,
+      "zone_id": 10,
+      "label": "Lobby",
+      "type": "Lobby",
+      "ceiling_height_m": 3.8,
+      "boundary": [
+        { "x": 0.0, "y": 0.0 },
+        { "x": 12.0, "y": 0.0 },
+        { "x": 12.0, "y": 10.0 },
+        { "x": 0.0, "y": 10.0 }
+      ]
+    },
+    {
+      "id": 102,
+      "floor_id": 2,
+      "label": "CommandLab",
+      "type": "Office",
+      "ceiling_height_m": 3.2,
+      "boundary": [
+        { "x": 0.0, "y": 0.0 },
+        { "x": 12.0, "y": 0.0 },
+        { "x": 12.0, "y": 10.0 },
+        { "x": 0.0, "y": 10.0 }
+      ]
+    }
+  ],
+  "infrastructure": {
+    "corridors": [
+      {
+        "id": 201,
+        "floor_id": 1,
+        "label": "MainCorridor",
+        "width_m": 2.5,
+        "start": { "x": 12.0, "y": 5.0, "z": 0.0 },
+        "end": { "x": 25.0, "y": 5.0, "z": 0.0 },
+        "connected_rooms": [101]
+      }
+    ],
+    "staircases": [
+      {
+        "id": 301,
+        "label": "CoreStair",
+        "width_m": 1.8,
+        "position": { "x": 26.0, "y": 5.0 },
+        "enclosed": true,
+        "connected_floors": [1, 2]
+      }
+    ],
+    "elevators": [
+      {
+        "id": 401,
+        "label": "ServiceLift",
+        "cab_width_m": 2.0,
+        "cab_height_m": 2.2,
+        "position": { "x": 30.0, "y": 5.0 },
+        "firefighter_service_capable": true,
+        "served_floors": [1, 2]
+      }
+    ],
+    "exits": [
+      {
+        "id": 501,
+        "floor_id": 1,
+        "label": "MainExit",
+        "width_m": 2.2,
+        "position": { "x": 6.0, "y": 0.0 },
+        "connected_space": { "kind": "Room", "id": 101 },
+        "leads_exterior": true
+      }
+    ],
+    "doors": [
+      {
+        "id": 601,
+        "floor_id": 1,
+        "label": "Lobby-Corridor",
+        "width_m": 1.2,
+        "position": { "x": 12.0, "y": 5.0 },
+        "space_a": { "kind": "Room", "id": 101 },
+        "space_b": { "kind": "Corridor", "id": 201 },
+        "fire_rated": true
+      },
+      {
+        "id": 602,
+        "floor_id": 1,
+        "label": "Corridor-Stair",
+        "width_m": 1.1,
+        "position": { "x": 25.0, "y": 5.0 },
+        "space_a": { "kind": "Corridor", "id": 201 },
+        "space_b": { "kind": "Staircase", "id": 301 },
+        "fire_rated": true
+      }
+    ],
+    "windows": [
+      {
+        "id": 701,
+        "floor_id": 1,
+        "room_id": 101,
+        "width_m": 1.5,
+        "sill_height_m": 1.0,
+        "position": { "x": 0.0, "y": 5.0 },
+        "egress_capable": true
+      }
+    ]
+  }
+}
