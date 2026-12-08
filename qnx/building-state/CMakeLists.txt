@@ -9,6 +9,7 @@ add_library(firevision_building_state_lib STATIC
     src/static_building_validator.cpp
     src/static_building_digital_model.cpp
     src/dynamic_building_state.cpp
+    src/sensor_layer.cpp
 )
 
 target_include_directories(firevision_building_state_lib
