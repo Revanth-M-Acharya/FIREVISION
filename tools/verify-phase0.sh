@@ -54,14 +54,24 @@ if errors:
 print("PASS: All Markdown relative links resolve.")
 PY
 
-# 2b. Verify strict unidirectional dependency rule (shared/domain must not depend on upper/outer layers)
-echo "[2b/5] Checking shared/domain dependency isolation..."
+# 2b. Verify strict unidirectional dependency rule (Applications -> Services -> Shared -> Domain -> Geometry -> Units)
+echo "[2b/5] Checking Units -> Geometry -> Domain dependency isolation..."
+if grep -rnE '#include\s+["<]firevision/' shared/units/ >/dev/null 2>&1; then
+  echo "FAIL: shared/units/ must not depend on any firevision/* headers!"
+  grep -rnE '#include\s+["<]firevision/' shared/units/
+  exit 1
+fi
+if grep -rnE '#include\s+["<]firevision/' shared/geometry/ | grep -vE 'firevision/(units|geometry)/' >/dev/null 2>&1; then
+  echo "FAIL: shared/geometry/ may only depend on firevision/units/!"
+  grep -rnE '#include\s+["<]firevision/' shared/geometry/ | grep -vE 'firevision/(units|geometry)/'
+  exit 1
+fi
 if grep -rnE '#include\s+["<](qnx|gateway|frontend|simulation|firevision/(interfaces|events|ipc|diagnostics|errors|time|config|logger|core))' shared/domain/ >/dev/null 2>&1; then
   echo "FAIL: Forbidden dependency detected inside shared/domain/!"
   grep -rnE '#include\s+["<](qnx|gateway|frontend|simulation|firevision/(interfaces|events|ipc|diagnostics|errors|time|config|logger|core))' shared/domain/
   exit 1
 fi
-echo "PASS: shared/domain/ dependency isolation verified."
+echo "PASS: Units, Geometry, and Domain dependency isolation verified."
 
 # 3. Verify plain CMake rejects silent host fallback
 echo "[3/5] Verifying CMake rejects silent host fallback..."

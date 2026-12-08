@@ -36,3 +36,18 @@ target_link_libraries(phase1_5_architecture_test
         firevision_interfaces
 )
 add_test(NAME phase1_5_architecture_test COMMAND phase1_5_architecture_test)
+
+add_executable(phase1_6_foundation_test phase1_6_foundation_test.cpp)
+target_include_directories(phase1_6_foundation_test PRIVATE "${CMAKE_SOURCE_DIR}")
+target_link_libraries(phase1_6_foundation_test
+    PRIVATE
+        firevision_units
+        firevision_geometry
+        firevision_state_machine
+        firevision_graph
+        firevision_spatial
+        firevision_serialization
+        firevision_validation
+        firevision_algorithms
+)
+add_test(NAME phase1_6_foundation_test COMMAND phase1_6_foundation_test)

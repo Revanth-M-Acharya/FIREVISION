@@ -63,6 +63,10 @@ else()
     target_compile_definitions(firevision_phase0_metadata INTERFACE FIREVISION_TARGET_QNX=0)
 endif()
 
+# Phase 1.6 mathematical & algorithmic foundation libraries (bottom-up dependency order)
+add_subdirectory(shared/units)
+add_subdirectory(shared/geometry)
+
 # Phase 1.5 architecture hardening libraries
 add_subdirectory(shared/domain)
 add_subdirectory(shared/time)
@@ -70,6 +74,12 @@ add_subdirectory(shared/errors)
 add_subdirectory(shared/diagnostics)
 add_subdirectory(shared/events)
 add_subdirectory(shared/interfaces)
+add_subdirectory(shared/state_machine)
+add_subdirectory(shared/graph)
+add_subdirectory(shared/spatial)
+add_subdirectory(shared/serialization)
+add_subdirectory(shared/validation)
+add_subdirectory(shared/algorithms)
 
 # Phase 1 shared infrastructure libraries
 add_subdirectory(shared/core)

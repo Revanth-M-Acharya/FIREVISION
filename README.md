@@ -64,7 +64,15 @@ FireVision/
 │   ├── watchdog/               # Supervision & health monitoring (native QNX C++)
 │   └── gateway/                # QNX-side bounded IPC bridge
 ├── shared/
-│   ├── domain/                 # Canonical domain entities & strongly typed IDs (innermost layer)
+│   ├── units/                  # Strong physical units (innermost layer)
+│   ├── geometry/               # Immutable 2D/3D math, transforms, coordinate frames
+│   ├── domain/                 # Canonical domain entities & strongly typed IDs
+│   ├── state_machine/          # Generic state machine interfaces
+│   ├── graph/                  # Generic directed/undirected/weighted graph structures
+│   ├── spatial/                # Spatial index interfaces (Grid, KDTree, QuadTree, Octree)
+│   ├── serialization/          # Binary/JSON/versioned serializer interfaces
+│   ├── validation/             # Generic rule/report validation framework
+│   ├── algorithms/             # Algorithm interfaces (routing, prediction, planning, etc.)
 │   ├── interfaces/             # Pure abstract service & infrastructure interfaces
 │   ├── events/                 # Internal event Publish/Subscribe/Dispatch interfaces
 │   ├── diagnostics/            # Service status, health snapshot, version & metrics models
