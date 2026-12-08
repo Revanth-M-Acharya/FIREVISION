@@ -1,0 +1,69 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 23,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "qnx-sdp8-aarch64",
+      "displayName": "QNX SDP 8.0 (aarch64le)",
+      "description": "Cross-compile native C++ core for QNX SDP 8.0 aarch64le. Requires sourced qnxsdp-env.sh.",
+      "binaryDir": "${sourceDir}/build/qnx-sdp8-aarch64",
+      "toolchainFile": "${sourceDir}/qnx/cmake/qnx-sdp8-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "FIREVISION_QNX_ARCH": "aarch64le",
+        "FIREVISION_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "qnx-sdp8-x86_64",
+      "displayName": "QNX SDP 8.0 (x86_64)",
+      "description": "Cross-compile native C++ core for QNX SDP 8.0 x86_64. Requires sourced qnxsdp-env.sh.",
+      "binaryDir": "${sourceDir}/build/qnx-sdp8-x86_64",
+      "toolchainFile": "${sourceDir}/qnx/cmake/qnx-sdp8-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "FIREVISION_QNX_ARCH": "x86_64",
+        "FIREVISION_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "host-only-debug",
+      "displayName": "Host-Only Debug (Non-QNX)",
+      "description": "Host-side Phase 0 build and unit test check only. Does NOT verify QNX SDP 8.0 compatibility or target timing.",
+      "binaryDir": "${sourceDir}/build/host-only-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "FIREVISION_ALLOW_HOST_TOOLS_ONLY": "ON",
+        "FIREVISION_BUILD_TESTS": "ON",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "qnx-sdp8-aarch64",
+      "configurePreset": "qnx-sdp8-aarch64"
+    },
+    {
+      "name": "qnx-sdp8-x86_64",
+      "configurePreset": "qnx-sdp8-x86_64"
+    },
+    {
+      "name": "host-only-debug",
+      "configurePreset": "host-only-debug"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "host-only-debug",
+      "configurePreset": "host-only-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

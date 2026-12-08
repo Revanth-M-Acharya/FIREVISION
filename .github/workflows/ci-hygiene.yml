@@ -1,0 +1,21 @@
+name: Phase 0 Hygiene and Host-Only Build
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "phase-0/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene-and-host-check:
+    name: Repo Hygiene and Host-Only CMake Check (Non-QNX)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Phase 0 repository verification
+        run: ./tools/verify-phase0.sh
