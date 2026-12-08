@@ -63,3 +63,7 @@ add_test(NAME phase2_1_2_floors_test COMMAND phase2_1_2_floors_test)
 add_executable(phase2_1_3_rooms_test phase2_1_3_rooms_test.cpp)
 target_link_libraries(phase2_1_3_rooms_test PRIVATE firevision_building_state_lib)
 add_test(NAME phase2_1_3_rooms_test COMMAND phase2_1_3_rooms_test)
+
+add_executable(phase2_1_4_infrastructure_test phase2_1_4_infrastructure_test.cpp)
+target_link_libraries(phase2_1_4_infrastructure_test PRIVATE firevision_building_state_lib)
+add_test(NAME phase2_1_4_infrastructure_test COMMAND phase2_1_4_infrastructure_test)
