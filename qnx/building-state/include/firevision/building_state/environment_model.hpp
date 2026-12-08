@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <map>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -135,6 +136,9 @@ public:
     [[nodiscard]] core::Status restore_snapshot(const EnvironmentSnapshot& snapshot);
 
     [[nodiscard]] EnvironmentSnapshot snapshot(const time::Timestamp& now) const;
+    [[nodiscard]] std::optional<EnvironmentalZoneCondition> find_zone_condition(
+        domain::ids::ZoneId id) const;
+    [[nodiscard]] std::optional<HazardRegion> find_hazard(domain::ids::HazardId id) const;
     [[nodiscard]] std::uint64_t current_version() const noexcept;
 
 private:

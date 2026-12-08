@@ -346,6 +346,22 @@ std::uint64_t EnvironmentModelTracker::current_version() const noexcept {
     return version_;
 }
 
+std::optional<EnvironmentalZoneCondition> EnvironmentModelTracker::find_zone_condition(
+    domain::ids::ZoneId id) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const auto it = zone_conditions_.find(id);
+    return (it != zone_conditions_.end())
+               ? std::optional<EnvironmentalZoneCondition>(it->second)
+               : std::nullopt;
+}
+
+std::optional<HazardRegion> EnvironmentModelTracker::find_hazard(
+    domain::ids::HazardId id) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const auto it = hazard_regions_.find(id);
+    return (it != hazard_regions_.end()) ? std::optional<HazardRegion>(it->second) : std::nullopt;
+}
+
 EnvironmentValidator::EnvironmentValidator(
     const StaticBuildingDigitalModel* static_model) noexcept
     : static_model_(static_model) {}

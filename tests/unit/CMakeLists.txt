@@ -132,3 +132,8 @@ add_executable(phase2_9_4_time_sync_test phase2_9_4_time_sync_test.cpp)
 target_compile_definitions(phase2_9_4_time_sync_test PRIVATE FIREVISION_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 target_link_libraries(phase2_9_4_time_sync_test PRIVATE firevision_building_state_lib)
 add_test(NAME phase2_9_4_time_sync_test COMMAND phase2_9_4_time_sync_test)
+
+add_executable(phase2_9_5_delta_engine_test phase2_9_5_delta_engine_test.cpp)
+target_compile_definitions(phase2_9_5_delta_engine_test PRIVATE FIREVISION_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+target_link_libraries(phase2_9_5_delta_engine_test PRIVATE firevision_building_state_lib)
+add_test(NAME phase2_9_5_delta_engine_test COMMAND phase2_9_5_delta_engine_test)

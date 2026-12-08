@@ -207,6 +207,42 @@ void WorldStateManager::record_time_sync_locked(const time::TimeSyncMetadata& sy
     update_time_history_.push_back(sync);
 }
 
+void WorldStateManager::record_step_delta_locked(BuildingStateDelta step_delta) {
+    step_delta.building_id = static_model_.model().identity.id;
+    step_delta.base_version = (bsm_version_ > 0U) ? (bsm_version_ - 1U) : 0U;
+    step_delta.target_version = bsm_version_;
+    step_delta.map_revision = static_model_.model().identity.provenance.map_revision;
+    step_delta.delta_sequence = bsm_version_;
+    step_delta.created_at = last_update_time_.timestamp.nanoseconds() > 0ULL
+                                ? last_update_time_.timestamp
+                                : time_provider_.steady_clock().now();
+    if (last_update_time_.is_valid()) {
+        step_delta.has_time_sync = true;
+        step_delta.time_sync = last_update_time_;
+    }
+    if (delta_history_.size() >= kMaxDeltaHistoryEntries) {
+        delta_history_.pop_front();
+    }
+    delta_history_.push_back(std::move(step_delta));
+}
+
+template <typename T>
+void populate_entity_delta(std::vector<EntityDelta<T>>& dst,
+                           std::uint64_t entity_id,
+                           const std::optional<T>& before,
+                           const std::optional<T>& after,
+                           DeltaStatistics& stats) {
+    if (!before.has_value() && after.has_value()) {
+        dst.push_back(EntityDelta<T>{DeltaOp::Insert, entity_id, std::nullopt, *after});
+        ++stats.inserts;
+    } else if (before.has_value() && after.has_value() && !(*before == *after)) {
+        dst.push_back(EntityDelta<T>{DeltaOp::Update, entity_id, *before, *after});
+        ++stats.updates;
+    } else {
+        ++stats.noops;
+    }
+}
+
 template <typename Fn>
 core::Status WorldStateManager::apply_timed_update_locked(const UpdateEnvelope& env,
                                                           const time::Timestamp& origin_ts,
@@ -244,84 +280,169 @@ core::Status WorldStateManager::apply_timed_update_locked(const UpdateEnvelope& 
 core::Status WorldStateManager::apply_door_update(const UpdateEnvelope& env,
                                                   const DoorDynamicState& update) {
     std::lock_guard<std::mutex> lock(mutex_);
-    return apply_timed_update_locked(
+    const auto before = dynamic_tracker_.find_door(update.door_id);
+    const core::Status st = apply_timed_update_locked(
         env, update.meta.event_time, update.meta.confidence,
         "WorldState.DoorUpdated", update.door_id.value(),
         [&]() { return dynamic_tracker_.update_door(update); });
+    if (st.ok()) {
+        BuildingStateDelta sd;
+        populate_entity_delta(sd.doors, update.door_id.value(), before,
+                              dynamic_tracker_.find_door(update.door_id), delta_stats_);
+        record_step_delta_locked(std::move(sd));
+    }
+    return st;
 }
 
 core::Status WorldStateManager::apply_elevator_update(const UpdateEnvelope& env,
                                                       const ElevatorDynamicState& update) {
     std::lock_guard<std::mutex> lock(mutex_);
-    return apply_timed_update_locked(
+    const auto before = dynamic_tracker_.find_elevator(update.elevator_id);
+    const core::Status st = apply_timed_update_locked(
         env, update.meta.event_time, update.meta.confidence,
         "WorldState.ElevatorUpdated", update.elevator_id.value(),
         [&]() { return dynamic_tracker_.update_elevator(update); });
+    if (st.ok()) {
+        BuildingStateDelta sd;
+        populate_entity_delta(sd.elevators, update.elevator_id.value(), before,
+                              dynamic_tracker_.find_elevator(update.elevator_id), delta_stats_);
+        record_step_delta_locked(std::move(sd));
+    }
+    return st;
 }
 
 core::Status WorldStateManager::apply_stair_update(const UpdateEnvelope& env,
                                                    const StairDynamicState& update) {
     std::lock_guard<std::mutex> lock(mutex_);
-    return apply_timed_update_locked(
+    const auto before = dynamic_tracker_.find_stair(update.stair_id);
+    const core::Status st = apply_timed_update_locked(
         env, update.meta.event_time, update.meta.confidence,
         "WorldState.StairUpdated", update.stair_id.value(),
         [&]() { return dynamic_tracker_.update_stair(update); });
+    if (st.ok()) {
+        BuildingStateDelta sd;
+        populate_entity_delta(sd.stairs, update.stair_id.value(), before,
+                              dynamic_tracker_.find_stair(update.stair_id), delta_stats_);
+        record_step_delta_locked(std::move(sd));
+    }
+    return st;
 }
 
 core::Status WorldStateManager::apply_exit_update(const UpdateEnvelope& env,
                                                   const ExitDynamicState& update) {
     std::lock_guard<std::mutex> lock(mutex_);
-    return apply_timed_update_locked(
+    const auto before = dynamic_tracker_.find_exit(update.exit_id);
+    const core::Status st = apply_timed_update_locked(
         env, update.meta.event_time, update.meta.confidence,
         "WorldState.ExitUpdated", update.exit_id.value(),
         [&]() { return dynamic_tracker_.update_exit(update); });
+    if (st.ok()) {
+        BuildingStateDelta sd;
+        populate_entity_delta(sd.exits, update.exit_id.value(), before,
+                              dynamic_tracker_.find_exit(update.exit_id), delta_stats_);
+        record_step_delta_locked(std::move(sd));
+    }
+    return st;
 }
 
 core::Status WorldStateManager::apply_occupant_update(const UpdateEnvelope& env,
                                                       const OccupantDynamicState& update) {
     std::lock_guard<std::mutex> lock(mutex_);
-    return apply_timed_update_locked(
+    const auto before = dynamic_tracker_.find_occupant(update.occupant_id);
+    const core::Status st = apply_timed_update_locked(
         env, update.meta.event_time, update.meta.confidence,
         "WorldState.OccupantUpdated", update.occupant_id.value(),
         [&]() { return dynamic_tracker_.update_occupant(update); });
+    if (st.ok()) {
+        BuildingStateDelta sd;
+        populate_entity_delta(sd.occupants, update.occupant_id.value(), before,
+                              dynamic_tracker_.find_occupant(update.occupant_id), delta_stats_);
+        record_step_delta_locked(std::move(sd));
+    }
+    return st;
 }
 
 core::Status WorldStateManager::apply_firefighter_update(
     const UpdateEnvelope& env,
     const FirefighterDynamicState& update) {
     std::lock_guard<std::mutex> lock(mutex_);
-    return apply_timed_update_locked(
+    const auto before = dynamic_tracker_.find_firefighter(update.firefighter_id);
+    const core::Status st = apply_timed_update_locked(
         env, update.meta.event_time, update.meta.confidence,
         "WorldState.FirefighterUpdated", update.firefighter_id.value(),
         [&]() { return dynamic_tracker_.update_firefighter(update); });
+    if (st.ok()) {
+        BuildingStateDelta sd;
+        populate_entity_delta(sd.firefighters, update.firefighter_id.value(), before,
+                              dynamic_tracker_.find_firefighter(update.firefighter_id),
+                              delta_stats_);
+        record_step_delta_locked(std::move(sd));
+    }
+    return st;
 }
 
 core::Status WorldStateManager::apply_commander_update(const UpdateEnvelope& env,
                                                        const CommanderDynamicState& update) {
     std::lock_guard<std::mutex> lock(mutex_);
-    return apply_timed_update_locked(
+    const auto before = dynamic_tracker_.find_commander(update.commander_id);
+    const core::Status st = apply_timed_update_locked(
         env, update.meta.event_time, update.meta.confidence,
         "WorldState.CommanderUpdated", update.commander_id.value(),
         [&]() { return dynamic_tracker_.update_commander(update); });
+    if (st.ok()) {
+        BuildingStateDelta sd;
+        populate_entity_delta(sd.commanders, update.commander_id.value(), before,
+                              dynamic_tracker_.find_commander(update.commander_id), delta_stats_);
+        record_step_delta_locked(std::move(sd));
+    }
+    return st;
 }
 
 core::Status WorldStateManager::register_sensor(const UpdateEnvelope& env,
                                                 const SensorRegistrationRecord& record) {
     std::lock_guard<std::mutex> lock(mutex_);
-    return apply_timed_update_locked(
+    const auto before_res = sensor_registry_.get_sensor(record.id);
+    const std::optional<SensorRegistrationRecord> before =
+        before_res.ok() ? std::optional<SensorRegistrationRecord>(before_res.value())
+                        : std::nullopt;
+    const core::Status st = apply_timed_update_locked(
         env, record.calibration.calibrated_at, 1.0,
         "WorldState.SensorRegistered", record.id.value(),
         [&]() { return sensor_registry_.register_sensor(record); });
+    if (st.ok()) {
+        const auto after_res = sensor_registry_.get_sensor(record.id);
+        const std::optional<SensorRegistrationRecord> after =
+            after_res.ok() ? std::optional<SensorRegistrationRecord>(after_res.value())
+                           : std::nullopt;
+        BuildingStateDelta sd;
+        populate_entity_delta(sd.sensors, record.id.value(), before, after, delta_stats_);
+        record_step_delta_locked(std::move(sd));
+    }
+    return st;
 }
 
 core::Status WorldStateManager::update_sensor_health(const UpdateEnvelope& env,
                                                      domain::ids::SensorId sensor_id,
                                                      SensorHealthStatus new_health) {
     std::lock_guard<std::mutex> lock(mutex_);
-    return apply_timed_update_locked(
+    const auto before_res = sensor_registry_.get_sensor(sensor_id);
+    const std::optional<SensorRegistrationRecord> before =
+        before_res.ok() ? std::optional<SensorRegistrationRecord>(before_res.value())
+                        : std::nullopt;
+    const core::Status st = apply_timed_update_locked(
         env, time::Timestamp{}, 1.0,
         "WorldState.SensorHealthUpdated", sensor_id.value(),
         [&]() { return sensor_registry_.update_health(sensor_id, new_health); });
+    if (st.ok()) {
+        const auto after_res = sensor_registry_.get_sensor(sensor_id);
+        const std::optional<SensorRegistrationRecord> after =
+            after_res.ok() ? std::optional<SensorRegistrationRecord>(after_res.value())
+                           : std::nullopt;
+        BuildingStateDelta sd;
+        populate_entity_delta(sd.sensors, sensor_id.value(), before, after, delta_stats_);
+        record_step_delta_locked(std::move(sd));
+    }
+    return st;
 }
 
 core::Result<RawSensorMeasurement> WorldStateManager::ingest_sensor_measurement(
@@ -356,36 +477,68 @@ core::Result<RawSensorMeasurement> WorldStateManager::ingest_sensor_measurement(
 
     record_time_sync_locked(sync_res.value());
     commit_version_locked("WorldState.SensorMeasurementIngested", res.value().sensor_id.value());
+    BuildingStateDelta noop_step;
+    ++delta_stats_.noops;
+    record_step_delta_locked(std::move(noop_step));
     return res;
 }
 
 core::Status WorldStateManager::update_zone_condition(const UpdateEnvelope& env,
                                                       EnvironmentalZoneCondition condition) {
     std::lock_guard<std::mutex> lock(mutex_);
+    const auto zid = condition.zone_id;
+    const auto before = env_tracker_.find_zone_condition(zid);
     const time::Timestamp ts = condition.meta.event_time;
     const double conf = condition.meta.confidence;
-    return apply_timed_update_locked(
+    const core::Status st = apply_timed_update_locked(
         env, ts, conf, "WorldState.ZoneConditionUpdated", 0U,
         [&]() { return env_tracker_.update_zone_condition(std::move(condition)); });
+    if (st.ok()) {
+        BuildingStateDelta sd;
+        populate_entity_delta(sd.zone_conditions, zid.value(), before,
+                              env_tracker_.find_zone_condition(zid), delta_stats_);
+        record_step_delta_locked(std::move(sd));
+    }
+    return st;
 }
 
 core::Status WorldStateManager::update_hazard_region(const UpdateEnvelope& env,
                                                    HazardRegion region) {
     std::lock_guard<std::mutex> lock(mutex_);
-    const std::uint64_t hid = region.id.value();
+    const auto hid_obj = region.id;
+    const std::uint64_t hid = hid_obj.value();
+    const auto before = env_tracker_.find_hazard(hid_obj);
     const time::Timestamp ts = region.meta.event_time;
     const double conf = region.meta.confidence;
-    return apply_timed_update_locked(
+    const core::Status st = apply_timed_update_locked(
         env, ts, conf, "WorldState.HazardRegionUpdated", hid,
         [&]() { return env_tracker_.update_hazard_region(std::move(region)); });
+    if (st.ok()) {
+        BuildingStateDelta sd;
+        populate_entity_delta(sd.hazard_regions, hid, before,
+                              env_tracker_.find_hazard(hid_obj), delta_stats_);
+        record_step_delta_locked(std::move(sd));
+    }
+    return st;
 }
 
 void WorldStateManager::set_degraded(bool degraded, std::string reason) {
     std::lock_guard<std::mutex> lock(mutex_);
+    const bool prev_deg = degraded_;
+    const std::string prev_reason = degraded_reason_;
     degraded_ = degraded;
     degraded_reason_ = std::move(reason);
     sm_state_ = degraded_ ? kStateDegraded : kStateActive;
     commit_version_locked(degraded_ ? "WorldState.Degraded" : "WorldState.Recovered", 0U);
+    BuildingStateDelta sd;
+    if (prev_deg != degraded_ || prev_reason != degraded_reason_) {
+        sd.degraded_changed = true;
+        sd.degraded_before = prev_deg;
+        sd.degraded_after = degraded_;
+        sd.degraded_reason_before = prev_reason;
+        sd.degraded_reason_after = degraded_reason_;
+    }
+    record_step_delta_locked(std::move(sd));
 }
 
 core::Status WorldStateManager::restore_from_snapshot(const WorldStateSnapshot& snapshot) {
@@ -417,15 +570,11 @@ core::Status WorldStateManager::restore_from_snapshot(const WorldStateSnapshot& 
     last_update_time_ = snapshot.last_update_time;
     update_time_history_.assign(snapshot.update_time_history.begin(),
                                 snapshot.update_time_history.end());
+    delta_history_.clear();
     return core::Status::success();
 }
 
-WorldStateSnapshot WorldStateManager::snapshot() const {
-    return snapshot_at(time_provider_.steady_clock().now());
-}
-
-WorldStateSnapshot WorldStateManager::snapshot_at(const time::Timestamp& now) const {
-    std::lock_guard<std::mutex> lock(mutex_);
+WorldStateSnapshot WorldStateManager::snapshot_locked(const time::Timestamp& now) const {
     WorldStateSnapshot snap;
     snap.building_id = static_model_.model().identity.id;
     snap.bsm_version = bsm_version_;
@@ -441,6 +590,217 @@ WorldStateSnapshot WorldStateManager::snapshot_at(const time::Timestamp& now) co
     snap.last_update_time = last_update_time_;
     snap.update_time_history.assign(update_time_history_.begin(), update_time_history_.end());
     return snap;
+}
+
+WorldStateSnapshot WorldStateManager::snapshot() const {
+    return snapshot_at(time_provider_.steady_clock().now());
+}
+
+WorldStateSnapshot WorldStateManager::snapshot_at(const time::Timestamp& now) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return snapshot_locked(now);
+}
+
+BuildingStateDelta WorldStateManager::capture_delta_since(
+    const WorldStateSnapshot& baseline,
+    DeltaStatistics* out_stats) const {
+    const WorldStateSnapshot current = snapshot();
+    const DeltaEncoder encoder;
+    return encoder.compute_delta(baseline, current, out_stats);
+}
+
+core::Result<BuildingStateDelta> WorldStateManager::delta_snapshot(
+    std::uint64_t since_bsm_version,
+    DeltaStatistics* out_stats) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (since_bsm_version == bsm_version_) {
+        BuildingStateDelta noop;
+        noop.building_id = static_model_.model().identity.id;
+        noop.base_version = bsm_version_;
+        noop.target_version = bsm_version_;
+        noop.map_revision = static_model_.model().identity.provenance.map_revision;
+        noop.delta_sequence = bsm_version_;
+        noop.created_at = time_provider_.steady_clock().now();
+        if (out_stats != nullptr) {
+            *out_stats = DeltaStatistics{};
+        }
+        return noop;
+    }
+    if (delta_history_.empty() ||
+        since_bsm_version < delta_history_.front().base_version ||
+        since_bsm_version > bsm_version_) {
+        return core::Status::failure(core::ErrorCode::NotFound,
+                                     "Requested since_bsm_version outside delta history window");
+    }
+
+    std::size_t start_idx = delta_history_.size();
+    for (std::size_t i = 0U; i < delta_history_.size(); ++i) {
+        if (delta_history_[i].base_version == since_bsm_version) {
+            start_idx = i;
+            break;
+        }
+    }
+    if (start_idx == delta_history_.size()) {
+        return core::Status::failure(core::ErrorCode::NotFound,
+                                     "Non-contiguous delta history version");
+    }
+
+    BuildingStateDelta acc = delta_history_[start_idx];
+    const DeltaEncoder encoder;
+    for (std::size_t i = start_idx + 1U; i < delta_history_.size(); ++i) {
+        auto merged = encoder.compose(acc, delta_history_[i], out_stats);
+        if (!merged.ok()) {
+            return merged.status();
+        }
+        acc = std::move(merged.value());
+    }
+    if (out_stats != nullptr && delta_history_.size() - start_idx == 1U) {
+        DeltaStatistics s;
+        s.inserts = 0U;
+        s.updates = 0U;
+        s.deletes = 0U;
+        auto tally = [&](const auto& vec) {
+            for (const auto& e : vec) {
+                if (e.op == DeltaOp::Insert) ++s.inserts;
+                else if (e.op == DeltaOp::Update) ++s.updates;
+                else if (e.op == DeltaOp::Delete) ++s.deletes;
+            }
+        };
+        tally(acc.doors);
+        tally(acc.elevators);
+        tally(acc.stairs);
+        tally(acc.exits);
+        tally(acc.occupants);
+        tally(acc.firefighters);
+        tally(acc.commanders);
+        tally(acc.sensors);
+        tally(acc.zone_conditions);
+        tally(acc.hazard_regions);
+        *out_stats = s;
+    }
+    return acc;
+}
+
+core::Status WorldStateManager::apply_delta(const BuildingStateDelta& delta,
+                                            ConflictResolutionPolicy policy,
+                                            DeltaMergeResult* out_details) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const auto now = time_provider_.steady_clock().now();
+    const WorldStateSnapshot current = snapshot_locked(now);
+
+    DeltaMergeResult local;
+    const DeltaMerger merger;
+    const auto res = merger.apply(current, delta, policy, &local);
+    delta_stats_.conflicts += local.statistics.conflicts;
+    delta_stats_.rollbacks += local.statistics.rollbacks;
+    if (!res.ok()) {
+        ++updates_rejected_;
+        if (out_details != nullptr) {
+            *out_details = local;
+        }
+        return res.status();
+    }
+
+    const WorldStateSnapshot& next = res.value();
+    const core::Status dyn_st = dynamic_tracker_.restore_snapshot(next.dynamic_state);
+    const core::Status sen_st = dyn_st.ok() ? sensor_registry_.restore_sensors(next.sensors) : dyn_st;
+    const core::Status env_st = sen_st.ok() ? env_tracker_.restore_snapshot(next.environment) : sen_st;
+    if (!env_st.ok()) {
+        (void)dynamic_tracker_.restore_snapshot(current.dynamic_state);
+        (void)sensor_registry_.restore_sensors(current.sensors);
+        (void)env_tracker_.restore_snapshot(current.environment);
+        ++updates_rejected_;
+        ++delta_stats_.rollbacks;
+        local.rolled_back = true;
+        if (out_details != nullptr) {
+            *out_details = local;
+        }
+        return env_st;
+    }
+
+    bsm_version_ = next.bsm_version;
+    degraded_ = next.degraded;
+    degraded_reason_ = next.degraded_reason;
+    sm_state_ = degraded_ ? kStateDegraded : kStateActive;
+    ++updates_processed_;
+    delta_stats_.inserts += local.statistics.inserts;
+    delta_stats_.updates += local.statistics.updates;
+    delta_stats_.deletes += local.statistics.deletes;
+    delta_stats_.noops += local.statistics.noops;
+    if (delta.has_time_sync && delta.time_sync.is_valid()) {
+        record_time_sync_locked(delta.time_sync);
+    }
+    if (delta_history_.size() >= kMaxDeltaHistoryEntries) {
+        delta_history_.pop_front();
+    }
+    delta_history_.push_back(delta);
+
+    if (dispatcher_ != nullptr) {
+        events::Event ev;
+        ev.type = events::EventType{kEventWorldStateUpdated, "WorldState.DeltaApplied"};
+        ev.sequence_id = bsm_version_;
+        ev.timestamp = now;
+        ev.source_component = "WorldStateManager";
+        (void)dispatcher_->publish(ev);
+    }
+    if (out_details != nullptr) {
+        *out_details = local;
+    }
+    return core::Status::success();
+}
+
+core::Status WorldStateManager::rollback_delta(const BuildingStateDelta& delta,
+                                               DeltaMergeResult* out_details) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const auto now = time_provider_.steady_clock().now();
+    const WorldStateSnapshot current = snapshot_locked(now);
+
+    DeltaMergeResult local;
+    const DeltaMerger merger;
+    const auto res = merger.rollback(current, delta, &local);
+    if (!res.ok()) {
+        if (out_details != nullptr) {
+            *out_details = local;
+        }
+        return res.status();
+    }
+
+    const WorldStateSnapshot& prev = res.value();
+    const core::Status dyn_st = dynamic_tracker_.restore_snapshot(prev.dynamic_state);
+    const core::Status sen_st = dyn_st.ok() ? sensor_registry_.restore_sensors(prev.sensors) : dyn_st;
+    const core::Status env_st = sen_st.ok() ? env_tracker_.restore_snapshot(prev.environment) : sen_st;
+    if (!env_st.ok()) {
+        (void)dynamic_tracker_.restore_snapshot(current.dynamic_state);
+        (void)sensor_registry_.restore_sensors(current.sensors);
+        (void)env_tracker_.restore_snapshot(current.environment);
+        return env_st;
+    }
+
+    bsm_version_ = prev.bsm_version;
+    degraded_ = prev.degraded;
+    degraded_reason_ = prev.degraded_reason;
+    sm_state_ = degraded_ ? kStateDegraded : kStateActive;
+    ++delta_stats_.rollbacks;
+    if (!delta_history_.empty() && delta_history_.back().target_version == delta.target_version) {
+        delta_history_.pop_back();
+    }
+    if (dispatcher_ != nullptr) {
+        events::Event ev;
+        ev.type = events::EventType{kEventWorldStateUpdated, "WorldState.DeltaRolledBack"};
+        ev.sequence_id = bsm_version_;
+        ev.timestamp = now;
+        ev.source_component = "WorldStateManager";
+        (void)dispatcher_->publish(ev);
+    }
+    if (out_details != nullptr) {
+        *out_details = local;
+    }
+    return core::Status::success();
+}
+
+DeltaStatistics WorldStateManager::delta_statistics() const noexcept {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return delta_stats_;
 }
 
 time::TimeSyncMetadata WorldStateManager::last_update_time() const {

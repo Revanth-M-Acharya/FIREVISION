@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include "firevision/building_state/delta_engine.hpp"
 #include "firevision/building_state/dynamic_building_state.hpp"
 #include "firevision/building_state/environment_model.hpp"
 #include "firevision/building_state/sensor_layer.hpp"
@@ -27,6 +28,7 @@ namespace firevision::building_state {
 
 inline constexpr std::size_t kMaxWorldDedupEntries = 8192U;
 inline constexpr std::size_t kMaxUpdateTimeHistory = 1024U;
+inline constexpr std::size_t kMaxDeltaHistoryEntries = 512U;
 
 struct UpdateEnvelope {
     std::string source_id{};
@@ -106,8 +108,24 @@ public:
     void set_degraded(bool degraded, std::string reason);
     [[nodiscard]] core::Status restore_from_snapshot(const WorldStateSnapshot& snapshot);
 
+    // Full Snapshot + Incremental Delta Snapshot APIs (Phase 2.9.5)
     [[nodiscard]] WorldStateSnapshot snapshot() const;
     [[nodiscard]] WorldStateSnapshot snapshot_at(const time::Timestamp& now) const;
+    [[nodiscard]] BuildingStateDelta capture_delta_since(
+        const WorldStateSnapshot& baseline,
+        DeltaStatistics* out_stats = nullptr) const;
+    [[nodiscard]] core::Result<BuildingStateDelta> delta_snapshot(
+        std::uint64_t since_bsm_version,
+        DeltaStatistics* out_stats = nullptr) const;
+    [[nodiscard]] core::Status apply_delta(
+        const BuildingStateDelta& delta,
+        ConflictResolutionPolicy policy = ConflictResolutionPolicy::FailOnConflict,
+        DeltaMergeResult* out_details = nullptr);
+    [[nodiscard]] core::Status rollback_delta(
+        const BuildingStateDelta& delta,
+        DeltaMergeResult* out_details = nullptr);
+    [[nodiscard]] DeltaStatistics delta_statistics() const noexcept;
+
     [[nodiscard]] std::uint64_t bsm_version() const noexcept;
     [[nodiscard]] state_machine::StateId lifecycle_state() const noexcept;
     [[nodiscard]] const StaticBuildingDigitalModel& static_digital_model() const noexcept;
@@ -123,12 +141,14 @@ public:
 private:
     using DedupKey = std::pair<std::string, std::uint64_t>;
 
+    WorldStateSnapshot snapshot_locked(const time::Timestamp& now) const;
     core::Status check_and_record_dedup_locked(const UpdateEnvelope& env);
     core::Result<time::TimeSyncMetadata> resolve_time_sync_locked(
         const UpdateEnvelope& env,
         const time::Timestamp& origin_ts,
         double confidence) const;
     void record_time_sync_locked(const time::TimeSyncMetadata& sync);
+    void record_step_delta_locked(BuildingStateDelta step_delta);
     void commit_version_locked(const std::string& event_name, std::uint64_t entity_id);
 
     template <typename Fn>
@@ -160,6 +180,8 @@ private:
     std::deque<DedupKey> dedup_queue_;
     time::TimeSyncMetadata last_update_time_{};
     std::deque<time::TimeSyncMetadata> update_time_history_{};
+    std::deque<BuildingStateDelta> delta_history_{};
+    DeltaStatistics delta_stats_{};
 };
 
 } // namespace firevision::building_state

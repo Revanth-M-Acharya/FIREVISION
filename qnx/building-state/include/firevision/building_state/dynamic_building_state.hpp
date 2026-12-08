@@ -6,6 +6,7 @@
 #include <deque>
 #include <map>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -244,6 +245,13 @@ public:
     [[nodiscard]] core::Status restore_snapshot(const DynamicBuildingStateSnapshot& snapshot);
 
     [[nodiscard]] DynamicBuildingStateSnapshot snapshot(const time::Timestamp& now) const;
+    [[nodiscard]] std::optional<DoorDynamicState> find_door(DoorId id) const;
+    [[nodiscard]] std::optional<ElevatorDynamicState> find_elevator(domain::ids::ElevatorId id) const;
+    [[nodiscard]] std::optional<StairDynamicState> find_stair(domain::ids::StairId id) const;
+    [[nodiscard]] std::optional<ExitDynamicState> find_exit(domain::ids::ExitId id) const;
+    [[nodiscard]] std::optional<OccupantDynamicState> find_occupant(domain::ids::OccupantId id) const;
+    [[nodiscard]] std::optional<FirefighterDynamicState> find_firefighter(domain::ids::FirefighterId id) const;
+    [[nodiscard]] std::optional<CommanderDynamicState> find_commander(domain::ids::CommanderId id) const;
     [[nodiscard]] std::vector<DynamicStateChangeRecord> recent_history() const;
     [[nodiscard]] std::uint64_t current_version() const noexcept;
 

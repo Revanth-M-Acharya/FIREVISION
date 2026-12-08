@@ -511,6 +511,54 @@ std::uint64_t DynamicBuildingStateTracker::current_version() const noexcept {
     return version_;
 }
 
+std::optional<DoorDynamicState> DynamicBuildingStateTracker::find_door(DoorId id) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const auto it = doors_.find(id);
+    return (it != doors_.end()) ? std::optional<DoorDynamicState>(it->second) : std::nullopt;
+}
+
+std::optional<ElevatorDynamicState> DynamicBuildingStateTracker::find_elevator(
+    domain::ids::ElevatorId id) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const auto it = elevators_.find(id);
+    return (it != elevators_.end()) ? std::optional<ElevatorDynamicState>(it->second) : std::nullopt;
+}
+
+std::optional<StairDynamicState> DynamicBuildingStateTracker::find_stair(
+    domain::ids::StairId id) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const auto it = stairs_.find(id);
+    return (it != stairs_.end()) ? std::optional<StairDynamicState>(it->second) : std::nullopt;
+}
+
+std::optional<ExitDynamicState> DynamicBuildingStateTracker::find_exit(
+    domain::ids::ExitId id) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const auto it = exits_.find(id);
+    return (it != exits_.end()) ? std::optional<ExitDynamicState>(it->second) : std::nullopt;
+}
+
+std::optional<OccupantDynamicState> DynamicBuildingStateTracker::find_occupant(
+    domain::ids::OccupantId id) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const auto it = occupants_.find(id);
+    return (it != occupants_.end()) ? std::optional<OccupantDynamicState>(it->second) : std::nullopt;
+}
+
+std::optional<FirefighterDynamicState> DynamicBuildingStateTracker::find_firefighter(
+    domain::ids::FirefighterId id) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const auto it = firefighters_.find(id);
+    return (it != firefighters_.end()) ? std::optional<FirefighterDynamicState>(it->second) : std::nullopt;
+}
+
+std::optional<CommanderDynamicState> DynamicBuildingStateTracker::find_commander(
+    domain::ids::CommanderId id) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const auto it = commanders_.find(id);
+    return (it != commanders_.end()) ? std::optional<CommanderDynamicState>(it->second) : std::nullopt;
+}
+
 DynamicBuildingStateValidator::DynamicBuildingStateValidator(
     const StaticBuildingDigitalModel* static_model) noexcept
     : static_model_(static_model) {}
