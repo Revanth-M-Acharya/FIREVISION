@@ -70,6 +70,10 @@ class BuildingQueryEngine {
 public:
     BuildingQueryEngine(const StaticBuildingDigitalModel& static_dm,
                         const WorldStateSnapshot& snapshot) noexcept;
+    ~BuildingQueryEngine() noexcept;
+
+    BuildingQueryEngine(const BuildingQueryEngine&) = delete;
+    BuildingQueryEngine& operator=(const BuildingQueryEngine&) = delete;
 
     // Single-entity lookups by stable ID
     [[nodiscard]] core::Result<QueryResultItem<FloorModel>> find_floor(
@@ -170,7 +174,7 @@ private:
 
     const StaticBuildingDigitalModel& static_dm_;
     const WorldStateSnapshot& snapshot_;
-    mutable std::shared_ptr<SpatialAccelState> accel_{};
+    mutable std::unique_ptr<SpatialAccelState> accel_{};
 };
 
 } // namespace firevision::building_state

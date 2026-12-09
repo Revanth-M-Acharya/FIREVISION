@@ -117,7 +117,9 @@ BuildingQueryEngine::BuildingQueryEngine(const StaticBuildingDigitalModel& stati
                                          const WorldStateSnapshot& snapshot) noexcept
     : static_dm_(static_dm),
       snapshot_(snapshot),
-      accel_(std::make_shared<SpatialAccelState>()) {}
+      accel_(std::make_unique<SpatialAccelState>()) {}
+
+BuildingQueryEngine::~BuildingQueryEngine() noexcept = default;
 
 void BuildingQueryEngine::ensure_accel_built() const {
     if (!accel_) {

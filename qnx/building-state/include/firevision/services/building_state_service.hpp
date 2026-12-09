@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 
@@ -29,7 +30,11 @@ class BuildingStateService final : public ipc::ManagedService {
 public:
     BuildingStateService();
 
+    BuildingStateService(const BuildingStateService&) = delete;
+    BuildingStateService& operator=(const BuildingStateService&) = delete;
+
     [[nodiscard]] const BuildingStateModel& state() const noexcept;
+    [[nodiscard]] BuildingStateModel state_snapshot() const;
     [[nodiscard]] core::Status load_static_model(
         const building_state::StaticBuildingModel& model,
         time::Duration freshness_limit = time::Duration::from_seconds(kDefaultFreshnessSeconds));
@@ -48,6 +53,7 @@ protected:
     void on_shutdown() noexcept override;
 
 private:
+    mutable std::mutex service_mutex_{};
     BuildingStateModel state_{};
     time::DefaultTimeProvider time_provider_{};
     std::unique_ptr<building_state::WorldStateManager> world_manager_{};

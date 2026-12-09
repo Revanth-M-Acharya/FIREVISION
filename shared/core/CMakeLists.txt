@@ -1,5 +1,6 @@
 add_library(firevision_core STATIC
     src/service_base.cpp
+    src/ownership.cpp
 )
 
 target_include_directories(firevision_core

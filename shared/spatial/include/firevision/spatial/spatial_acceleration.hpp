@@ -450,9 +450,7 @@ public:
         if (k == 0U || items_.empty()) {
             return {};
         }
-        if (dirty_) {
-            rebuild();
-        }
+        ensure_built();
         std::priority_queue<detail::NeighborCandidate<ItemId>,
                             std::vector<detail::NeighborCandidate<ItemId>>,
                             detail::CandidateWorseComparator<ItemId>>
@@ -467,9 +465,7 @@ public:
         if (items_.empty()) {
             return out;
         }
-        if (dirty_) {
-            rebuild();
-        }
+        ensure_built();
         region_recursive(root_, region, out);
         std::sort(out.begin(), out.end());
         return out;
@@ -481,9 +477,7 @@ public:
         if (radius_m < 0.0 || items_.empty()) {
             return out;
         }
-        if (dirty_) {
-            rebuild();
-        }
+        ensure_built();
         radius_recursive(root_, center, radius_m * radius_m, out);
         std::sort(out.begin(), out.end());
         return out;
@@ -616,6 +610,14 @@ private:
         radius_recursive(node.right, center, r_sq, out);
     }
 
+    void ensure_built() const {
+        std::lock_guard<std::mutex> lock(build_mutex_);
+        if (dirty_) {
+            rebuild();
+        }
+    }
+
+    mutable std::mutex build_mutex_{};
     std::vector<detail::SpatialEntry<ItemId>> items_{};
     mutable std::vector<Node> nodes_{};
     mutable std::vector<std::size_t> indices_{};
@@ -678,9 +680,7 @@ public:
         if (k == 0U || items_.empty()) {
             return {};
         }
-        if (dirty_) {
-            rebuild();
-        }
+        ensure_built();
         struct NodeCand {
             double dist_sq{0.0};
             std::size_t node_idx{0U};
@@ -725,9 +725,7 @@ public:
         if (items_.empty()) {
             return out;
         }
-        if (dirty_) {
-            rebuild();
-        }
+        ensure_built();
         query_region_node(0U, region, out);
         std::sort(out.begin(), out.end());
         return out;
@@ -739,9 +737,7 @@ public:
         if (radius_m < 0.0 || items_.empty()) {
             return out;
         }
-        if (dirty_) {
-            rebuild();
-        }
+        ensure_built();
         query_radius_node(0U, center, radius_m * radius_m, out);
         std::sort(out.begin(), out.end());
         return out;
@@ -846,6 +842,14 @@ private:
         }
     }
 
+    void ensure_built() const {
+        std::lock_guard<std::mutex> lock(build_mutex_);
+        if (dirty_) {
+            rebuild();
+        }
+    }
+
+    mutable std::mutex build_mutex_{};
     std::vector<detail::SpatialEntry<ItemId>> items_{};
     mutable std::vector<Node> nodes_{};
     mutable bool dirty_{false};
@@ -905,9 +909,7 @@ public:
         if (k == 0U || items_.empty()) {
             return {};
         }
-        if (dirty_) {
-            rebuild();
-        }
+        ensure_built();
         struct NodeCand {
             double dist_sq{0.0};
             std::size_t node_idx{0U};
@@ -952,9 +954,7 @@ public:
         if (items_.empty()) {
             return out;
         }
-        if (dirty_) {
-            rebuild();
-        }
+        ensure_built();
         query_region_node(0U, region, out);
         std::sort(out.begin(), out.end());
         return out;
@@ -966,9 +966,7 @@ public:
         if (radius_m < 0.0 || items_.empty()) {
             return out;
         }
-        if (dirty_) {
-            rebuild();
-        }
+        ensure_built();
         query_radius_node(0U, center, radius_m * radius_m, out);
         std::sort(out.begin(), out.end());
         return out;
@@ -1075,6 +1073,14 @@ private:
         }
     }
 
+    void ensure_built() const {
+        std::lock_guard<std::mutex> lock(build_mutex_);
+        if (dirty_) {
+            rebuild();
+        }
+    }
+
+    mutable std::mutex build_mutex_{};
     std::vector<detail::SpatialEntry<ItemId>> items_{};
     mutable std::vector<Node> nodes_{};
     mutable bool dirty_{false};
@@ -1107,6 +1113,7 @@ public:
     [[nodiscard]] std::size_t size() const noexcept override { return items_.size(); }
 
     void ensure_built() const {
+        std::lock_guard<std::mutex> lock(build_mutex_);
         if (!dirty_ && backend_ != nullptr) {
             return;
         }
@@ -1211,6 +1218,7 @@ public:
     }
 
 private:
+    mutable std::mutex build_mutex_{};
     SpatialWorkloadHint hint_{SpatialWorkloadHint::Balanced};
     double cell_size_m_{4.0};
     std::vector<detail::SpatialEntry<ItemId>> items_{};
