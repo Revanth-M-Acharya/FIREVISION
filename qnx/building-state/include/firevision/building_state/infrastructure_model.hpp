@@ -18,7 +18,7 @@
 namespace firevision::building_state {
 
 inline constexpr std::size_t kMaxInfraLabelBytes = 64U;
-inline constexpr std::size_t kMaxInfraItemsPerFamily = 4096U;
+inline constexpr std::size_t kMaxInfraItemsPerFamily = 16384U;
 inline constexpr std::size_t kMaxConnectedRefs = 256U;
 inline constexpr std::uint32_t kInfrastructureMagic = 0x4656494EU; // "FVIN"
 inline constexpr serialization::ContractVersion kInfrastructureContractVersion{1U, 0U, 0U};

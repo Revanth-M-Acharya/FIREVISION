@@ -881,7 +881,7 @@ bool DeltaDecoder::deserialize_bytes(const std::vector<std::uint8_t>& data,
 
     auto read_ops = [&](auto& vec) -> bool {
         std::uint32_t count = 0U;
-        if (!detail::read_pod(payload, offset, count) || count > 65536U) {
+        if (!detail::read_pod(payload, offset, count) || count > kMaxDynamicEntities) {
             return false;
         }
         vec.resize(count);

@@ -24,7 +24,7 @@
 
 namespace firevision::building_state {
 
-inline constexpr std::size_t kMaxRegisteredSensors = 2048U;
+inline constexpr std::size_t kMaxRegisteredSensors = 32768U;
 inline constexpr std::size_t kMaxStoredMeasurements = 4096U;
 inline constexpr std::size_t kMaxSensorStringBytes = 64U;
 inline constexpr std::size_t kMaxFramePayloadBytes = 65536U;

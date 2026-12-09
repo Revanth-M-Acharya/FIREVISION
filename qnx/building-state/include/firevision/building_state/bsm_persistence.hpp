@@ -15,7 +15,7 @@ namespace firevision::building_state {
 inline constexpr std::uint32_t kBsmCheckpointMagic = 0x4656434BU; // "FVCK"
 inline constexpr serialization::ContractVersion kBsmCheckpointContractVersion{1U, 0U, 0U};
 inline constexpr std::size_t kMaxCheckpointBytes = 32U * 1024U * 1024U;
-inline constexpr std::size_t kMaxCheckpointSensors = 2048U;
+inline constexpr std::size_t kMaxCheckpointSensors = 32768U;
 
 /**
  * @brief Versioned, checksum-protected BSM recovery checkpoint (Phase 2.7).

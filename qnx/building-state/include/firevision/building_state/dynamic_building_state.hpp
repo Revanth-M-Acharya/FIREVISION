@@ -23,7 +23,7 @@
 
 namespace firevision::building_state {
 
-inline constexpr std::size_t kMaxDynamicEntities = 4096U;
+inline constexpr std::size_t kMaxDynamicEntities = 131072U;
 inline constexpr std::size_t kMaxDynamicHistoryEntries = 1024U;
 inline constexpr std::size_t kMaxDynamicStringBytes = 64U;
 inline constexpr std::uint32_t kDynamicStateMagic = 0x46564459U; // "FVDY"

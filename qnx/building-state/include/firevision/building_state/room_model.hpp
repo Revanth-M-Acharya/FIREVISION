@@ -18,7 +18,7 @@ namespace firevision::building_state {
 
 inline constexpr std::size_t kMaxRoomLabelBytes = 64U;
 inline constexpr std::size_t kMaxPolygonVertices = 128U;
-inline constexpr std::size_t kMaxRoomsPerCollection = 4096U;
+inline constexpr std::size_t kMaxRoomsPerCollection = 16384U;
 inline constexpr std::uint32_t kRoomCollectionMagic = 0x4656524DU; // "FVRM"
 inline constexpr serialization::ContractVersion kRoomCollectionContractVersion{1U, 0U, 0U};
 
