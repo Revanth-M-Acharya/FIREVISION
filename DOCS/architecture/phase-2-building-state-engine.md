@@ -23,6 +23,15 @@
 | 2.6 | `BuildingQueryEngine`, `QueryOptions`, `BoundedQueryList<T>` | [phase-2.6-building-queries.md](phase-2.6-building-queries.md) |
 | 2.7 | `BsmCheckpoint`, `BsmCheckpointSerializer`, `BsmCheckpointFileStore` | [phase-2.7-persistence.md](phase-2.7-persistence.md) |
 | 2.8 | `BuildingStateService` full integration + `building_state_engine.hpp` | This document |
+| 2.9.1 | `BuildingImporter`, `ImportValidator`, `ImportReport`, placeholders | [Import Pipeline](import-pipeline.md) ([2.9.1](phase-2.9.1-building-import.md)) |
+| 2.9.2 | `EventBus`, `BoundedEventQueue`, backpressure, `ScopedSubscription` | [Event Bus](event-bus.md) ([2.9.2](phase-2.9.2-event-bus.md)) |
+| 2.9.3 | `KDTree`, `QuadTree`, `Octree`, `GridIndex`, `SpatialCache`, auto-select | [Spatial Index](spatial-index.md) ([2.9.3](phase-2.9.3-spatial-acceleration.md)) |
+| 2.9.4 | `TimeSyncMetadata`, `Simulation/Real/Replay/QnxClock`, `ClockSynchronizer` | [Delta & Time](delta-engine.md#5-first-class-time-synchronization-contract) ([2.9.4](phase-2.9.4-time-synchronization.md)) |
+| 2.9.5 | `BuildingStateDelta`, `DeltaEncoder/Decoder/Validator/Merger` | [Delta Engine](delta-engine.md) ([2.9.5](phase-2.9.5-delta-engine.md)) |
+| 2.9.6 | `OwnershipContract`, `kIsSingleOwnerNonCopyable`, lock hierarchy | [Thread Ownership](thread-ownership.md) ([2.9.6](phase-2.9.6-ownership-thread-safety.md)) |
+| 2.9.7 | `PerformanceProfiler`, `ScopedProfile`, RSS/CPU/allocation hooks | [Performance Guide](../development/performance-guide.md) ([2.9.7](phase-2.9.7-performance-profiling.md)) |
+| 2.9.8 | 100-floor / 50k-occupant / 2M-event mega-building stress suite | [Phase 2.9.8 Architecture](phase-2.9.8-stress-testing.md) |
+| 2.9.9 | Production guides, updated diagrams, dependency graph, README | [Architecture Improvements](architecture-improvements.md) |
 
 ## 2. Build & Verification Commands
 

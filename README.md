@@ -1,10 +1,10 @@
 # FireVision
 
 **Emergency Mission Orchestration Platform (EMOP)**  
-**Phase:** Phase 0 — Project Foundation (Non-Operational)  
+**Current Stage:** Phase 2.9 — Building State Engine Production Readiness & Architecture Hardening (Non-Operational)  
 **Target Core Platform:** QNX SDP 8.0 / QNX Neutrino RTOS (Native C++)
 
-> **Non-Operational Notice:** FireVision is currently in **Phase 0 (Project Foundation)**. It contains no operational mission orchestration, sensor fusion, or dispatch functionality. Any prototype, hackathon, or simulated behavior in later phases is non-operational; operational deployment requires full release-gate completion, hazard analysis, target QNX timing/resource verification, and jurisdictional approval per [01-project-constitution.md](DOCS/01-project-constitution.md).
+> **Non-Operational Notice:** FireVision is preparing the deterministic Building State Engine and infrastructure baseline prior to Phase 3 (Sensor Fusion & AI Perception). Operational deployment requires full release-gate completion, hazard analysis, target QNX timing/resource verification, and jurisdictional approval per [01-project-constitution.md](DOCS/01-project-constitution.md).
 
 ## Purpose and Authority Model
 
@@ -12,12 +12,29 @@ FireVision helps authorized incident command teams maintain a shared, current un
 
 - **Human command authority:** FireVision recommends and records; a designated human commander retains authority to approve, modify, hold, cancel, or override operational missions.
 - **Mission Orchestration Core (MOC):** Native C++ QNX services own mission lifecycle state, policy checks, and coordination state.
-- **Building State Model (BSM) & Black Box:** BSM is the versioned current materialized view; the append-only Black Box is the durable audit and replay source.
-- **Digital Incident Simulator (DIS):** External synthetic event source limited strictly to development, validation, and clearly labeled demonstration. It is never a production dependency or route to operational dispatch.
+- **Building State Model (BSM) & Black Box:** BSM is the versioned current materialized view (`qnx/building-state/`) supporting Full and Delta snapshots, synchronized time contracts, and spatial acceleration; the append-only Black Box is the durable audit and replay source.
+- **Digital Incident Simulator (DIS):** External synthetic event source limited strictly to development, validation, and clearly labeled demonstration (`ProvenanceKind::SyntheticDemo`). It is never a production dependency or route to operational dispatch.
 
-## Controlling Documents
+## Hardened Runtime Architecture (Phase 2.9)
 
-The frozen design baseline lives in [`DOCS/`](DOCS/README.md):
+```mermaid
+flowchart TB
+  Json["building.json (1.0.0)"] --> Imp["BuildingImporter & ImportValidator"]
+  Imp --> SDM["StaticBuildingDigitalModel"]
+  SDM --> WSM["WorldStateManager (Single Owner under mutex_)"]
+
+  Clk["Simulation / Real / Replay / QNX Clocks"] --> Sync["ClockSynchronizer & TimeSyncMetadata"]
+  Sync --> WSM
+
+  WSM --> Delta["DeltaEncoder / Decoder / Merger\n(Full & Delta Snapshots)"]
+  WSM -->|"Non-blocking enqueue"| Bus["EventBus (shared/events)\nPriority Queue + Backpressure"]
+  WSM --> Snap["WorldStateSnapshot"]
+  Snap --> Query["BuildingQueryEngine\n(KDTree / QuadTree / Octree / Grid + SpatialCache)"]
+```
+
+## Controlling Documents & Production Guides
+
+The frozen 17-document design baseline lives in [`DOCS/`](DOCS/README.md):
 
 - [Master Design Reference](DOCS/README.md)
 - [01 — Project Constitution](DOCS/01-project-constitution.md)
@@ -26,11 +43,18 @@ The frozen design baseline lives in [`DOCS/`](DOCS/README.md):
 - [08 — QNX Service Architecture](DOCS/08-qnx-service-architecture.md)
 - [17 — Development Roadmap](DOCS/17-development-roadmap.md)
 
-Phase 0 foundation documents:
+**Phase 2.9 Architecture & Engineering Guides:**
 
+- [Architecture Improvements Overview](DOCS/architecture/architecture-improvements.md)
+- [Dependency Graph & Layer Isolation](DOCS/architecture/dependency-graph.md)
+- [Building Import Pipeline](DOCS/architecture/import-pipeline.md)
+- [Event Bus & Backpressure](DOCS/architecture/event-bus.md)
+- [Spatial Index & Query Acceleration](DOCS/architecture/spatial-index.md)
+- [Thread Ownership & Lock Hierarchy](DOCS/architecture/thread-ownership.md)
+- [Delta Engine & Synchronized Time](DOCS/architecture/delta-engine.md)
+- [Performance & Capacity Guide](DOCS/development/performance-guide.md)
+- [C++ Developer Guide](DOCS/development/developer-guide.md)
 - [Development Setup & Toolchain Guide](DOCS/development/setup-and-toolchain.md)
-- [Architecture Decision Records (ADRs)](DOCS/decisions/0001-phase0-repository-and-build-baseline.md)
-- [Phase 0 Completion Record](DOCS/verification/phase-0-completion.md)
 
 ## Repository Layout
 
@@ -41,58 +65,39 @@ FireVision/
 ├── SECURITY.md
 ├── CMakeLists.txt              # Top-level native C++ build orchestration
 ├── CMakePresets.json           # Explicit QNX vs. host-only CMake presets
-├── .gitignore
-├── .editorconfig
-├── .clang-format
-├── .clang-tidy
-├── .github/
-│   ├── workflows/              # Supported CI hygiene & host-only build checks
-│   ├── ISSUE_TEMPLATE/
-│   └── pull_request_template.md
-├── DOCS/                       # Frozen 17-doc baseline + ADRs, dev guides, verification
+├── DOCS/                       # Frozen 17-doc baseline, Phase 1-2.9 guides, verification records
 ├── qnx/
 │   ├── cmake/                  # QNX SDP 8.0 toolchain file (no silent host fallback)
-│   ├── momentics/              # QNX Momentics workspace guidance (no machine state)
-│   ├── services/               # Service architecture overview
-│   ├── mission-core/           # MOC lifecycle & policy (native QNX C++)
-│   ├── building-state/         # Building State Model (native QNX C++)
-│   ├── mission-graph/          # Dynamic Mission Graph (native QNX C++)
-│   ├── risk-engine/            # Hazard & risk assessment (native QNX C++)
-│   ├── route-planner/          # Deterministic route feasibility (native QNX C++)
-│   ├── scheduler/              # Bounded task/resource scheduler (native QNX C++)
-│   ├── logger/                 # Emergency Black Box client (native QNX C++)
-│   ├── watchdog/               # Supervision & health monitoring (native QNX C++)
-│   └── gateway/                # QNX-side bounded IPC bridge
+│   ├── building-state/         # Building State Engine: Import, WorldStateManager, DeltaEngine, Spatial Queries, Persistence
+│   ├── logger/                 # LoggerService (native QNX C++)
+│   ├── watchdog/               # HealthMonitorService (native QNX C++)
+│   ├── config-service/         # ConfigurationService (native QNX C++)
+│   └── ipc-service/            # IPCService (native QNX C++)
 ├── shared/
 │   ├── units/                  # Strong physical units (innermost layer)
 │   ├── geometry/               # Immutable 2D/3D math, transforms, coordinate frames
 │   ├── domain/                 # Canonical domain entities & strongly typed IDs
 │   ├── state_machine/          # Generic state machine interfaces
-│   ├── graph/                  # Generic directed/undirected/weighted graph structures
-│   ├── spatial/                # Spatial index interfaces (Grid, KDTree, QuadTree, Octree)
-│   ├── serialization/          # Binary/JSON/versioned serializer interfaces
-│   ├── validation/             # Generic rule/report validation framework
-│   ├── algorithms/             # Algorithm interfaces (routing, prediction, planning, etc.)
+│   ├── graph/                  # Directed/undirected/weighted graph structures
+│   ├── spatial/                # KDTree, QuadTree, Octree, GridIndex, SpatialCache, AdaptiveSpatialIndex
+│   ├── serialization/          # Binary/JSON/versioned serializer contracts
+│   ├── validation/             # Validation rule & report framework
+│   ├── algorithms/             # Deterministic algorithm interfaces
 │   ├── interfaces/             # Pure abstract service & infrastructure interfaces
-│   ├── events/                 # Internal event Publish/Subscribe/Dispatch interfaces
-│   ├── diagnostics/            # Service status, health snapshot, version & metrics models
+│   ├── events/                 # Production EventBus, priority BoundedEventQueue, ScopedSubscription
+│   ├── diagnostics/            # PerformanceProfiler, ScopedProfile, health & metrics models
 │   ├── errors/                 # Structured FireVisionException & ErrorContext
-│   ├── time/                   # Clock, SteadyClock, SystemClock, Timestamp, Duration
+│   ├── time/                   # SimulationClock, RealClock, ReplayClock, QnxClock, ClockSynchronizer, TimeSyncMetadata
 │   ├── contracts/              # Versioned schemas, ContractVersion & compatibility rules
-│   ├── core/                   # Status, Result, ServiceLifecycle
+│   ├── core/                   # Status, Result, ServiceLifecycle, OwnershipContract catalog
 │   ├── logger/                 # Structured thread-safe logger
 │   ├── config/                 # ConfigLoader & ConfigSchema validation
-│   ├── ipc/                    # QNX Neutrino native IPC & Ping/Status/Heartbeat
-│   ├── models/                 # Canonical data model docs
-│   ├── algorithms/             # Deterministic algorithm docs
-│   ├── protocol/               # IPC & wire protocol specs
-│   ├── constants/              # Shared bounds & enums
-│   └── utilities/              # Portable C++17/POSIX utilities
+│   └── ipc/                    # QNX Neutrino native IPC & Ping/Status/Heartbeat
 ├── gateway/                    # Non-safety-critical FastAPI visualization bridge
 ├── frontend/                   # Non-safety-critical React/TS/Vite Command Center UI
 ├── simulation/                 # Isolated Digital Incident Simulator (validation/demo only)
 ├── assets/                     # Static diagrams & non-sensitive floorplan templates
-├── tests/                      # Unit, integration, contract tests, and fixtures
+├── tests/                      # 29 unit, integration, contract & stress test executables
 ├── tools/                      # Reproducible verification scripts
 └── deploy/                     # Deployment and environment templates (no secrets)
 ```
@@ -100,15 +105,15 @@ FireVision/
 ## Prerequisites
 
 - **Target QNX builds (required for target verification):** QNX SDP 8.0 (`QNX_HOST`, `QNX_TARGET`, `qcc`/`q++`), QNX Momentics IDE (optional GUI).
-- **Host-only Phase 0 checks (non-target):**
+- **Host-only checks (non-target):**
   - CMake >= 3.23
   - Host C++17 compiler (Clang or GCC)
   - Python 3 (for repository hygiene/link verification)
-  - Optional: `clang-format`, `clang-tidy`, Node.js/npm (for future `frontend/`), Python `uv`/pip (for future `gateway/`)
+  - Optional: `clang-format`, `clang-tidy`, Node.js/npm (`frontend/`), Python `uv`/pip (`gateway/`)
 
-## Quick Verification (Phase 0)
+## Quick Verification
 
-Run the single documented local verification script from the repository root:
+Run the local verification gate (hygiene, Markdown links, dependency isolation, strict build, and all `29` CTest targets):
 
 ```sh
 ./tools/verify-phase0.sh
@@ -129,4 +134,4 @@ cmake --preset qnx-sdp8-aarch64
 cmake --build --preset qnx-sdp8-aarch64
 ```
 
-See [Development Setup & Toolchain Guide](DOCS/development/setup-and-toolchain.md) for full details and known host-vs-target limitations.
+See [Development Setup & Toolchain Guide](DOCS/development/setup-and-toolchain.md) and [C++ Developer Guide](DOCS/development/developer-guide.md) for full details and known host-vs-target limitations.
