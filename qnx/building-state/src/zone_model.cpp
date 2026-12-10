@@ -161,38 +161,46 @@ validation::ValidationReport ZoneCollectionValidator::validate(
     for (std::size_t i = 0U; i < subject.zones.size(); ++i) {
         const ZoneModel& zn = subject.zones[i];
         const std::string idx = std::to_string(i);
+        const std::string zpath = "path=zones[" + idx + "] (id=" + std::to_string(zn.id.value()) + ")";
 
         const bool id_ok = zn.id.is_valid() && seen_ids.insert(zn.id).second;
         report.add(validation::ValidationResult{
             id_ok, "ZoneIdUnique[" + idx + "]",
-            id_ok ? "ok" : "ZoneId must be valid and unique"});
+            id_ok ? "ok" : (zpath + ".id | expected valid unique ZoneId | actual=" + std::to_string(zn.id.value()))});
 
         const bool bld_match = zn.building_id == subject.building_id;
         report.add(validation::ValidationResult{
             bld_match, "ZoneBuildingMatch[" + idx + "]",
-            bld_match ? "ok" : "Zone building_id must match collection building_id"});
+            bld_match ? "ok"
+                      : (zpath + ".building_id | expected=" + std::to_string(subject.building_id.value()) +
+                         " | actual=" + std::to_string(zn.building_id.value()))});
 
         const bool fl_valid = zn.floor_id.is_valid() &&
                               (floors_ == nullptr || floor_map.count(zn.floor_id) == 1U);
         report.add(validation::ValidationResult{
             fl_valid, "ZoneFloorValid[" + idx + "]",
-            fl_valid ? "ok" : "Zone floor_id invalid or unknown"});
+            fl_valid ? "ok"
+                     : (zpath + ".floor_id | expected known valid floor | actual=" +
+                        std::to_string(zn.floor_id.value()))});
 
         const bool name_ok = !zn.name.empty() && zn.name.size() <= kMaxZoneNameBytes;
         report.add(validation::ValidationResult{
             name_ok, "ZoneNameValid[" + idx + "]",
-            name_ok ? "ok" : "Zone name must be non-empty and <= 64 bytes"});
+            name_ok ? "ok"
+                    : (zpath + ".name | expected length in [1, 64] | actual length=" +
+                       std::to_string(zn.name.size()))});
 
         const bool class_ok = zn.classification != ZoneClassification::Unspecified;
         report.add(validation::ValidationResult{
             class_ok, "ZoneClassificationSpecified[" + idx + "]",
-            class_ok ? "ok" : "ZoneClassification must be specified"});
+            class_ok ? "ok" : (zpath + ".classification | expected != Unspecified | actual=Unspecified")});
 
         const bool has_geom = !zn.boundary.vertices.empty();
         const bool has_members = !zn.member_rooms.empty() || !zn.member_corridors.empty();
         report.add(validation::ValidationResult{
             has_geom || has_members, "ZoneHasGeometryOrMembers[" + idx + "]",
-            (has_geom || has_members) ? "ok" : "Zone must define boundary geometry or members"});
+            (has_geom || has_members) ? "ok"
+                                      : (zpath + " | expected non-empty boundary or member_rooms/member_corridors")});
 
         if (has_geom) {
             bool poly_ok = zn.boundary.vertices.size() >= 3U &&
@@ -219,7 +227,9 @@ validation::ValidationReport ZoneCollectionValidator::validate(
             }
             report.add(validation::ValidationResult{
                 poly_ok, "ZoneBoundaryValid[" + idx + "]",
-                poly_ok ? "ok" : "Zone polygon invalid or outside floor footprint"});
+                poly_ok ? "ok"
+                        : (zpath + ".boundary | expected valid polygon inside floor id=" +
+                           std::to_string(zn.floor_id.value()) + " footprint")});
         }
 
         bool members_ok =
@@ -258,7 +268,9 @@ validation::ValidationReport ZoneCollectionValidator::validate(
         }
         report.add(validation::ValidationResult{
             members_ok, "ZoneMembersValid[" + idx + "]",
-            members_ok ? "ok" : "Zone member room/corridor invalid, duplicate, or wrong floor"});
+            members_ok ? "ok"
+                       : (zpath + ".member_rooms/member_corridors | expected valid unique IDs on floor_id=" +
+                          std::to_string(zn.floor_id.value()))});
     }
 
     for (const auto* rule : custom_rules_) {

@@ -66,42 +66,55 @@ validation::ValidationReport FloorCollectionValidator::validate(
     for (std::size_t i = 0U; i < subject.floors.size(); ++i) {
         const FloorModel& fl = subject.floors[i];
         const std::string idx = std::to_string(i);
+        const std::string fpath = "path=floors[" + idx + "] (id=" + std::to_string(fl.id.value()) + ")";
 
         const bool id_ok = fl.id.is_valid() && seen_ids.insert(fl.id).second;
         report.add(validation::ValidationResult{
             id_ok, "FloorIdUnique[" + idx + "]",
-            id_ok ? "ok" : "FloorId must be valid and unique"});
+            id_ok ? "ok" : (fpath + ".id | expected non-zero unique FloorId | actual=" + std::to_string(fl.id.value()))});
 
         const bool member_ok = fl.building_id == subject.building_id;
         report.add(validation::ValidationResult{
             member_ok, "FloorBuildingMembership[" + idx + "]",
-            member_ok ? "ok" : "Floor building_id must match collection building_id"});
+            member_ok ? "ok"
+                      : (fpath + ".building_id | expected=" + std::to_string(subject.building_id.value()) +
+                         " | actual=" + std::to_string(fl.building_id.value()))});
 
         const bool order_ok = seen_orders.insert(fl.order_index).second;
         report.add(validation::ValidationResult{
             order_ok, "FloorOrderUnique[" + idx + "]",
-            order_ok ? "ok" : "Duplicate floor order_index"});
+            order_ok ? "ok"
+                     : (fpath + ".order_index | expected unique order_index | duplicate=" +
+                        std::to_string(fl.order_index))});
 
         const bool label_ok = !fl.label.empty() && fl.label.size() <= kMaxFloorLabelBytes;
         report.add(validation::ValidationResult{
             label_ok, "FloorLabelValid[" + idx + "]",
-            label_ok ? "ok" : "Floor label must be non-empty and <= 32 bytes"});
+            label_ok ? "ok"
+                     : (fpath + ".label | expected length in [1, 32] | actual length=" +
+                        std::to_string(fl.label.size()))});
 
         const bool kind_ok = fl.kind != FloorKind::Unspecified;
         report.add(validation::ValidationResult{
             kind_ok, "FloorKindSpecified[" + idx + "]",
-            kind_ok ? "ok" : "FloorKind must be specified"});
+            kind_ok ? "ok" : (fpath + ".kind | expected != Unspecified | actual=Unspecified")});
 
         const bool elev_ok = std::isfinite(fl.elevation.value()) &&
                              std::isfinite(fl.height.value()) && fl.height.value() > 0.0;
         report.add(validation::ValidationResult{
             elev_ok, "FloorElevationAndHeightValid[" + idx + "]",
-            elev_ok ? "ok" : "Floor elevation must be finite and height > 0"});
+            elev_ok ? "ok"
+                    : (fpath + ".elevation_m/height_m | expected finite elevation & height_m > 0 | actual elevation_m=" +
+                       std::to_string(fl.elevation.value()) + ", height_m=" +
+                       std::to_string(fl.height.value()))});
 
         const bool geom_ok = is_finite_rectangle(fl.footprint);
         report.add(validation::ValidationResult{
             geom_ok, "FloorFootprintValid[" + idx + "]",
-            geom_ok ? "ok" : "Floor footprint must have finite origin and positive size"});
+            geom_ok ? "ok"
+                    : (fpath + ".footprint | expected finite origin and width_m > 0, height_m > 0 | actual w=" +
+                       std::to_string(fl.footprint.size.width.value()) + ", h=" +
+                       std::to_string(fl.footprint.size.height.value()))});
     }
 
     for (const auto* rule : custom_rules_) {

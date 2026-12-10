@@ -43,6 +43,7 @@ struct StaticValidationReport {
     [[nodiscard]] bool is_valid() const noexcept;
     [[nodiscard]] std::size_t error_count() const noexcept;
     [[nodiscard]] std::size_t warning_count() const noexcept;
+    [[nodiscard]] std::string format_errors() const;
     void throw_if_invalid() const;
 };
 

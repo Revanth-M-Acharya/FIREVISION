@@ -27,17 +27,21 @@ validation::ValidationReport BuildingIdentityValidator::validate(
 
     report.add(validation::ValidationResult{
         subject.id.is_valid(), "BuildingIdValid",
-        subject.id.is_valid() ? "ok" : "BuildingId must be non-zero"});
+        subject.id.is_valid()
+            ? "ok"
+            : ("path=identity.id | expected > 0 | actual=" + std::to_string(subject.id.value()))});
 
     const bool name_ok = !subject.name.empty() && subject.name.size() <= kMaxBuildingNameBytes;
     report.add(validation::ValidationResult{
         name_ok, "BuildingNameValid",
-        name_ok ? "ok" : "Building name must be non-empty and <= 128 bytes"});
+        name_ok ? "ok"
+                : ("path=identity.name | expected length in [1, 128] | actual length=" +
+                   std::to_string(subject.name.size()))});
 
     const bool class_ok = subject.classification != BuildingClassification::Unspecified;
     report.add(validation::ValidationResult{
         class_ok, "BuildingClassificationSpecified",
-        class_ok ? "ok" : "BuildingClassification must be specified"});
+        class_ok ? "ok" : "path=identity.classification | expected != Unspecified | actual=Unspecified"});
 
     const bool site_ok = !subject.site.site_id.empty() &&
                          subject.site.site_id.size() <= kMaxMetadataFieldBytes &&
@@ -46,19 +50,25 @@ validation::ValidationReport BuildingIdentityValidator::validate(
                          subject.site.postal_code.size() <= kMaxMetadataFieldBytes;
     report.add(validation::ValidationResult{
         site_ok, "SiteMetadataValid",
-        site_ok ? "ok" : "site_id must be non-empty and all site fields <= 128 bytes"});
+        site_ok ? "ok"
+                : ("path=identity.site | expected non-empty site_id and fields <= 128 bytes | actual site_id_len=" +
+                   std::to_string(subject.site.site_id.size()))});
 
     const bool floor_count_ok = subject.declared_floor_count >= 1U;
     report.add(validation::ValidationResult{
         floor_count_ok, "DeclaredFloorCountPositive",
-        floor_count_ok ? "ok" : "declared_floor_count must be >= 1"});
+        floor_count_ok
+            ? "ok"
+            : ("path=identity.declared_floor_count | expected >= 1 | actual=" +
+               std::to_string(subject.declared_floor_count))});
 
     const bool frame_ok =
         is_finite_point(subject.reference_frame.world_origin.point) &&
         std::isfinite(subject.reference_frame.elevation_offset.value());
     report.add(validation::ValidationResult{
         frame_ok, "ReferenceFrameFinite",
-        frame_ok ? "ok" : "Reference frame origin and elevation_offset must be finite"});
+        frame_ok ? "ok"
+                 : "path=identity.reference_frame | expected finite world_origin and elevation_offset"});
 
     const bool prov_ok =
         !subject.provenance.source_id.empty() &&
@@ -66,7 +76,9 @@ validation::ValidationReport BuildingIdentityValidator::validate(
         subject.provenance.kind != ProvenanceKind::Unspecified;
     report.add(validation::ValidationResult{
         prov_ok, "ProvenanceValid",
-        prov_ok ? "ok" : "provenance source_id and kind must be specified"});
+        prov_ok ? "ok"
+                : ("path=identity.provenance | expected non-empty source_id and kind != Unspecified | actual source_id_len=" +
+                   std::to_string(subject.provenance.source_id.size()))});
 
     for (const auto* rule : custom_rules_) {
         if (rule != nullptr) {

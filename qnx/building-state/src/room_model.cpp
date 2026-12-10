@@ -120,32 +120,38 @@ validation::ValidationReport RoomCollectionValidator::validate(
     for (std::size_t i = 0U; i < subject.rooms.size(); ++i) {
         const RoomModel& rm = subject.rooms[i];
         const std::string idx = std::to_string(i);
+        const std::string rpath =
+            "path=rooms[" + idx + "] (id=" + std::to_string(rm.id.value()) + ")";
 
         const bool id_ok = rm.id.is_valid() && seen_ids.insert(rm.id).second;
         report.add(validation::ValidationResult{
             id_ok, "RoomIdUnique[" + idx + "]",
-            id_ok ? "ok" : "RoomId must be valid and unique"});
+            id_ok ? "ok" : (rpath + ".id | expected valid unique RoomId | actual=" + std::to_string(rm.id.value()))});
 
         const bool floor_id_ok = rm.floor_id.is_valid();
         report.add(validation::ValidationResult{
             floor_id_ok, "RoomFloorIdValid[" + idx + "]",
-            floor_id_ok ? "ok" : "Room floor_id must be non-zero"});
+            floor_id_ok ? "ok" : (rpath + ".floor_id | expected non-zero | actual=0")});
 
         const bool label_ok = !rm.label.empty() && rm.label.size() <= kMaxRoomLabelBytes;
         report.add(validation::ValidationResult{
             label_ok, "RoomLabelValid[" + idx + "]",
-            label_ok ? "ok" : "Room label must be non-empty and <= 64 bytes"});
+            label_ok ? "ok"
+                     : (rpath + ".label | expected length in [1, 64] | actual length=" +
+                        std::to_string(rm.label.size()))});
 
         const bool type_ok = rm.type != RoomType::Unspecified;
         report.add(validation::ValidationResult{
             type_ok, "RoomTypeSpecified[" + idx + "]",
-            type_ok ? "ok" : "RoomType must be specified"});
+            type_ok ? "ok" : (rpath + ".type | expected != Unspecified | actual=Unspecified")});
 
         const bool height_ok = std::isfinite(rm.ceiling_height.value()) &&
                                rm.ceiling_height.value() >= 0.0;
         report.add(validation::ValidationResult{
             height_ok, "RoomCeilingHeightValid[" + idx + "]",
-            height_ok ? "ok" : "Room ceiling_height must be finite and >= 0"});
+            height_ok ? "ok"
+                      : (rpath + ".ceiling_height_m | expected finite >= 0 | actual=" +
+                         std::to_string(rm.ceiling_height.value()))});
 
         bool poly_ok = rm.boundary.vertices.size() >= 3U &&
                        rm.boundary.vertices.size() <= kMaxPolygonVertices;
@@ -162,14 +168,18 @@ validation::ValidationReport RoomCollectionValidator::validate(
         }
         report.add(validation::ValidationResult{
             poly_ok, "RoomBoundaryValid[" + idx + "]",
-            poly_ok ? "ok" : "Room boundary must have 3..128 finite vertices and positive area"});
+            poly_ok ? "ok"
+                    : (rpath + ".boundary | expected 3..128 finite vertices & positive area | actual vertices=" +
+                       std::to_string(rm.boundary.vertices.size()))});
 
         if (floors_ != nullptr) {
             const auto fl_it = floor_map.find(rm.floor_id);
             const bool floor_exists = (fl_it != floor_map.end());
             report.add(validation::ValidationResult{
                 floor_exists, "RoomFloorExists[" + idx + "]",
-                floor_exists ? "ok" : "Room references unknown FloorId"});
+                floor_exists ? "ok"
+                             : (rpath + ".floor_id | expected existing floor | actual unknown floor_id=" +
+                                std::to_string(rm.floor_id.value()))});
 
             if (floor_exists && poly_ok) {
                 bool contained = true;
@@ -181,7 +191,9 @@ validation::ValidationReport RoomCollectionValidator::validate(
                 }
                 report.add(validation::ValidationResult{
                     contained, "RoomContainedInFloor[" + idx + "]",
-                    contained ? "ok" : "Room polygon extends outside parent floor footprint"});
+                    contained ? "ok"
+                              : (rpath + ".boundary | expected polygon inside floor id=" +
+                                 std::to_string(rm.floor_id.value()) + " footprint")});
             }
         }
     }

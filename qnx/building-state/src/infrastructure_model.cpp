@@ -277,9 +277,14 @@ validation::ValidationReport InfrastructureValidator::validate(
                 }
             }
         }
+        const bool all_ok = id_ok && fl_ok && lbl_ok && seg_ok && rooms_ok;
         report.add(validation::ValidationResult{
-            id_ok && fl_ok && lbl_ok && seg_ok && rooms_ok, "CorridorValid[" + idx + "]",
-            (id_ok && fl_ok && lbl_ok && seg_ok && rooms_ok) ? "ok" : "Invalid CorridorModel"});
+            all_ok, "CorridorValid[" + idx + "]",
+            all_ok ? "ok"
+                   : ("path=infrastructure.corridors[" + idx + "] (id=" + std::to_string(c.id.value()) +
+                      ") | id_ok=" + std::to_string(id_ok) + " floor_ok=" + std::to_string(fl_ok) +
+                      " label_ok=" + std::to_string(lbl_ok) + " seg_ok=" + std::to_string(seg_ok) +
+                      " connected_rooms_ok=" + std::to_string(rooms_ok))});
     }
 
     for (std::size_t i = 0U; i < subject.staircases.size(); ++i) {
@@ -291,7 +296,10 @@ validation::ValidationReport InfrastructureValidator::validate(
                         is_finite_point2d(s.position) && is_positive_distance(s.width) &&
                         validate_floor_list(s.connected_floors, known_floors);
         report.add(validation::ValidationResult{
-            ok, "StaircaseValid[" + idx + "]", ok ? "ok" : "Invalid StaircaseModel"});
+            ok, "StaircaseValid[" + idx + "]",
+            ok ? "ok"
+               : ("path=infrastructure.staircases[" + idx + "] (id=" + std::to_string(s.id.value()) +
+                  ") | expected valid unique id, matching building_id, label, position, width>0, valid connected_floors")});
     }
 
     for (std::size_t i = 0U; i < subject.elevators.size(); ++i) {
@@ -305,7 +313,10 @@ validation::ValidationReport InfrastructureValidator::validate(
                         is_positive_distance(e.cab_size.height) &&
                         validate_floor_list(e.served_floors, known_floors);
         report.add(validation::ValidationResult{
-            ok, "ElevatorValid[" + idx + "]", ok ? "ok" : "Invalid ElevatorModel"});
+            ok, "ElevatorValid[" + idx + "]",
+            ok ? "ok"
+               : ("path=infrastructure.elevators[" + idx + "] (id=" + std::to_string(e.id.value()) +
+                  ") | expected valid unique id, matching building_id, label, cab_size>0, valid served_floors")});
     }
 
     for (std::size_t i = 0U; i < subject.exits.size(); ++i) {
@@ -318,9 +329,13 @@ validation::ValidationReport InfrastructureValidator::validate(
                              is_finite_point2d(ex.position) && is_positive_distance(ex.width);
         const bool sp_ok = space_ref_valid(ex.connected_space, corridor_ids, stair_ids,
                                            elevator_ids, exit_ids, known_rooms);
+        const bool all_ok = id_ok && fl_ok && geom_ok && sp_ok;
         report.add(validation::ValidationResult{
-            id_ok && fl_ok && geom_ok && sp_ok, "ExitValid[" + idx + "]",
-            (id_ok && fl_ok && geom_ok && sp_ok) ? "ok" : "Invalid ExitModel"});
+            all_ok, "ExitValid[" + idx + "]",
+            all_ok ? "ok"
+                   : ("path=infrastructure.exits[" + idx + "] (id=" + std::to_string(ex.id.value()) +
+                      ") | id_ok=" + std::to_string(id_ok) + " floor_ok=" + std::to_string(fl_ok) +
+                      " geom_ok=" + std::to_string(geom_ok) + " connected_space_ok=" + std::to_string(sp_ok))});
     }
 
     std::set<std::uint64_t> door_ids;
@@ -336,9 +351,13 @@ validation::ValidationReport InfrastructureValidator::validate(
             d.space_a != d.space_b &&
             space_ref_valid(d.space_a, corridor_ids, stair_ids, elevator_ids, exit_ids, known_rooms) &&
             space_ref_valid(d.space_b, corridor_ids, stair_ids, elevator_ids, exit_ids, known_rooms);
+        const bool all_ok = id_ok && fl_ok && geom_ok && endpoints_ok;
         report.add(validation::ValidationResult{
-            id_ok && fl_ok && geom_ok && endpoints_ok, "DoorValid[" + idx + "]",
-            (id_ok && fl_ok && geom_ok && endpoints_ok) ? "ok" : "Invalid DoorModel"});
+            all_ok, "DoorValid[" + idx + "]",
+            all_ok ? "ok"
+                   : ("path=infrastructure.doors[" + idx + "] (id=" + std::to_string(d.id.value()) +
+                      ") | id_ok=" + std::to_string(id_ok) + " floor_ok=" + std::to_string(fl_ok) +
+                      " geom_ok=" + std::to_string(geom_ok) + " endpoints_ok=" + std::to_string(endpoints_ok))});
     }
 
     std::set<std::uint64_t> window_ids;
@@ -353,7 +372,11 @@ validation::ValidationReport InfrastructureValidator::validate(
                         is_finite_point2d(w.position) && is_positive_distance(w.width) &&
                         is_non_negative_distance(w.sill_height);
         report.add(validation::ValidationResult{
-            ok, "WindowValid[" + idx + "]", ok ? "ok" : "Invalid WindowModel"});
+            ok, "WindowValid[" + idx + "]",
+            ok ? "ok"
+               : ("path=infrastructure.windows[" + idx + "] (id=" + std::to_string(w.id.value()) +
+                  ", floor_id=" + std::to_string(w.floor_id.value()) + ", room_id=" +
+                  std::to_string(w.room_id.value()) + ") | expected valid unique id, known floor/room, finite geometry")});
     }
 
     for (const auto* rule : custom_rules_) {

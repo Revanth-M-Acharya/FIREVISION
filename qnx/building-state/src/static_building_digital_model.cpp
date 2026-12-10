@@ -91,10 +91,13 @@ core::Result<StaticBuildingDigitalModel> StaticBuildingDigitalModelFactory::crea
     const StaticBuildingValidator validator;
     StaticValidationReport report = validator.validate(model, context);
     if (!report.is_valid()) {
-        return core::Status::failure(
-            core::ErrorCode::ConfigValidationFailed,
-            "StaticBuildingModel validation failed with " +
-                std::to_string(report.error_count()) + " error(s)");
+        std::string details = "StaticBuildingModel validation failed with " +
+                              std::to_string(report.error_count()) + " error(s)";
+        const std::string formatted = report.format_errors();
+        if (!formatted.empty()) {
+            details += ":\n" + formatted;
+        }
+        return core::Status::failure(core::ErrorCode::ConfigValidationFailed, std::move(details));
     }
 
     auto graph_res =

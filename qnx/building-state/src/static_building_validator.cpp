@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <map>
+#include <sstream>
 
 namespace firevision::building_state {
 
@@ -67,6 +68,22 @@ std::size_t StaticValidationReport::warning_count() const noexcept {
     return count;
 }
 
+std::string StaticValidationReport::format_errors() const {
+    std::ostringstream oss;
+    std::size_t idx = 0U;
+    for (const auto& issue : issues) {
+        if (issue.severity != DiagnosticSeverity::Error) {
+            continue;
+        }
+        if (idx > 0U) {
+            oss << '\n';
+        }
+        oss << "  [" << ++idx << "] code=" << issue.code << " | component=" << issue.component
+            << " | rule=" << issue.rule << " | " << issue.message;
+    }
+    return oss.str();
+}
+
 void StaticValidationReport::throw_if_invalid() const {
     if (!is_valid()) {
         throw validation::ValidationException(raw_report);
@@ -101,20 +118,34 @@ StaticValidationReport StaticBuildingValidator::validate(
 
     // 2. Whole-building cross-entity invariants.
     const domain::ids::BuildingId root_id = model.identity.id;
+    const bool ids_match =
+        model.floors.building_id == root_id && model.rooms.building_id == root_id &&
+        model.infrastructure.building_id == root_id && model.zones.building_id == root_id;
     add_cross_check(
         out,
-        model.floors.building_id == root_id && model.rooms.building_id == root_id &&
-            model.infrastructure.building_id == root_id && model.zones.building_id == root_id,
+        ids_match,
         "BSM-X-001",
         "AllCollectionsMatchBuildingId",
-        "All static collections must share the same BuildingId as BuildingIdentity");
+        ids_match ? "ok"
+                  : ("building_id mismatch: expected identity.id=" + std::to_string(root_id.value()) +
+                     " actual=[floors.building_id=" + std::to_string(model.floors.building_id.value()) +
+                     ", rooms.building_id=" + std::to_string(model.rooms.building_id.value()) +
+                     ", infrastructure.building_id=" +
+                     std::to_string(model.infrastructure.building_id.value()) +
+                     ", zones.building_id=" + std::to_string(model.zones.building_id.value()) + "]"));
 
+    const bool floor_count_matches =
+        model.identity.declared_floor_count == model.floors.floors.size();
     add_cross_check(
         out,
-        model.identity.declared_floor_count == model.floors.floors.size(),
+        floor_count_matches,
         "BSM-X-002",
         "DeclaredFloorCountMatchesFloors",
-        "BuildingIdentity.declared_floor_count must equal FloorCollection.floors.size()");
+        floor_count_matches
+            ? "ok"
+            : ("path=identity.declared_floor_count | expected=" +
+               std::to_string(model.floors.floors.size()) + " (floors.floors.size()) | actual=" +
+               std::to_string(model.identity.declared_floor_count)));
 
     // Ordered floors must have strictly increasing elevation.
     if (model.floors.floors.size() >= 2U) {
@@ -135,7 +166,14 @@ StaticValidationReport StaticBuildingValidator::validate(
                 strictly_higher,
                 "BSM-X-003-" + std::to_string(i),
                 "FloorElevationMonotonic",
-                "Floor elevation must strictly increase with order_index");
+                strictly_higher
+                    ? "ok"
+                    : ("path=floors[order=" + std::to_string(ordered[i]->order_index) +
+                       ", id=" + std::to_string(ordered[i]->id.value()) +
+                       "].elevation_m | expected > " +
+                       std::to_string(ordered[i - 1U]->elevation.value()) + " (prev floor id=" +
+                       std::to_string(ordered[i - 1U]->id.value()) + ") | actual=" +
+                       std::to_string(ordered[i]->elevation.value())));
         }
     }
 
@@ -152,7 +190,15 @@ StaticValidationReport StaticBuildingValidator::validate(
             add_cross_check(
                 out, ok, "BSM-X-004-" + std::to_string(i),
                 "RoomZoneReferenceValid",
-                "Room non-zero zone_id must exist on the same floor");
+                ok ? "ok"
+                   : ("path=rooms[" + std::to_string(i) + "] (id=" +
+                      std::to_string(rm.id.value()) + ", floor_id=" +
+                      std::to_string(rm.floor_id.value()) + ").zone_id | expected valid zone on floor_id=" +
+                      std::to_string(rm.floor_id.value()) + " | actual zone_id=" +
+                      std::to_string(rm.zone_id.value()) +
+                      (it == zone_floors.end()
+                           ? " (zone not found)"
+                           : (" (belongs to floor_id=" + std::to_string(it->second.value()) + ")"))));
         }
     }
 
