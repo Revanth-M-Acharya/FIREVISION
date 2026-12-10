@@ -77,6 +77,38 @@ bool deserialize_id_list(const std::vector<std::uint8_t>& data,
 
 } // namespace
 
+ZoneCollection::ZoneCollection(const ZoneCollection& other) : building_id(other.building_id) {
+    const std::size_t n = other.zones.size();
+    constexpr std::size_t kMaxSafe =
+        static_cast<std::size_t>(std::numeric_limits<std::ptrdiff_t>::max()) / sizeof(ZoneModel);
+    if (n == 0U || n > kMaxSafe) {
+        return;
+    }
+    zones.reserve(n);
+    for (std::size_t i = 0U; i < n; ++i) {
+        const ZoneModel& src = other.zones[i];
+        zones.emplace_back();
+        ZoneModel& dst = zones.back();
+        dst.id = src.id;
+        dst.building_id = src.building_id;
+        dst.floor_id = src.floor_id;
+        dst.name = src.name;
+        dst.classification = src.classification;
+        detail::copy_vector_bounded(dst.boundary.vertices, src.boundary.vertices);
+        detail::copy_vector_bounded(dst.member_rooms, src.member_rooms);
+        detail::copy_vector_bounded(dst.member_corridors, src.member_corridors);
+    }
+}
+
+ZoneCollection& ZoneCollection::operator=(const ZoneCollection& other) {
+    if (this == &other) {
+        return *this;
+    }
+    ZoneCollection copy(other);
+    *this = std::move(copy);
+    return *this;
+}
+
 ZoneCollectionValidator::ZoneCollectionValidator(const FloorCollection* floors,
                                                  const RoomCollection* rooms,
                                                  const InfrastructureCollection* infra) noexcept

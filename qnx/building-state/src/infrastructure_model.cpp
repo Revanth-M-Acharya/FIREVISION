@@ -126,6 +126,82 @@ bool deserialize_id_vec(const std::vector<std::uint8_t>& data,
 
 } // namespace
 
+InfrastructureCollection::InfrastructureCollection(const InfrastructureCollection& other)
+    : building_id(other.building_id) {
+    const std::size_t corr_n = other.corridors.size();
+    constexpr std::size_t kMaxCorr =
+        static_cast<std::size_t>(std::numeric_limits<std::ptrdiff_t>::max()) / sizeof(CorridorModel);
+    if (corr_n > 0U && corr_n <= kMaxCorr) {
+        corridors.reserve(corr_n);
+        for (std::size_t i = 0U; i < corr_n; ++i) {
+            const CorridorModel& s = other.corridors[i];
+            corridors.emplace_back();
+            CorridorModel& d = corridors.back();
+            d.id = s.id;
+            d.floor_id = s.floor_id;
+            d.label = s.label;
+            d.centerline = s.centerline;
+            d.width = s.width;
+            detail::copy_vector_bounded(d.connected_rooms, s.connected_rooms);
+        }
+    }
+
+    detail::copy_vector_bounded(doors, other.doors);
+    detail::copy_vector_bounded(windows, other.windows);
+
+    const std::size_t stair_n = other.staircases.size();
+    constexpr std::size_t kMaxStair =
+        static_cast<std::size_t>(std::numeric_limits<std::ptrdiff_t>::max()) /
+        sizeof(StaircaseModel);
+    if (stair_n > 0U && stair_n <= kMaxStair) {
+        staircases.reserve(stair_n);
+        for (std::size_t i = 0U; i < stair_n; ++i) {
+            const StaircaseModel& s = other.staircases[i];
+            staircases.emplace_back();
+            StaircaseModel& d = staircases.back();
+            d.id = s.id;
+            d.building_id = s.building_id;
+            d.label = s.label;
+            d.position = s.position;
+            d.width = s.width;
+            detail::copy_vector_bounded(d.connected_floors, s.connected_floors);
+            d.enclosed = s.enclosed;
+        }
+    }
+
+    const std::size_t elev_n = other.elevators.size();
+    constexpr std::size_t kMaxElev =
+        static_cast<std::size_t>(std::numeric_limits<std::ptrdiff_t>::max()) /
+        sizeof(ElevatorModel);
+    if (elev_n > 0U && elev_n <= kMaxElev) {
+        elevators.reserve(elev_n);
+        for (std::size_t i = 0U; i < elev_n; ++i) {
+            const ElevatorModel& s = other.elevators[i];
+            elevators.emplace_back();
+            ElevatorModel& d = elevators.back();
+            d.id = s.id;
+            d.building_id = s.building_id;
+            d.label = s.label;
+            d.position = s.position;
+            d.cab_size = s.cab_size;
+            detail::copy_vector_bounded(d.served_floors, s.served_floors);
+            d.firefighter_service_capable = s.firefighter_service_capable;
+        }
+    }
+
+    detail::copy_vector_bounded(exits, other.exits);
+}
+
+InfrastructureCollection& InfrastructureCollection::operator=(
+    const InfrastructureCollection& other) {
+    if (this == &other) {
+        return *this;
+    }
+    InfrastructureCollection copy(other);
+    *this = std::move(copy);
+    return *this;
+}
+
 InfrastructureValidator::InfrastructureValidator(const FloorCollection* floors,
                                                  const RoomCollection* rooms) noexcept
     : floors_(floors), rooms_(rooms) {}

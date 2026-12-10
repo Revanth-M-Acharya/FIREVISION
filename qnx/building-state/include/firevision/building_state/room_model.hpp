@@ -77,6 +77,13 @@ struct RoomCollection final : public serialization::Serializable {
     domain::ids::BuildingId building_id{};
     std::vector<RoomModel> rooms{};
 
+    RoomCollection() = default;
+    RoomCollection(const RoomCollection& other);
+    RoomCollection(RoomCollection&& other) noexcept = default;
+    RoomCollection& operator=(const RoomCollection& other);
+    RoomCollection& operator=(RoomCollection&& other) noexcept = default;
+    ~RoomCollection() override = default;
+
     [[nodiscard]] serialization::ContractVersion schema_version() const noexcept override {
         return kRoomCollectionContractVersion;
     }

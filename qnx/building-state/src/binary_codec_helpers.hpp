@@ -4,10 +4,26 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <limits>
 #include <string>
 #include <vector>
 
 namespace firevision::building_state::detail {
+
+template <typename T>
+inline void copy_vector_bounded(std::vector<T>& dst, const std::vector<T>& src) {
+    dst.clear();
+    const std::size_t n = src.size();
+    constexpr std::size_t kMaxSafeCount =
+        static_cast<std::size_t>(std::numeric_limits<std::ptrdiff_t>::max()) / sizeof(T);
+    if (n == 0U || n > kMaxSafeCount) {
+        return;
+    }
+    dst.reserve(n);
+    for (std::size_t i = 0U; i < n; ++i) {
+        dst.push_back(src[i]);
+    }
+}
 
 template <typename T>
 inline void append_pod(std::vector<std::uint8_t>& out, const T& value) {

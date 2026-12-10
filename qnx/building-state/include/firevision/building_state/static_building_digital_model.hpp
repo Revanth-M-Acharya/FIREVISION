@@ -22,6 +22,11 @@ inline constexpr serialization::ContractVersion kStaticDigitalModelContractVersi
 class StaticBuildingDigitalModel final : public serialization::Serializable {
 public:
     StaticBuildingDigitalModel() = default;
+    StaticBuildingDigitalModel(const StaticBuildingDigitalModel&);
+    StaticBuildingDigitalModel(StaticBuildingDigitalModel&&) noexcept;
+    StaticBuildingDigitalModel& operator=(const StaticBuildingDigitalModel&);
+    StaticBuildingDigitalModel& operator=(StaticBuildingDigitalModel&&) noexcept;
+    ~StaticBuildingDigitalModel() override;
 
     [[nodiscard]] serialization::ContractVersion schema_version() const noexcept override {
         return kStaticDigitalModelContractVersion;

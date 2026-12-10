@@ -53,6 +53,37 @@ std::vector<RoomModel> RoomCollection::rooms_on_floor(domain::ids::FloorId floor
     return result;
 }
 
+RoomCollection::RoomCollection(const RoomCollection& other) : building_id(other.building_id) {
+    const std::size_t n = other.rooms.size();
+    constexpr std::size_t kMaxSafe =
+        static_cast<std::size_t>(std::numeric_limits<std::ptrdiff_t>::max()) / sizeof(RoomModel);
+    if (n == 0U || n > kMaxSafe) {
+        return;
+    }
+    rooms.reserve(n);
+    for (std::size_t i = 0U; i < n; ++i) {
+        const RoomModel& src = other.rooms[i];
+        rooms.emplace_back();
+        RoomModel& dst = rooms.back();
+        dst.id = src.id;
+        dst.floor_id = src.floor_id;
+        dst.zone_id = src.zone_id;
+        dst.label = src.label;
+        dst.type = src.type;
+        detail::copy_vector_bounded(dst.boundary.vertices, src.boundary.vertices);
+        dst.ceiling_height = src.ceiling_height;
+    }
+}
+
+RoomCollection& RoomCollection::operator=(const RoomCollection& other) {
+    if (this == &other) {
+        return *this;
+    }
+    RoomCollection copy(other);
+    *this = std::move(copy);
+    return *this;
+}
+
 RoomCollectionValidator::RoomCollectionValidator(const FloorCollection* floors) noexcept
     : floors_(floors) {}
 

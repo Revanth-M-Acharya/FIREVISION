@@ -35,6 +35,15 @@ bool read_section(const std::vector<std::uint8_t>& data,
 
 } // namespace
 
+StaticBuildingDigitalModel::StaticBuildingDigitalModel(const StaticBuildingDigitalModel&) = default;
+StaticBuildingDigitalModel::StaticBuildingDigitalModel(StaticBuildingDigitalModel&&) noexcept =
+    default;
+StaticBuildingDigitalModel& StaticBuildingDigitalModel::operator=(
+    const StaticBuildingDigitalModel&) = default;
+StaticBuildingDigitalModel& StaticBuildingDigitalModel::operator=(
+    StaticBuildingDigitalModel&&) noexcept = default;
+StaticBuildingDigitalModel::~StaticBuildingDigitalModel() = default;
+
 domain::BuildingState StaticBuildingDigitalModel::to_domain_building_state() const {
     domain::BuildingState bs;
     bs.version = model_.identity.provenance.map_revision;

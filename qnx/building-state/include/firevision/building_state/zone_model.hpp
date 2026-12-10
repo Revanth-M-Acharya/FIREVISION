@@ -66,6 +66,13 @@ struct ZoneCollection final : public serialization::Serializable {
     domain::ids::BuildingId building_id{};
     std::vector<ZoneModel> zones{};
 
+    ZoneCollection() = default;
+    ZoneCollection(const ZoneCollection& other);
+    ZoneCollection(ZoneCollection&& other) noexcept = default;
+    ZoneCollection& operator=(const ZoneCollection& other);
+    ZoneCollection& operator=(ZoneCollection&& other) noexcept = default;
+    ~ZoneCollection() override = default;
+
     [[nodiscard]] serialization::ContractVersion schema_version() const noexcept override {
         return kZoneCollectionContractVersion;
     }

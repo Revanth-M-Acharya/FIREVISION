@@ -191,6 +191,13 @@ struct InfrastructureCollection final : public serialization::Serializable {
     std::vector<ElevatorModel> elevators{};
     std::vector<ExitModel> exits{};
 
+    InfrastructureCollection() = default;
+    InfrastructureCollection(const InfrastructureCollection& other);
+    InfrastructureCollection(InfrastructureCollection&& other) noexcept = default;
+    InfrastructureCollection& operator=(const InfrastructureCollection& other);
+    InfrastructureCollection& operator=(InfrastructureCollection&& other) noexcept = default;
+    ~InfrastructureCollection() override = default;
+
     [[nodiscard]] serialization::ContractVersion schema_version() const noexcept override {
         return kInfrastructureContractVersion;
     }
