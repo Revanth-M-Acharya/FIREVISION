@@ -108,7 +108,17 @@ Shared launch configurations in `qnx/momentics/launches/` are automatically disc
 | `BuildingStateService_qnx_aarch64_Attach` | Running target `BuildingStateService` | Remote attach (`qnxAttach`) via `qconn` |
 | `LoggerService_qnx_aarch64_Attach` | Running target `LoggerService` | Remote attach (`qnxAttach`) via `qconn` |
 | `HealthMonitorService_qnx_aarch64_Attach` | Running target `HealthMonitorService` | Remote attach (`qnxAttach`) via `qconn` |
-| `All_QNX_Services_qnx_aarch64` | Launch Group (all `5` above in startup order) | Launches core stack with `1s` staging delay |
+| `All_QNX_Services_qnx_aarch64` | Launch Group (preflight + all `5` services in dependency order) | Launches core stack with `1s` delays & failure gating |
+| `Group_Logger_qnx_aarch64` | Preflight + `LoggerService` | Ordered logger stack |
+| `Group_Configuration_qnx_aarch64` | Preflight + `Logger` -> `ConfigurationService` | Ordered configuration stack |
+| `Group_IPC_qnx_aarch64` | Preflight + `Logger` -> `Config` -> `IPCService` | Ordered IPC stack |
+| `Group_Building_State_qnx_aarch64` | Preflight + `Logger` -> `Config` -> `IPC` -> `BuildingStateService` | Ordered BSM stack |
+| `Group_Watchdog_qnx_aarch64` | Preflight + full `5`-service stack | Ordered supervision watchdog stack |
+| `Group_Mission_Core_qnx_aarch64` | Full Phase 2 stack + `Mission_Core_Readiness_Check` | Phase 3 MOC launch readiness group |
+| `Group_Debug_Service_qnx_aarch64` | `Logger`/`Config`/`IPC` (run) + `BuildingState` (debug) + `Watchdog` (run) | Launches dependencies then debugs BSM |
+| `Group_Profile_Service_qnx_aarch64` | Dependencies + `Profile_BuildingStateService_qnx_aarch64` | Profiles `BuildingStateService` (`momentics-profile`) |
+| `Group_Restart_Service_qnx_aarch64` | `Preflight_Service_Check` + `Restart_Service_qnx_aarch64` | Clean target stop/relaunch workflow |
+| `Individual_Service_qnx_aarch64` | Interactive single-service selector (`manage-service.sh`) | Validates & targets one selected service |
 | `FireVision_Test_Suite_host_ctest` | `ctest --preset host-only-debug --output-on-failure` | Runs all `29` host unit & stress tests |
 
 To debug any service live on the QNX target:
