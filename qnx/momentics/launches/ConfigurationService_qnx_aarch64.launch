@@ -8,8 +8,13 @@
 	<stringAttribute key="org.eclipse.cdt.launch.WORKING_DIRECTORY" value="/tmp/firevision"/>
 	<booleanAttribute key="com.qnx.tools.ide.qde.core.AUTO_UPLOAD" value="true"/>
 	<stringAttribute key="com.qnx.tools.ide.qde.core.UPLOAD_LOCATION" value="/tmp/firevision"/>
+	<mapAttribute key="com.qnx.tools.ide.qde.core.EXTRA_FILES">
+		<mapEntry key="${workspace_loc:/FireVision}/config/development.conf" value="/tmp/firevision/development.conf"/>
+	</mapAttribute>
 	<mapAttribute key="org.eclipse.debug.core.environmentVariables">
-		<mapEntry key="LD_LIBRARY_PATH" value="/lib:/usr/lib:/usr/local/lib:/tmp/firevision"/>
+		<mapEntry key="FIREVISION_CONFIG_PATH" value="/tmp/firevision/development.conf"/>
+		<mapEntry key="FIREVISION_DEPLOY_DIR" value="/tmp/firevision"/>
+		<mapEntry key="LD_LIBRARY_PATH" value="/lib:/usr/lib:/usr/local/lib:/proc/boot:/tmp/firevision"/>
 	</mapAttribute>
 	<listAttribute key="org.eclipse.debug.core.MAPPED_RESOURCE_PATHS">
 		<listEntry value="/FireVision"/>

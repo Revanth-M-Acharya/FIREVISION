@@ -1,0 +1,9 @@
+# Portable QNX Target Navigator & qconn Workspace Preferences
+# Import via: File -> Import -> General -> Preferences
+file_export_version=3.0
+/instance/com.qnx.tools.ide.target.core/qconn.default.port=8000
+/instance/com.qnx.tools.ide.target.core/qconn.connect.timeout.ms=5000
+/instance/com.qnx.tools.ide.target.core/default.upload.dir=/tmp/firevision
+/instance/com.qnx.tools.ide.target.ui/refresh.interval.ms=2000
+/instance/com.qnx.tools.ide.qde.core/default.deploy.directory=/tmp/firevision
+/instance/com.qnx.tools.ide.qde.core/auto.upload.enabled=true

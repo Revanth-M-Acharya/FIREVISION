@@ -1,38 +1,82 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Portable QNX SDP 8.0 Target Connection Templates for QNX Momentics IDE.
-  Adjust target hostname/IP in the QNX Targets view after importing, or
-  set up SSH/qconn forwarding to localhost:8000 for QEMU VMs.
+  Portable QNX Target Navigator & qconn Connection Profiles for QNX SDP 8.0.
+  Zero hardcoded user paths or machine-locked IP addresses.
+  Override target host via environment variable QNX_TARGET_HOST if needed.
 -->
 <qnxTargets version="8.0">
-	<target name="firevision-qnx8-aarch64-qemu" default="true">
+	<target id="firevision.target.qnx8.aarch64.qemu" name="default" alias="firevision-qnx8-aarch64-qemu" default="true">
 		<architecture>aarch64le</architecture>
-		<os>QNX Neutrino 8.0</os>
-		<connection type="qconn">
-			<host>127.0.0.1</host>
+		<os name="QNX Neutrino RTOS" version="8.0"/>
+		<qconn>
+			<protocol>tcp</protocol>
+			<host>${env_var:QNX_TARGET_HOST:127.0.0.1}</host>
 			<port>8000</port>
-		</connection>
+			<connectTimeoutMs>5000</connectTimeoutMs>
+			<autoReconnect>true</autoReconnect>
+		</qconn>
 		<deployment>
+			<autoUpload>true</autoUpload>
 			<uploadDirectory>/tmp/firevision</uploadDirectory>
-			<stageFiles>
-				<file source="config/development.conf" destination="/tmp/firevision/development.conf"/>
-			</stageFiles>
-			<librarySearchPath>/lib:/usr/lib:/usr/local/lib:/tmp/firevision</librarySearchPath>
+			<workingDirectory>/tmp/firevision</workingDirectory>
+			<extraFiles>
+				<file source="${workspace_loc:/FireVision}/config/development.conf" destination="/tmp/firevision/development.conf" permissions="0644"/>
+			</extraFiles>
 		</deployment>
+		<environment>
+			<var name="FIREVISION_CONFIG_PATH" value="/tmp/firevision/development.conf"/>
+			<var name="FIREVISION_DEPLOY_DIR" value="/tmp/firevision"/>
+			<var name="LD_LIBRARY_PATH" value="/lib:/usr/lib:/usr/local/lib:/proc/boot:/tmp/firevision"/>
+		</environment>
 	</target>
-	<target name="firevision-qnx8-x86_64-vm" default="false">
+
+	<target id="firevision.target.qnx8.x86_64.qemu" name="firevision-qnx8-x86_64-qemu" default="false">
 		<architecture>x86_64</architecture>
-		<os>QNX Neutrino 8.0</os>
-		<connection type="qconn">
-			<host>127.0.0.1</host>
+		<os name="QNX Neutrino RTOS" version="8.0"/>
+		<qconn>
+			<protocol>tcp</protocol>
+			<host>${env_var:QNX_TARGET_HOST:127.0.0.1}</host>
 			<port>8000</port>
-		</connection>
+			<connectTimeoutMs>5000</connectTimeoutMs>
+			<autoReconnect>true</autoReconnect>
+		</qconn>
 		<deployment>
+			<autoUpload>true</autoUpload>
 			<uploadDirectory>/tmp/firevision</uploadDirectory>
-			<stageFiles>
-				<file source="config/development.conf" destination="/tmp/firevision/development.conf"/>
-			</stageFiles>
-			<librarySearchPath>/lib:/usr/lib:/usr/local/lib:/tmp/firevision</librarySearchPath>
+			<workingDirectory>/tmp/firevision</workingDirectory>
+			<extraFiles>
+				<file source="${workspace_loc:/FireVision}/config/development.conf" destination="/tmp/firevision/development.conf" permissions="0644"/>
+			</extraFiles>
 		</deployment>
+		<environment>
+			<var name="FIREVISION_CONFIG_PATH" value="/tmp/firevision/development.conf"/>
+			<var name="FIREVISION_DEPLOY_DIR" value="/tmp/firevision"/>
+			<var name="LD_LIBRARY_PATH" value="/lib:/usr/lib:/usr/local/lib:/proc/boot:/tmp/firevision"/>
+		</environment>
+	</target>
+
+	<target id="firevision.target.qnx8.hardware" name="firevision-qnx8-hardware" default="false">
+		<architecture>aarch64le</architecture>
+		<os name="QNX Neutrino RTOS" version="8.0"/>
+		<qconn>
+			<protocol>tcp</protocol>
+			<host>${env_var:QNX_TARGET_HOST}</host>
+			<port>8000</port>
+			<connectTimeoutMs>8000</connectTimeoutMs>
+			<autoReconnect>true</autoReconnect>
+		</qconn>
+		<deployment>
+			<autoUpload>true</autoUpload>
+			<uploadDirectory>/tmp/firevision</uploadDirectory>
+			<workingDirectory>/tmp/firevision</workingDirectory>
+			<extraFiles>
+				<file source="${workspace_loc:/FireVision}/config/development.conf" destination="/tmp/firevision/development.conf" permissions="0644"/>
+			</extraFiles>
+		</deployment>
+		<environment>
+			<var name="FIREVISION_CONFIG_PATH" value="/tmp/firevision/development.conf"/>
+			<var name="FIREVISION_DEPLOY_DIR" value="/tmp/firevision"/>
+			<var name="LD_LIBRARY_PATH" value="/lib:/usr/lib:/usr/local/lib:/proc/boot:/tmp/firevision"/>
+		</environment>
 	</target>
 </qnxTargets>

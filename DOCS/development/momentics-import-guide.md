@@ -82,12 +82,14 @@ Ten build configurations appear automatically under **Project -> Build Configura
 
 ## 5. QNX Target Connection Setup
 
-1. Open **Window -> Show View -> Other... -> QNX -> QNX Targets**.
-2. Click **Add QNX Target** matching the profile in [`qnx-sdp8-targets.xml`](../../qnx/momentics/targets/qnx-sdp8-targets.xml):
-   - **Target Name:** `default` (or mark your active target as the default target in Momentics)
-   - **Host IP:** Your board IP (or `127.0.0.1` for QEMU port-forwarded `qconn`)
+1. Open **Window -> Show View -> Other... -> QNX -> QNX Targets** (Target Navigator).
+2. Optional: Import target navigator defaults via **File -> Import... -> General -> Preferences** -> `qnx/momentics/targets/qnx-target-navigator.epf`.
+3. Click **Add QNX Target** matching the portable profiles in [`qnx-sdp8-targets.xml`](../../qnx/momentics/targets/qnx-sdp8-targets.xml):
+   - **Target Name:** `default` (or mark your active QEMU/hardware target as default)
+   - **Host IP:** `${QNX_TARGET_HOST}` or `127.0.0.1` for local QEMU port-forwarded `qconn`
    - **Port:** `8000` (`qconn`)
-3. Stage `config/development.conf` onto the target at `/tmp/firevision/development.conf` (or copy the `config/` directory to the target working directory).
+4. **Automatic Upload & Environment:** All QNX `.launch` configurations automatically upload the service ELF binary **plus** `config/development.conf` into `/tmp/firevision/`, set working directory `/tmp/firevision`, and export `FIREVISION_CONFIG_PATH`, `FIREVISION_DEPLOY_DIR`, and `LD_LIBRARY_PATH` without hardcoded host paths.
+5. Verify target reachability from terminal anytime via `./qnx/momentics/targets/check-qconn-target.sh` (defaults to `127.0.0.1:8000` or `$QNX_TARGET_HOST`).
 
 ---
 
