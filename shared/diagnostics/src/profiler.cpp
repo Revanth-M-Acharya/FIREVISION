@@ -1,3 +1,17 @@
+#if defined(__QNXNTO__) && !defined(_QNX_SOURCE)
+#define _QNX_SOURCE
+#endif
+#if !defined(__APPLE__)
+#if !defined(_POSIX_C_SOURCE) || (_POSIX_C_SOURCE < 200809L)
+#undef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+#if !defined(_XOPEN_SOURCE) || (_XOPEN_SOURCE < 700)
+#undef _XOPEN_SOURCE
+#define _XOPEN_SOURCE 700
+#endif
+#endif
+
 #include "firevision/diagnostics/profiler.hpp"
 
 #include <algorithm>
@@ -6,6 +20,7 @@
 #include <new>
 #include <sstream>
 #include <sys/resource.h>
+#include <sys/time.h>
 
 #if defined(__APPLE__)
 #include <mach/mach.h>

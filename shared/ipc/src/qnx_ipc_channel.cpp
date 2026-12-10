@@ -1,3 +1,11 @@
+#if defined(__QNXNTO__) && !defined(_QNX_SOURCE)
+#define _QNX_SOURCE
+#endif
+#if defined(__QNXNTO__) && (!defined(_POSIX_C_SOURCE) || (_POSIX_C_SOURCE < 200809L))
+#undef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "firevision/ipc/ipc_channel.hpp"
 
 #ifdef __QNXNTO__
@@ -7,6 +15,7 @@
 #include <sys/dispatch.h>
 #include <sys/iofunc.h>
 #include <sys/neutrino.h>
+#include <time.h>
 #include <vector>
 
 namespace firevision::ipc {
@@ -45,8 +54,7 @@ public:
 
         std::vector<std::uint8_t> req_buf(kMaxIpcBufferBytes);
         struct _msg_info info {};
-        const int rcvid = ::MsgReceive(attach_->chid, req_buf.data(),
-                                       static_cast<int>(req_buf.size()), &info);
+        const rcvid_t rcvid = ::MsgReceive(attach_->chid, req_buf.data(), req_buf.size(), &info);
         if (rcvid == -1) {
             if (errno == ETIMEDOUT || errno == EINTR) {
                 return core::Status::failure(core::ErrorCode::Timeout, "MsgReceive timed out");
@@ -62,8 +70,9 @@ public:
 
         std::vector<std::uint8_t> rep_buf(kMaxIpcBufferBytes);
         std::size_t out_rep_bytes = 0U;
+        const std::size_t msg_len = (info.srcmsglen > 0) ? static_cast<std::size_t>(info.srcmsglen) : 0U;
         const core::Status handle_status = handler(
-            req_buf.data(), static_cast<std::size_t>(info.srcmsglen), rep_buf.data(),
+            req_buf.data(), msg_len, rep_buf.data(),
             rep_buf.size(), out_rep_bytes);
 
         if (!handle_status.ok()) {
@@ -71,7 +80,7 @@ public:
             return handle_status;
         }
 
-        if (::MsgReply(rcvid, EOK, rep_buf.data(), static_cast<int>(out_rep_bytes)) == -1) {
+        if (::MsgReply(rcvid, EOK, rep_buf.data(), out_rep_bytes) == -1) {
             return core::Status::failure(core::ErrorCode::IpcError,
                                          std::string("MsgReply failed: ") + std::strerror(errno));
         }
@@ -119,8 +128,7 @@ public:
             return core::Status::failure(core::ErrorCode::NotInitialized,
                                          "QNX IPC client not connected");
         }
-        const long rc = ::MsgSend(coid_, req_buf, static_cast<int>(req_bytes),
-                                  rep_buf, static_cast<int>(rep_bytes));
+        const auto rc = ::MsgSend(coid_, req_buf, req_bytes, rep_buf, rep_bytes);
         if (rc == -1) {
             return core::Status::failure(core::ErrorCode::IpcError,
                                          std::string("MsgSend failed: ") + std::strerror(errno));

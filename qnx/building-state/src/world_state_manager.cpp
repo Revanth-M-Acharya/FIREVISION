@@ -1,6 +1,6 @@
 #include "firevision/building_state/world_state_manager.hpp"
 
-#include <unistd.h>
+#include "firevision/core/service_base.hpp"
 
 namespace firevision::building_state {
 
@@ -836,7 +836,7 @@ diagnostics::HealthSnapshot WorldStateManager::health_snapshot() const {
     return diagnostics::HealthSnapshot{
         "WorldStateManager",
         degraded_ ? diagnostics::ServiceStatus::Degraded : diagnostics::ServiceStatus::Healthy,
-        static_cast<std::int64_t>(::getpid()),
+        core::current_process_id(),
         time_provider_.steady_clock().now()};
 }
 

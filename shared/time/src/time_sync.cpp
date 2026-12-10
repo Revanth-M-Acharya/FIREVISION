@@ -1,9 +1,17 @@
+#if defined(__QNXNTO__) && !defined(_QNX_SOURCE)
+#define _QNX_SOURCE
+#endif
+#if !defined(__APPLE__) && (!defined(_POSIX_C_SOURCE) || (_POSIX_C_SOURCE < 200809L))
+#undef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "firevision/time/time_sync.hpp"
 
 #include <algorithm>
 #include <chrono>
 #include <cmath>
-#include <ctime>
+#include <time.h>
 
 #if defined(__QNXNTO__)
 #include <sys/neutrino.h>
@@ -188,7 +196,7 @@ Timestamp QnxClock::now() const noexcept {
 #if defined(__QNXNTO__)
     struct timespec ts{};
     const clockid_t clk = (domain_ == ClockDomain::Steady) ? CLOCK_MONOTONIC : CLOCK_REALTIME;
-    if (clock_gettime(clk, &ts) == 0) {
+    if (::clock_gettime(clk, &ts) == 0) {
         const std::uint64_t ns =
             (static_cast<std::uint64_t>(ts.tv_sec) * 1000000000ULL) +
             static_cast<std::uint64_t>(ts.tv_nsec);

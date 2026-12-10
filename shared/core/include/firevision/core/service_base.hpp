@@ -51,6 +51,7 @@ private:
     std::atomic<HealthState> health_{HealthState::Starting};
 };
 
+[[nodiscard]] std::int64_t current_process_id() noexcept;
 [[nodiscard]] std::uint64_t current_unix_ms() noexcept;
 
 } // namespace firevision::core

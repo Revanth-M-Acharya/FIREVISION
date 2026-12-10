@@ -1,3 +1,11 @@
+#if defined(__QNXNTO__) && !defined(_QNX_SOURCE)
+#define _QNX_SOURCE
+#endif
+#if !defined(__APPLE__) && (!defined(_POSIX_C_SOURCE) || (_POSIX_C_SOURCE < 200809L))
+#undef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "firevision/logger/logger.hpp"
 
 #include <chrono>
@@ -6,6 +14,7 @@
 #include <iostream>
 #include <sstream>
 #include <thread>
+#include <time.h>
 
 namespace firevision::logger {
 

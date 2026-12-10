@@ -1,13 +1,25 @@
+#if defined(__QNXNTO__) && !defined(_QNX_SOURCE)
+#define _QNX_SOURCE
+#endif
+#if !defined(__APPLE__) && (!defined(_POSIX_C_SOURCE) || (_POSIX_C_SOURCE < 200809L))
+#undef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "firevision/core/service_base.hpp"
 
 #include <unistd.h>
 
 namespace firevision::core {
 
+std::int64_t current_process_id() noexcept {
+    return static_cast<std::int64_t>(::getpid());
+}
+
 ServiceLifecycle::ServiceLifecycle(std::string service_name, std::string version)
     : name_(std::move(service_name)),
       version_(std::move(version)),
-      pid_(static_cast<std::int64_t>(::getpid())),
+      pid_(current_process_id()),
       start_time_(std::chrono::steady_clock::now()) {}
 
 void ServiceLifecycle::mark_starting() noexcept {
