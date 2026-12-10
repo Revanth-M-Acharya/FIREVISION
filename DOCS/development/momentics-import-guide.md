@@ -58,18 +58,25 @@ To apply repository-aligned editor defaults (UTF-8, 4 spaces, 100-column print m
 
 ## 4. Build Configurations & Canonical CMake Delegation
 
-Three build configurations appear automatically under **Project -> Build Configurations -> Set Active**, mapped 1:1 to [CMakePresets.json](../../CMakePresets.json):
+Ten build configurations appear automatically under **Project -> Build Configurations -> Set Active** and **Project Properties -> C/C++ Build**, delegating cleanly to [CMakeLists.txt](../../CMakeLists.txt) and [CMakePresets.json](../../CMakePresets.json):
 
-| Momentics Configuration | CMake Preset | Output Directory | Target |
+| Momentics Configuration | CMake Preset / Profile | Output Directory | Target |
 |---|---|---|---|
-| `qnx-sdp8-aarch64` *(default)* | `qnx-sdp8-aarch64` | `build/qnx-sdp8-aarch64/` | QNX SDP 8.0 AArch64 (`qcc`/`q++`) |
-| `qnx-sdp8-x86_64` | `qnx-sdp8-x86_64` | `build/qnx-sdp8-x86_64/` | QNX SDP 8.0 x86_64 (`qcc`/`q++`) |
-| `host-only-debug` | `host-only-debug` | `build/host-only-debug/` | Host non-QNX check only |
+| `QNX aarch64` *(default)* | `qnx-sdp8-aarch64` preset | `build/qnx-sdp8-aarch64/` | QNX SDP 8.0 AArch64 (`qcc`/`q++`) |
+| `QNX x86_64` | `qnx-sdp8-x86_64` preset | `build/qnx-sdp8-x86_64/` | QNX SDP 8.0 x86_64 (`qcc`/`q++`) |
+| `Host` | `host-only-debug` preset | `build/host-only-debug/` | Host non-QNX check |
+| `Debug` | `CMAKE_BUILD_TYPE=Debug` | `build/momentics-debug/` | QNX (if sourced) or Host Debug |
+| `Release` | `CMAKE_BUILD_TYPE=Release` | `build/momentics-release/` | QNX (if sourced) or Host Release (`-O3`) |
+| `Profile` | `RelWithDebInfo` + `-fno-omit-frame-pointer` | `build/momentics-profile/` | System Profiler / Sampling builds |
+| `Coverage` | `Debug` + `--coverage` | `build/momentics-coverage/` | Code coverage (`gcov`/`llvm-cov`) |
+| `ASan` | `Debug` + `-fsanitize=address` | `build/momentics-asan/` | AddressSanitizer |
+| `UBSan` | `Debug` + `-fsanitize=undefined` | `build/momentics-ubsan/` | UndefinedBehaviorSanitizer |
+| `TSan` | `Debug` + `-fsanitize=thread` | `build/momentics-tsan/` | ThreadSanitizer |
 
 1. Press **Ctrl+B** (or **Project -> Build Project**).
-2. Momentics invokes `cmake -DPRESET=<active> -P qnx/momentics/momentics-build.cmake`, which automatically configures CMake on a fresh clone if `CMakeCache.txt` does not yet exist and then runs `cmake --build --preset <active>`.
-3. All `18` `shared/*` libraries, `5` native QNX services, and `29` CTest executables build cleanly into `build/<preset>/` using canonical `CMakeLists.txt` rules.
-4. **Project -> Clean** delegates directly to `cmake --build --preset <active> --target clean`.
+2. Momentics invokes `cmake -DCONFIG="<active>" -P qnx/momentics/momentics-build.cmake`, which automatically configures CMake on a fresh clone if `CMakeCache.txt` does not yet exist and builds in parallel.
+3. All `18` `shared/*` libraries, `5` native QNX services, and `29` CTest executables build cleanly into their corresponding `build/<dir>/` folder using canonical `CMakeLists.txt` rules.
+4. **Project -> Clean** delegates directly to `cmake --build ... --target clean`.
 
 ---
 

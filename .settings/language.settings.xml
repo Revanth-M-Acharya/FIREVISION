@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <project>
-	<configuration id="firevision.config.qnx.sdp8.aarch64" name="qnx-sdp8-aarch64">
+	<configuration id="firevision.config.qnx.aarch64" name="QNX aarch64">
 		<extension point="org.eclipse.cdt.core.LanguageSettingsProvider">
 			<provider copy-of="extension" id="org.eclipse.cdt.ui.UserLanguageSettingsProvider"/>
 			<provider copy-of="extension" id="org.eclipse.cdt.core.ReferencedProjectsLanguageSettingsProvider"/>
@@ -9,7 +9,7 @@
 			<provider-reference id="org.eclipse.cdt.managedbuilder.core.GCCBuiltinSpecsDetector" ref="shared-provider"/>
 		</extension>
 	</configuration>
-	<configuration id="firevision.config.qnx.sdp8.x86_64" name="qnx-sdp8-x86_64">
+	<configuration id="firevision.config.qnx.x86_64" name="QNX x86_64">
 		<extension point="org.eclipse.cdt.core.LanguageSettingsProvider">
 			<provider copy-of="extension" id="org.eclipse.cdt.ui.UserLanguageSettingsProvider"/>
 			<provider copy-of="extension" id="org.eclipse.cdt.core.ReferencedProjectsLanguageSettingsProvider"/>
@@ -18,7 +18,70 @@
 			<provider-reference id="org.eclipse.cdt.managedbuilder.core.GCCBuiltinSpecsDetector" ref="shared-provider"/>
 		</extension>
 	</configuration>
-	<configuration id="firevision.config.host.only.debug" name="host-only-debug">
+	<configuration id="firevision.config.host" name="Host">
+		<extension point="org.eclipse.cdt.core.LanguageSettingsProvider">
+			<provider copy-of="extension" id="org.eclipse.cdt.ui.UserLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.core.ReferencedProjectsLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.managedbuilder.core.MBSLanguageSettingsProvider"/>
+			<provider class="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" id="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" keep-relative-paths="false" name="CDT GCC Build Output Parser" parameter="(.*qcc)|(.*q\+\+)|(.*clang\+\+)|(.*clang)|(.*g\+\+)|(.*gcc)|(.*cc)" prefer-non-shared="true"/>
+			<provider-reference id="org.eclipse.cdt.managedbuilder.core.GCCBuiltinSpecsDetector" ref="shared-provider"/>
+		</extension>
+	</configuration>
+	<configuration id="firevision.config.debug" name="Debug">
+		<extension point="org.eclipse.cdt.core.LanguageSettingsProvider">
+			<provider copy-of="extension" id="org.eclipse.cdt.ui.UserLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.core.ReferencedProjectsLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.managedbuilder.core.MBSLanguageSettingsProvider"/>
+			<provider class="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" id="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" keep-relative-paths="false" name="CDT GCC Build Output Parser" parameter="(.*qcc)|(.*q\+\+)|(.*clang\+\+)|(.*clang)|(.*g\+\+)|(.*gcc)|(.*cc)" prefer-non-shared="true"/>
+			<provider-reference id="org.eclipse.cdt.managedbuilder.core.GCCBuiltinSpecsDetector" ref="shared-provider"/>
+		</extension>
+	</configuration>
+	<configuration id="firevision.config.release" name="Release">
+		<extension point="org.eclipse.cdt.core.LanguageSettingsProvider">
+			<provider copy-of="extension" id="org.eclipse.cdt.ui.UserLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.core.ReferencedProjectsLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.managedbuilder.core.MBSLanguageSettingsProvider"/>
+			<provider class="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" id="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" keep-relative-paths="false" name="CDT GCC Build Output Parser" parameter="(.*qcc)|(.*q\+\+)|(.*clang\+\+)|(.*clang)|(.*g\+\+)|(.*gcc)|(.*cc)" prefer-non-shared="true"/>
+			<provider-reference id="org.eclipse.cdt.managedbuilder.core.GCCBuiltinSpecsDetector" ref="shared-provider"/>
+		</extension>
+	</configuration>
+	<configuration id="firevision.config.profile" name="Profile">
+		<extension point="org.eclipse.cdt.core.LanguageSettingsProvider">
+			<provider copy-of="extension" id="org.eclipse.cdt.ui.UserLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.core.ReferencedProjectsLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.managedbuilder.core.MBSLanguageSettingsProvider"/>
+			<provider class="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" id="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" keep-relative-paths="false" name="CDT GCC Build Output Parser" parameter="(.*qcc)|(.*q\+\+)|(.*clang\+\+)|(.*clang)|(.*g\+\+)|(.*gcc)|(.*cc)" prefer-non-shared="true"/>
+			<provider-reference id="org.eclipse.cdt.managedbuilder.core.GCCBuiltinSpecsDetector" ref="shared-provider"/>
+		</extension>
+	</configuration>
+	<configuration id="firevision.config.coverage" name="Coverage">
+		<extension point="org.eclipse.cdt.core.LanguageSettingsProvider">
+			<provider copy-of="extension" id="org.eclipse.cdt.ui.UserLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.core.ReferencedProjectsLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.managedbuilder.core.MBSLanguageSettingsProvider"/>
+			<provider class="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" id="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" keep-relative-paths="false" name="CDT GCC Build Output Parser" parameter="(.*qcc)|(.*q\+\+)|(.*clang\+\+)|(.*clang)|(.*g\+\+)|(.*gcc)|(.*cc)" prefer-non-shared="true"/>
+			<provider-reference id="org.eclipse.cdt.managedbuilder.core.GCCBuiltinSpecsDetector" ref="shared-provider"/>
+		</extension>
+	</configuration>
+	<configuration id="firevision.config.asan" name="ASan">
+		<extension point="org.eclipse.cdt.core.LanguageSettingsProvider">
+			<provider copy-of="extension" id="org.eclipse.cdt.ui.UserLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.core.ReferencedProjectsLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.managedbuilder.core.MBSLanguageSettingsProvider"/>
+			<provider class="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" id="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" keep-relative-paths="false" name="CDT GCC Build Output Parser" parameter="(.*qcc)|(.*q\+\+)|(.*clang\+\+)|(.*clang)|(.*g\+\+)|(.*gcc)|(.*cc)" prefer-non-shared="true"/>
+			<provider-reference id="org.eclipse.cdt.managedbuilder.core.GCCBuiltinSpecsDetector" ref="shared-provider"/>
+		</extension>
+	</configuration>
+	<configuration id="firevision.config.ubsan" name="UBSan">
+		<extension point="org.eclipse.cdt.core.LanguageSettingsProvider">
+			<provider copy-of="extension" id="org.eclipse.cdt.ui.UserLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.core.ReferencedProjectsLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.managedbuilder.core.MBSLanguageSettingsProvider"/>
+			<provider class="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" id="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" keep-relative-paths="false" name="CDT GCC Build Output Parser" parameter="(.*qcc)|(.*q\+\+)|(.*clang\+\+)|(.*clang)|(.*g\+\+)|(.*gcc)|(.*cc)" prefer-non-shared="true"/>
+			<provider-reference id="org.eclipse.cdt.managedbuilder.core.GCCBuiltinSpecsDetector" ref="shared-provider"/>
+		</extension>
+	</configuration>
+	<configuration id="firevision.config.tsan" name="TSan">
 		<extension point="org.eclipse.cdt.core.LanguageSettingsProvider">
 			<provider copy-of="extension" id="org.eclipse.cdt.ui.UserLanguageSettingsProvider"/>
 			<provider copy-of="extension" id="org.eclipse.cdt.core.ReferencedProjectsLanguageSettingsProvider"/>

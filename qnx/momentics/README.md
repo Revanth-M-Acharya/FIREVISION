@@ -5,10 +5,11 @@ FireVision includes portable, pre-configured **QNX Momentics IDE (QNX SDP 8.0)**
 ## Committed Integration Assets
 
 - [`.project`](../../.project) — Eclipse project definition (`FireVision`) with C/C++, Managed Make, Scanner Config, and QNX QDE (`com.qnx.tools.ide.qde.core.qnxnature`) natures.
-- [`.cproject`](../../.cproject) — Build configurations mapped 1:1 to `CMakePresets.json`:
-  - `qnx-sdp8-aarch64` (default active)
-  - `qnx-sdp8-x86_64`
-  - `host-only-debug`
+- [`.cproject`](../../.cproject) — Build configurations exposed in **Project Properties -> C/C++ Build**:
+  - `QNX aarch64` *(default active)* -> `build/qnx-sdp8-aarch64/`
+  - `QNX x86_64` -> `build/qnx-sdp8-x86_64/`
+  - `Host` -> `build/host-only-debug/`
+  - `Debug`, `Release`, `Profile`, `Coverage`, `ASan`, `UBSan`, `TSan` -> `build/momentics-<config>/`
 - [`.settings/`](../../.settings/org.eclipse.cdt.core.prefs) — UTF-8 encoding, CDT Fast Indexer preferences, and `language.settings.xml` supporting `qcc`/`q++`/`clang++`/`g++`.
 - [`momentics-build.cmake`](momentics-build.cmake) — Cross-platform CMake script invoked by `.cproject` to run canonical `cmake --preset` and `cmake --build --preset` automatically on first build.
 - [`launches/`](launches/All_QNX_Services_qnx_aarch64.launch) — Pre-configured launch/debug files for all `5` QNX native services (`LoggerService`, `ConfigurationService`, `IPCService`, `BuildingStateService`, `HealthMonitorService`), multi-service Launch Group, and host `CTest` runner.
