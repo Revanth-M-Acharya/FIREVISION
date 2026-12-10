@@ -15,7 +15,8 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
         "FIREVISION_QNX_ARCH": "aarch64le",
-        "FIREVISION_BUILD_TESTS": "ON"
+        "FIREVISION_BUILD_TESTS": "ON",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     },
     {
@@ -27,7 +28,8 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
         "FIREVISION_QNX_ARCH": "x86_64",
-        "FIREVISION_BUILD_TESTS": "ON"
+        "FIREVISION_BUILD_TESTS": "ON",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     },
     {

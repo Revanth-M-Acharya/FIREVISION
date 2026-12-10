@@ -106,6 +106,11 @@ Shared launch configurations in `qnx/momentics/launches/` are automatically disc
 | `BuildingStateService_qnx_aarch64` | `build/qnx-sdp8-aarch64/qnx/building-state/BuildingStateService` | Building State Model (BSM) engine service |
 | `HealthMonitorService_qnx_aarch64` | `build/qnx-sdp8-aarch64/qnx/watchdog/HealthMonitorService` | Heartbeat & supervision watchdog |
 | `BuildingStateService_qnx_x86_64` | `build/qnx-sdp8-x86_64/qnx/building-state/BuildingStateService` | BSM service on QNX x86_64 VM |
+| `LoggerService_qnx_x86_64` | `build/qnx-sdp8-x86_64/qnx/logger/LoggerService` | Black Box / structured logging service on QNX x86_64 |
+| `ConfigurationService_qnx_x86_64` | `build/qnx-sdp8-x86_64/qnx/config-service/ConfigurationService` | Validated configuration service on QNX x86_64 |
+| `IPCService_qnx_x86_64` | `build/qnx-sdp8-x86_64/qnx/ipc-service/IPCService` | QNX Neutrino native IPC coordination on QNX x86_64 |
+| `HealthMonitorService_qnx_x86_64` | `build/qnx-sdp8-x86_64/qnx/watchdog/HealthMonitorService` | Heartbeat & supervision watchdog on QNX x86_64 |
+| `All_QNX_Services_qnx_x86_64` | Launch Group (`Preflight_Service_Check_x86_64` + all `5` x86_64 services) | Full x86_64 QNX service stack in dependency order |
 | `BuildingStateService_qnx_aarch64_Attach` | Running target `BuildingStateService` | Remote attach (`qnxAttach`) via `qconn` |
 | `LoggerService_qnx_aarch64_Attach` | Running target `LoggerService` | Remote attach (`qnxAttach`) via `qconn` |
 | `HealthMonitorService_qnx_aarch64_Attach` | Running target `HealthMonitorService` | Remote attach (`qnxAttach`) via `qconn` |

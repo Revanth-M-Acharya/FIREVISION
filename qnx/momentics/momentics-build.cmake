@@ -67,7 +67,7 @@ if(NOT "${_use_preset}" STREQUAL "")
         return()
     endif()
 
-    if(NOT EXISTS "${_cache_file}")
+    if(NOT EXISTS "${_cache_file}" OR (NOT EXISTS "${_build_dir}/Makefile" AND NOT EXISTS "${_build_dir}/build.ninja"))
         message(STATUS "FireVision Momentics: Configuring canonical CMake preset '${_use_preset}'...")
         execute_process(
             COMMAND "${CMAKE_COMMAND}" --preset "${_use_preset}"
@@ -75,6 +75,10 @@ if(NOT "${_use_preset}" STREQUAL "")
             RESULT_VARIABLE _cfg_rc
         )
         if(NOT _cfg_rc EQUAL 0)
+            if(NOT EXISTS "${_build_dir}/Makefile" AND NOT EXISTS "${_build_dir}/build.ninja")
+                file(REMOVE "${_cache_file}")
+                file(REMOVE_RECURSE "${_build_dir}/CMakeFiles")
+            endif()
             message(FATAL_ERROR
                 "CMake preset configure '${_use_preset}' failed (exit=${_cfg_rc}). "
                 "For QNX presets, verify qnxsdp-env.sh is sourced (QNX_HOST and QNX_TARGET set).")
@@ -124,11 +128,16 @@ set(_cmake_args
 
 if(DEFINED ENV{QNX_HOST} AND NOT "$ENV{QNX_HOST}" STREQUAL ""
    AND DEFINED ENV{QNX_TARGET} AND NOT "$ENV{QNX_TARGET}" STREQUAL "")
+    if(DEFINED ENV{FIREVISION_QNX_ARCH} AND NOT "$ENV{FIREVISION_QNX_ARCH}" STREQUAL "")
+        set(_matrix_qnx_arch "$ENV{FIREVISION_QNX_ARCH}")
+    else()
+        set(_matrix_qnx_arch "aarch64le")
+    endif()
     list(APPEND _cmake_args
         "-DCMAKE_TOOLCHAIN_FILE=${FIREVISION_ROOT}/qnx/cmake/qnx-sdp8-toolchain.cmake"
-        "-DFIREVISION_QNX_ARCH=aarch64le"
+        "-DFIREVISION_QNX_ARCH=${_matrix_qnx_arch}"
     )
-    set(_target_mode "QNX")
+    set(_target_mode "QNX-${_matrix_qnx_arch}")
 else()
     list(APPEND _cmake_args "-DFIREVISION_ALLOW_HOST_TOOLS_ONLY=ON")
     set(_target_mode "HOST")
@@ -173,7 +182,8 @@ endif()
 
 set(_mode_file "${_build_dir}/.momentics_mode")
 set(_needs_configure TRUE)
-if(EXISTS "${_cache_file}" AND EXISTS "${_mode_file}")
+if(EXISTS "${_cache_file}" AND EXISTS "${_mode_file}"
+   AND (EXISTS "${_build_dir}/Makefile" OR EXISTS "${_build_dir}/build.ninja"))
     file(READ "${_mode_file}" _prev_mode)
     string(STRIP "${_prev_mode}" _prev_mode)
     if(_prev_mode STREQUAL "${_target_mode}")
@@ -189,6 +199,10 @@ if(_needs_configure)
         RESULT_VARIABLE _cfg_rc
     )
     if(NOT _cfg_rc EQUAL 0)
+        if(NOT EXISTS "${_build_dir}/Makefile" AND NOT EXISTS "${_build_dir}/build.ninja")
+            file(REMOVE "${_cache_file}")
+            file(REMOVE_RECURSE "${_build_dir}/CMakeFiles")
+        endif()
         message(FATAL_ERROR "CMake configure failed for '${CONFIG}' (exit=${_cfg_rc}).")
     endif()
     file(WRITE "${_mode_file}" "${_target_mode}\n")
