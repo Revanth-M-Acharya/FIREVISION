@@ -47,23 +47,39 @@ else()
     message(FATAL_ERROR "FireVision Momentics bridge requires -DCONFIG=<name> or -DPRESET=<preset>.")
 endif()
 
-if(NOT DEFINED ENV{QNX_HOST} OR "$ENV{QNX_HOST}" STREQUAL ""
-   OR NOT DEFINED ENV{QNX_TARGET} OR "$ENV{QNX_TARGET}" STREQUAL "")
+include("${FIREVISION_ROOT}/qnx/cmake/qnx-sdp8-detect.cmake")
+firevision_detect_qnx_sdp8(_fv_detected_host _fv_detected_target)
+
+if("${_fv_detected_host}" STREQUAL "" OR "${_fv_detected_target}" STREQUAL "")
     message(FATAL_ERROR
-        "QNX_HOST and QNX_TARGET must be defined for QNX SDP 8.0 builds. "
-        "Launch Momentics from a QNX SDP 8.0 environment (qnxsdp-env.sh / qnxsdp-env.bat).")
+        "Unable to locate QNX SDP 8.0 (QNX_HOST / QNX_TARGET). "
+        "Ensure QNX SDP 8.0 is installed (e.g. %USERPROFILE%\\qnx800, C:\\qnx800, ~/qnx800, /opt/qnx800) "
+        "or launch Momentics from a QNX SDP 8.0 environment.")
 endif()
 
-function(_wipe_non_qnx_cache _bdir _cfile)
+function(_wipe_non_qnx_cache _bdir _cfile _expected_arch)
+    set(_wipe FALSE)
     if(EXISTS "${_cfile}")
         file(READ "${_cfile}" _cache_text)
         if(NOT _cache_text MATCHES "CMAKE_SYSTEM_NAME:STATIC=QNX"
            OR _cache_text MATCHES "Visual Studio"
            OR _cache_text MATCHES "MSVC")
-            message(STATUS "FireVision Momentics: Purging stale non-QNX CMake cache in ${_bdir}...")
-            file(REMOVE "${_cfile}")
-            file(REMOVE_RECURSE "${_bdir}/CMakeFiles")
+            set(_wipe TRUE)
+        elseif(NOT "${_expected_arch}" STREQUAL ""
+               AND NOT _cache_text MATCHES "FIREVISION_QNX_ARCH:[A-Z]+=${_expected_arch}")
+            set(_wipe TRUE)
+        elseif(CMAKE_HOST_WIN32 AND NOT _cache_text MATCHES "CMAKE_CXX_COMPILER:FILEPATH=.*q\\+\\+\\.exe")
+            set(_wipe TRUE)
+        elseif(NOT EXISTS "${_bdir}/Makefile" AND NOT EXISTS "${_bdir}/build.ninja")
+            set(_wipe TRUE)
         endif()
+    elseif(EXISTS "${_bdir}/CMakeFiles")
+        set(_wipe TRUE)
+    endif()
+    if(_wipe)
+        message(STATUS "FireVision Momentics: Purging stale CMake build state in ${_bdir}...")
+        file(REMOVE "${_cfile}")
+        file(REMOVE_RECURSE "${_bdir}/CMakeFiles")
     endif()
 endfunction()
 
@@ -89,7 +105,12 @@ if(NOT "${_use_preset}" STREQUAL "")
         return()
     endif()
 
-    _wipe_non_qnx_cache("${_build_dir}" "${_cache_file}")
+    if("${_use_preset}" STREQUAL "qnx-sdp8-x86_64")
+        set(_preset_arch "x86_64")
+    else()
+        set(_preset_arch "aarch64le")
+    endif()
+    _wipe_non_qnx_cache("${_build_dir}" "${_cache_file}" "${_preset_arch}")
 
     if(NOT EXISTS "${_cache_file}" OR (NOT EXISTS "${_build_dir}/Makefile" AND NOT EXISTS "${_build_dir}/build.ninja"))
         message(STATUS "FireVision Momentics: Configuring canonical QNX CMake preset '${_use_preset}'...")
@@ -206,7 +227,7 @@ else()
     message(FATAL_ERROR "Unsupported FireVision Momentics CONFIG='${CONFIG}'.")
 endif()
 
-_wipe_non_qnx_cache("${_build_dir}" "${_cache_file}")
+_wipe_non_qnx_cache("${_build_dir}" "${_cache_file}" "${_matrix_qnx_arch}")
 
 set(_mode_file "${_build_dir}/.momentics_mode")
 set(_needs_configure TRUE)

@@ -15,25 +15,15 @@ if(CMAKE_GENERATOR MATCHES "Visual Studio")
         "with '-G \"Unix Makefiles\"'.")
 endif()
 
-if(NOT DEFINED ENV{QNX_HOST} OR "$ENV{QNX_HOST}" STREQUAL "")
-    message(FATAL_ERROR
-        "QNX_HOST is not set. Source QNX SDP 8.0 qnxsdp-env.bat (Windows) or "
-        "qnxsdp-env.sh (Linux/macOS) before configuring FireVision. Host compiler fallback is disabled.")
-endif()
+include("${CMAKE_CURRENT_LIST_DIR}/qnx-sdp8-detect.cmake")
+firevision_detect_qnx_sdp8(QNX_HOST QNX_TARGET)
 
-if(NOT DEFINED ENV{QNX_TARGET} OR "$ENV{QNX_TARGET}" STREQUAL "")
+if("${QNX_HOST}" STREQUAL "" OR "${QNX_TARGET}" STREQUAL "")
     message(FATAL_ERROR
-        "QNX_TARGET is not set. Source QNX SDP 8.0 qnxsdp-env.bat (Windows) or "
-        "qnxsdp-env.sh (Linux/macOS) before configuring FireVision.")
+        "Unable to detect a QNX SDP 8.0 installation (QNX_HOST / QNX_TARGET). "
+        "Install QNX SDP 8.0 under standard locations (e.g. %USERPROFILE%\\qnx800, C:\\qnx800, "
+        "$HOME/qnx800, /opt/qnx800) or initialize qnxsdp-env. Host compiler fallback is disabled.")
 endif()
-
-# Normalize Windows backslashes to portable CMake forward slashes and keep child try_compile consistent.
-file(TO_CMAKE_PATH "$ENV{QNX_HOST}" QNX_HOST)
-file(TO_CMAKE_PATH "$ENV{QNX_TARGET}" QNX_TARGET)
-get_filename_component(QNX_HOST "${QNX_HOST}" ABSOLUTE)
-get_filename_component(QNX_TARGET "${QNX_TARGET}" ABSOLUTE)
-set(ENV{QNX_HOST} "${QNX_HOST}")
-set(ENV{QNX_TARGET} "${QNX_TARGET}")
 
 if(NOT EXISTS "${QNX_TARGET}/usr/include/unistd.h" OR NOT EXISTS "${QNX_TARGET}/usr/include/sys/resource.h")
     message(FATAL_ERROR
