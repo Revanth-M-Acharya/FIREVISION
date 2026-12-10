@@ -26,14 +26,19 @@ dist/
 *.so
 *.dylib
 *.exe
+*.dll
 
 # CMake generated files
 CMakeCache.txt
 CMakeFiles/
 cmake_install.cmake
 CTestTestfile.cmake
+CMakeUserPresets.json
 Testing/
 compile_commands.json
+.ninja_deps
+.ninja_log
+*.log
 
 # QNX Momentics / Eclipse runtime workspace state (portable .project/.cproject/.settings/shared launches are tracked)
 .metadata/
@@ -41,6 +46,7 @@ compile_commands.json
 *.launch
 !qnx/momentics/launches/*.launch
 qnx/momentics/workspace/.metadata/
+*.user
 
 # Python / FastAPI
 __pycache__/
@@ -58,6 +64,7 @@ coverage/
 *.tsbuildinfo
 
 # Editor / IDE local state
+.vs/
 .vscode/
 .idea/
 *.swp
