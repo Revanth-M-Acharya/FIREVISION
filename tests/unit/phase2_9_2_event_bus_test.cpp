@@ -1,4 +1,5 @@
 #include "test_harness.hpp"
+#include "test_fixture_locator.hpp"
 
 #include <atomic>
 #include <chrono>
@@ -246,8 +247,7 @@ int main() {
         });
         const auto bus_sc = bus.subscribe_scoped(EventFilter{}, bus_sub);
 
-        const std::string fixture_path =
-            std::string(FIREVISION_SOURCE_DIR) + "/tests/fixtures/synthetic_building_v1.json";
+        const std::string fixture_path = tests::locate_fixture("synthetic_building_v1.json");
         const building_state::BuildingImporter importer(&tp);
         const auto mgr_res = importer.import_into_world_manager(
             fixture_path, time::Duration::from_seconds(10), tp, &bus);

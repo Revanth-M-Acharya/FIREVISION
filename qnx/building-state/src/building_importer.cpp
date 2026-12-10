@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 
@@ -809,18 +810,20 @@ BuildingImportResult BuildingImporter::import_json_string(const std::string& jso
 }
 
 BuildingImportResult BuildingImporter::import_json_file(const std::string& file_path) const {
-    std::ifstream ifs(file_path);
+    const std::filesystem::path normalized_path(file_path);
+    std::ifstream ifs(normalized_path);
     if (!ifs.is_open()) {
         BuildingImportResult res;
         res.success = false;
-        res.report.source_name = file_path;
+        res.report.source_name = normalized_path.generic_string();
         res.report.format = ImportFormat::Json;
-        add_schema_issue(res.report, "IMP-IO-001", file_path, "unable to open building JSON file");
+        add_schema_issue(res.report, "IMP-IO-001", normalized_path.generic_string(),
+                         "unable to open building JSON file");
         return res;
     }
     std::ostringstream oss;
     oss << ifs.rdbuf();
-    return import_json_string(oss.str(), file_path);
+    return import_json_string(oss.str(), normalized_path.generic_string());
 }
 
 BuildingImportResult BuildingImporter::import_with_format(ImportFormat format,

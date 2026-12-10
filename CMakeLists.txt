@@ -51,6 +51,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+include(GNUInstallDirs)
+
 add_library(firevision_compiler_options INTERFACE)
 target_compile_features(firevision_compiler_options INTERFACE cxx_std_17)
 target_compile_options(
@@ -103,7 +105,17 @@ add_subdirectory(qnx/watchdog)
 add_subdirectory(qnx/config-service)
 add_subdirectory(qnx/ipc-service)
 
-include(GNUInstallDirs)
+configure_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/config/development.conf"
+    "${CMAKE_BINARY_DIR}/config/development.conf"
+    COPYONLY
+)
+configure_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/config/production.conf.example"
+    "${CMAKE_BINARY_DIR}/config/production.conf.example"
+    COPYONLY
+)
+
 install(
     TARGETS
         BuildingStateService
@@ -114,11 +126,22 @@ install(
     RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
 )
 install(
-    FILES "${CMAKE_CURRENT_SOURCE_DIR}/config/development.conf"
+    FILES
+        "${CMAKE_CURRENT_SOURCE_DIR}/config/development.conf"
+        "${CMAKE_CURRENT_SOURCE_DIR}/config/production.conf.example"
     DESTINATION "${CMAKE_INSTALL_SYSCONFDIR}/firevision"
 )
 
 if(FIREVISION_BUILD_TESTS)
+    configure_file(
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/synthetic_building_v1.json"
+        "${CMAKE_BINARY_DIR}/tests/fixtures/synthetic_building_v1.json"
+        COPYONLY
+    )
+    install(
+        FILES "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/synthetic_building_v1.json"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/firevision/tests/fixtures"
+    )
     include(CTest)
     enable_testing()
     add_subdirectory(tests)

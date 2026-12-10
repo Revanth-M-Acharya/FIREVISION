@@ -85,7 +85,9 @@ int main() {
     using namespace firevision;
     using namespace firevision::building_state;
 
-    const std::string dev_cfg = std::string(FIREVISION_SOURCE_DIR) + "/config/development.conf";
+    const auto cfg_loc = config::ConfigLocator::find();
+    FV_ASSERT(cfg_loc.ok());
+    const std::string dev_cfg = cfg_loc.value().string();
     const std::string cp_path = "phase2_8_e2e_checkpoint.bin";
     std::remove(cp_path.c_str());
 

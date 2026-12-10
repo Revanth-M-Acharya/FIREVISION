@@ -2,6 +2,7 @@
 
 #include <atomic>
 #include <csignal>
+#include <filesystem>
 #include <memory>
 #include <utility>
 
@@ -38,12 +39,40 @@ ManagedService::ManagedService(std::string service_name, std::string attach_suff
     logger_.add_sink(std::make_shared<logger::ConsoleLogSink>());
 }
 
+core::Status ManagedService::start(std::unique_ptr<IIpcServer> ipc_server) {
+    return start(std::string{}, std::move(ipc_server));
+}
+
 core::Status ManagedService::start(const std::string& config_path,
                                    std::unique_ptr<IIpcServer> ipc_server) {
     lifecycle_.mark_starting();
     logger_.log_startup("Initializing " + lifecycle_.name());
 
-    const auto cfg_res = config::ConfigLoader::load_file(config_path);
+    std::filesystem::path resolved_config_path;
+    const std::filesystem::path requested_path(config_path);
+    const std::string requested_generic = requested_path.lexically_normal().generic_string();
+    const bool is_default_alias = config_path.empty() ||
+                                  requested_generic == config::ConfigLocator::kDefaultConfigFileName ||
+                                  requested_generic ==
+                                      (std::filesystem::path("config") /
+                                       config::ConfigLocator::kDefaultConfigFileName)
+                                          .generic_string();
+
+    if (!config_path.empty() && config::ConfigLocator::exists(requested_path)) {
+        resolved_config_path = requested_path;
+    } else if (is_default_alias) {
+        const auto located = config::ConfigLocator::find(config::ConfigLocator::kDefaultConfigFileName);
+        if (!located.ok()) {
+            logger_.error("ConfigLoadFailed", located.status().message);
+            lifecycle_.mark_failed();
+            return located.status();
+        }
+        resolved_config_path = located.value();
+    } else {
+        resolved_config_path = requested_path;
+    }
+
+    const auto cfg_res = config::ConfigLoader::load_path(resolved_config_path);
     if (!cfg_res.ok()) {
         logger_.error("ConfigLoadFailed", cfg_res.status().message);
         lifecycle_.mark_failed();
@@ -73,16 +102,18 @@ core::Status ManagedService::start(const std::string& config_path,
     if (file_enabled.ok() && file_enabled.value()) {
         const auto log_path = config_.get_string("log_file_path");
         if (log_path.ok()) {
-            auto file_sink = std::make_shared<logger::FileLogSink>(log_path.value());
+            const std::filesystem::path normalized_log_path(log_path.value());
+            auto file_sink = std::make_shared<logger::FileLogSink>(normalized_log_path.string());
             if (file_sink->is_open()) {
                 logger_.add_sink(std::move(file_sink));
             } else {
-                logger_.warn("LogFileUnavailable", "Could not open log file: " + log_path.value());
+                logger_.warn("LogFileUnavailable",
+                             "Could not open log file: " + normalized_log_path.generic_string());
             }
         }
     }
 
-    logger_.log_config_loaded(config_path);
+    logger_.log_config_loaded(resolved_config_path.generic_string());
 
     const core::Status hook_status = on_configure(config_);
     if (!hook_status.ok()) {
@@ -182,9 +213,9 @@ int run_native_service_main(ManagedService& service, int argc, char* argv[]) {
     std::signal(SIGINT, handle_posix_signal);
     std::signal(SIGTERM, handle_posix_signal);
 
-    const std::string config_path = (argc > 1 && argv[1] != nullptr)
-                                        ? std::string(argv[1])
-                                        : std::string("config/development.conf");
+    if (argc > 0 && argv != nullptr && argv[0] != nullptr) {
+        config::ConfigLocator::set_executable_hint(argv[0]);
+    }
 
     auto server_res = create_qnx_ipc_server();
     if (!server_res.ok()) {
@@ -192,7 +223,10 @@ int run_native_service_main(ManagedService& service, int argc, char* argv[]) {
         return 1;
     }
 
-    const core::Status start_status = service.start(config_path, std::move(server_res.value()));
+    const core::Status start_status =
+        (argc > 1 && argv != nullptr && argv[1] != nullptr && argv[1][0] != '\0')
+            ? service.start(std::string(argv[1]), std::move(server_res.value()))
+            : service.start(std::move(server_res.value()));
     if (!start_status.ok()) {
         service.stop();
         return 1;

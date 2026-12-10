@@ -155,8 +155,7 @@ int main() {
 
     // 3. BuildingStateService integration: starts empty, loads valid model, rejects invalid without corrupting state.
     services::BuildingStateService svc;
-    const std::string dev_cfg = std::string(FIREVISION_SOURCE_DIR) + "/config/development.conf";
-    FV_ASSERT(svc.start(dev_cfg, std::make_unique<TestOnlyNoopIpcServer>()).ok());
+    FV_ASSERT(svc.start(std::make_unique<TestOnlyNoopIpcServer>()).ok());
     FV_ASSERT(svc.state().initialized && !svc.state().has_static_model && svc.state().version == 0U);
 
     FV_ASSERT(svc.load_static_model(raw).ok());

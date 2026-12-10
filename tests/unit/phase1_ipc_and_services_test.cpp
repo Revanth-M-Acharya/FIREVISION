@@ -85,7 +85,9 @@ public:
 int main() {
     using namespace firevision;
 
-    const std::string dev_cfg = std::string(FIREVISION_SOURCE_DIR) + "/config/development.conf";
+    const auto cfg_loc = config::ConfigLocator::find();
+    FV_ASSERT(cfg_loc.ok());
+    const std::string dev_cfg = cfg_loc.value().string();
 
 #ifndef __QNXNTO__
     // 1. Verify native QNX IPC factory refuses silent host fallback on non-QNX hosts.
@@ -181,7 +183,7 @@ int main() {
         cfg_svc.stop();
 
         services::LoggerService log_svc;
-        FV_ASSERT(log_svc.start(dev_cfg, std::make_unique<InMemoryTestIpcServer>()).ok());
+        FV_ASSERT(log_svc.start(std::make_unique<InMemoryTestIpcServer>()).ok());
         log_svc.stop();
 
         services::IPCService ipc_svc;

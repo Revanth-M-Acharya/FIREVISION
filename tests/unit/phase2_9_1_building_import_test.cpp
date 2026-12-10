@@ -1,4 +1,5 @@
 #include "test_harness.hpp"
+#include "test_fixture_locator.hpp"
 
 #include <fstream>
 #include <sstream>
@@ -22,8 +23,7 @@ int main() {
     using namespace firevision;
     using namespace firevision::building_state;
 
-    const std::string fixture_path =
-        std::string(FIREVISION_SOURCE_DIR) + "/tests/fixtures/synthetic_building_v1.json";
+    const std::string fixture_path = tests::locate_fixture("synthetic_building_v1.json");
 
     const time::DefaultTimeProvider tp;
     const BuildingImporter importer(&tp);

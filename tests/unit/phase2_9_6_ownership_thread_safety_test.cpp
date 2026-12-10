@@ -1,4 +1,5 @@
 #include "test_harness.hpp"
+#include "test_fixture_locator.hpp"
 
 #include <set>
 #include <string>
@@ -81,16 +82,14 @@ int main() {
     }
 
     // 3. Concurrent writers + readers + BuildingStateService + BuildingQueryEngine
-    const std::string fixture_path =
-        std::string(FIREVISION_SOURCE_DIR) + "/tests/fixtures/synthetic_building_v1.json";
+    const std::string fixture_path = tests::locate_fixture("synthetic_building_v1.json");
     const time::DefaultTimeProvider tp;
     const BuildingImporter importer(&tp);
     const auto imp_res = importer.import_json_file(fixture_path);
     FV_ASSERT(imp_res.success && imp_res.digital_model.has_value());
 
     services::BuildingStateService svc;
-    const std::string dev_cfg = std::string(FIREVISION_SOURCE_DIR) + "/config/development.conf";
-    FV_ASSERT(svc.start(dev_cfg, std::make_unique<TestNoopIpcServer>()).ok());
+    FV_ASSERT(svc.start(std::make_unique<TestNoopIpcServer>()).ok());
     FV_ASSERT(svc.load_static_model(imp_res.digital_model->model()).ok());
 
     auto* mgr = svc.world_manager();

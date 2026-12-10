@@ -1,6 +1,7 @@
 #include "firevision/building_state/bsm_persistence.hpp"
 
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 
 #include "binary_codec_helpers.hpp"
@@ -284,26 +285,33 @@ core::Status BsmCheckpointFileStore::save(const std::string& file_path,
                                      "Checkpoint serialization failed or exceeded max_bytes");
     }
 
-    const std::string tmp_path = file_path + ".tmp";
+    const std::filesystem::path target_path(file_path);
+    std::filesystem::path tmp_path(target_path);
+    tmp_path += ".tmp";
     {
         std::ofstream ofs(tmp_path, std::ios::binary | std::ios::trunc);
         if (!ofs.is_open()) {
             return core::Status::failure(core::ErrorCode::InternalError,
-                                         "Failed to open temp checkpoint file: " + tmp_path);
+                                         "Failed to open temp checkpoint file: " +
+                                             tmp_path.generic_string());
         }
         ofs.write(reinterpret_cast<const char*>(bytes.data()),
                   static_cast<std::streamsize>(bytes.size()));
         ofs.flush();
         if (!ofs.good()) {
             ofs.close();
-            std::remove(tmp_path.c_str());
+            std::error_code ec;
+            (void)std::filesystem::remove(tmp_path, ec);
             return core::Status::failure(core::ErrorCode::InternalError,
                                          "Failed writing checkpoint payload");
         }
     }
 
-    if (std::rename(tmp_path.c_str(), file_path.c_str()) != 0) {
-        std::remove(tmp_path.c_str());
+    std::error_code rename_ec;
+    std::filesystem::rename(tmp_path, target_path, rename_ec);
+    if (rename_ec) {
+        std::error_code rm_ec;
+        (void)std::filesystem::remove(tmp_path, rm_ec);
         return core::Status::failure(core::ErrorCode::InternalError,
                                      "Failed atomic rename of checkpoint file");
     }
@@ -315,10 +323,11 @@ core::Result<BsmCheckpoint> BsmCheckpointFileStore::load(const std::string& file
         return core::Status::failure(core::ErrorCode::InvalidArgument,
                                      "Checkpoint file path must be non-empty");
     }
-    std::ifstream ifs(file_path, std::ios::binary | std::ios::ate);
+    const std::filesystem::path target_path(file_path);
+    std::ifstream ifs(target_path, std::ios::binary | std::ios::ate);
     if (!ifs.is_open()) {
         return core::Status::failure(core::ErrorCode::NotFound,
-                                     "Checkpoint file not found: " + file_path);
+                                     "Checkpoint file not found: " + target_path.generic_string());
     }
     const std::ifstream::pos_type end_pos = ifs.tellg();
     if (end_pos <= 0 || static_cast<std::size_t>(end_pos) > max_bytes_) {

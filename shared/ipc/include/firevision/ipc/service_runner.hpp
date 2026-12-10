@@ -27,6 +27,7 @@ public:
     ManagedService(const ManagedService&) = delete;
     ManagedService& operator=(const ManagedService&) = delete;
 
+    [[nodiscard]] core::Status start(std::unique_ptr<IIpcServer> ipc_server);
     [[nodiscard]] core::Status start(const std::string& config_path,
                                      std::unique_ptr<IIpcServer> ipc_server);
     [[nodiscard]] core::Status step(std::uint32_t poll_timeout_ms = kDefaultPollTimeoutMs);

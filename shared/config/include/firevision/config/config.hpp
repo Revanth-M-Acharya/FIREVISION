@@ -2,10 +2,12 @@
 #define FIREVISION_CONFIG_CONFIG_HPP
 
 #include <cstdint>
+#include <filesystem>
 #include <map>
 #include <string>
 #include <vector>
 
+#include "firevision/config/config_locator.hpp"
 #include "firevision/core/status.hpp"
 
 namespace firevision::config {
@@ -53,6 +55,9 @@ private:
 class ConfigLoader {
 public:
     [[nodiscard]] static core::Result<ConfigStore> load_file(const std::string& path);
+    [[nodiscard]] static core::Result<ConfigStore> load_path(const std::filesystem::path& path);
+    [[nodiscard]] static core::Result<ConfigStore> load_located(
+        const std::string& filename = ConfigLocator::kDefaultConfigFileName);
     [[nodiscard]] static core::Result<ConfigStore> parse_key_value(const std::string& content);
     [[nodiscard]] static core::Result<ConfigStore> parse_flat_json(const std::string& content);
     [[nodiscard]] static core::Status validate(const ConfigStore& store, const ConfigSchema& schema);

@@ -10,6 +10,7 @@
 
 #include <chrono>
 #include <ctime>
+#include <filesystem>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
@@ -51,7 +52,18 @@ void ConsoleLogSink::write(const LogRecord& record, const std::string& formatted
     }
 }
 
-FileLogSink::FileLogSink(const std::string& file_path) : stream_(file_path, std::ios::app) {}
+FileLogSink::FileLogSink(const std::string& file_path) {
+    if (file_path.empty()) {
+        return;
+    }
+    const std::filesystem::path path(file_path);
+    const std::filesystem::path parent = path.parent_path();
+    if (!parent.empty()) {
+        std::error_code ec;
+        (void)std::filesystem::create_directories(parent, ec);
+    }
+    stream_.open(path, std::ios::app);
+}
 
 bool FileLogSink::is_open() const noexcept {
     return stream_.is_open();

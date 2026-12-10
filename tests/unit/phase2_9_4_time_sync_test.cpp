@@ -1,4 +1,5 @@
 #include "test_harness.hpp"
+#include "test_fixture_locator.hpp"
 
 #include <memory>
 #include <string>
@@ -111,8 +112,7 @@ int main() {
         Duration::from_milliseconds(1)});
 
     SynchronizedTimeProvider sync_tp(sim_wall, sim_mono, &syncer);
-    const std::string fixture_path =
-        std::string(FIREVISION_SOURCE_DIR) + "/tests/fixtures/synthetic_building_v1.json";
+    const std::string fixture_path = tests::locate_fixture("synthetic_building_v1.json");
     const BuildingImporter importer(&sync_tp);
     const auto mgr_res = importer.import_into_world_manager(
         fixture_path, Duration::from_seconds(10), sync_tp, nullptr);

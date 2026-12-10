@@ -125,22 +125,34 @@ const std::map<std::string, std::string>& ConfigStore::entries() const noexcept 
 }
 
 core::Result<ConfigStore> ConfigLoader::load_file(const std::string& path) {
+    return load_path(std::filesystem::path(path));
+}
+
+core::Result<ConfigStore> ConfigLoader::load_path(const std::filesystem::path& path) {
     std::ifstream file(path);
     if (!file.is_open()) {
         return core::Status::failure(core::ErrorCode::ConfigLoadFailed,
-                                     "Unable to open config file: " + path);
+                                     ConfigLocator::format_open_failure(path));
     }
     std::ostringstream buffer;
     buffer << file.rdbuf();
     const std::string content = trim(buffer.str());
     if (content.empty()) {
         return core::Status::failure(core::ErrorCode::ConfigLoadFailed,
-                                     "Config file is empty: " + path);
+                                     "Config file is empty: " + path.generic_string());
     }
     if (content.front() == '{') {
         return parse_flat_json(content);
     }
     return parse_key_value(content);
+}
+
+core::Result<ConfigStore> ConfigLoader::load_located(const std::string& filename) {
+    const auto located = ConfigLocator::find(filename);
+    if (!located.ok()) {
+        return located.status();
+    }
+    return load_path(located.value());
 }
 
 core::Result<ConfigStore> ConfigLoader::parse_key_value(const std::string& content) {

@@ -1,4 +1,5 @@
 #include "test_harness.hpp"
+#include "test_fixture_locator.hpp"
 
 #include <iostream>
 #include <string>
@@ -21,8 +22,7 @@ int main() {
     PerformanceProfiler profiler(4096U, &tp);
     FV_ASSERT(profiler.is_enabled());
 
-    const std::string fixture_path =
-        std::string(FIREVISION_SOURCE_DIR) + "/tests/fixtures/synthetic_building_v1.json";
+    const std::string fixture_path = tests::locate_fixture("synthetic_building_v1.json");
 
     // 1. Measure Import Time (plus CPU, Memory, Allocation Count)
     StaticBuildingDigitalModel imported_dm;
