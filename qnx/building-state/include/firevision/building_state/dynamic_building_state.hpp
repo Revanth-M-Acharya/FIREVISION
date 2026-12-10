@@ -211,6 +211,13 @@ struct DynamicBuildingStateSnapshot final : public serialization::Serializable {
     std::vector<FirefighterDynamicState> firefighters{};
     std::vector<CommanderDynamicState> commanders{};
 
+    DynamicBuildingStateSnapshot() = default;
+    DynamicBuildingStateSnapshot(const DynamicBuildingStateSnapshot& other);
+    DynamicBuildingStateSnapshot(DynamicBuildingStateSnapshot&& other) noexcept = default;
+    DynamicBuildingStateSnapshot& operator=(const DynamicBuildingStateSnapshot& other);
+    DynamicBuildingStateSnapshot& operator=(DynamicBuildingStateSnapshot&& other) noexcept = default;
+    ~DynamicBuildingStateSnapshot() override = default;
+
     [[nodiscard]] serialization::ContractVersion schema_version() const noexcept override {
         return kDynamicStateContractVersion;
     }

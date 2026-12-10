@@ -157,6 +157,41 @@ void apply_stale_check(DynamicObservationMeta& meta,
 
 } // namespace
 
+HazardRegion::HazardRegion(const HazardRegion& other)
+    : id(other.id),
+      floor_id(other.floor_id),
+      zone_id(other.zone_id),
+      category(other.category),
+      source_kind(other.source_kind),
+      intensity(other.intensity),
+      meta(other.meta) {
+    detail::copy_vector_bounded(footprint.vertices, other.footprint.vertices);
+}
+
+HazardRegion& HazardRegion::operator=(const HazardRegion& other) {
+    if (this == &other) {
+        return *this;
+    }
+    HazardRegion copy(other);
+    *this = std::move(copy);
+    return *this;
+}
+
+EnvironmentSnapshot::EnvironmentSnapshot(const EnvironmentSnapshot& other)
+    : building_id(other.building_id), version(other.version), captured_at(other.captured_at) {
+    detail::copy_vector_bounded(zone_conditions, other.zone_conditions);
+    detail::copy_vector_bounded(hazard_regions, other.hazard_regions);
+}
+
+EnvironmentSnapshot& EnvironmentSnapshot::operator=(const EnvironmentSnapshot& other) {
+    if (this == &other) {
+        return *this;
+    }
+    EnvironmentSnapshot copy(other);
+    *this = std::move(copy);
+    return *this;
+}
+
 domain::Hazard HazardRegion::to_domain_hazard() const {
     return domain::Hazard{id, zone_id, hazard_category_name(category), intensity,
                           domain::Confidence{meta.confidence}};

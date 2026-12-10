@@ -18,6 +18,19 @@ bool is_finite_rectangle(const geometry::Rectangle& rect) noexcept {
 
 } // namespace
 
+FloorCollection::FloorCollection(const FloorCollection& other) : building_id(other.building_id) {
+    detail::copy_vector_bounded(floors, other.floors);
+}
+
+FloorCollection& FloorCollection::operator=(const FloorCollection& other) {
+    if (this == &other) {
+        return *this;
+    }
+    FloorCollection copy(other);
+    *this = std::move(copy);
+    return *this;
+}
+
 void FloorCollection::sort_deterministic() {
     std::sort(floors.begin(), floors.end(), [](const FloorModel& a, const FloorModel& b) {
         if (a.order_index != b.order_index) {

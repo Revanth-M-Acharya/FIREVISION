@@ -64,6 +64,13 @@ struct HazardRegion {
     double intensity{0.0}; // Normalized observation magnitude [0.0, 1.0], not a risk decision
     DynamicObservationMeta meta{};
 
+    HazardRegion() = default;
+    HazardRegion(const HazardRegion& other);
+    HazardRegion(HazardRegion&& other) noexcept = default;
+    HazardRegion& operator=(const HazardRegion& other);
+    HazardRegion& operator=(HazardRegion&& other) noexcept = default;
+    ~HazardRegion() = default;
+
     [[nodiscard]] domain::Hazard to_domain_hazard() const;
 
     [[nodiscard]] bool operator==(const HazardRegion& other) const noexcept {
@@ -110,6 +117,13 @@ struct EnvironmentSnapshot final : public serialization::Serializable {
     time::Timestamp captured_at{};
     std::vector<EnvironmentalZoneCondition> zone_conditions{};
     std::vector<HazardRegion> hazard_regions{};
+
+    EnvironmentSnapshot() = default;
+    EnvironmentSnapshot(const EnvironmentSnapshot& other);
+    EnvironmentSnapshot(EnvironmentSnapshot&& other) noexcept = default;
+    EnvironmentSnapshot& operator=(const EnvironmentSnapshot& other);
+    EnvironmentSnapshot& operator=(EnvironmentSnapshot&& other) noexcept = default;
+    ~EnvironmentSnapshot() override = default;
 
     [[nodiscard]] serialization::ContractVersion schema_version() const noexcept override {
         return kEnvironmentModelContractVersion;

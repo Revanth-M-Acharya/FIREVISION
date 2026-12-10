@@ -5,6 +5,8 @@
 #include <map>
 #include <sstream>
 
+#include "binary_codec_helpers.hpp"
+
 namespace firevision::building_state {
 
 namespace {
@@ -25,6 +27,20 @@ double segment_length_3d(const geometry::LineSegment& seg) noexcept {
 }
 
 } // namespace
+
+BuildingGraph::BuildingGraph(const BuildingGraph& other)
+    : graph_(other.graph_), key_to_node_(other.key_to_node_) {
+    detail::copy_vector_bounded(nodes_, other.nodes_);
+}
+
+BuildingGraph& BuildingGraph::operator=(const BuildingGraph& other) {
+    if (this == &other) {
+        return *this;
+    }
+    BuildingGraph copy(other);
+    *this = std::move(copy);
+    return *this;
+}
 
 core::Result<graph::NodeId> BuildingGraph::find_node(SpaceRef space,
                                                      domain::ids::FloorId floor_id) const {

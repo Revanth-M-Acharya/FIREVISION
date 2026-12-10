@@ -48,6 +48,13 @@ class BuildingGraph {
 public:
     using NodeKey = std::tuple<std::uint8_t, std::uint64_t, std::uint64_t>; // (SpaceKind, id, floor_id)
 
+    BuildingGraph() = default;
+    BuildingGraph(const BuildingGraph& other);
+    BuildingGraph(BuildingGraph&& other) noexcept = default;
+    BuildingGraph& operator=(const BuildingGraph& other);
+    BuildingGraph& operator=(BuildingGraph&& other) noexcept = default;
+    ~BuildingGraph() = default;
+
     [[nodiscard]] core::Result<graph::NodeId> find_node(
         SpaceRef space, domain::ids::FloorId floor_id) const;
 

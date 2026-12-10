@@ -1,5 +1,6 @@
 #include "firevision/building_state/world_state_manager.hpp"
 
+#include "binary_codec_helpers.hpp"
 #include "firevision/core/service_base.hpp"
 
 namespace firevision::building_state {
@@ -33,6 +34,31 @@ std::uint64_t compute_snapshot_hash(const WorldStateSnapshot& snap) noexcept {
 }
 
 } // namespace
+
+WorldStateSnapshot::WorldStateSnapshot(const WorldStateSnapshot& other)
+    : building_id(other.building_id),
+      bsm_version(other.bsm_version),
+      map_revision(other.map_revision),
+      captured_at(other.captured_at),
+      static_model(other.static_model),
+      dynamic_state(other.dynamic_state),
+      environment(other.environment),
+      degraded(other.degraded),
+      degraded_reason(other.degraded_reason),
+      integrity_hash(other.integrity_hash),
+      last_update_time(other.last_update_time) {
+    detail::copy_vector_bounded(sensors, other.sensors);
+    detail::copy_vector_bounded(update_time_history, other.update_time_history);
+}
+
+WorldStateSnapshot& WorldStateSnapshot::operator=(const WorldStateSnapshot& other) {
+    if (this == &other) {
+        return *this;
+    }
+    WorldStateSnapshot copy(other);
+    *this = std::move(copy);
+    return *this;
+}
 
 domain::BuildingState WorldStateSnapshot::to_domain_building_state(
     const StaticBuildingDigitalModel& static_dm) const {

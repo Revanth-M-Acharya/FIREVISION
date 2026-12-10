@@ -121,6 +121,13 @@ struct BuildingStateDelta final : public serialization::Serializable {
     std::vector<EntityDelta<EnvironmentalZoneCondition>> zone_conditions{};
     std::vector<EntityDelta<HazardRegion>> hazard_regions{};
 
+    BuildingStateDelta() = default;
+    BuildingStateDelta(const BuildingStateDelta& other);
+    BuildingStateDelta(BuildingStateDelta&& other) noexcept = default;
+    BuildingStateDelta& operator=(const BuildingStateDelta& other);
+    BuildingStateDelta& operator=(BuildingStateDelta&& other) noexcept = default;
+    ~BuildingStateDelta() override = default;
+
     [[nodiscard]] serialization::ContractVersion schema_version() const noexcept override {
         return kBuildingDeltaContractVersion;
     }

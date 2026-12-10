@@ -13,6 +13,7 @@
 #include <optional>
 #include <queue>
 #include <string>
+#include <type_traits>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -98,6 +99,32 @@ public:
 };
 
 namespace detail {
+
+template <typename T>
+struct IsStdVector : std::false_type {};
+
+template <typename Elem, typename Alloc>
+struct IsStdVector<std::vector<Elem, Alloc>> : std::true_type {};
+
+template <typename T>
+[[nodiscard]] T clone_cache_value(const T& src) {
+    if constexpr (IsStdVector<T>::value) {
+        using Elem = typename T::value_type;
+        T out;
+        const std::size_t n = src.size();
+        constexpr std::size_t kMaxSafe =
+            static_cast<std::size_t>(std::numeric_limits<std::ptrdiff_t>::max()) / sizeof(Elem);
+        if (n > 0U && n <= kMaxSafe) {
+            out.reserve(n);
+            for (std::size_t i = 0U; i < n; ++i) {
+                out.push_back(src[i]);
+            }
+        }
+        return out;
+    } else {
+        return src;
+    }
+}
 
 template <typename ItemId>
 struct SpatialEntry {
@@ -1272,7 +1299,7 @@ public:
         }
         lru_.splice(lru_.begin(), lru_, it->second);
         ++stats_.hits;
-        return it->second->second;
+        return detail::clone_cache_value(it->second->second);
     }
 
     void put(const Key& key, Value value) {

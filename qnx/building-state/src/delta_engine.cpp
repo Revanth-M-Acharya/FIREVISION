@@ -90,6 +90,15 @@ void diff_collection(const std::vector<T>& base_vec,
               });
 }
 
+template <typename Opt>
+void assign_opt(Opt& dst, const Opt& src) {
+    if (src.has_value()) {
+        dst.emplace(*src);
+    } else {
+        dst.reset();
+    }
+}
+
 template <typename T>
 void compose_collection(const std::vector<EntityDelta<T>>& first,
                         const std::vector<EntityDelta<T>>& second,
@@ -117,7 +126,7 @@ void compose_collection(const std::vector<EntityDelta<T>>& first,
         EntityDelta<T>& prev = it->second;
         if (prev.op == DeltaOp::Insert) {
             if (d2.op == DeltaOp::Update) {
-                prev.after = d2.after;
+                assign_opt(prev.after, d2.after);
             } else if (d2.op == DeltaOp::Delete) {
                 // Insert followed by Delete cancels cleanly -> NoOp
                 merged.erase(it);
@@ -130,11 +139,11 @@ void compose_collection(const std::vector<EntityDelta<T>>& first,
                     merged.erase(it);
                     ++stats.noops;
                 } else {
-                    prev.after = d2.after;
+                    assign_opt(prev.after, d2.after);
                 }
             } else if (d2.op == DeltaOp::Delete) {
                 prev.op = DeltaOp::Delete;
-                prev.after = std::nullopt;
+                prev.after.reset();
             }
         } else if (prev.op == DeltaOp::Delete) {
             if (d2.op == DeltaOp::Insert) {
@@ -144,7 +153,7 @@ void compose_collection(const std::vector<EntityDelta<T>>& first,
                     ++stats.noops;
                 } else {
                     prev.op = DeltaOp::Update;
-                    prev.after = d2.after;
+                    assign_opt(prev.after, d2.after);
                 }
             }
         }
@@ -479,6 +488,41 @@ std::vector<EntityDelta<T>> invert_deltas(const std::vector<EntityDelta<T>>& for
 }
 
 } // namespace
+
+BuildingStateDelta::BuildingStateDelta(const BuildingStateDelta& other)
+    : building_id(other.building_id),
+      base_version(other.base_version),
+      target_version(other.target_version),
+      map_revision(other.map_revision),
+      delta_sequence(other.delta_sequence),
+      created_at(other.created_at),
+      has_time_sync(other.has_time_sync),
+      time_sync(other.time_sync),
+      degraded_changed(other.degraded_changed),
+      degraded_before(other.degraded_before),
+      degraded_after(other.degraded_after),
+      degraded_reason_before(other.degraded_reason_before),
+      degraded_reason_after(other.degraded_reason_after) {
+    detail::copy_vector_bounded(doors, other.doors);
+    detail::copy_vector_bounded(elevators, other.elevators);
+    detail::copy_vector_bounded(stairs, other.stairs);
+    detail::copy_vector_bounded(exits, other.exits);
+    detail::copy_vector_bounded(occupants, other.occupants);
+    detail::copy_vector_bounded(firefighters, other.firefighters);
+    detail::copy_vector_bounded(commanders, other.commanders);
+    detail::copy_vector_bounded(sensors, other.sensors);
+    detail::copy_vector_bounded(zone_conditions, other.zone_conditions);
+    detail::copy_vector_bounded(hazard_regions, other.hazard_regions);
+}
+
+BuildingStateDelta& BuildingStateDelta::operator=(const BuildingStateDelta& other) {
+    if (this == &other) {
+        return *this;
+    }
+    BuildingStateDelta copy(other);
+    *this = std::move(copy);
+    return *this;
+}
 
 // ============================================================================
 // DeltaValidator

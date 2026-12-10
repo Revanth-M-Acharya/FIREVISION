@@ -68,6 +68,13 @@ struct FloorCollection final : public serialization::Serializable {
     domain::ids::BuildingId building_id{};
     std::vector<FloorModel> floors{};
 
+    FloorCollection() = default;
+    FloorCollection(const FloorCollection& other);
+    FloorCollection(FloorCollection&& other) noexcept = default;
+    FloorCollection& operator=(const FloorCollection& other);
+    FloorCollection& operator=(FloorCollection&& other) noexcept = default;
+    ~FloorCollection() override = default;
+
     [[nodiscard]] serialization::ContractVersion schema_version() const noexcept override {
         return kFloorCollectionContractVersion;
     }

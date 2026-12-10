@@ -159,6 +159,27 @@ core::Status apply_tracked_update(MapType& store,
 
 } // namespace
 
+DynamicBuildingStateSnapshot::DynamicBuildingStateSnapshot(const DynamicBuildingStateSnapshot& other)
+    : building_id(other.building_id), version(other.version), captured_at(other.captured_at) {
+    detail::copy_vector_bounded(doors, other.doors);
+    detail::copy_vector_bounded(elevators, other.elevators);
+    detail::copy_vector_bounded(stairs, other.stairs);
+    detail::copy_vector_bounded(exits, other.exits);
+    detail::copy_vector_bounded(occupants, other.occupants);
+    detail::copy_vector_bounded(firefighters, other.firefighters);
+    detail::copy_vector_bounded(commanders, other.commanders);
+}
+
+DynamicBuildingStateSnapshot& DynamicBuildingStateSnapshot::operator=(
+    const DynamicBuildingStateSnapshot& other) {
+    if (this == &other) {
+        return *this;
+    }
+    DynamicBuildingStateSnapshot copy(other);
+    *this = std::move(copy);
+    return *this;
+}
+
 DynamicBuildingStateTracker::DynamicBuildingStateTracker(
     const StaticBuildingDigitalModel& static_model,
     time::Duration freshness_limit,

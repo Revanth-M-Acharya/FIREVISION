@@ -487,12 +487,12 @@ core::Result<BoundedQueryList<SensorRegistrationRecord>> BuildingQueryEngine::se
 
     const std::string key = make_box_cache_key("sensors_box", box);
     std::vector<std::uint64_t> matched_ids;
-    if (const auto cached = accel_->cache.get(key); cached.has_value()) {
-        matched_ids = *cached;
+    if (auto cached = accel_->cache.get(key); cached.has_value()) {
+        matched_ids = std::move(*cached);
     } else {
         matched_ids = accel_->sensors_index.query_region(box);
         std::sort(matched_ids.begin(), matched_ids.end());
-        accel_->cache.put(key, matched_ids);
+        accel_->cache.put(key, spatial::detail::clone_cache_value(matched_ids));
     }
 
     std::vector<SensorRegistrationRecord> matches;
@@ -522,11 +522,11 @@ BuildingQueryEngine::nearest_sensors(const geometry::Point3D& target,
 
     const std::string key = make_knn_cache_key("nearest_sensors", target, k);
     std::vector<std::uint64_t> ids;
-    if (const auto cached = accel_->cache.get(key); cached.has_value()) {
-        ids = *cached;
+    if (auto cached = accel_->cache.get(key); cached.has_value()) {
+        ids = std::move(*cached);
     } else {
         ids = accel_->sensors_index.find_nearest(target, k);
-        accel_->cache.put(key, ids);
+        accel_->cache.put(key, spatial::detail::clone_cache_value(ids));
     }
 
     const spatial::SpatialIndexKind kind = accel_->sensors_index.selected_kind();
@@ -557,11 +557,11 @@ core::Result<BoundedQueryList<SpatialQueryMatch<ExitModel>>> BuildingQueryEngine
 
     const std::string key = make_knn_cache_key("nearest_exits", target, k);
     std::vector<std::uint64_t> ids;
-    if (const auto cached = accel_->cache.get(key); cached.has_value()) {
-        ids = *cached;
+    if (auto cached = accel_->cache.get(key); cached.has_value()) {
+        ids = std::move(*cached);
     } else {
         ids = accel_->exits_index.find_nearest(target, k);
-        accel_->cache.put(key, ids);
+        accel_->cache.put(key, spatial::detail::clone_cache_value(ids));
     }
 
     const spatial::SpatialIndexKind kind = accel_->exits_index.selected_kind();
@@ -601,11 +601,11 @@ BuildingQueryEngine::nearest_occupants(const geometry::Point3D& target,
 
     const std::string key = make_knn_cache_key("nearest_occupants", target, k);
     std::vector<std::uint64_t> ids;
-    if (const auto cached = accel_->cache.get(key); cached.has_value()) {
-        ids = *cached;
+    if (auto cached = accel_->cache.get(key); cached.has_value()) {
+        ids = std::move(*cached);
     } else {
         ids = accel_->occupants_index.find_nearest(target, k);
-        accel_->cache.put(key, ids);
+        accel_->cache.put(key, spatial::detail::clone_cache_value(ids));
     }
 
     const spatial::SpatialIndexKind kind = accel_->occupants_index.selected_kind();

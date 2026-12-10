@@ -60,6 +60,13 @@ struct WorldStateSnapshot {
     time::TimeSyncMetadata last_update_time{};
     std::vector<time::TimeSyncMetadata> update_time_history{};
 
+    WorldStateSnapshot() = default;
+    WorldStateSnapshot(const WorldStateSnapshot& other);
+    WorldStateSnapshot(WorldStateSnapshot&& other) noexcept = default;
+    WorldStateSnapshot& operator=(const WorldStateSnapshot& other);
+    WorldStateSnapshot& operator=(WorldStateSnapshot&& other) noexcept = default;
+    ~WorldStateSnapshot() = default;
+
     [[nodiscard]] domain::BuildingState to_domain_building_state(
         const StaticBuildingDigitalModel& static_dm) const;
 };
