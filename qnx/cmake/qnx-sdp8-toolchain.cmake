@@ -79,6 +79,7 @@ endif()
 
 set(CMAKE_C_COMPILER "${FIREVISION_QCC_C_COMPILER}" CACHE FILEPATH "QNX C compiler (qcc)" FORCE)
 set(CMAKE_CXX_COMPILER "${FIREVISION_QCC_CXX_COMPILER}" CACHE FILEPATH "QNX C++ compiler (q++)" FORCE)
+set(CMAKE_ASM_COMPILER "${FIREVISION_QCC_C_COMPILER}" CACHE FILEPATH "QNX ASM compiler (qcc)" FORCE)
 
 set(CMAKE_C_FLAGS_INIT "-V${QNX_COMPILER_TARGET}")
 set(CMAKE_CXX_FLAGS_INIT "-V${QNX_COMPILER_TARGET}")
@@ -136,10 +137,22 @@ endif()
 if(CMAKE_GENERATOR MATCHES "Makefiles")
     find_program(FIREVISION_QNX_MAKE
         NAMES make make.exe gmake gmake.exe
-        HINTS "${_qnx_bin_dir}"
+        PATHS "${_qnx_bin_dir}"
+        NO_DEFAULT_PATH
     )
+    if(NOT FIREVISION_QNX_MAKE)
+        find_program(FIREVISION_QNX_MAKE NAMES make make.exe gmake gmake.exe)
+    endif()
     if(FIREVISION_QNX_MAKE)
         set(CMAKE_MAKE_PROGRAM "${FIREVISION_QNX_MAKE}" CACHE FILEPATH "QNX Make tool" FORCE)
+    endif()
+elseif(CMAKE_GENERATOR STREQUAL "Ninja")
+    find_program(FIREVISION_QNX_NINJA
+        NAMES ninja ninja.exe
+        HINTS "${_qnx_bin_dir}"
+    )
+    if(FIREVISION_QNX_NINJA)
+        set(CMAKE_MAKE_PROGRAM "${FIREVISION_QNX_NINJA}" CACHE FILEPATH "Ninja build tool" FORCE)
     endif()
 endif()
 

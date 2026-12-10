@@ -65,8 +65,8 @@ FireVision/
 ├── README.md
 ├── CONTRIBUTING.md
 ├── SECURITY.md
-├── CMakeLists.txt              # Top-level native C++ build orchestration
-├── CMakePresets.json           # Explicit QNX vs. host-only CMake presets
+├── CMakeLists.txt              # Top-level QNX SDP 8.0 native C++17 build orchestration
+├── CMakePresets.json           # QNX SDP 8.0 CMake configure, build & install presets (Unix Makefiles)
 ├── DOCS/                       # Frozen 17-doc baseline, Phase 1-2.9 guides, verification records
 ├── qnx/
 │   ├── cmake/                  # QNX SDP 8.0 toolchain file (no silent host fallback)
@@ -107,34 +107,31 @@ FireVision/
 
 ## Prerequisites
 
-- **Target QNX builds (required for target verification):** QNX SDP 8.0 (`QNX_HOST`, `QNX_TARGET`, `qcc`/`q++`), QNX Momentics IDE (optional GUI).
-- **Host-only checks (non-target):**
-  - CMake >= 3.23
-  - Host C++17 compiler (Clang or GCC)
-  - Python 3 (for repository hygiene/link verification)
-  - Optional: `clang-format`, `clang-tidy`, Node.js/npm (`frontend/`), Python `uv`/pip (`gateway/`)
+- **QNX SDP 8.0 (mandatory):** `QNX_HOST`, `QNX_TARGET`, `qcc`, `q++`, QNX `make`, and QNX Momentics IDE (Windows / Linux).
+- **Build & verification tools:** CMake >= 3.23 and Python 3 (`verify-phase0.sh`).
 
 ## Quick Verification
 
-Run the local verification gate (hygiene, Markdown links, dependency isolation, strict build, and all `29` CTest targets):
+Run the repository verification gate (hygiene, Markdown links, dependency isolation, strict QNX preset validation, and QNX build when `QNX_HOST`/`QNX_TARGET` are active):
 
 ```sh
 ./tools/verify-phase0.sh
 ```
 
-To run the **host-only** CMake configure, build, and test cycle explicitly (this does **not** prove QNX SDP 8.0 compatibility):
+To configure, build, and install natively for **QNX SDP 8.0** (after `qnxsdp-env.bat` on Windows or `source <QNX_SDP_8_0>/qnxsdp-env.sh` on Linux):
 
 ```sh
-cmake --preset host-only-debug
-cmake --build --preset host-only-debug
-ctest --preset host-only-debug --output-on-failure
+cmake --preset qnx-sdp8-x86_64
+cmake --build --preset qnx-sdp8-x86_64 --parallel
+cmake --build --preset qnx-sdp8-x86_64-install --parallel
 ```
 
-To configure for **QNX SDP 8.0** (requires sourced `qnxsdp-env.sh`):
+Or for QNX `aarch64le`:
 
 ```sh
 cmake --preset qnx-sdp8-aarch64
-cmake --build --preset qnx-sdp8-aarch64
+cmake --build --preset qnx-sdp8-aarch64 --parallel
+cmake --build --preset qnx-sdp8-aarch64-install --parallel
 ```
 
-See [Development Setup & Toolchain Guide](DOCS/development/setup-and-toolchain.md) and [C++ Developer Guide](DOCS/development/developer-guide.md) for full details and known host-vs-target limitations.
+See [Development Setup & Toolchain Guide](DOCS/development/setup-and-toolchain.md) and [QNX Momentics IDE Import Guide](DOCS/development/momentics-import-guide.md) for Windows & Linux Momentics setup details.

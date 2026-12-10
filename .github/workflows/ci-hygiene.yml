@@ -1,4 +1,4 @@
-name: Phase 0 Hygiene and Host-Only Build
+name: QNX SDP 8.0 Build Hygiene and Verification
 
 on:
   pull_request:
@@ -10,12 +10,12 @@ permissions:
   contents: read
 
 jobs:
-  hygiene-and-host-check:
-    name: Repo Hygiene and Host-Only CMake Check (Non-QNX)
+  hygiene-and-qnx-gate:
+    name: Repo Hygiene and QNX Build Gate
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run Phase 0 repository verification
+      - name: Run repository and QNX preset verification
         run: ./tools/verify-phase0.sh

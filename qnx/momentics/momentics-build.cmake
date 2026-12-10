@@ -91,7 +91,7 @@ if(NOT "${_use_preset}" STREQUAL "")
 
     _wipe_non_qnx_cache("${_build_dir}" "${_cache_file}")
 
-    if(NOT EXISTS "${_cache_file}" OR NOT EXISTS "${_build_dir}/Makefile")
+    if(NOT EXISTS "${_cache_file}" OR (NOT EXISTS "${_build_dir}/Makefile" AND NOT EXISTS "${_build_dir}/build.ninja"))
         message(STATUS "FireVision Momentics: Configuring canonical QNX CMake preset '${_use_preset}'...")
         execute_process(
             COMMAND "${CMAKE_COMMAND}" --preset "${_use_preset}"
@@ -99,7 +99,7 @@ if(NOT "${_use_preset}" STREQUAL "")
             RESULT_VARIABLE _cfg_rc
         )
         if(NOT _cfg_rc EQUAL 0)
-            if(NOT EXISTS "${_build_dir}/Makefile")
+            if(NOT EXISTS "${_build_dir}/Makefile" AND NOT EXISTS "${_build_dir}/build.ninja")
                 file(REMOVE "${_cache_file}")
                 file(REMOVE_RECURSE "${_build_dir}/CMakeFiles")
             endif()

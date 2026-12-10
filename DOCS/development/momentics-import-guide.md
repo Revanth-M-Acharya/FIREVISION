@@ -59,20 +59,19 @@ To seed workspace-wide Working Sets, Search Scopes, Target Navigator defaults, a
 
 ## 4. Build Configurations & Canonical CMake Delegation
 
-Ten build configurations appear automatically under **Project -> Build Configurations -> Set Active** and **Project Properties -> C/C++ Build**, delegating cleanly to [CMakeLists.txt](../../CMakeLists.txt) and [CMakePresets.json](../../CMakePresets.json):
+Nine native QNX build configurations appear automatically under **Project -> Build Configurations -> Set Active** and **Project Properties -> C/C++ Build**, delegating cleanly to [CMakeLists.txt](../../CMakeLists.txt) and [CMakePresets.json](../../CMakePresets.json):
 
 | Momentics Configuration | CMake Preset / Profile | Output Directory | Target |
 |---|---|---|---|
 | `QNX aarch64` *(default)* | `qnx-sdp8-aarch64` preset | `build/qnx-sdp8-aarch64/` | QNX SDP 8.0 AArch64 (`qcc`/`q++`) |
 | `QNX x86_64` | `qnx-sdp8-x86_64` preset | `build/qnx-sdp8-x86_64/` | QNX SDP 8.0 x86_64 (`qcc`/`q++`) |
-| `Host` | `host-only-debug` preset | `build/host-only-debug/` | Host non-QNX check |
-| `Debug` | `CMAKE_BUILD_TYPE=Debug` | `build/momentics-debug/` | QNX (if sourced) or Host Debug |
-| `Release` | `CMAKE_BUILD_TYPE=Release` | `build/momentics-release/` | QNX (if sourced) or Host Release (`-O3`) |
-| `Profile` | `RelWithDebInfo` + `-fno-omit-frame-pointer` | `build/momentics-profile/` | System Profiler / Sampling builds |
-| `Coverage` | `Debug` + `--coverage` | `build/momentics-coverage/` | Code coverage (`gcov`/`llvm-cov`) |
-| `ASan` | `Debug` + `-fsanitize=address` | `build/momentics-asan/` | AddressSanitizer |
-| `UBSan` | `Debug` + `-fsanitize=undefined` | `build/momentics-ubsan/` | UndefinedBehaviorSanitizer |
-| `TSan` | `Debug` + `-fsanitize=thread` | `build/momentics-tsan/` | ThreadSanitizer |
+| `Debug` | `CMAKE_BUILD_TYPE=Debug` | `build/momentics-debug/` | Native QNX SDP 8.0 Debug (`qcc`/`q++`) |
+| `Release` | `CMAKE_BUILD_TYPE=Release` | `build/momentics-release/` | Native QNX SDP 8.0 Release (`-O3`) |
+| `Profile` | `RelWithDebInfo` + `-fno-omit-frame-pointer` | `build/momentics-profile/` | QNX System Profiler / Sampling builds |
+| `Coverage` | `Debug` + `--coverage` | `build/momentics-coverage/` | QNX Code coverage (`gcov`) |
+| `ASan` | `Debug` + `-fsanitize=address` | `build/momentics-asan/` | QNX AddressSanitizer |
+| `UBSan` | `Debug` + `-fsanitize=undefined` | `build/momentics-ubsan/` | QNX UndefinedBehaviorSanitizer |
+| `TSan` | `Debug` + `-fsanitize=thread` | `build/momentics-tsan/` | QNX ThreadSanitizer |
 
 1. Press **Ctrl+B** (or **Project -> Build Project**).
 2. Momentics invokes `cmake -DCONFIG="<active>" -P qnx/momentics/momentics-build.cmake`, which automatically configures CMake on a fresh clone if `CMakeCache.txt` does not yet exist and builds in parallel.
@@ -138,11 +137,11 @@ To debug any service live on the QNX target:
 To verify without Momentics GUI that the canonical CMake bridge and metadata match a clean clone:
 
 ```sh
-# 1. Confirm host-only preset configures, builds, and passes CTest via Momentics bridge script
-cmake -DPRESET=host-only-debug -P qnx/momentics/momentics-build.cmake
-ctest --preset host-only-debug --output-on-failure
-cmake -DPRESET=host-only-debug -P qnx/momentics/momentics-build.cmake clean
+# 1. Confirm native QNX SDP 8.0 preset configures, builds, and installs via Momentics bridge script
+cmake -DPRESET=qnx-sdp8-x86_64 -P qnx/momentics/momentics-build.cmake
+cmake -DPRESET=qnx-sdp8-x86_64 -DACTION=install -P qnx/momentics/momentics-build.cmake
+cmake -DPRESET=qnx-sdp8-x86_64 -P qnx/momentics/momentics-build.cmake clean
 
-# 2. Confirm QNX preset fails fast without silent host fallback when QNX_HOST is unset
-cmake -DPRESET=qnx-sdp8-aarch64 -P qnx/momentics/momentics-build.cmake
+# 2. Run automated fresh-clone rehearsal script
+./qnx/momentics/verify-fresh-clone.sh
 ```

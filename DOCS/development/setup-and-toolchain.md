@@ -9,47 +9,41 @@ Per [08-qnx-service-architecture.md](../08-qnx-service-architecture.md), the Mis
 
 ### Target Prerequisites (Required for Target Verification)
 
-- **QNX Software Development Platform (SDP) 8.0** installed on a supported development host (Linux x86_64 / Windows / supported QNX host).
-- Environment sourced via `source <QNX_SDP_8_0>/qnxsdp-env.sh`, exporting `QNX_HOST` and `QNX_TARGET`.
-- **QNX Momentics IDE** (optional GUI; repository root includes portable `.project`, `.cproject`, `.settings/`, target profiles, and launch configs — see [Native QNX Momentics Integration](native-momentics-integration.md) and [QNX Momentics Import Guide](momentics-import-guide.md)).
+- **QNX Software Development Platform (SDP) 8.0** installed on a supported development host (Windows x86_64 / Linux x86_64).
+- Environment initialized via `qnxsdp-env.bat` (Windows) or `source <QNX_SDP_8_0>/qnxsdp-env.sh` (Linux), exporting `QNX_HOST` and `QNX_TARGET`.
+- **QNX Momentics IDE** (`qnx/momentics/open-momentics.bat` on Windows or `open-momentics.sh` on Linux; repository root includes portable `.project`, `.cproject`, `.settings/`, target profiles, and launch configs — see [Native QNX Momentics Integration](native-momentics-integration.md) and [QNX Momentics Import Guide](momentics-import-guide.md)).
 
-### Target Configure and Build Commands
-
-```sh
-source /path/to/qnx800/qnxsdp-env.sh
-cmake --preset qnx-sdp8-aarch64
-cmake --build --preset qnx-sdp8-aarch64
-```
-
-For x86_64 QNX targets (e.g., QEMU/VM target):
+### Target Configure, Build, and Install Commands
 
 ```sh
+# Windows: call C:\qnx800\qnxsdp-env.bat
+# Linux  : source /opt/qnx800/qnxsdp-env.sh
 cmake --preset qnx-sdp8-x86_64
-cmake --build --preset qnx-sdp8-x86_64
+cmake --build --preset qnx-sdp8-x86_64 --parallel
+cmake --build --preset qnx-sdp8-x86_64-install --parallel
 ```
 
-> **Note:** `qnx/cmake/qnx-sdp8-toolchain.cmake` intentionally fails if `QNX_HOST` or `QNX_TARGET` is unset. Never fall back to a host compiler for a QNX target.
-
-## 2. Host-Only C++ and Hygiene Tools
-
-Host-only checks validate repository structure, Markdown links, CMake orchestration, and strict C++17 warning cleanliness. **Host-only builds do NOT prove QNX SDP 8.0 compatibility, ABI, or real-time timing.**
-
-### Host Prerequisites
-
-- `cmake` >= 3.23
-- C++17 host compiler (`clang++` or `g++`)
-- `python3` (for link and hygiene checks)
-- Optional: `clang-format`, `clang-tidy`, Node.js/npm (for future `frontend/`), Python `uv`/pip (for future `gateway/`)
-
-### Host-Only Build & Test Commands
+For `aarch64le` QNX targets:
 
 ```sh
-cmake --preset host-only-debug
-cmake --build --preset host-only-debug
-ctest --preset host-only-debug --output-on-failure
+cmake --preset qnx-sdp8-aarch64
+cmake --build --preset qnx-sdp8-aarch64 --parallel
+cmake --build --preset qnx-sdp8-aarch64-install --parallel
 ```
 
-### Full Phase 0 Local Verification Gate
+> **Note:** `qnx/cmake/qnx-sdp8-toolchain.cmake` and `CMakeLists.txt` strictly reject Visual Studio, MSVC (`cl.exe`), and host compilers (`Host` / non-QNX fallback). `CMakePresets.json` selects `"Unix Makefiles"` with `${QNX_HOST}/usr/bin/make(.exe)` (`qcc`/`q++`) so CMake on Windows never falls back to Visual Studio generators.
+
+## 2. Repository Hygiene & Verification Gate
+
+Run the verification gate (`./tools/verify-phase0.sh` on POSIX/Git Bash) to check secret hygiene, Markdown relative links, dependency isolation, QNX preset/XML integrity, and live QNX builds when `QNX_HOST`/`QNX_TARGET` are active:
+
+### Verification Prerequisites
+
+- `cmake` >= 3.23 (`CMakePresets.json` v3+)
+- QNX SDP 8.0 (`qcc`, `q++`, QNX `make`, `ntox86_64-*` / `ntoaarch64-*` binutils)
+- `python3` (for link and hygiene checks)
+
+### Full Verification Gate
 
 ```sh
 ./tools/verify-phase0.sh
@@ -69,7 +63,6 @@ These layers are **non-safety-critical** and have only Phase 0 skeletons:
 3. Avoid network fetches during ordinary CMake configure/build.
 4. Keep `.env` files, private keys, tokens, and QNX license files out of version control.
 
-## 5. Known Host-vs-Target Limitations
+## 5. Known Non-QNX Host Limitations
 
-- macOS host (`AppleClang`) is **not** a QNX SDP 8.0 host and cannot run `qcc`/`q++` target builds or QNX Neutrino IPC/timing tests.
-- Host-only CTest results (`phase0_foundation_test`) confirm only C++17 compilation and CMake preset wiring.
+- Hosts without QNX SDP 8.0 (`QNX_HOST` / `QNX_TARGET` / `qcc` / `q++`) cannot compile native QNX binaries and intentionally fail fast during CMake configure.
