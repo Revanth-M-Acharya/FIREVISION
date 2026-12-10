@@ -294,7 +294,10 @@ int main() {
         std::vector<std::thread> sim_threads;
         for (int w = 0; w < kSimWriters; ++w) {
             sim_threads.emplace_back([&, w]() {
-                std::mt19937_64 rng(7000ULL + static_cast<std::uint64_t>(w));
+                const std::mt19937_64::result_type seed =
+                    static_cast<std::mt19937_64::result_type>(7000U) +
+                    static_cast<std::mt19937_64::result_type>(w);
+                std::mt19937_64 rng(seed);
                 std::uniform_int_distribution<std::uint64_t> dist_occ(1U, 2000U);
                 std::uniform_int_distribution<std::uint64_t> dist_floor(1U, 100U);
                 std::uniform_real_distribution<double> dist_x(2.0, 190.0);
