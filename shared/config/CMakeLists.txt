@@ -6,6 +6,8 @@ add_library(firevision_config STATIC
 target_include_directories(firevision_config
     PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    PRIVATE
+        "${CMAKE_BINARY_DIR}/generated/include"
 )
 
 set(_fv_install_prefix "/opt/firevision")

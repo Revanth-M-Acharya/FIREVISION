@@ -90,6 +90,7 @@ for entry in "${SERVICES[@]}"; do
   chmod +x "$STAGE_DIR/$NAME"
 done
 cp "$REPO_ROOT/config/development.conf" "$STAGE_DIR/development.conf"
+cp "$REPO_ROOT/tests/fixtures/synthetic_building_v1.json" "$STAGE_DIR/synthetic_building_v1.json"
 
 if [[ "$MODE" != "local" ]]; then
   "$REPO_ROOT/qnx/momentics/targets/check-qconn-target.sh" "$TARGET_HOST" "$QCONN_PORT" || true

@@ -53,6 +53,45 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(GNUInstallDirs)
 
+# Generate read-only embedded resource fallbacks directly from canonical repo files
+# so standalone single-binary QNX target runs remain self-sufficient when external
+# config/fixture files have not yet been staged on target storage.
+function(firevision_generate_embedded_header _src_file _out_header _guard _ns _sym_prefix)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_src_file}")
+    file(READ "${_src_file}" _hex_bytes HEX)
+    string(LENGTH "${_hex_bytes}" _hex_len)
+    math(EXPR _byte_count "${_hex_len} / 2")
+    string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1U," _c_array "${_hex_bytes}")
+    string(REGEX REPLACE ",$" "" _c_array "${_c_array}")
+    get_filename_component(_out_dir "${_out_header}" DIRECTORY)
+    file(MAKE_DIRECTORY "${_out_dir}")
+    file(WRITE "${_out_header}"
+"#ifndef ${_guard}
+#define ${_guard}
+
+#include <cstddef>
+
+namespace ${_ns} {
+
+inline constexpr std::size_t ${_sym_prefix}Size = ${_byte_count}U;
+inline constexpr unsigned char ${_sym_prefix}Bytes[${_byte_count}U] = {
+    ${_c_array}
+};
+
+} // namespace ${_ns}
+
+#endif // ${_guard}
+")
+endfunction()
+
+firevision_generate_embedded_header(
+    "${CMAKE_CURRENT_SOURCE_DIR}/config/development.conf"
+    "${CMAKE_BINARY_DIR}/generated/include/firevision/config/generated_default_config.hpp"
+    "FIREVISION_GENERATED_DEFAULT_CONFIG_HPP"
+    "firevision::config::detail"
+    "kGeneratedDefaultConfig"
+)
+
 add_library(firevision_compiler_options INTERFACE)
 target_compile_features(firevision_compiler_options INTERFACE cxx_std_17)
 target_compile_options(
@@ -133,6 +172,13 @@ install(
 )
 
 if(FIREVISION_BUILD_TESTS)
+    firevision_generate_embedded_header(
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/synthetic_building_v1.json"
+        "${CMAKE_BINARY_DIR}/generated/include/firevision/tests/generated_default_fixtures.hpp"
+        "FIREVISION_GENERATED_DEFAULT_FIXTURES_HPP"
+        "firevision::tests::detail"
+        "kGeneratedSyntheticBuildingJson"
+    )
     configure_file(
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/synthetic_building_v1.json"
         "${CMAKE_BINARY_DIR}/tests/fixtures/synthetic_building_v1.json"

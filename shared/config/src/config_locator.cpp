@@ -1,12 +1,20 @@
 #include "firevision/config/config_locator.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <cstdlib>
 #include <fstream>
 #include <mutex>
 #include <sstream>
 #include <utility>
+
+#if defined(__has_include)
+#if __has_include("firevision/config/generated_default_config.hpp")
+#define FIREVISION_HAS_GENERATED_DEFAULT_CONFIG 1
+#include "firevision/config/generated_default_config.hpp"
+#endif
+#endif
 
 #if defined(__APPLE__)
 #include <mach-o/dyld.h>
@@ -287,7 +295,7 @@ std::vector<std::filesystem::path> ConfigLocator::defaultSearchPaths(const std::
         // g) executable_directory/config/
         append_unique_path(paths, exe_dir / "config" / effective_name);
 
-        // Deployment / build-tree fallbacks (co-located file and parent build/source roots)
+        // Deployment / QNX target / build-tree fallbacks
         append_unique_path(paths, exe_dir / effective_name);
         append_unique_path(paths, (exe_dir / ".." / "config" / effective_name).lexically_normal());
         append_unique_path(paths, (exe_dir / ".." / ".." / "config" / effective_name).lexically_normal());
@@ -296,8 +304,69 @@ std::vector<std::filesystem::path> ConfigLocator::defaultSearchPaths(const std::
             paths, (exe_dir / ".." / ".." / ".." / ".." / "config" / effective_name).lexically_normal());
     }
 
+    if (!cwd.empty()) {
+        append_unique_path(paths, cwd / effective_name);
+        append_unique_path(paths, (cwd / ".." / "etc" / "firevision" / effective_name).lexically_normal());
+    }
+
+    append_unique_path(paths, std::filesystem::path("/tmp/firevision") / effective_name);
+    append_unique_path(paths, std::filesystem::path("/tmp/firevision/config") / effective_name);
+    append_unique_path(paths, std::filesystem::path("/usr/local/etc/firevision") / effective_name);
+    append_unique_path(paths, std::filesystem::path("/data/firevision/config") / effective_name);
+
+    std::error_code tmp_ec;
+    const std::filesystem::path sys_tmp = std::filesystem::temp_directory_path(tmp_ec);
+    if (!tmp_ec && !sys_tmp.empty()) {
+        append_unique_path(paths, sys_tmp / "firevision" / effective_name);
+    }
+
     return paths;
 }
+
+namespace {
+
+#ifdef FIREVISION_HAS_GENERATED_DEFAULT_CONFIG
+bool materialize_default_config(const std::filesystem::path& target) {
+    if (ConfigLocator::is_readable_file(target)) {
+        return true;
+    }
+    std::error_code ec;
+    const std::filesystem::path parent = target.parent_path();
+    if (!parent.empty()) {
+        (void)std::filesystem::create_directories(parent, ec);
+    }
+    static std::atomic<std::uint64_t> tmp_seq{0U};
+    const std::uint64_t seq = tmp_seq.fetch_add(1U, std::memory_order_relaxed);
+    std::filesystem::path tmp = target;
+    tmp += ".tmp." + std::to_string(seq);
+    {
+        std::ofstream ofs(tmp, std::ios::binary | std::ios::trunc);
+        if (!ofs.is_open()) {
+            return false;
+        }
+        std::string payload;
+        payload.reserve(detail::kGeneratedDefaultConfigSize);
+        for (std::size_t i = 0U; i < detail::kGeneratedDefaultConfigSize; ++i) {
+            payload.push_back(static_cast<char>(detail::kGeneratedDefaultConfigBytes[i]));
+        }
+        ofs.write(payload.data(), static_cast<std::streamsize>(payload.size()));
+        ofs.flush();
+        if (!ofs.good()) {
+            ofs.close();
+            (void)std::filesystem::remove(tmp, ec);
+            return false;
+        }
+    }
+    std::filesystem::rename(tmp, target, ec);
+    if (ec) {
+        (void)std::filesystem::remove(tmp, ec);
+        return ConfigLocator::is_readable_file(target);
+    }
+    return ConfigLocator::is_readable_file(target);
+}
+#endif
+
+} // namespace
 
 ConfigSearchResult ConfigLocator::locate(const std::string& filename) {
     ConfigSearchResult res = build_base_context();
@@ -312,6 +381,35 @@ ConfigSearchResult ConfigLocator::locate(const std::string& filename) {
             return res;
         }
     }
+
+#ifdef FIREVISION_HAS_GENERATED_DEFAULT_CONFIG
+    // Last-resort self-provisioning ONLY for the default development config when no
+    // explicit FIREVISION_CONFIG override is set (e.g., standalone /tmp/<exe> QConn runs).
+    if (effective_name == kDefaultConfigFileName && res.primary_env_value.empty()) {
+        std::vector<std::filesystem::path> cache_targets;
+        std::error_code ec;
+        const std::filesystem::path sys_tmp = std::filesystem::temp_directory_path(ec);
+        if (!ec && !sys_tmp.empty()) {
+            append_unique_path(cache_targets, sys_tmp / "firevision" / effective_name);
+        }
+        append_unique_path(cache_targets, std::filesystem::path("/tmp/firevision") / effective_name);
+        if (!res.executable_directory.empty()) {
+            append_unique_path(cache_targets, res.executable_directory / "config" / effective_name);
+        }
+        if (!res.current_working_directory.empty()) {
+            append_unique_path(cache_targets, res.current_working_directory / "config" / effective_name);
+        }
+
+        for (const auto& cache_path : cache_targets) {
+            append_unique_path(res.attempted_paths, cache_path);
+            if (materialize_default_config(cache_path)) {
+                res.found = true;
+                res.resolved_path = cache_path;
+                return res;
+            }
+        }
+    }
+#endif
 
     return res;
 }

@@ -21,10 +21,13 @@
 			<workingDirectory>/tmp/firevision</workingDirectory>
 			<extraFiles>
 				<file source="${workspace_loc:/FireVision}/config/development.conf" destination="/tmp/firevision/development.conf" permissions="0644"/>
+				<file source="${workspace_loc:/FireVision}/tests/fixtures/synthetic_building_v1.json" destination="/tmp/firevision/synthetic_building_v1.json" permissions="0644"/>
 			</extraFiles>
 		</deployment>
 		<environment>
+			<var name="FIREVISION_CONFIG" value="/tmp/firevision/development.conf"/>
 			<var name="FIREVISION_CONFIG_PATH" value="/tmp/firevision/development.conf"/>
+			<var name="FIREVISION_FIXTURES_DIR" value="/tmp/firevision"/>
 			<var name="FIREVISION_DEPLOY_DIR" value="/tmp/firevision"/>
 			<var name="LD_LIBRARY_PATH" value="/lib:/usr/lib:/usr/local/lib:/proc/boot:/tmp/firevision"/>
 		</environment>
@@ -46,10 +49,13 @@
 			<workingDirectory>/tmp/firevision</workingDirectory>
 			<extraFiles>
 				<file source="${workspace_loc:/FireVision}/config/development.conf" destination="/tmp/firevision/development.conf" permissions="0644"/>
+				<file source="${workspace_loc:/FireVision}/tests/fixtures/synthetic_building_v1.json" destination="/tmp/firevision/synthetic_building_v1.json" permissions="0644"/>
 			</extraFiles>
 		</deployment>
 		<environment>
+			<var name="FIREVISION_CONFIG" value="/tmp/firevision/development.conf"/>
 			<var name="FIREVISION_CONFIG_PATH" value="/tmp/firevision/development.conf"/>
+			<var name="FIREVISION_FIXTURES_DIR" value="/tmp/firevision"/>
 			<var name="FIREVISION_DEPLOY_DIR" value="/tmp/firevision"/>
 			<var name="LD_LIBRARY_PATH" value="/lib:/usr/lib:/usr/local/lib:/proc/boot:/tmp/firevision"/>
 		</environment>
@@ -71,10 +77,13 @@
 			<workingDirectory>/tmp/firevision</workingDirectory>
 			<extraFiles>
 				<file source="${workspace_loc:/FireVision}/config/development.conf" destination="/tmp/firevision/development.conf" permissions="0644"/>
+				<file source="${workspace_loc:/FireVision}/tests/fixtures/synthetic_building_v1.json" destination="/tmp/firevision/synthetic_building_v1.json" permissions="0644"/>
 			</extraFiles>
 		</deployment>
 		<environment>
+			<var name="FIREVISION_CONFIG" value="/tmp/firevision/development.conf"/>
 			<var name="FIREVISION_CONFIG_PATH" value="/tmp/firevision/development.conf"/>
+			<var name="FIREVISION_FIXTURES_DIR" value="/tmp/firevision"/>
 			<var name="FIREVISION_DEPLOY_DIR" value="/tmp/firevision"/>
 			<var name="LD_LIBRARY_PATH" value="/lib:/usr/lib:/usr/local/lib:/proc/boot:/tmp/firevision"/>
 		</environment>

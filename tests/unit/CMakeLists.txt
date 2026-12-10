@@ -1,3 +1,16 @@
+include_directories("${CMAKE_BINARY_DIR}/generated/include")
+
+configure_file(
+    "${CMAKE_SOURCE_DIR}/config/development.conf"
+    "${CMAKE_CURRENT_BINARY_DIR}/config/development.conf"
+    COPYONLY
+)
+configure_file(
+    "${CMAKE_SOURCE_DIR}/tests/fixtures/synthetic_building_v1.json"
+    "${CMAKE_CURRENT_BINARY_DIR}/tests/fixtures/synthetic_building_v1.json"
+    COPYONLY
+)
+
 add_executable(phase0_foundation_test phase0_foundation_test.cpp)
 target_include_directories(phase0_foundation_test PRIVATE "${CMAKE_SOURCE_DIR}")
 target_link_libraries(phase0_foundation_test PRIVATE firevision_phase0_metadata)
@@ -141,3 +154,41 @@ add_test(NAME phase2_9_7_performance_profiling_test COMMAND phase2_9_7_performan
 add_executable(phase2_9_8_stress_test phase2_9_8_stress_test.cpp)
 target_link_libraries(phase2_9_8_stress_test PRIVATE firevision_building_state_lib firevision_events firevision_diagnostics)
 add_test(NAME phase2_9_8_stress_test COMMAND phase2_9_8_stress_test)
+
+set(_fv_unit_test_targets
+    phase0_foundation_test
+    phase1_logger_test
+    phase1_config_test
+    phase1_ipc_and_services_test
+    phase1_5_architecture_test
+    phase1_6_foundation_test
+    phase2_1_1_building_identity_test
+    phase2_1_2_floors_test
+    phase2_1_3_rooms_test
+    phase2_1_4_infrastructure_test
+    phase2_1_5_zones_test
+    phase2_1_6_building_graph_test
+    phase2_1_7_validation_test
+    phase2_1_8_integration_test
+    phase2_2_dynamic_state_test
+    phase2_3_sensor_layer_test
+    phase2_4_environment_model_test
+    phase2_5_world_state_manager_test
+    phase2_6_building_queries_test
+    phase2_7_persistence_test
+    phase2_8_end_to_end_integration_test
+    phase2_9_1_building_import_test
+    phase2_9_2_event_bus_test
+    phase2_9_3_spatial_acceleration_test
+    phase2_9_4_time_sync_test
+    phase2_9_5_delta_engine_test
+    phase2_9_6_ownership_thread_safety_test
+    phase2_9_7_performance_profiling_test
+    phase2_9_8_stress_test
+)
+
+set_tests_properties(${_fv_unit_test_targets} PROPERTIES WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+install(
+    TARGETS ${_fv_unit_test_targets}
+    RUNTIME DESTINATION "${CMAKE_INSTALL_LIBEXECDIR}/firevision/tests"
+)
