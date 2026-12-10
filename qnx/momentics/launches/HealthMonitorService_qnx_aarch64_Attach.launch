@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<launchConfiguration type="com.qnx.tools.ide.qde.launch.qnxAttach">
+	<stringAttribute key="org.eclipse.cdt.launch.PROJECT_ATTR" value="FireVision"/>
+	<stringAttribute key="org.eclipse.cdt.launch.PROGRAM_NAME" value="build/qnx-sdp8-aarch64/qnx/watchdog/HealthMonitorService"/>
+	<stringAttribute key="org.eclipse.cdt.launch.DEBUGGER_START_MODE" value="attach"/>
+	<stringAttribute key="org.eclipse.cdt.dsf.gdb.DEBUG_NAME" value="${env_var:QNX_HOST}/usr/bin/ntoaarch64-gdb"/>
+	<stringAttribute key="org.eclipse.cdt.dsf.gdb.GDB_INIT" value="${workspace_loc:/FireVision}/qnx/momentics/debug/qnx-gdbinit"/>
+	<booleanAttribute key="org.eclipse.cdt.dsf.gdb.AUTO_SOLIB" value="true"/>
+	<listAttribute key="org.eclipse.cdt.dsf.gdb.SOLIB_PATH">
+		<listEntry value="${env_var:QNX_TARGET}/aarch64le/lib"/>
+		<listEntry value="${env_var:QNX_TARGET}/aarch64le/usr/lib"/>
+		<listEntry value="${env_var:QNX_TARGET}/aarch64le/lib/dll"/>
+	</listAttribute>
+	<booleanAttribute key="org.eclipse.cdt.dsf.gdb.NON_STOP" value="false"/>
+	<booleanAttribute key="org.eclipse.cdt.dsf.gdb.REMOTE_TIMEOUT" value="true"/>
+	<stringAttribute key="org.eclipse.cdt.dsf.gdb.REMOTE_TIMEOUT_VALUE" value="10"/>
+	<stringAttribute key="org.eclipse.debug.core.source_locator_id" value="org.eclipse.cdt.debug.core.sourceLocator"/>
+	<stringAttribute key="org.eclipse.debug.core.source_locator_memento" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; standalone=&quot;no&quot;?&gt;
+&lt;sourceLookupDirector&gt;
+  &lt;sourceContainers duplicates=&quot;false&quot;&gt;
+    &lt;container memento=&quot;&amp;lt;?xml version=&amp;quot;1.0&amp;quot; encoding=&amp;quot;UTF-8&amp;quot; standalone=&amp;quot;no&amp;quot;?&amp;gt;&amp;#10;&amp;lt;defaultProject/&amp;gt;&amp;#10;&quot; typeId=&quot;org.eclipse.debug.core.containerType.default&quot;/&gt;
+  &lt;/sourceContainers&gt;
+&lt;/sourceLookupDirector&gt;
+"/>
+	<stringAttribute key="com.qnx.tools.ide.qde.core.TARGET_NAME" value="default"/>
+	<listAttribute key="org.eclipse.debug.core.MAPPED_RESOURCE_PATHS">
+		<listEntry value="/FireVision"/>
+	</listAttribute>
+	<listAttribute key="org.eclipse.debug.core.MAPPED_RESOURCE_TYPES">
+		<listEntry value="4"/>
+	</listAttribute>
+</launchConfiguration>

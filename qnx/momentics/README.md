@@ -12,7 +12,8 @@ FireVision includes portable, pre-configured **QNX Momentics IDE (QNX SDP 8.0)**
   - `Debug`, `Release`, `Profile`, `Coverage`, `ASan`, `UBSan`, `TSan` -> `build/momentics-<config>/`
 - [`.settings/`](../../.settings/org.eclipse.cdt.core.prefs) — UTF-8 encoding, CDT Fast Indexer preferences, and `language.settings.xml` supporting `qcc`/`q++`/`clang++`/`g++`.
 - [`momentics-build.cmake`](momentics-build.cmake) — Cross-platform CMake script invoked by `.cproject` to run canonical `cmake --preset` and `cmake --build --preset` automatically on first build.
-- [`launches/`](launches/All_QNX_Services_qnx_aarch64.launch) — Pre-configured launch/debug files for all `5` QNX native services (`LoggerService`, `ConfigurationService`, `IPCService`, `BuildingStateService`, `HealthMonitorService`), multi-service Launch Group, and host `CTest` runner.
+- [`launches/`](launches/All_QNX_Services_qnx_aarch64.launch) — Pre-configured run, debug, remote attach (`*_Attach.launch`), Launch Group, and host `CTest` files for all QNX services.
+- [`debug/qnx-gdbinit`](debug/qnx-gdbinit), [`debug/firevision_printers.py`](debug/firevision_printers.py), [`debug/auto-attach.sh`](debug/auto-attach.sh) — DSF-GDB initialization, FireVision domain pretty-printers, Neutrino signal policy, multi-process fork tracking, and CLI remote attach helper.
 - [`targets/qnx-sdp8-targets.xml`](targets/qnx-sdp8-targets.xml) — Portable QNX Target Navigator & `qconn` profiles (`aarch64le`, `x86_64`, hardware via `$QNX_TARGET_HOST`, staging `/tmp/firevision`).
 - [`targets/qnx-target-navigator.epf`](targets/qnx-target-navigator.epf) — Target Navigator & automatic deployment Eclipse preferences.
 - [`targets/check-qconn-target.sh`](targets/check-qconn-target.sh) — Portable `qconn` connectivity preflight probe.

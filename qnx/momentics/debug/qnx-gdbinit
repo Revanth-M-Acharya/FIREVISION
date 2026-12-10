@@ -1,0 +1,51 @@
+# FireVision QNX Momentics GDB Initialization Script
+# Loaded by Eclipse CDT DSF-GDB (org.eclipse.cdt.dsf.gdb.GDB_INIT)
+
+# Pretty formatting & C++ polymorphic runtime inspection
+set print pretty on
+set print object on
+set print vtbl on
+set print static-members off
+set print demangle on
+set demangle-style gnu-v3
+set pagination off
+set confirm off
+
+# Deep backtraces & multi-thread inspection
+set backtrace limit 128
+set backtrace past-main on
+set print frame-arguments all
+set print thread-events on
+set scheduler-locking off
+
+# Multi-process fork/exec tracking & shared-library symbol auto-loading
+set detach-on-fork off
+set follow-fork-mode child
+set follow-exec-mode same
+set auto-solib-add on
+
+# Breakpoint pending tolerance for shared libraries loaded lazily
+set breakpoint pending on
+
+# Neutrino RTOS / FireVision service signal policies
+handle SIGPIPE nostop noprint pass
+handle SIGUSR1 nostop print pass
+handle SIGUSR2 nostop print pass
+handle SIGTERM stop print pass
+handle SIGSEGV stop print nopass
+handle SIGABRT stop print nopass
+handle SIGBUS stop print nopass
+handle SIGILL stop print nopass
+
+# Load FireVision Python pretty-printers when GDB Python support is active
+python
+import os, sys
+pdir = os.path.abspath("qnx/momentics/debug")
+if os.path.isdir(pdir) and pdir not in sys.path:
+    sys.path.insert(0, pdir)
+try:
+    import firevision_printers
+    firevision_printers.register_firevision_printers(None)
+except Exception:
+    pass
+end

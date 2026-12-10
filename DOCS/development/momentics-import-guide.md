@@ -105,13 +105,16 @@ Shared launch configurations in `qnx/momentics/launches/` are automatically disc
 | `BuildingStateService_qnx_aarch64` | `build/qnx-sdp8-aarch64/qnx/building-state/BuildingStateService` | Building State Model (BSM) engine service |
 | `HealthMonitorService_qnx_aarch64` | `build/qnx-sdp8-aarch64/qnx/watchdog/HealthMonitorService` | Heartbeat & supervision watchdog |
 | `BuildingStateService_qnx_x86_64` | `build/qnx-sdp8-x86_64/qnx/building-state/BuildingStateService` | BSM service on QNX x86_64 VM |
+| `BuildingStateService_qnx_aarch64_Attach` | Running target `BuildingStateService` | Remote attach (`qnxAttach`) via `qconn` |
+| `LoggerService_qnx_aarch64_Attach` | Running target `LoggerService` | Remote attach (`qnxAttach`) via `qconn` |
+| `HealthMonitorService_qnx_aarch64_Attach` | Running target `HealthMonitorService` | Remote attach (`qnxAttach`) via `qconn` |
 | `All_QNX_Services_qnx_aarch64` | Launch Group (all `5` above in startup order) | Launches core stack with `1s` staging delay |
 | `FireVision_Test_Suite_host_ctest` | `ctest --preset host-only-debug --output-on-failure` | Runs all `29` host unit & stress tests |
 
 To debug any service live on the QNX target:
-1. Select the service under **Debug Configurations -> C/C++ QNX Application**.
-2. Confirm **Target** points to your connected QNX SDP 8.0 target.
-3. Click **Debug** — Momentics uploads the stripped/debug ELF binary to `/tmp/firevision`, attaches `nto*-gdb`, and breaks cleanly at `main()` or any source breakpoint across `qnx/` and `shared/`.
+1. Select the service under **Debug Configurations -> C/C++ QNX Application** (or **C/C++ QNX Attach to Remote Process** to attach automatically to running daemons, or invoke `./qnx/momentics/debug/auto-attach.sh <Service>`).
+2. All QNX debug launches pre-configure `${env_var:QNX_HOST}/usr/bin/nto*-gdb`, `SOLIB_PATH`, `AUTO_SOLIB=true`, `FireVision` CDT source lookup, and [`qnx-gdbinit`](../../qnx/momentics/debug/qnx-gdbinit) (enabling FireVision Python pretty-printers, 128-frame thread backtraces, multi-process fork tracking, and Neutrino signal policies).
+3. Click **Debug** — Momentics uploads the ELF binary to `/tmp/firevision`, attaches `nto*-gdb`, and stops cleanly at `main()` or any breakpoint across `qnx/`, `shared/`, and `tests/`.
 
 ---
 

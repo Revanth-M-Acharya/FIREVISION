@@ -3,6 +3,33 @@
 	<stringAttribute key="org.eclipse.cdt.launch.PROJECT_ATTR" value="FireVision"/>
 	<stringAttribute key="org.eclipse.cdt.launch.PROGRAM_NAME" value="build/qnx-sdp8-x86_64/qnx/building-state/BuildingStateService"/>
 	<stringAttribute key="org.eclipse.cdt.launch.DEBUGGER_START_MODE" value="run"/>
+	<booleanAttribute key="org.eclipse.cdt.launch.DEBUGGER_STOP_AT_MAIN" value="true"/>
+	<stringAttribute key="org.eclipse.cdt.launch.DEBUGGER_STOP_AT_MAIN_SYMBOL" value="main"/>
+	<stringAttribute key="org.eclipse.cdt.dsf.gdb.DEBUG_NAME" value="${env_var:QNX_HOST}/usr/bin/ntox86_64-gdb"/>
+	<stringAttribute key="org.eclipse.cdt.dsf.gdb.GDB_INIT" value="${workspace_loc:/FireVision}/qnx/momentics/debug/qnx-gdbinit"/>
+	<booleanAttribute key="org.eclipse.cdt.dsf.gdb.AUTO_SOLIB" value="true"/>
+	<listAttribute key="org.eclipse.cdt.dsf.gdb.AUTO_SOLIB_LIST"/>
+	<listAttribute key="org.eclipse.cdt.dsf.gdb.SOLIB_PATH">
+		<listEntry value="${env_var:QNX_TARGET}/x86_64/lib"/>
+		<listEntry value="${env_var:QNX_TARGET}/x86_64/usr/lib"/>
+		<listEntry value="${env_var:QNX_TARGET}/x86_64/lib/dll"/>
+		<listEntry value="${workspace_loc:/FireVision}/build/qnx-sdp8-x86_64/qnx/building-state"/>
+		<listEntry value="${workspace_loc:/FireVision}/build/qnx-sdp8-x86_64/qnx/logger"/>
+		<listEntry value="${workspace_loc:/FireVision}/build/qnx-sdp8-x86_64/qnx/watchdog"/>
+		<listEntry value="${workspace_loc:/FireVision}/build/qnx-sdp8-x86_64/qnx/config-service"/>
+		<listEntry value="${workspace_loc:/FireVision}/build/qnx-sdp8-x86_64/qnx/ipc-service"/>
+	</listAttribute>
+	<booleanAttribute key="org.eclipse.cdt.dsf.gdb.NON_STOP" value="false"/>
+	<booleanAttribute key="org.eclipse.cdt.dsf.gdb.REMOTE_TIMEOUT" value="true"/>
+	<stringAttribute key="org.eclipse.cdt.dsf.gdb.REMOTE_TIMEOUT_VALUE" value="10"/>
+	<stringAttribute key="org.eclipse.debug.core.source_locator_id" value="org.eclipse.cdt.debug.core.sourceLocator"/>
+	<stringAttribute key="org.eclipse.debug.core.source_locator_memento" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; standalone=&quot;no&quot;?&gt;
+&lt;sourceLookupDirector&gt;
+  &lt;sourceContainers duplicates=&quot;false&quot;&gt;
+    &lt;container memento=&quot;&amp;lt;?xml version=&amp;quot;1.0&amp;quot; encoding=&amp;quot;UTF-8&amp;quot; standalone=&amp;quot;no&amp;quot;?&amp;gt;&amp;#10;&amp;lt;defaultProject/&amp;gt;&amp;#10;&quot; typeId=&quot;org.eclipse.debug.core.containerType.default&quot;/&gt;
+  &lt;/sourceContainers&gt;
+&lt;/sourceLookupDirector&gt;
+"/>
 	<stringAttribute key="com.qnx.tools.ide.qde.core.TARGET_NAME" value="default"/>
 	<stringAttribute key="org.eclipse.debug.core.ARGUMENTS" value="/tmp/firevision/development.conf"/>
 	<stringAttribute key="org.eclipse.cdt.launch.WORKING_DIRECTORY" value="/tmp/firevision"/>
