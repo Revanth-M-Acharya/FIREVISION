@@ -137,6 +137,9 @@ add_subdirectory(shared/logger)
 add_subdirectory(shared/config)
 add_subdirectory(shared/ipc)
 
+# Phase 3 perception, sensor fusion, and emergency intelligence infrastructure
+add_subdirectory(shared/sensors)
+
 # Native QNX Neutrino OS services
 add_subdirectory(qnx/building-state)
 add_subdirectory(qnx/logger)

@@ -61,6 +61,16 @@ flowchart LR
   Ser["firevision_serialization"] --> BSM
   Time --> BSM
 
+  Core --> Sens["firevision_sensors"]
+  Cfg --> Sens
+  Log --> Sens
+  Dom --> Sens
+  Events --> Sens
+  Intf --> Sens
+  Val --> Sens
+  Ser --> Sens
+  Diag --> Sens
+
   BSM --> SvcBin["BuildingStateService"]
 ```
 
