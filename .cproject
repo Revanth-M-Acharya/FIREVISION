@@ -166,101 +166,19 @@
 			</storageModule>
 			<storageModule moduleId="org.eclipse.cdt.core.externalSettings"/>
 		</cconfiguration>
-		<cconfiguration id="firevision.config.host">
-			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="firevision.config.host" moduleId="org.eclipse.cdt.core.settings" name="Host">
-				<macros>
-					<stringMacro name="FIREVISION_ROOT" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}"/>
-					<stringMacro name="FIREVISION_BUILD_DIR" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}/build/host-only-debug"/>
-					<stringMacro name="FIREVISION_CONFIG_NAME" type="VALUE_TEXT" value="host-only-debug"/>
-					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="host"/>
-					<stringMacro name="FIREVISION_DEPLOY_DIR" type="VALUE_TEXT" value="/tmp/firevision"/>
-				</macros>
-				<externalSettings/>
-				<extensions>
-					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser"/>
-					<extension id="org.eclipse.cdt.core.ELF" point="org.eclipse.cdt.core.BinaryParser"/>
-					<extension id="org.eclipse.cdt.core.MachO64" point="org.eclipse.cdt.core.BinaryParser"/>
-					<extension id="org.eclipse.cdt.core.GASErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
-					<extension id="org.eclipse.cdt.core.GmakeErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
-					<extension id="org.eclipse.cdt.core.GLDErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
-					<extension id="org.eclipse.cdt.core.CWDLocator" point="org.eclipse.cdt.core.ErrorParser"/>
-					<extension id="org.eclipse.cdt.core.GCCErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
-				</extensions>
-			</storageModule>
-			<storageModule moduleId="cdtBuildSystem" version="4.0.0">
-				<configuration artifactName="${ProjName}" buildProperties="" description="Host-only debug build via canonical CMake preset host-only-debug" errorParsers="org.eclipse.cdt.core.GmakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser;org.eclipse.cdt.core.CWDLocator" id="firevision.config.host" name="Host" parent="org.eclipse.cdt.build.core.prefbase.cfg">
-					<folderInfo id="firevision.config.host.folder" name="/" resourcePath="">
-						<toolChain id="firevision.config.host.toolchain" name="CMake Toolchain (Host)" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
-							<targetPlatform binaryParser="org.eclipse.cdt.core.GNU_ELF;org.eclipse.cdt.core.ELF;org.eclipse.cdt.core.MachO64" id="firevision.config.host.platform" isAbstract="false" osList="all" superClass="org.eclipse.cdt.build.core.prefbase.toolchain.platform"/>
-							<builder arguments="-DCONFIG=Host -P ${workspace_loc:/FireVision}/qnx/momentics/momentics-build.cmake" autoBuildTarget="" buildPath="${workspace_loc:/FireVision}" cleanBuildTarget="clean" command="cmake" enableAutoBuild="false" enableCleanBuild="true" enabledIncrementalBuild="true" id="firevision.config.host.builder" incrementalBuildTarget="" keepEnvironmentInBuild="true" managedBuildOn="false" name="CMake Builder (Host)" parallelBuildOn="true" parallelNumber="optimal" superClass="org.eclipse.cdt.build.core.settings.default.builder" useDefaultBuildCmd="false"/>
-							<tool id="firevision.config.host.cpp" name="C++ Compiler (Host)" superClass="org.eclipse.cdt.build.core.settings.holder">
-								<option id="firevision.config.host.cpp.inc" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/units/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/geometry/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/domain/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/time/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/errors/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/diagnostics/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/events/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/interfaces/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/state_machine/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/graph/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/spatial/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/serialization/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/validation/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/algorithms/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/core/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/logger/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/config/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/ipc/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/building-state/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/config-service/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/ipc-service/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/logger/include"/>
-									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/watchdog/include"/>
-									<listOptionValue builtIn="false" value="${env_var:QNX_TARGET}/usr/include"/>
-									<listOptionValue builtIn="false" value="${env_var:QNX_TARGET}/usr/include/c++/v1"/>
-								</option>
-								<option id="firevision.config.host.cpp.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
-									<listOptionValue builtIn="false" value="__cplusplus=201703L"/>
-									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=0"/>
-								</option>
-								<inputType id="firevision.config.host.cpp.input" languageId="org.eclipse.cdt.core.g++" languageName="GNU C++" sourceContentType="org.eclipse.cdt.core.cxxSource,org.eclipse.cdt.core.cxxHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
-							</tool>
-							<tool id="firevision.config.host.c" name="C Compiler (Host)" superClass="org.eclipse.cdt.build.core.settings.holder">
-								<option id="firevision.config.host.c.inc" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
-									<listOptionValue builtIn="false" value="${env_var:QNX_TARGET}/usr/include"/>
-								</option>
-								<option id="firevision.config.host.c.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
-									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=0"/>
-								</option>
-								<inputType id="firevision.config.host.c.input" languageId="org.eclipse.cdt.core.gcc" languageName="GNU C" sourceContentType="org.eclipse.cdt.core.cSource,org.eclipse.cdt.core.cHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
-							</tool>
-						</toolChain>
-					</folderInfo>
-					<sourceEntries>
-						<entry flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="qnx"/>
-						<entry flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="shared"/>
-						<entry flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="tests"/>
-					</sourceEntries>
-				</configuration>
-			</storageModule>
-			<storageModule moduleId="org.eclipse.cdt.core.externalSettings"/>
-		</cconfiguration>
 		<cconfiguration id="firevision.config.debug">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="firevision.config.debug" moduleId="org.eclipse.cdt.core.settings" name="Debug">
 				<macros>
 					<stringMacro name="FIREVISION_ROOT" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}"/>
 					<stringMacro name="FIREVISION_BUILD_DIR" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}/build/momentics-debug"/>
 					<stringMacro name="FIREVISION_CONFIG_NAME" type="VALUE_TEXT" value="Debug"/>
-					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="auto"/>
+					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="x86_64"/>
 					<stringMacro name="FIREVISION_DEPLOY_DIR" type="VALUE_TEXT" value="/tmp/firevision"/>
 				</macros>
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser"/>
 					<extension id="org.eclipse.cdt.core.ELF" point="org.eclipse.cdt.core.BinaryParser"/>
-					<extension id="org.eclipse.cdt.core.MachO64" point="org.eclipse.cdt.core.BinaryParser"/>
 					<extension id="org.eclipse.cdt.core.GASErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
 					<extension id="org.eclipse.cdt.core.GmakeErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
 					<extension id="org.eclipse.cdt.core.GLDErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
@@ -269,10 +187,10 @@
 				</extensions>
 			</storageModule>
 			<storageModule moduleId="cdtBuildSystem" version="4.0.0">
-				<configuration artifactName="${ProjName}" buildProperties="" description="Debug build via CMakeLists.txt (QNX SDP 8.0 when sourced, else host)" errorParsers="org.eclipse.cdt.core.GmakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser;org.eclipse.cdt.core.CWDLocator" id="firevision.config.debug" name="Debug" parent="org.eclipse.cdt.build.core.prefbase.cfg">
+				<configuration artifactName="${ProjName}" buildProperties="" description="Native QNX SDP 8.0 Debug build via CMakeLists.txt (qcc/q++)" errorParsers="org.eclipse.cdt.core.GmakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser;org.eclipse.cdt.core.CWDLocator" id="firevision.config.debug" name="Debug" parent="org.eclipse.cdt.build.core.prefbase.cfg">
 					<folderInfo id="firevision.config.debug.folder" name="/" resourcePath="">
 						<toolChain id="firevision.config.debug.toolchain" name="CMake Toolchain (Debug)" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
-							<targetPlatform binaryParser="org.eclipse.cdt.core.GNU_ELF;org.eclipse.cdt.core.ELF;org.eclipse.cdt.core.MachO64" id="firevision.config.debug.platform" isAbstract="false" osList="all" superClass="org.eclipse.cdt.build.core.prefbase.toolchain.platform"/>
+							<targetPlatform binaryParser="org.eclipse.cdt.core.GNU_ELF;org.eclipse.cdt.core.ELF" id="firevision.config.debug.platform" isAbstract="false" osList="all" superClass="org.eclipse.cdt.build.core.prefbase.toolchain.platform"/>
 							<builder arguments="-DCONFIG=Debug -P ${workspace_loc:/FireVision}/qnx/momentics/momentics-build.cmake" autoBuildTarget="" buildPath="${workspace_loc:/FireVision}" cleanBuildTarget="clean" command="cmake" enableAutoBuild="false" enableCleanBuild="true" enabledIncrementalBuild="true" id="firevision.config.debug.builder" incrementalBuildTarget="" keepEnvironmentInBuild="true" managedBuildOn="false" name="CMake Builder (Debug)" parallelBuildOn="true" parallelNumber="optimal" superClass="org.eclipse.cdt.build.core.settings.default.builder" useDefaultBuildCmd="false"/>
 							<tool id="firevision.config.debug.cpp" name="C++ Compiler (Debug)" superClass="org.eclipse.cdt.build.core.settings.holder">
 								<option id="firevision.config.debug.cpp.inc" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
@@ -304,7 +222,8 @@
 								</option>
 								<option id="firevision.config.debug.cpp.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="__cplusplus=201703L"/>
-									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=0"/>
+									<listOptionValue builtIn="false" value="__QNXNTO__=1"/>
+									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=1"/>
 								</option>
 								<inputType id="firevision.config.debug.cpp.input" languageId="org.eclipse.cdt.core.g++" languageName="GNU C++" sourceContentType="org.eclipse.cdt.core.cxxSource,org.eclipse.cdt.core.cxxHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
@@ -313,7 +232,8 @@
 									<listOptionValue builtIn="false" value="${env_var:QNX_TARGET}/usr/include"/>
 								</option>
 								<option id="firevision.config.debug.c.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
-									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=0"/>
+									<listOptionValue builtIn="false" value="__QNXNTO__=1"/>
+									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=1"/>
 								</option>
 								<inputType id="firevision.config.debug.c.input" languageId="org.eclipse.cdt.core.gcc" languageName="GNU C" sourceContentType="org.eclipse.cdt.core.cSource,org.eclipse.cdt.core.cHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
@@ -334,14 +254,13 @@
 					<stringMacro name="FIREVISION_ROOT" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}"/>
 					<stringMacro name="FIREVISION_BUILD_DIR" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}/build/momentics-release"/>
 					<stringMacro name="FIREVISION_CONFIG_NAME" type="VALUE_TEXT" value="Release"/>
-					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="auto"/>
+					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="x86_64"/>
 					<stringMacro name="FIREVISION_DEPLOY_DIR" type="VALUE_TEXT" value="/tmp/firevision"/>
 				</macros>
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser"/>
 					<extension id="org.eclipse.cdt.core.ELF" point="org.eclipse.cdt.core.BinaryParser"/>
-					<extension id="org.eclipse.cdt.core.MachO64" point="org.eclipse.cdt.core.BinaryParser"/>
 					<extension id="org.eclipse.cdt.core.GASErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
 					<extension id="org.eclipse.cdt.core.GmakeErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
 					<extension id="org.eclipse.cdt.core.GLDErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
@@ -353,7 +272,7 @@
 				<configuration artifactName="${ProjName}" buildProperties="" description="Release (-O3 / NDEBUG) build via CMakeLists.txt" errorParsers="org.eclipse.cdt.core.GmakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser;org.eclipse.cdt.core.CWDLocator" id="firevision.config.release" name="Release" parent="org.eclipse.cdt.build.core.prefbase.cfg">
 					<folderInfo id="firevision.config.release.folder" name="/" resourcePath="">
 						<toolChain id="firevision.config.release.toolchain" name="CMake Toolchain (Release)" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
-							<targetPlatform binaryParser="org.eclipse.cdt.core.GNU_ELF;org.eclipse.cdt.core.ELF;org.eclipse.cdt.core.MachO64" id="firevision.config.release.platform" isAbstract="false" osList="all" superClass="org.eclipse.cdt.build.core.prefbase.toolchain.platform"/>
+							<targetPlatform binaryParser="org.eclipse.cdt.core.GNU_ELF;org.eclipse.cdt.core.ELF" id="firevision.config.release.platform" isAbstract="false" osList="all" superClass="org.eclipse.cdt.build.core.prefbase.toolchain.platform"/>
 							<builder arguments="-DCONFIG=Release -P ${workspace_loc:/FireVision}/qnx/momentics/momentics-build.cmake" autoBuildTarget="" buildPath="${workspace_loc:/FireVision}" cleanBuildTarget="clean" command="cmake" enableAutoBuild="false" enableCleanBuild="true" enabledIncrementalBuild="true" id="firevision.config.release.builder" incrementalBuildTarget="" keepEnvironmentInBuild="true" managedBuildOn="false" name="CMake Builder (Release)" parallelBuildOn="true" parallelNumber="optimal" superClass="org.eclipse.cdt.build.core.settings.default.builder" useDefaultBuildCmd="false"/>
 							<tool id="firevision.config.release.cpp" name="C++ Compiler (Release)" superClass="org.eclipse.cdt.build.core.settings.holder">
 								<option id="firevision.config.release.cpp.inc" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
@@ -385,7 +304,8 @@
 								</option>
 								<option id="firevision.config.release.cpp.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="__cplusplus=201703L"/>
-									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=0"/>
+									<listOptionValue builtIn="false" value="__QNXNTO__=1"/>
+									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=1"/>
 									<listOptionValue builtIn="false" value="NDEBUG=1"/>
 								</option>
 								<inputType id="firevision.config.release.cpp.input" languageId="org.eclipse.cdt.core.g++" languageName="GNU C++" sourceContentType="org.eclipse.cdt.core.cxxSource,org.eclipse.cdt.core.cxxHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
@@ -395,7 +315,8 @@
 									<listOptionValue builtIn="false" value="${env_var:QNX_TARGET}/usr/include"/>
 								</option>
 								<option id="firevision.config.release.c.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
-									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=0"/>
+									<listOptionValue builtIn="false" value="__QNXNTO__=1"/>
+									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=1"/>
 									<listOptionValue builtIn="false" value="NDEBUG=1"/>
 								</option>
 								<inputType id="firevision.config.release.c.input" languageId="org.eclipse.cdt.core.gcc" languageName="GNU C" sourceContentType="org.eclipse.cdt.core.cSource,org.eclipse.cdt.core.cHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
@@ -417,14 +338,13 @@
 					<stringMacro name="FIREVISION_ROOT" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}"/>
 					<stringMacro name="FIREVISION_BUILD_DIR" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}/build/momentics-profile"/>
 					<stringMacro name="FIREVISION_CONFIG_NAME" type="VALUE_TEXT" value="Profile"/>
-					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="auto"/>
+					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="x86_64"/>
 					<stringMacro name="FIREVISION_DEPLOY_DIR" type="VALUE_TEXT" value="/tmp/firevision"/>
 				</macros>
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser"/>
 					<extension id="org.eclipse.cdt.core.ELF" point="org.eclipse.cdt.core.BinaryParser"/>
-					<extension id="org.eclipse.cdt.core.MachO64" point="org.eclipse.cdt.core.BinaryParser"/>
 					<extension id="org.eclipse.cdt.core.GASErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
 					<extension id="org.eclipse.cdt.core.GmakeErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
 					<extension id="org.eclipse.cdt.core.GLDErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
@@ -436,7 +356,7 @@
 				<configuration artifactName="${ProjName}" buildProperties="" description="RelWithDebInfo + frame-pointer profiling build via CMakeLists.txt" errorParsers="org.eclipse.cdt.core.GmakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser;org.eclipse.cdt.core.CWDLocator" id="firevision.config.profile" name="Profile" parent="org.eclipse.cdt.build.core.prefbase.cfg">
 					<folderInfo id="firevision.config.profile.folder" name="/" resourcePath="">
 						<toolChain id="firevision.config.profile.toolchain" name="CMake Toolchain (Profile)" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
-							<targetPlatform binaryParser="org.eclipse.cdt.core.GNU_ELF;org.eclipse.cdt.core.ELF;org.eclipse.cdt.core.MachO64" id="firevision.config.profile.platform" isAbstract="false" osList="all" superClass="org.eclipse.cdt.build.core.prefbase.toolchain.platform"/>
+							<targetPlatform binaryParser="org.eclipse.cdt.core.GNU_ELF;org.eclipse.cdt.core.ELF" id="firevision.config.profile.platform" isAbstract="false" osList="all" superClass="org.eclipse.cdt.build.core.prefbase.toolchain.platform"/>
 							<builder arguments="-DCONFIG=Profile -P ${workspace_loc:/FireVision}/qnx/momentics/momentics-build.cmake" autoBuildTarget="" buildPath="${workspace_loc:/FireVision}" cleanBuildTarget="clean" command="cmake" enableAutoBuild="false" enableCleanBuild="true" enabledIncrementalBuild="true" id="firevision.config.profile.builder" incrementalBuildTarget="" keepEnvironmentInBuild="true" managedBuildOn="false" name="CMake Builder (Profile)" parallelBuildOn="true" parallelNumber="optimal" superClass="org.eclipse.cdt.build.core.settings.default.builder" useDefaultBuildCmd="false"/>
 							<tool id="firevision.config.profile.cpp" name="C++ Compiler (Profile)" superClass="org.eclipse.cdt.build.core.settings.holder">
 								<option id="firevision.config.profile.cpp.inc" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
@@ -468,7 +388,8 @@
 								</option>
 								<option id="firevision.config.profile.cpp.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="__cplusplus=201703L"/>
-									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=0"/>
+									<listOptionValue builtIn="false" value="__QNXNTO__=1"/>
+									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=1"/>
 									<listOptionValue builtIn="false" value="NDEBUG=1"/>
 								</option>
 								<inputType id="firevision.config.profile.cpp.input" languageId="org.eclipse.cdt.core.g++" languageName="GNU C++" sourceContentType="org.eclipse.cdt.core.cxxSource,org.eclipse.cdt.core.cxxHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
@@ -478,7 +399,8 @@
 									<listOptionValue builtIn="false" value="${env_var:QNX_TARGET}/usr/include"/>
 								</option>
 								<option id="firevision.config.profile.c.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
-									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=0"/>
+									<listOptionValue builtIn="false" value="__QNXNTO__=1"/>
+									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=1"/>
 									<listOptionValue builtIn="false" value="NDEBUG=1"/>
 								</option>
 								<inputType id="firevision.config.profile.c.input" languageId="org.eclipse.cdt.core.gcc" languageName="GNU C" sourceContentType="org.eclipse.cdt.core.cSource,org.eclipse.cdt.core.cHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
@@ -500,14 +422,13 @@
 					<stringMacro name="FIREVISION_ROOT" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}"/>
 					<stringMacro name="FIREVISION_BUILD_DIR" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}/build/momentics-coverage"/>
 					<stringMacro name="FIREVISION_CONFIG_NAME" type="VALUE_TEXT" value="Coverage"/>
-					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="auto"/>
+					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="x86_64"/>
 					<stringMacro name="FIREVISION_DEPLOY_DIR" type="VALUE_TEXT" value="/tmp/firevision"/>
 				</macros>
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser"/>
 					<extension id="org.eclipse.cdt.core.ELF" point="org.eclipse.cdt.core.BinaryParser"/>
-					<extension id="org.eclipse.cdt.core.MachO64" point="org.eclipse.cdt.core.BinaryParser"/>
 					<extension id="org.eclipse.cdt.core.GASErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
 					<extension id="org.eclipse.cdt.core.GmakeErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
 					<extension id="org.eclipse.cdt.core.GLDErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
@@ -519,7 +440,7 @@
 				<configuration artifactName="${ProjName}" buildProperties="" description="Debug + gcov/llvm-cov (--coverage) build via CMakeLists.txt" errorParsers="org.eclipse.cdt.core.GmakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser;org.eclipse.cdt.core.CWDLocator" id="firevision.config.coverage" name="Coverage" parent="org.eclipse.cdt.build.core.prefbase.cfg">
 					<folderInfo id="firevision.config.coverage.folder" name="/" resourcePath="">
 						<toolChain id="firevision.config.coverage.toolchain" name="CMake Toolchain (Coverage)" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
-							<targetPlatform binaryParser="org.eclipse.cdt.core.GNU_ELF;org.eclipse.cdt.core.ELF;org.eclipse.cdt.core.MachO64" id="firevision.config.coverage.platform" isAbstract="false" osList="all" superClass="org.eclipse.cdt.build.core.prefbase.toolchain.platform"/>
+							<targetPlatform binaryParser="org.eclipse.cdt.core.GNU_ELF;org.eclipse.cdt.core.ELF" id="firevision.config.coverage.platform" isAbstract="false" osList="all" superClass="org.eclipse.cdt.build.core.prefbase.toolchain.platform"/>
 							<builder arguments="-DCONFIG=Coverage -P ${workspace_loc:/FireVision}/qnx/momentics/momentics-build.cmake" autoBuildTarget="" buildPath="${workspace_loc:/FireVision}" cleanBuildTarget="clean" command="cmake" enableAutoBuild="false" enableCleanBuild="true" enabledIncrementalBuild="true" id="firevision.config.coverage.builder" incrementalBuildTarget="" keepEnvironmentInBuild="true" managedBuildOn="false" name="CMake Builder (Coverage)" parallelBuildOn="true" parallelNumber="optimal" superClass="org.eclipse.cdt.build.core.settings.default.builder" useDefaultBuildCmd="false"/>
 							<tool id="firevision.config.coverage.cpp" name="C++ Compiler (Coverage)" superClass="org.eclipse.cdt.build.core.settings.holder">
 								<option id="firevision.config.coverage.cpp.inc" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
@@ -551,7 +472,8 @@
 								</option>
 								<option id="firevision.config.coverage.cpp.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="__cplusplus=201703L"/>
-									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=0"/>
+									<listOptionValue builtIn="false" value="__QNXNTO__=1"/>
+									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=1"/>
 								</option>
 								<inputType id="firevision.config.coverage.cpp.input" languageId="org.eclipse.cdt.core.g++" languageName="GNU C++" sourceContentType="org.eclipse.cdt.core.cxxSource,org.eclipse.cdt.core.cxxHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
@@ -560,7 +482,8 @@
 									<listOptionValue builtIn="false" value="${env_var:QNX_TARGET}/usr/include"/>
 								</option>
 								<option id="firevision.config.coverage.c.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
-									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=0"/>
+									<listOptionValue builtIn="false" value="__QNXNTO__=1"/>
+									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=1"/>
 								</option>
 								<inputType id="firevision.config.coverage.c.input" languageId="org.eclipse.cdt.core.gcc" languageName="GNU C" sourceContentType="org.eclipse.cdt.core.cSource,org.eclipse.cdt.core.cHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
@@ -581,14 +504,13 @@
 					<stringMacro name="FIREVISION_ROOT" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}"/>
 					<stringMacro name="FIREVISION_BUILD_DIR" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}/build/momentics-asan"/>
 					<stringMacro name="FIREVISION_CONFIG_NAME" type="VALUE_TEXT" value="ASan"/>
-					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="auto"/>
+					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="x86_64"/>
 					<stringMacro name="FIREVISION_DEPLOY_DIR" type="VALUE_TEXT" value="/tmp/firevision"/>
 				</macros>
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser"/>
 					<extension id="org.eclipse.cdt.core.ELF" point="org.eclipse.cdt.core.BinaryParser"/>
-					<extension id="org.eclipse.cdt.core.MachO64" point="org.eclipse.cdt.core.BinaryParser"/>
 					<extension id="org.eclipse.cdt.core.GASErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
 					<extension id="org.eclipse.cdt.core.GmakeErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
 					<extension id="org.eclipse.cdt.core.GLDErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
@@ -600,7 +522,7 @@
 				<configuration artifactName="${ProjName}" buildProperties="" description="Debug + AddressSanitizer (-fsanitize=address) build via CMakeLists.txt" errorParsers="org.eclipse.cdt.core.GmakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser;org.eclipse.cdt.core.CWDLocator" id="firevision.config.asan" name="ASan" parent="org.eclipse.cdt.build.core.prefbase.cfg">
 					<folderInfo id="firevision.config.asan.folder" name="/" resourcePath="">
 						<toolChain id="firevision.config.asan.toolchain" name="CMake Toolchain (ASan)" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
-							<targetPlatform binaryParser="org.eclipse.cdt.core.GNU_ELF;org.eclipse.cdt.core.ELF;org.eclipse.cdt.core.MachO64" id="firevision.config.asan.platform" isAbstract="false" osList="all" superClass="org.eclipse.cdt.build.core.prefbase.toolchain.platform"/>
+							<targetPlatform binaryParser="org.eclipse.cdt.core.GNU_ELF;org.eclipse.cdt.core.ELF" id="firevision.config.asan.platform" isAbstract="false" osList="all" superClass="org.eclipse.cdt.build.core.prefbase.toolchain.platform"/>
 							<builder arguments="-DCONFIG=ASan -P ${workspace_loc:/FireVision}/qnx/momentics/momentics-build.cmake" autoBuildTarget="" buildPath="${workspace_loc:/FireVision}" cleanBuildTarget="clean" command="cmake" enableAutoBuild="false" enableCleanBuild="true" enabledIncrementalBuild="true" id="firevision.config.asan.builder" incrementalBuildTarget="" keepEnvironmentInBuild="true" managedBuildOn="false" name="CMake Builder (ASan)" parallelBuildOn="true" parallelNumber="optimal" superClass="org.eclipse.cdt.build.core.settings.default.builder" useDefaultBuildCmd="false"/>
 							<tool id="firevision.config.asan.cpp" name="C++ Compiler (ASan)" superClass="org.eclipse.cdt.build.core.settings.holder">
 								<option id="firevision.config.asan.cpp.inc" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
@@ -632,7 +554,8 @@
 								</option>
 								<option id="firevision.config.asan.cpp.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="__cplusplus=201703L"/>
-									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=0"/>
+									<listOptionValue builtIn="false" value="__QNXNTO__=1"/>
+									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=1"/>
 								</option>
 								<inputType id="firevision.config.asan.cpp.input" languageId="org.eclipse.cdt.core.g++" languageName="GNU C++" sourceContentType="org.eclipse.cdt.core.cxxSource,org.eclipse.cdt.core.cxxHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
@@ -641,7 +564,8 @@
 									<listOptionValue builtIn="false" value="${env_var:QNX_TARGET}/usr/include"/>
 								</option>
 								<option id="firevision.config.asan.c.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
-									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=0"/>
+									<listOptionValue builtIn="false" value="__QNXNTO__=1"/>
+									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=1"/>
 								</option>
 								<inputType id="firevision.config.asan.c.input" languageId="org.eclipse.cdt.core.gcc" languageName="GNU C" sourceContentType="org.eclipse.cdt.core.cSource,org.eclipse.cdt.core.cHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
@@ -662,14 +586,13 @@
 					<stringMacro name="FIREVISION_ROOT" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}"/>
 					<stringMacro name="FIREVISION_BUILD_DIR" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}/build/momentics-ubsan"/>
 					<stringMacro name="FIREVISION_CONFIG_NAME" type="VALUE_TEXT" value="UBSan"/>
-					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="auto"/>
+					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="x86_64"/>
 					<stringMacro name="FIREVISION_DEPLOY_DIR" type="VALUE_TEXT" value="/tmp/firevision"/>
 				</macros>
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser"/>
 					<extension id="org.eclipse.cdt.core.ELF" point="org.eclipse.cdt.core.BinaryParser"/>
-					<extension id="org.eclipse.cdt.core.MachO64" point="org.eclipse.cdt.core.BinaryParser"/>
 					<extension id="org.eclipse.cdt.core.GASErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
 					<extension id="org.eclipse.cdt.core.GmakeErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
 					<extension id="org.eclipse.cdt.core.GLDErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
@@ -681,7 +604,7 @@
 				<configuration artifactName="${ProjName}" buildProperties="" description="Debug + UndefinedBehaviorSanitizer (-fsanitize=undefined) build via CMakeLists.txt" errorParsers="org.eclipse.cdt.core.GmakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser;org.eclipse.cdt.core.CWDLocator" id="firevision.config.ubsan" name="UBSan" parent="org.eclipse.cdt.build.core.prefbase.cfg">
 					<folderInfo id="firevision.config.ubsan.folder" name="/" resourcePath="">
 						<toolChain id="firevision.config.ubsan.toolchain" name="CMake Toolchain (UBSan)" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
-							<targetPlatform binaryParser="org.eclipse.cdt.core.GNU_ELF;org.eclipse.cdt.core.ELF;org.eclipse.cdt.core.MachO64" id="firevision.config.ubsan.platform" isAbstract="false" osList="all" superClass="org.eclipse.cdt.build.core.prefbase.toolchain.platform"/>
+							<targetPlatform binaryParser="org.eclipse.cdt.core.GNU_ELF;org.eclipse.cdt.core.ELF" id="firevision.config.ubsan.platform" isAbstract="false" osList="all" superClass="org.eclipse.cdt.build.core.prefbase.toolchain.platform"/>
 							<builder arguments="-DCONFIG=UBSan -P ${workspace_loc:/FireVision}/qnx/momentics/momentics-build.cmake" autoBuildTarget="" buildPath="${workspace_loc:/FireVision}" cleanBuildTarget="clean" command="cmake" enableAutoBuild="false" enableCleanBuild="true" enabledIncrementalBuild="true" id="firevision.config.ubsan.builder" incrementalBuildTarget="" keepEnvironmentInBuild="true" managedBuildOn="false" name="CMake Builder (UBSan)" parallelBuildOn="true" parallelNumber="optimal" superClass="org.eclipse.cdt.build.core.settings.default.builder" useDefaultBuildCmd="false"/>
 							<tool id="firevision.config.ubsan.cpp" name="C++ Compiler (UBSan)" superClass="org.eclipse.cdt.build.core.settings.holder">
 								<option id="firevision.config.ubsan.cpp.inc" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
@@ -713,7 +636,8 @@
 								</option>
 								<option id="firevision.config.ubsan.cpp.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="__cplusplus=201703L"/>
-									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=0"/>
+									<listOptionValue builtIn="false" value="__QNXNTO__=1"/>
+									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=1"/>
 								</option>
 								<inputType id="firevision.config.ubsan.cpp.input" languageId="org.eclipse.cdt.core.g++" languageName="GNU C++" sourceContentType="org.eclipse.cdt.core.cxxSource,org.eclipse.cdt.core.cxxHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
@@ -722,7 +646,8 @@
 									<listOptionValue builtIn="false" value="${env_var:QNX_TARGET}/usr/include"/>
 								</option>
 								<option id="firevision.config.ubsan.c.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
-									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=0"/>
+									<listOptionValue builtIn="false" value="__QNXNTO__=1"/>
+									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=1"/>
 								</option>
 								<inputType id="firevision.config.ubsan.c.input" languageId="org.eclipse.cdt.core.gcc" languageName="GNU C" sourceContentType="org.eclipse.cdt.core.cSource,org.eclipse.cdt.core.cHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
@@ -743,14 +668,13 @@
 					<stringMacro name="FIREVISION_ROOT" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}"/>
 					<stringMacro name="FIREVISION_BUILD_DIR" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}/build/momentics-tsan"/>
 					<stringMacro name="FIREVISION_CONFIG_NAME" type="VALUE_TEXT" value="TSan"/>
-					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="auto"/>
+					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="x86_64"/>
 					<stringMacro name="FIREVISION_DEPLOY_DIR" type="VALUE_TEXT" value="/tmp/firevision"/>
 				</macros>
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser"/>
 					<extension id="org.eclipse.cdt.core.ELF" point="org.eclipse.cdt.core.BinaryParser"/>
-					<extension id="org.eclipse.cdt.core.MachO64" point="org.eclipse.cdt.core.BinaryParser"/>
 					<extension id="org.eclipse.cdt.core.GASErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
 					<extension id="org.eclipse.cdt.core.GmakeErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
 					<extension id="org.eclipse.cdt.core.GLDErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
@@ -762,7 +686,7 @@
 				<configuration artifactName="${ProjName}" buildProperties="" description="Debug + ThreadSanitizer (-fsanitize=thread) build via CMakeLists.txt" errorParsers="org.eclipse.cdt.core.GmakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser;org.eclipse.cdt.core.CWDLocator" id="firevision.config.tsan" name="TSan" parent="org.eclipse.cdt.build.core.prefbase.cfg">
 					<folderInfo id="firevision.config.tsan.folder" name="/" resourcePath="">
 						<toolChain id="firevision.config.tsan.toolchain" name="CMake Toolchain (TSan)" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
-							<targetPlatform binaryParser="org.eclipse.cdt.core.GNU_ELF;org.eclipse.cdt.core.ELF;org.eclipse.cdt.core.MachO64" id="firevision.config.tsan.platform" isAbstract="false" osList="all" superClass="org.eclipse.cdt.build.core.prefbase.toolchain.platform"/>
+							<targetPlatform binaryParser="org.eclipse.cdt.core.GNU_ELF;org.eclipse.cdt.core.ELF" id="firevision.config.tsan.platform" isAbstract="false" osList="all" superClass="org.eclipse.cdt.build.core.prefbase.toolchain.platform"/>
 							<builder arguments="-DCONFIG=TSan -P ${workspace_loc:/FireVision}/qnx/momentics/momentics-build.cmake" autoBuildTarget="" buildPath="${workspace_loc:/FireVision}" cleanBuildTarget="clean" command="cmake" enableAutoBuild="false" enableCleanBuild="true" enabledIncrementalBuild="true" id="firevision.config.tsan.builder" incrementalBuildTarget="" keepEnvironmentInBuild="true" managedBuildOn="false" name="CMake Builder (TSan)" parallelBuildOn="true" parallelNumber="optimal" superClass="org.eclipse.cdt.build.core.settings.default.builder" useDefaultBuildCmd="false"/>
 							<tool id="firevision.config.tsan.cpp" name="C++ Compiler (TSan)" superClass="org.eclipse.cdt.build.core.settings.holder">
 								<option id="firevision.config.tsan.cpp.inc" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
@@ -794,7 +718,8 @@
 								</option>
 								<option id="firevision.config.tsan.cpp.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="__cplusplus=201703L"/>
-									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=0"/>
+									<listOptionValue builtIn="false" value="__QNXNTO__=1"/>
+									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=1"/>
 								</option>
 								<inputType id="firevision.config.tsan.cpp.input" languageId="org.eclipse.cdt.core.g++" languageName="GNU C++" sourceContentType="org.eclipse.cdt.core.cxxSource,org.eclipse.cdt.core.cxxHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
@@ -803,7 +728,8 @@
 									<listOptionValue builtIn="false" value="${env_var:QNX_TARGET}/usr/include"/>
 								</option>
 								<option id="firevision.config.tsan.c.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
-									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=0"/>
+									<listOptionValue builtIn="false" value="__QNXNTO__=1"/>
+									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=1"/>
 								</option>
 								<inputType id="firevision.config.tsan.c.input" languageId="org.eclipse.cdt.core.gcc" languageName="GNU C" sourceContentType="org.eclipse.cdt.core.cSource,org.eclipse.cdt.core.cHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
@@ -831,9 +757,6 @@
 			<resource resourceType="PROJECT" workspacePath="/FireVision"/>
 		</configuration>
 		<configuration configurationName="QNX x86_64">
-			<resource resourceType="PROJECT" workspacePath="/FireVision"/>
-		</configuration>
-		<configuration configurationName="Host">
 			<resource resourceType="PROJECT" workspacePath="/FireVision"/>
 		</configuration>
 		<configuration configurationName="Debug">

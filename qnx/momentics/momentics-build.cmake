@@ -1,14 +1,14 @@
-# FireVision QNX Momentics -> Canonical CMake Configuration Bridge
+# FireVision QNX Momentics -> Canonical QNX SDP 8.0 CMake Bridge
 #
 # Invoked by Eclipse CDT / QNX Momentics (.cproject) using `cmake -P` so
 # every native Momentics build configuration delegates cleanly to the
-# canonical CMakeLists.txt + CMakePresets.json build system without
-# duplicating build rules, sources, or toolchain definitions.
+# canonical CMakeLists.txt + CMakePresets.json QNX SDP 8.0 cross-compilation
+# system without Visual Studio, MSVC, or host compiler fallback.
 #
 # Supported entry arguments:
-#   -DPRESET=<qnx-sdp8-aarch64|qnx-sdp8-x86_64|host-only-debug>
-#   -DCONFIG=<Debug|Release|Profile|Coverage|ASan|UBSan|TSan|Host|QNX x86_64|QNX aarch64>
-#   -DACTION=<build|clean> (or trailing CLI argument `clean`)
+#   -DPRESET=<qnx-sdp8-aarch64|qnx-sdp8-x86_64>
+#   -DCONFIG=<Debug|Release|Profile|Coverage|ASan|UBSan|TSan|QNX x86_64|QNX aarch64>
+#   -DACTION=<build|clean|install> (or trailing CLI argument `clean`)
 
 cmake_minimum_required(VERSION 3.23)
 
@@ -39,11 +39,33 @@ elseif(DEFINED CONFIG AND NOT "${CONFIG}" STREQUAL "")
     elseif(CONFIG STREQUAL "QNX x86_64" OR CONFIG STREQUAL "qnx-sdp8-x86_64")
         set(_use_preset "qnx-sdp8-x86_64")
     elseif(CONFIG STREQUAL "Host" OR CONFIG STREQUAL "host-only-debug")
-        set(_use_preset "host-only-debug")
+        message(FATAL_ERROR
+            "Host compiler builds are removed. Select a native QNX SDP 8.0 configuration "
+            "('QNX x86_64', 'QNX aarch64', 'Debug', 'Release', etc.).")
     endif()
 else()
     message(FATAL_ERROR "FireVision Momentics bridge requires -DCONFIG=<name> or -DPRESET=<preset>.")
 endif()
+
+if(NOT DEFINED ENV{QNX_HOST} OR "$ENV{QNX_HOST}" STREQUAL ""
+   OR NOT DEFINED ENV{QNX_TARGET} OR "$ENV{QNX_TARGET}" STREQUAL "")
+    message(FATAL_ERROR
+        "QNX_HOST and QNX_TARGET must be defined for QNX SDP 8.0 builds. "
+        "Launch Momentics from a QNX SDP 8.0 environment (qnxsdp-env.sh / qnxsdp-env.bat).")
+endif()
+
+function(_wipe_non_qnx_cache _bdir _cfile)
+    if(EXISTS "${_cfile}")
+        file(READ "${_cfile}" _cache_text)
+        if(NOT _cache_text MATCHES "CMAKE_SYSTEM_NAME:STATIC=QNX"
+           OR _cache_text MATCHES "Visual Studio"
+           OR _cache_text MATCHES "MSVC")
+            message(STATUS "FireVision Momentics: Purging stale non-QNX CMake cache in ${_bdir}...")
+            file(REMOVE "${_cfile}")
+            file(REMOVE_RECURSE "${_bdir}/CMakeFiles")
+        endif()
+    endif()
+endfunction()
 
 # Direct delegation to canonical CMakePresets.json presets
 if(NOT "${_use_preset}" STREQUAL "")
@@ -51,7 +73,7 @@ if(NOT "${_use_preset}" STREQUAL "")
     set(_cache_file "${_build_dir}/CMakeCache.txt")
 
     if(ACTION STREQUAL "clean")
-        if(EXISTS "${_cache_file}")
+        if(EXISTS "${_cache_file}" AND EXISTS "${_build_dir}/Makefile")
             message(STATUS "FireVision Momentics: Cleaning CMake preset '${_use_preset}' in ${_build_dir}")
             execute_process(
                 COMMAND "${CMAKE_COMMAND}" --build --preset "${_use_preset}" --target clean
@@ -67,44 +89,55 @@ if(NOT "${_use_preset}" STREQUAL "")
         return()
     endif()
 
-    if(NOT EXISTS "${_cache_file}" OR (NOT EXISTS "${_build_dir}/Makefile" AND NOT EXISTS "${_build_dir}/build.ninja"))
-        message(STATUS "FireVision Momentics: Configuring canonical CMake preset '${_use_preset}'...")
+    _wipe_non_qnx_cache("${_build_dir}" "${_cache_file}")
+
+    if(NOT EXISTS "${_cache_file}" OR NOT EXISTS "${_build_dir}/Makefile")
+        message(STATUS "FireVision Momentics: Configuring canonical QNX CMake preset '${_use_preset}'...")
         execute_process(
             COMMAND "${CMAKE_COMMAND}" --preset "${_use_preset}"
             WORKING_DIRECTORY "${FIREVISION_ROOT}"
             RESULT_VARIABLE _cfg_rc
         )
         if(NOT _cfg_rc EQUAL 0)
-            if(NOT EXISTS "${_build_dir}/Makefile" AND NOT EXISTS "${_build_dir}/build.ninja")
+            if(NOT EXISTS "${_build_dir}/Makefile")
                 file(REMOVE "${_cache_file}")
                 file(REMOVE_RECURSE "${_build_dir}/CMakeFiles")
             endif()
             message(FATAL_ERROR
                 "CMake preset configure '${_use_preset}' failed (exit=${_cfg_rc}). "
-                "For QNX presets, verify qnxsdp-env.sh is sourced (QNX_HOST and QNX_TARGET set).")
+                "Verify QNX_HOST and QNX_TARGET reference a complete QNX SDP 8.0 installation.")
         endif()
     endif()
 
-    message(STATUS "FireVision Momentics: Building canonical CMake preset '${_use_preset}'...")
-    execute_process(
-        COMMAND "${CMAKE_COMMAND}" --build --preset "${_use_preset}" --parallel
-        WORKING_DIRECTORY "${FIREVISION_ROOT}"
-        RESULT_VARIABLE _build_rc
-    )
+    if(ACTION STREQUAL "install")
+        message(STATUS "FireVision Momentics: Installing canonical QNX CMake preset '${_use_preset}'...")
+        execute_process(
+            COMMAND "${CMAKE_COMMAND}" --build --preset "${_use_preset}-install" --parallel
+            WORKING_DIRECTORY "${FIREVISION_ROOT}"
+            RESULT_VARIABLE _build_rc
+        )
+    else()
+        message(STATUS "FireVision Momentics: Building canonical QNX CMake preset '${_use_preset}'...")
+        execute_process(
+            COMMAND "${CMAKE_COMMAND}" --build --preset "${_use_preset}" --parallel
+            WORKING_DIRECTORY "${FIREVISION_ROOT}"
+            RESULT_VARIABLE _build_rc
+        )
+    endif()
     if(NOT _build_rc EQUAL 0)
-        message(FATAL_ERROR "CMake build failed for preset '${_use_preset}' (exit=${_build_rc}).")
+        message(FATAL_ERROR "CMake ${ACTION} failed for preset '${_use_preset}' (exit=${_build_rc}).")
     endif()
     return()
 endif()
 
-# Native Momentics configuration matrix: Debug, Release, Profile, Coverage, ASan, UBSan, TSan
+# Native QNX Momentics configuration matrix: Debug, Release, Profile, Coverage, ASan, UBSan, TSan
 string(TOLOWER "${CONFIG}" _cfg_slug)
 set(_build_dir "${FIREVISION_ROOT}/build/momentics-${_cfg_slug}")
 set(_cache_file "${_build_dir}/CMakeCache.txt")
 
 if(ACTION STREQUAL "clean")
-    if(EXISTS "${_cache_file}")
-        message(STATUS "FireVision Momentics: Cleaning configuration '${CONFIG}' in ${_build_dir}")
+    if(EXISTS "${_cache_file}" AND EXISTS "${_build_dir}/Makefile")
+        message(STATUS "FireVision Momentics: Cleaning QNX configuration '${CONFIG}' in ${_build_dir}")
         execute_process(
             COMMAND "${CMAKE_COMMAND}" --build "${_build_dir}" --target clean
             WORKING_DIRECTORY "${FIREVISION_ROOT}"
@@ -119,29 +152,22 @@ if(ACTION STREQUAL "clean")
     return()
 endif()
 
+if(DEFINED ENV{FIREVISION_QNX_ARCH} AND NOT "$ENV{FIREVISION_QNX_ARCH}" STREQUAL "")
+    set(_matrix_qnx_arch "$ENV{FIREVISION_QNX_ARCH}")
+else()
+    set(_matrix_qnx_arch "x86_64")
+endif()
+set(_target_mode "QNX-${_matrix_qnx_arch}")
+
 set(_cmake_args
+    -G "Unix Makefiles"
     -S "${FIREVISION_ROOT}"
     -B "${_build_dir}"
+    "-DCMAKE_TOOLCHAIN_FILE=${FIREVISION_ROOT}/qnx/cmake/qnx-sdp8-toolchain.cmake"
+    "-DFIREVISION_QNX_ARCH=${_matrix_qnx_arch}"
     -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
     -DFIREVISION_BUILD_TESTS=ON
 )
-
-if(DEFINED ENV{QNX_HOST} AND NOT "$ENV{QNX_HOST}" STREQUAL ""
-   AND DEFINED ENV{QNX_TARGET} AND NOT "$ENV{QNX_TARGET}" STREQUAL "")
-    if(DEFINED ENV{FIREVISION_QNX_ARCH} AND NOT "$ENV{FIREVISION_QNX_ARCH}" STREQUAL "")
-        set(_matrix_qnx_arch "$ENV{FIREVISION_QNX_ARCH}")
-    else()
-        set(_matrix_qnx_arch "aarch64le")
-    endif()
-    list(APPEND _cmake_args
-        "-DCMAKE_TOOLCHAIN_FILE=${FIREVISION_ROOT}/qnx/cmake/qnx-sdp8-toolchain.cmake"
-        "-DFIREVISION_QNX_ARCH=${_matrix_qnx_arch}"
-    )
-    set(_target_mode "QNX-${_matrix_qnx_arch}")
-else()
-    list(APPEND _cmake_args "-DFIREVISION_ALLOW_HOST_TOOLS_ONLY=ON")
-    set(_target_mode "HOST")
-endif()
 
 if(CONFIG STREQUAL "Debug")
     list(APPEND _cmake_args "-DCMAKE_BUILD_TYPE=Debug")
@@ -180,10 +206,11 @@ else()
     message(FATAL_ERROR "Unsupported FireVision Momentics CONFIG='${CONFIG}'.")
 endif()
 
+_wipe_non_qnx_cache("${_build_dir}" "${_cache_file}")
+
 set(_mode_file "${_build_dir}/.momentics_mode")
 set(_needs_configure TRUE)
-if(EXISTS "${_cache_file}" AND EXISTS "${_mode_file}"
-   AND (EXISTS "${_build_dir}/Makefile" OR EXISTS "${_build_dir}/build.ninja"))
+if(EXISTS "${_cache_file}" AND EXISTS "${_mode_file}" AND EXISTS "${_build_dir}/Makefile")
     file(READ "${_mode_file}" _prev_mode)
     string(STRIP "${_prev_mode}" _prev_mode)
     if(_prev_mode STREQUAL "${_target_mode}")
@@ -199,7 +226,7 @@ if(_needs_configure)
         RESULT_VARIABLE _cfg_rc
     )
     if(NOT _cfg_rc EQUAL 0)
-        if(NOT EXISTS "${_build_dir}/Makefile" AND NOT EXISTS "${_build_dir}/build.ninja")
+        if(NOT EXISTS "${_build_dir}/Makefile")
             file(REMOVE "${_cache_file}")
             file(REMOVE_RECURSE "${_build_dir}/CMakeFiles")
         endif()
@@ -208,12 +235,21 @@ if(_needs_configure)
     file(WRITE "${_mode_file}" "${_target_mode}\n")
 endif()
 
-message(STATUS "FireVision Momentics: Building '${CONFIG}' (${_target_mode})...")
-execute_process(
-    COMMAND "${CMAKE_COMMAND}" --build "${_build_dir}" --parallel
-    WORKING_DIRECTORY "${FIREVISION_ROOT}"
-    RESULT_VARIABLE _build_rc
-)
+if(ACTION STREQUAL "install")
+    message(STATUS "FireVision Momentics: Installing '${CONFIG}' (${_target_mode})...")
+    execute_process(
+        COMMAND "${CMAKE_COMMAND}" --build "${_build_dir}" --target install --parallel
+        WORKING_DIRECTORY "${FIREVISION_ROOT}"
+        RESULT_VARIABLE _build_rc
+    )
+else()
+    message(STATUS "FireVision Momentics: Building '${CONFIG}' (${_target_mode})...")
+    execute_process(
+        COMMAND "${CMAKE_COMMAND}" --build "${_build_dir}" --parallel
+        WORKING_DIRECTORY "${FIREVISION_ROOT}"
+        RESULT_VARIABLE _build_rc
+    )
+endif()
 if(NOT _build_rc EQUAL 0)
-    message(FATAL_ERROR "CMake build failed for '${CONFIG}' (exit=${_build_rc}).")
+    message(FATAL_ERROR "CMake ${ACTION} failed for '${CONFIG}' (exit=${_build_rc}).")
 endif()

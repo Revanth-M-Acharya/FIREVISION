@@ -46,42 +46,39 @@ root = pathlib.Path(sys.argv[1])
 ET.parse(root / ".project")
 cproj = ET.parse(root / ".cproject").getroot()
 cfgs = cproj.findall("./storageModule[@moduleId='org.eclipse.cdt.core.settings']/cconfiguration")
-assert len(cfgs) == 10, f"Expected 10 configurations, found {len(cfgs)}"
+assert len(cfgs) == 9, f"Expected 9 QNX configurations, found {len(cfgs)}"
 launches = sorted((root / "qnx/momentics/launches").glob("*.launch"))
-assert len(launches) >= 30, f"Expected >= 30 launch configs, found {len(launches)}"
+assert len(launches) >= 39, f"Expected >= 39 QNX launch configs, found {len(launches)}"
 for lf in launches:
     ET.parse(lf)
-print(f"Verified 10 build configurations and {len(launches)} launch configurations.")
+print(f"Verified 9 QNX build configurations and {len(launches)} launch configurations.")
 PY
-(! cmake -DCONFIG="QNX aarch64" -P "$TMP_CLONE/qnx/momentics/momentics-build.cmake" >/dev/null 2>&1) || true
+(! cmake -S "$TMP_CLONE" -B "$TMP_BASE/fail-plain" >/dev/null 2>&1) || { echo "FAIL: Plain CMake succeeded without QNX toolchain"; exit 1; }
+(! cmake -DCONFIG=Host -P "$TMP_CLONE/qnx/momentics/momentics-build.cmake" >/dev/null 2>&1) || { echo "FAIL: Deprecated Host config succeeded"; exit 1; }
 
-echo "[4/7] Building via Momentics CMake bridge (CONFIG=Host)..."
-(cd "$TMP_CLONE" && cmake -DCONFIG=Host -P qnx/momentics/momentics-build.cmake)
+echo "[4/7] Building via Momentics CMake bridge (QNX SDP 8.0)..."
 if [[ -n "${QNX_HOST:-}" && -n "${QNX_TARGET:-}" ]]; then
-  echo "QNX SDP 8.0 detected: building QNX aarch64..."
+  echo "QNX SDP 8.0 detected: building QNX x86_64 & aarch64..."
+  (cd "$TMP_CLONE" && cmake -DCONFIG="QNX x86_64" -P qnx/momentics/momentics-build.cmake)
   (cd "$TMP_CLONE" && cmake -DCONFIG="QNX aarch64" -P qnx/momentics/momentics-build.cmake)
+
+  echo "[5/7] Running Service Launch Manager preflight & local staging..."
+  (cd "$TMP_CLONE" && ./qnx/momentics/launches/manage-service.sh preflight qnx-sdp8-x86_64)
+  (cd "$TMP_CLONE" && ./qnx/momentics/deploy/deploy.sh --mode local --arch x86_64 --skip-build)
+  test -f "$TMP_CLONE/build/deploy-logs/local/status.json"
+
+  echo "[6/7] Verifying QNX GDB symbols & main() breakpoint readiness..."
+  NTGX_GDB="${QNX_HOST}/usr/bin/ntox86_64-gdb"
+  if [[ -x "$NTGX_GDB" ]]; then
+    "$NTGX_GDB" -batch -ex "break main" -ex "info break" "$TMP_CLONE/build/qnx-sdp8-x86_64/qnx/building-state/BuildingStateService"
+  else
+    echo "OPEN GATE: ntox86_64-gdb not executable on host."
+  fi
+
+  echo "[7/7] Checking QNX preset list & install artifacts..."
+  (cd "$TMP_CLONE" && cmake --list-presets=all && cmake --build --preset qnx-sdp8-x86_64-install)
 else
-  echo "OPEN GATE: QNX SDP 8.0 toolchain unavailable on host; verified QNX fail-fast rejection."
+  echo "OPEN GATE: QNX SDP 8.0 toolchain unavailable on this host; verified fail-fast rejection of non-QNX builds, Visual Studio, and Host fallback."
 fi
-
-echo "[5/7] Running Service Launch Manager preflight & 7-stage Local Deployment..."
-(cd "$TMP_CLONE" && ./qnx/momentics/launches/manage-service.sh preflight host-only-debug)
-(cd "$TMP_CLONE" && ./qnx/momentics/deploy/deploy.sh --mode local --verify-smoke --skip-build)
-test -f "$TMP_CLONE/build/deploy-logs/local/status.json"
-
-echo "[6/7] Verifying debugger symbols & main() breakpoint binding..."
-if command -v lldb >/dev/null 2>&1; then
-  lldb -b \
-    -o "breakpoint set --name main" \
-    -o "breakpoint list" \
-    "$TMP_CLONE/build/host-only-debug/qnx/building-state/BuildingStateService" | grep -E "1 location|address ="
-elif command -v gdb >/dev/null 2>&1; then
-  gdb -batch -ex "break main" -ex "info break" "$TMP_CLONE/build/host-only-debug/qnx/building-state/BuildingStateService"
-else
-  echo "OPEN GATE: Neither lldb nor gdb found for local symbol check."
-fi
-
-echo "[7/7] Executing full CTest suite inside fresh clone..."
-(cd "$TMP_CLONE" && ctest --preset host-only-debug --output-on-failure)
 
 echo "=== PASS: Fresh-Clone Rehearsal Complete (Zero Manual Steps Required) ==="

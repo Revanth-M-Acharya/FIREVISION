@@ -7,65 +7,66 @@
   },
   "configurePresets": [
     {
-      "name": "qnx-sdp8-aarch64",
-      "displayName": "QNX SDP 8.0 (aarch64le)",
-      "description": "Cross-compile native C++ core for QNX SDP 8.0 aarch64le. Requires sourced qnxsdp-env.sh.",
-      "binaryDir": "${sourceDir}/build/qnx-sdp8-aarch64",
+      "name": "qnx-sdp8-base",
+      "hidden": true,
+      "description": "Shared QNX SDP 8.0 native cross-compilation baseline using Unix Makefiles and qcc/q++.",
+      "generator": "Unix Makefiles",
       "toolchainFile": "${sourceDir}/qnx/cmake/qnx-sdp8-toolchain.cmake",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
-        "FIREVISION_QNX_ARCH": "aarch64le",
         "FIREVISION_BUILD_TESTS": "ON",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "qnx-sdp8-aarch64",
+      "inherits": "qnx-sdp8-base",
+      "displayName": "QNX SDP 8.0 (aarch64le)",
+      "description": "Cross-compile native C++17 services for QNX SDP 8.0 aarch64le using qcc/q++.",
+      "binaryDir": "${sourceDir}/build/qnx-sdp8-aarch64",
+      "installDir": "${sourceDir}/build/install/qnx-sdp8-aarch64",
+      "cacheVariables": {
+        "FIREVISION_QNX_ARCH": "aarch64le"
       }
     },
     {
       "name": "qnx-sdp8-x86_64",
+      "inherits": "qnx-sdp8-base",
       "displayName": "QNX SDP 8.0 (x86_64)",
-      "description": "Cross-compile native C++ core for QNX SDP 8.0 x86_64. Requires sourced qnxsdp-env.sh.",
+      "description": "Cross-compile native C++17 services for QNX SDP 8.0 x86_64 using qcc/q++.",
       "binaryDir": "${sourceDir}/build/qnx-sdp8-x86_64",
-      "toolchainFile": "${sourceDir}/qnx/cmake/qnx-sdp8-toolchain.cmake",
+      "installDir": "${sourceDir}/build/install/qnx-sdp8-x86_64",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
-        "FIREVISION_QNX_ARCH": "x86_64",
-        "FIREVISION_BUILD_TESTS": "ON",
-        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
-      }
-    },
-    {
-      "name": "host-only-debug",
-      "displayName": "Host-Only Debug (Non-QNX)",
-      "description": "Host-side Phase 0 build and unit test check only. Does NOT verify QNX SDP 8.0 compatibility or target timing.",
-      "binaryDir": "${sourceDir}/build/host-only-debug",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug",
-        "FIREVISION_ALLOW_HOST_TOOLS_ONLY": "ON",
-        "FIREVISION_BUILD_TESTS": "ON",
-        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+        "FIREVISION_QNX_ARCH": "x86_64"
       }
     }
   ],
   "buildPresets": [
     {
       "name": "qnx-sdp8-aarch64",
+      "displayName": "Build QNX SDP 8.0 (aarch64le)",
       "configurePreset": "qnx-sdp8-aarch64"
     },
     {
       "name": "qnx-sdp8-x86_64",
+      "displayName": "Build QNX SDP 8.0 (x86_64)",
       "configurePreset": "qnx-sdp8-x86_64"
     },
     {
-      "name": "host-only-debug",
-      "configurePreset": "host-only-debug"
-    }
-  ],
-  "testPresets": [
+      "name": "qnx-sdp8-aarch64-install",
+      "displayName": "Install QNX SDP 8.0 (aarch64le)",
+      "configurePreset": "qnx-sdp8-aarch64",
+      "targets": [
+        "install"
+      ]
+    },
     {
-      "name": "host-only-debug",
-      "configurePreset": "host-only-debug",
-      "output": {
-        "outputOnFailure": true
-      }
+      "name": "qnx-sdp8-x86_64-install",
+      "displayName": "Install QNX SDP 8.0 (x86_64)",
+      "configurePreset": "qnx-sdp8-x86_64",
+      "targets": [
+        "install"
+      ]
     }
   ]
 }

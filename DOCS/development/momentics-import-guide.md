@@ -125,7 +125,6 @@ Shared launch configurations in `qnx/momentics/launches/` are automatically disc
 | `Group_Profile_Service_qnx_aarch64` | Dependencies + `Profile_BuildingStateService_qnx_aarch64` | Profiles `BuildingStateService` (`momentics-profile`) |
 | `Group_Restart_Service_qnx_aarch64` | `Preflight_Service_Check` + `Restart_Service_qnx_aarch64` | Clean target stop/relaunch workflow |
 | `Individual_Service_qnx_aarch64` | Interactive single-service selector (`manage-service.sh`) | Validates & targets one selected service |
-| `FireVision_Test_Suite_host_ctest` | `ctest --preset host-only-debug --output-on-failure` | Runs all `29` host unit & stress tests |
 
 To debug any service live on the QNX target:
 1. Select the service under **Debug Configurations -> C/C++ QNX Application** (or **C/C++ QNX Attach to Remote Process** to attach automatically to running daemons, or invoke `./qnx/momentics/debug/auto-attach.sh <Service>`).

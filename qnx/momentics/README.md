@@ -5,10 +5,9 @@ FireVision includes portable, pre-configured **QNX Momentics IDE (QNX SDP 8.0)**
 ## Committed Integration Assets
 
 - [`.project`](../../.project) — Eclipse project definition (`FireVision`) with C/C++, Managed Make, Scanner Config, and QNX QDE (`com.qnx.tools.ide.qde.core.qnxnature`) natures.
-- [`.cproject`](../../.cproject) — Build configurations exposed in **Project Properties -> C/C++ Build**:
+- [`.cproject`](../../.cproject) — `9` native QNX SDP 8.0 build configurations exposed in **Project Properties -> C/C++ Build** (`Unix Makefiles` + `qcc`/`q++`, zero Visual Studio/MSVC/host fallback):
   - `QNX aarch64` *(default active)* -> `build/qnx-sdp8-aarch64/`
   - `QNX x86_64` -> `build/qnx-sdp8-x86_64/`
-  - `Host` -> `build/host-only-debug/`
   - `Debug`, `Release`, `Profile`, `Coverage`, `ASan`, `UBSan`, `TSan` -> `build/momentics-<config>/`
 - [`.settings/`](../../.settings/org.eclipse.cdt.core.prefs) — Project-scoped auto-imported settings covering UTF-8 + LF endings, CDT Fast Indexer, formatter (`4` spaces, `100` cols), task tags (`SAFETY`, `OPEN_GATE`, `QNX_ONLY`, `NO_FALLBACK`), compiler scanner settings (`language.settings.xml`), code template flags (`org.eclipse.cdt.ui.prefs`), and Team ignores (`org.eclipse.team.core.prefs`).
 - [`workspace/`](workspace/firevision-workspace.epf) — Automatic workspace bootstrapper (`bootstrap-workspace.sh`), working sets (`working-sets.xml`), formatter profile (`formatter-profile.xml`), C++ code templates (`code-templates.xml`), and search scopes (`search-scopes.xml`).

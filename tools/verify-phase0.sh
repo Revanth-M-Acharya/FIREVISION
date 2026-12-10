@@ -73,38 +73,44 @@ if grep -rnE '#include\s+["<](qnx|gateway|frontend|simulation|firevision/(interf
 fi
 echo "PASS: Units, Geometry, and Domain dependency isolation verified."
 
-# 3. Verify plain CMake rejects silent host fallback
-echo "[3/5] Verifying CMake rejects silent host fallback..."
+# 3. Verify plain CMake rejects non-QNX configures when QNX SDP 8.0 is absent
+echo "[3/5] Verifying CMake rejects non-QNX host fallback..."
 TMP_FAIL_DIR="$(mktemp -d)"
-if cmake -S "$ROOT_DIR" -B "$TMP_FAIL_DIR" >/dev/null 2>&1; then
+if (unset QNX_HOST QNX_TARGET; cmake -S "$ROOT_DIR" -B "$TMP_FAIL_DIR" >/dev/null 2>&1); then
   rm -rf "$TMP_FAIL_DIR"
-  echo "FAIL: Plain cmake succeeded without QNX toolchain or explicit host-only opt-in."
+  echo "FAIL: Plain cmake succeeded without QNX SDP 8.0 environment."
   exit 1
 fi
 rm -rf "$TMP_FAIL_DIR"
-echo "PASS: Plain cmake rejected silent host fallback as required."
+echo "PASS: Plain cmake rejected non-QNX configure as required."
 
-# 4. Host-only CMake configure, build, and CTest (NON-QNX)
-echo "[4/5] Running host-only CMake build & CTest (does NOT prove QNX compatibility)..."
-cmake --preset host-only-debug
-cmake --build --preset host-only-debug
-ctest --preset host-only-debug --output-on-failure
-rm -rf "$ROOT_DIR/build/host-only-debug"
-rmdir "$ROOT_DIR/build" 2>/dev/null || true
-echo "PASS: Host-only CMake build and phase0_foundation_test succeeded."
+# 4. Validate QNX presets & Momentics XML metadata
+echo "[4/5] Validating CMakePresets.json and Momentics XML metadata..."
+cmake --list-presets=all >/dev/null
+python3 - <<'PY'
+import pathlib, xml.etree.ElementTree as ET
+ET.parse(".project")
+ET.parse(".cproject")
+ET.parse(".settings/language.settings.xml")
+for f in sorted(pathlib.Path("qnx/momentics/launches").glob("*.launch")):
+    ET.parse(f)
+PY
+echo "PASS: QNX CMakePresets and Momentics XML validated."
 
 # 5. QNX SDP 8.0 target toolchain check (explicit open gate if unavailable)
 echo "[5/5] Checking QNX SDP 8.0 target toolchain availability..."
-if [[ -n "${QNX_HOST:-}" && -n "${QNX_TARGET:-}" && -x "${QNX_HOST}/usr/bin/qcc" ]]; then
-  echo "QNX SDP 8.0 detected at QNX_HOST=$QNX_HOST; running qnx-sdp8-aarch64 configure..."
+if [[ -n "${QNX_HOST:-}" && -n "${QNX_TARGET:-}" && ( -x "${QNX_HOST}/usr/bin/qcc" || -f "${QNX_HOST}/usr/bin/qcc.exe" ) ]]; then
+  echo "QNX SDP 8.0 detected at QNX_HOST=$QNX_HOST; configuring, building, and installing x86_64 & aarch64..."
+  cmake --preset qnx-sdp8-x86_64
+  cmake --build --preset qnx-sdp8-x86_64-install --parallel
   cmake --preset qnx-sdp8-aarch64
-  cmake --build --preset qnx-sdp8-aarch64
-  rm -rf "$ROOT_DIR/build/qnx-sdp8-aarch64"
+  cmake --build --preset qnx-sdp8-aarch64-install --parallel
+  rm -rf "$ROOT_DIR/build/qnx-sdp8-x86_64" "$ROOT_DIR/build/qnx-sdp8-aarch64" "$ROOT_DIR/build/install"
   rmdir "$ROOT_DIR/build" 2>/dev/null || true
-  echo "PASS: QNX SDP 8.0 aarch64le configure and build succeeded."
+  echo "PASS: QNX SDP 8.0 x86_64 and aarch64le configure, build, and install succeeded."
 else
   echo "OPEN GATE (NOT RUN): QNX SDP 8.0 toolchain (QNX_HOST / QNX_TARGET / qcc) is not available on this host."
-  echo "Host-only checks passed, but QNX target verification remains an open Phase 1 prerequisite."
+  echo "Build-system and metadata checks passed, but live QNX SDP 8.0 binary compilation requires QNX_HOST and QNX_TARGET."
 fi
 
 echo "=== Phase 0 Local Verification Complete ==="

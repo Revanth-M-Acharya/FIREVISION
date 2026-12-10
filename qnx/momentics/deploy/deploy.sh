@@ -34,9 +34,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 
 if [[ -z "$CONFIG_NAME" ]]; then
-  if [[ "$MODE" == "local" ]]; then
-    CONFIG_NAME="Host"
-  elif [[ "$ARCH" == "x86_64" ]]; then
+  if [[ "$ARCH" == "x86_64" ]]; then
     CONFIG_NAME="QNX x86_64"
   else
     CONFIG_NAME="QNX aarch64"
@@ -44,7 +42,6 @@ if [[ -z "$CONFIG_NAME" ]]; then
 fi
 
 case "$CONFIG_NAME" in
-  "Host") BUILD_SUBDIR="host-only-debug" ;;
   "QNX aarch64") BUILD_SUBDIR="qnx-sdp8-aarch64" ;;
   "QNX x86_64") BUILD_SUBDIR="qnx-sdp8-x86_64" ;;
   *)
@@ -123,12 +120,7 @@ fi
 # 4. LAUNCH
 echo "[4/7] Launching FireVision services in dependency order..."
 if [[ "$MODE" == "local" ]]; then
-  # Local non-QNX host build runs deterministic CTest service verification cleanly.
-  if [[ "$VERIFY_SMOKE" -eq 1 ]]; then
-    ctest --test-dir "$BUILD_DIR" -R "phase1_ipc_and_services_test|phase2_8_end_to_end_integration_test" --output-on-failure | tee "$LOG_DIR/local-service-smoke.log"
-  else
-    "$LOCAL_DEPLOY/BuildingStateService" "$LOCAL_DEPLOY/development.conf" >"$LOG_DIR/BuildingStateService.log" 2>&1 || true
-  fi
+  echo "Staged QNX ELF deployment bundle cleanly at $LOCAL_DEPLOY (QNX target execution required to run ELF binaries)."
 elif [[ -n "$SSH_TARGET" ]]; then
   for entry in "${SERVICES[@]}"; do
     NAME="${entry%%:*}"
