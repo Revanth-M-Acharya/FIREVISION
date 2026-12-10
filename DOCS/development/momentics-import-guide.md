@@ -4,7 +4,7 @@
 **Canonical Build System:** Root [CMakeLists.txt](../../CMakeLists.txt) + [CMakePresets.json](../../CMakePresets.json)  
 **Repository Root Metadata:** [`.project`](../../.project), [`.cproject`](../../.cproject), [`.settings/`](../../.settings/org.eclipse.cdt.core.prefs)
 
-This guide explains how a fresh clone of `PROJECT_FIRE` opens directly inside **QNX Momentics IDE** with zero manual CMake/compiler setup while keeping CMake as the single source of truth.
+This guide explains how a fresh clone of `PROJECT_FIRE` opens directly inside **QNX Momentics IDE** with zero manual CMake/compiler setup while keeping CMake as the single source of truth. For complete architecture diagrams, DSF-GDB debugger settings, deployment automation, scaffolding wizards, troubleshooting, and FAQ, see [Native QNX Momentics Integration Guide](native-momentics-integration.md).
 
 ---
 

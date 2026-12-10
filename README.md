@@ -54,6 +54,7 @@ The frozen 17-document design baseline lives in [`DOCS/`](DOCS/README.md):
 - [Delta Engine & Synchronized Time](DOCS/architecture/delta-engine.md)
 - [Performance & Capacity Guide](DOCS/development/performance-guide.md)
 - [C++ Developer Guide](DOCS/development/developer-guide.md)
+- [Native QNX Momentics Integration Guide](DOCS/development/native-momentics-integration.md)
 - [QNX Momentics IDE Import Guide](DOCS/development/momentics-import-guide.md)
 - [Development Setup & Toolchain Guide](DOCS/development/setup-and-toolchain.md)
 

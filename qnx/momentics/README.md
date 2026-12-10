@@ -26,4 +26,6 @@ FireVision includes portable, pre-configured **QNX Momentics IDE (QNX SDP 8.0)**
 
 ## Documentation
 
-Follow the complete [Step-by-Step QNX Momentics Import Guide](../../DOCS/development/momentics-import-guide.md) to clone, import, build, deploy, debug, and run all QNX services cleanly with zero manual build configuration.
+- Complete reference: [Native QNX Momentics Integration Guide](../../DOCS/development/native-momentics-integration.md)
+- Quick import walkthrough: [Step-by-Step QNX Momentics Import Guide](../../DOCS/development/momentics-import-guide.md)
+- Verification summary: [Phase 2.9.11 Completion & Handoff](../../DOCS/verification/phase-2.9.11-completion-and-handoff.md)
