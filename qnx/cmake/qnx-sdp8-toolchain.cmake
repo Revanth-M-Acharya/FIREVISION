@@ -1,7 +1,8 @@
 # QNX SDP 8.0 CMake Toolchain File for FireVision
 #
+# Cross-platform across Windows (qcc.exe / q++.exe), Linux, and macOS hosts.
 # Requires QNX SDP 8.0 environment variables QNX_HOST and QNX_TARGET
-# (sourced from qnxsdp-env.sh on Linux/macOS or qnxsdp-env.bat on Windows).
+# (from qnxsdp-env.bat on Windows or qnxsdp-env.sh on Linux/macOS).
 # Enforces native QNX cross-compilation with qcc/q++ and strictly forbids
 # Visual Studio, MSVC, or host compiler fallback.
 
@@ -16,19 +17,21 @@ endif()
 
 if(NOT DEFINED ENV{QNX_HOST} OR "$ENV{QNX_HOST}" STREQUAL "")
     message(FATAL_ERROR
-        "QNX_HOST is not set. Source QNX SDP 8.0 qnxsdp-env.sh (or qnxsdp-env.bat) "
-        "before configuring FireVision. Host compiler fallback is disabled.")
+        "QNX_HOST is not set. Source QNX SDP 8.0 qnxsdp-env.bat (Windows) or "
+        "qnxsdp-env.sh (Linux/macOS) before configuring FireVision. Host compiler fallback is disabled.")
 endif()
 
 if(NOT DEFINED ENV{QNX_TARGET} OR "$ENV{QNX_TARGET}" STREQUAL "")
     message(FATAL_ERROR
-        "QNX_TARGET is not set. Source QNX SDP 8.0 qnxsdp-env.sh (or qnxsdp-env.bat) "
-        "before configuring FireVision.")
+        "QNX_TARGET is not set. Source QNX SDP 8.0 qnxsdp-env.bat (Windows) or "
+        "qnxsdp-env.sh (Linux/macOS) before configuring FireVision.")
 endif()
 
 # Normalize Windows backslashes to portable CMake forward slashes and keep child try_compile consistent.
 file(TO_CMAKE_PATH "$ENV{QNX_HOST}" QNX_HOST)
 file(TO_CMAKE_PATH "$ENV{QNX_TARGET}" QNX_TARGET)
+get_filename_component(QNX_HOST "${QNX_HOST}" ABSOLUTE)
+get_filename_component(QNX_TARGET "${QNX_TARGET}" ABSOLUTE)
 set(ENV{QNX_HOST} "${QNX_HOST}")
 set(ENV{QNX_TARGET} "${QNX_TARGET}")
 
@@ -58,22 +61,57 @@ else()
         "Unsupported FIREVISION_QNX_ARCH='${FIREVISION_QNX_ARCH}'. Expected 'aarch64le' or 'x86_64'.")
 endif()
 
+# Configure cross-compilation root policies before invoking host tool lookup.
+set(CMAKE_SYSROOT "${QNX_TARGET}")
+set(CMAKE_FIND_ROOT_PATH
+    "${QNX_TARGET}"
+    "${QNX_TARGET}/${FIREVISION_QNX_ARCH}"
+)
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
+
+# Resolve QNX host executable paths without assuming extensionless binaries on Windows.
+function(_firevision_find_qnx_tool out_var tool_names bin_dir use_default_path)
+    set(_ordered_names "")
+    foreach(_name IN LISTS tool_names)
+        if(CMAKE_HOST_WIN32)
+            list(APPEND _ordered_names "${_name}.exe" "${_name}")
+        else()
+            list(APPEND _ordered_names "${_name}")
+        endif()
+    endforeach()
+
+    find_program(_found_tool
+        NAMES ${_ordered_names}
+        PATHS "${bin_dir}"
+        NO_DEFAULT_PATH
+        NO_CACHE
+    )
+    if(NOT _found_tool AND use_default_path)
+        find_program(_found_tool
+            NAMES ${_ordered_names}
+            NO_CACHE
+        )
+    endif()
+
+    if(_found_tool AND EXISTS "${_found_tool}" AND NOT IS_DIRECTORY "${_found_tool}")
+        get_filename_component(_abs_tool "${_found_tool}" ABSOLUTE)
+        set(${out_var} "${_abs_tool}" PARENT_SCOPE)
+    else()
+        set(${out_var} "" PARENT_SCOPE)
+    endif()
+endfunction()
+
 set(_qnx_bin_dir "${QNX_HOST}/usr/bin")
 
-find_program(FIREVISION_QCC_C_COMPILER
-    NAMES qcc qcc.exe
-    PATHS "${_qnx_bin_dir}"
-    NO_DEFAULT_PATH
-)
-find_program(FIREVISION_QCC_CXX_COMPILER
-    NAMES q++ q++.exe
-    PATHS "${_qnx_bin_dir}"
-    NO_DEFAULT_PATH
-)
+_firevision_find_qnx_tool(FIREVISION_QCC_C_COMPILER "qcc" "${_qnx_bin_dir}" FALSE)
+_firevision_find_qnx_tool(FIREVISION_QCC_CXX_COMPILER "q++" "${_qnx_bin_dir}" FALSE)
 
 if(NOT FIREVISION_QCC_C_COMPILER OR NOT FIREVISION_QCC_CXX_COMPILER)
     message(FATAL_ERROR
-        "QNX SDP 8.0 compilers (qcc / q++) were not found in '${_qnx_bin_dir}'. "
+        "QNX SDP 8.0 compilers (qcc / q++) were not found as executable files in '${_qnx_bin_dir}'. "
         "Verify QNX_HOST points to a valid QNX SDP 8.0 host toolchain.")
 endif()
 
@@ -81,39 +119,22 @@ set(CMAKE_C_COMPILER "${FIREVISION_QCC_C_COMPILER}" CACHE FILEPATH "QNX C compil
 set(CMAKE_CXX_COMPILER "${FIREVISION_QCC_CXX_COMPILER}" CACHE FILEPATH "QNX C++ compiler (q++)" FORCE)
 set(CMAKE_ASM_COMPILER "${FIREVISION_QCC_C_COMPILER}" CACHE FILEPATH "QNX ASM compiler (qcc)" FORCE)
 
+if(NOT IS_ABSOLUTE "${CMAKE_C_COMPILER}" OR NOT EXISTS "${CMAKE_C_COMPILER}" OR IS_DIRECTORY "${CMAKE_C_COMPILER}")
+    message(FATAL_ERROR "Resolved CMAKE_C_COMPILER '${CMAKE_C_COMPILER}' is invalid.")
+endif()
+if(NOT IS_ABSOLUTE "${CMAKE_CXX_COMPILER}" OR NOT EXISTS "${CMAKE_CXX_COMPILER}" OR IS_DIRECTORY "${CMAKE_CXX_COMPILER}")
+    message(FATAL_ERROR "Resolved CMAKE_CXX_COMPILER '${CMAKE_CXX_COMPILER}' is invalid.")
+endif()
+
 set(CMAKE_C_FLAGS_INIT "-V${QNX_COMPILER_TARGET}")
 set(CMAKE_CXX_FLAGS_INIT "-V${QNX_COMPILER_TARGET}")
 
-find_program(FIREVISION_QNX_AR
-    NAMES "${QNX_BINUTILS_PREFIX}ar" "${QNX_BINUTILS_PREFIX}ar.exe"
-    PATHS "${_qnx_bin_dir}"
-    NO_DEFAULT_PATH
-)
-find_program(FIREVISION_QNX_RANLIB
-    NAMES "${QNX_BINUTILS_PREFIX}ranlib" "${QNX_BINUTILS_PREFIX}ranlib.exe"
-    PATHS "${_qnx_bin_dir}"
-    NO_DEFAULT_PATH
-)
-find_program(FIREVISION_QNX_LINKER
-    NAMES "${QNX_BINUTILS_PREFIX}ld" "${QNX_BINUTILS_PREFIX}ld.exe"
-    PATHS "${_qnx_bin_dir}"
-    NO_DEFAULT_PATH
-)
-find_program(FIREVISION_QNX_STRIP
-    NAMES "${QNX_BINUTILS_PREFIX}strip" "${QNX_BINUTILS_PREFIX}strip.exe"
-    PATHS "${_qnx_bin_dir}"
-    NO_DEFAULT_PATH
-)
-find_program(FIREVISION_QNX_NM
-    NAMES "${QNX_BINUTILS_PREFIX}nm" "${QNX_BINUTILS_PREFIX}nm.exe"
-    PATHS "${_qnx_bin_dir}"
-    NO_DEFAULT_PATH
-)
-find_program(FIREVISION_QNX_OBJDUMP
-    NAMES "${QNX_BINUTILS_PREFIX}objdump" "${QNX_BINUTILS_PREFIX}objdump.exe"
-    PATHS "${_qnx_bin_dir}"
-    NO_DEFAULT_PATH
-)
+_firevision_find_qnx_tool(FIREVISION_QNX_AR "${QNX_BINUTILS_PREFIX}ar" "${_qnx_bin_dir}" FALSE)
+_firevision_find_qnx_tool(FIREVISION_QNX_RANLIB "${QNX_BINUTILS_PREFIX}ranlib" "${_qnx_bin_dir}" FALSE)
+_firevision_find_qnx_tool(FIREVISION_QNX_LINKER "${QNX_BINUTILS_PREFIX}ld" "${_qnx_bin_dir}" FALSE)
+_firevision_find_qnx_tool(FIREVISION_QNX_STRIP "${QNX_BINUTILS_PREFIX}strip" "${_qnx_bin_dir}" FALSE)
+_firevision_find_qnx_tool(FIREVISION_QNX_NM "${QNX_BINUTILS_PREFIX}nm" "${_qnx_bin_dir}" FALSE)
+_firevision_find_qnx_tool(FIREVISION_QNX_OBJDUMP "${QNX_BINUTILS_PREFIX}objdump" "${_qnx_bin_dir}" FALSE)
 
 if(FIREVISION_QNX_AR)
     set(CMAKE_AR "${FIREVISION_QNX_AR}" CACHE FILEPATH "QNX archiver" FORCE)
@@ -135,34 +156,13 @@ if(FIREVISION_QNX_OBJDUMP)
 endif()
 
 if(CMAKE_GENERATOR MATCHES "Makefiles")
-    find_program(FIREVISION_QNX_MAKE
-        NAMES make make.exe gmake gmake.exe
-        PATHS "${_qnx_bin_dir}"
-        NO_DEFAULT_PATH
-    )
-    if(NOT FIREVISION_QNX_MAKE)
-        find_program(FIREVISION_QNX_MAKE NAMES make make.exe gmake gmake.exe)
-    endif()
+    _firevision_find_qnx_tool(FIREVISION_QNX_MAKE "make;gmake" "${_qnx_bin_dir}" TRUE)
     if(FIREVISION_QNX_MAKE)
         set(CMAKE_MAKE_PROGRAM "${FIREVISION_QNX_MAKE}" CACHE FILEPATH "QNX Make tool" FORCE)
     endif()
 elseif(CMAKE_GENERATOR STREQUAL "Ninja")
-    find_program(FIREVISION_QNX_NINJA
-        NAMES ninja ninja.exe
-        HINTS "${_qnx_bin_dir}"
-    )
+    _firevision_find_qnx_tool(FIREVISION_QNX_NINJA "ninja" "${_qnx_bin_dir}" TRUE)
     if(FIREVISION_QNX_NINJA)
         set(CMAKE_MAKE_PROGRAM "${FIREVISION_QNX_NINJA}" CACHE FILEPATH "Ninja build tool" FORCE)
     endif()
 endif()
-
-set(CMAKE_SYSROOT "${QNX_TARGET}")
-set(CMAKE_FIND_ROOT_PATH
-    "${QNX_TARGET}"
-    "${QNX_TARGET}/${FIREVISION_QNX_ARCH}"
-)
-
-set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
-set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
-set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
-set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
