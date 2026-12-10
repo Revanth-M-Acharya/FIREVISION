@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<templates>
+	<template autoinsert="true" context="org.eclipse.cdt.ui.text.templates.cpp" deleted="false" description="FireVision C++ header include guard" enabled="true" id="firevision.template.cpp.header" name="fvheader">#ifndef FIREVISION_${include_guard_symbol}
+#define FIREVISION_${include_guard_symbol}
+
+namespace firevision {
+
+${cursor}
+
+} // namespace firevision
+
+#endif // FIREVISION_${include_guard_symbol}
+</template>
+	<template autoinsert="true" context="org.eclipse.cdt.ui.text.templates.cpp" deleted="false" description="FireVision Doxygen class docstring" enabled="true" id="firevision.template.cpp.classdoc" name="fvclass">/**
+ * @brief ${summary}
+ *
+ * Ownership: Single owner (${owner}). Thread-safety: ${sync_policy}.
+ */
+class ${name} final {
+public:
+    ${name}() = default;
+    ~${name}() = default;
+
+    ${name}(const ${name}&amp;) = delete;
+    ${name}&amp; operator=(const ${name}&amp;) = delete;
+};</template>
+	<template autoinsert="true" context="org.eclipse.cdt.ui.text.templates.cpp" deleted="false" description="FireVision non-copyable QNX safety assertion" enabled="true" id="firevision.template.cpp.test" name="fvtest">#include &lt;cstdlib&gt;
+#include &lt;iostream&gt;
+
+#define FV_ASSERT(cond) \
+    do { \
+        if (!(cond)) { \
+            std::cerr &lt;&lt; "Assertion failed: " #cond " at " &lt;&lt; __FILE__ &lt;&lt; ":" &lt;&lt; __LINE__ &lt;&lt; "\n"; \
+            std::abort(); \
+        } \
+    } while (false)
+
+int main() {
+    ${cursor}
+    return 0;
+}</template>
+</templates>

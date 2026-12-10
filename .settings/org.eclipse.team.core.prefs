@@ -1,0 +1,7 @@
+eclipse.preferences.version=1
+ignore/build=true
+ignore/out=true
+ignore/.metadata=true
+ignore/__pycache__=true
+ignore/node_modules=true
+ignore/compile_commands.json=true

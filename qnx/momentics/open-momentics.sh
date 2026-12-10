@@ -28,6 +28,9 @@ if [[ -z "$QDE_BIN" ]]; then
 fi
 
 mkdir -p "$WORKSPACE_DIR"
+if [[ ! -f "$WORKSPACE_DIR/.metadata/.plugins/org.eclipse.ui.workbench/workingsets.xml" ]]; then
+  "$SCRIPT_DIR/workspace/bootstrap-workspace.sh" "$WORKSPACE_DIR"
+fi
 echo "Launching QNX Momentics IDE:"
 echo "  Repository : $REPO_ROOT"
 echo "  Workspace  : $WORKSPACE_DIR"

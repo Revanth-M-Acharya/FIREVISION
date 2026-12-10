@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<profiles version="1">
+	<profile kind="CodeFormatterProfile" name="FireVision_Cpp17" version="1">
+		<setting id="org.eclipse.cdt.core.formatter.tabulation.char" value="space"/>
+		<setting id="org.eclipse.cdt.core.formatter.tabulation.size" value="4"/>
+		<setting id="org.eclipse.cdt.core.formatter.indentation.size" value="4"/>
+		<setting id="org.eclipse.cdt.core.formatter.lineSplit" value="100"/>
+		<setting id="org.eclipse.cdt.core.formatter.brace_position_for_type_declaration" value="end_of_line"/>
+		<setting id="org.eclipse.cdt.core.formatter.brace_position_for_method_declaration" value="end_of_line"/>
+		<setting id="org.eclipse.cdt.core.formatter.brace_position_for_block" value="end_of_line"/>
+		<setting id="org.eclipse.cdt.core.formatter.brace_position_for_switch" value="end_of_line"/>
+		<setting id="org.eclipse.cdt.core.formatter.brace_position_for_namespace_declaration" value="end_of_line"/>
+		<setting id="org.eclipse.cdt.core.formatter.indent_body_declarations_compare_to_namespace_header" value="false"/>
+		<setting id="org.eclipse.cdt.core.formatter.indent_body_declarations_compare_to_access_specifier" value="true"/>
+		<setting id="org.eclipse.cdt.core.formatter.indent_switchstatements_compare_to_switch" value="false"/>
+		<setting id="org.eclipse.cdt.core.formatter.indent_switchstatements_compare_to_cases" value="true"/>
+	</profile>
+</profiles>

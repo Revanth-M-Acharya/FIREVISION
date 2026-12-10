@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Portable Search Scopes aligned with FireVision C++ layers.
+-->
+<searchScopes>
+	<scope name="FireVision C++ Sources (shared + qnx)" workingSet="FireVision_Shared_Core,FireVision_QNX_Services" filePatterns="*.hpp,*.h,*.cpp,*.cc,CMakeLists.txt"/>
+	<scope name="FireVision QNX Services Only" workingSet="FireVision_QNX_Services" filePatterns="*.hpp,*.cpp,CMakeLists.txt"/>
+	<scope name="FireVision Unit &amp; Stress Tests" workingSet="FireVision_Tests_Tools" filePatterns="*.cpp,CMakeLists.txt"/>
+	<scope name="FireVision Documentation &amp; Momentics Configs" workingSet="FireVision_Momentics_Docs" filePatterns="*.md,*.launch,*.xml,*.cmake,*.epf"/>
+</searchScopes>

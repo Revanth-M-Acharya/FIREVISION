@@ -1,0 +1,51 @@
+# FireVision Complete Workspace Automation Preferences
+# Auto-seeded into fresh workspaces by qnx/momentics/workspace/bootstrap-workspace.sh
+# or imported manually via File -> Import -> General -> Preferences.
+file_export_version=3.0
+
+# Core encoding & LF line endings
+/instance/org.eclipse.core.resources/encoding=UTF-8
+/instance/org.eclipse.core.runtime/line.separator=\n
+
+# Editor formatting matching .editorconfig and .clang-format
+/instance/org.eclipse.ui.editors/spacesForTabs=true
+/instance/org.eclipse.ui.editors/tabWidth=4
+/instance/org.eclipse.ui.editors/printMargin=true
+/instance/org.eclipse.ui.editors/printMarginColumn=100
+/instance/org.eclipse.ui.editors/lineNumberRuler=true
+
+# CDT Indexer, Formatter & Task Tags
+/instance/org.eclipse.cdt.core/indexer/indexerId=org.eclipse.cdt.core.fastIndexer
+/instance/org.eclipse.cdt.core/indexer/indexAllFiles=true
+/instance/org.eclipse.cdt.core/indexer/indexAllHeaderVersions=true
+/instance/org.eclipse.cdt.core/indexer/indexOnOpen=true
+/instance/org.eclipse.cdt.core/indexer/useHeuristicIncludeResolution=true
+/instance/org.eclipse.cdt.core/org.eclipse.cdt.core.formatter.tabulation.char=space
+/instance/org.eclipse.cdt.core/org.eclipse.cdt.core.formatter.tabulation.size=4
+/instance/org.eclipse.cdt.core/org.eclipse.cdt.core.formatter.indentation.size=4
+/instance/org.eclipse.cdt.core/org.eclipse.cdt.core.formatter.lineSplit=100
+/instance/org.eclipse.cdt.core/org.eclipse.cdt.core.task_tags=FIXME,SAFETY,OPEN_GATE,QNX_ONLY,NO_FALLBACK,REVIEW
+/instance/org.eclipse.cdt.core/org.eclipse.cdt.core.task_tag_priorities=HIGH,HIGH,NORMAL,NORMAL,HIGH,LOW
+
+# CDT UI & Console
+/instance/org.eclipse.cdt.ui/formatter_profile=_FireVision_Cpp17
+/instance/org.eclipse.cdt.ui/buildConsoleLines=10000
+/instance/org.eclipse.cdt.ui/Console.limitConsoleOutput=false
+/instance/org.eclipse.cdt.ui/spelling_locale_initialized=true
+
+# Team / EGit ignored derived outputs
+/instance/org.eclipse.team.core/ignore/build=true
+/instance/org.eclipse.team.core/ignore/.metadata=true
+/instance/org.eclipse.team.core/ignore/node_modules=true
+/instance/org.eclipse.team.core/ignore/__pycache__=true
+/instance/org.eclipse.team.core/ignore/compile_commands.json=true
+
+# Search defaults (respect derived resources)
+/instance/org.eclipse.search/org.eclipse.search.ignoreDerived=true
+
+# QNX Target Navigator defaults
+/instance/com.qnx.tools.ide.target.core/qconn.default.port=8000
+/instance/com.qnx.tools.ide.target.core/qconn.connect.timeout.ms=5000
+/instance/com.qnx.tools.ide.target.core/default.upload.dir=/tmp/firevision
+/instance/com.qnx.tools.ide.qde.core/default.deploy.directory=/tmp/firevision
+/instance/com.qnx.tools.ide.qde.core/auto.upload.enabled=true

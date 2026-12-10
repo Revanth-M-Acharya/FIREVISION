@@ -49,10 +49,11 @@ This validates `QNX_HOST` and `QNX_TARGET`, opens an external workspace (kept ou
 5. Confirm **`FireVision`** appears checked in the Projects list (leave **Copy projects into workspace** unchecked).
 6. Click **Finish**.
 
-### Optional Workspace Formatting & Indexer Preferences
+### Automatic Project & Workspace Settings
 
-To apply repository-aligned editor defaults (UTF-8, 4 spaces, 100-column print margin, unlimited build console):
-- **File -> Import... -> General -> Preferences** -> browse to `qnx/momentics/workspace-prefs.epf` -> **Finish**.
+Project-level settings under [`.settings/`](../../.settings/org.eclipse.cdt.core.prefs) and build variables inside [`.cproject`](../../.cproject) (`FIREVISION_ROOT`, `FIREVISION_BUILD_DIR`, `FIREVISION_CONFIG_NAME`, `FIREVISION_TARGET_ARCH`, `FIREVISION_DEPLOY_DIR`) import **automatically** when opening `FireVision` in any fresh workspace (formatter, indexer, task tags, code-template settings, UTF-8/LF, and Team ignores).
+
+To seed workspace-wide Working Sets, Search Scopes, Target Navigator defaults, and Preferences before or without opening GUI dialogs, run `./qnx/momentics/open-momentics.sh` (which runs `./qnx/momentics/workspace/bootstrap-workspace.sh`) or import `qnx/momentics/workspace/firevision-workspace.epf` via **File -> Import... -> General -> Preferences**.
 
 ---
 

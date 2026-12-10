@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Portable Eclipse CDT Working Sets for FireVision Monorepo.
+  Automatically seeded into fresh workspaces by bootstrap-workspace.sh.
+-->
+<workingSetManager>
+	<workingSet editPageId="org.eclipse.ui.resourceWorkingSetPage" id="1765370000001" label="FireVision_Shared_Core" name="FireVision_Shared_Core">
+		<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/FireVision/shared" type="2"/>
+	</workingSet>
+	<workingSet editPageId="org.eclipse.ui.resourceWorkingSetPage" id="1765370000002" label="FireVision_QNX_Services" name="FireVision_QNX_Services">
+		<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/FireVision/qnx/building-state" type="2"/>
+		<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/FireVision/qnx/config-service" type="2"/>
+		<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/FireVision/qnx/ipc-service" type="2"/>
+		<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/FireVision/qnx/logger" type="2"/>
+		<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/FireVision/qnx/watchdog" type="2"/>
+	</workingSet>
+	<workingSet editPageId="org.eclipse.ui.resourceWorkingSetPage" id="1765370000003" label="FireVision_Tests_Tools" name="FireVision_Tests_Tools">
+		<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/FireVision/tests" type="2"/>
+		<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/FireVision/tools" type="2"/>
+	</workingSet>
+	<workingSet editPageId="org.eclipse.ui.resourceWorkingSetPage" id="1765370000004" label="FireVision_Momentics_Docs" name="FireVision_Momentics_Docs">
+		<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/FireVision/qnx/momentics" type="2"/>
+		<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/FireVision/DOCS" type="2"/>
+	</workingSet>
+</workingSetManager>

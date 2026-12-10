@@ -4,6 +4,13 @@
 	<storageModule moduleId="org.eclipse.cdt.core.settings">
 		<cconfiguration id="firevision.config.qnx.aarch64">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="firevision.config.qnx.aarch64" moduleId="org.eclipse.cdt.core.settings" name="QNX aarch64">
+				<macros>
+					<stringMacro name="FIREVISION_ROOT" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}"/>
+					<stringMacro name="FIREVISION_BUILD_DIR" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}/build/qnx-sdp8-aarch64"/>
+					<stringMacro name="FIREVISION_CONFIG_NAME" type="VALUE_TEXT" value="qnx-sdp8-aarch64"/>
+					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="aarch64le"/>
+					<stringMacro name="FIREVISION_DEPLOY_DIR" type="VALUE_TEXT" value="/tmp/firevision"/>
+				</macros>
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser"/>
@@ -79,6 +86,13 @@
 		</cconfiguration>
 		<cconfiguration id="firevision.config.qnx.x86_64">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="firevision.config.qnx.x86_64" moduleId="org.eclipse.cdt.core.settings" name="QNX x86_64">
+				<macros>
+					<stringMacro name="FIREVISION_ROOT" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}"/>
+					<stringMacro name="FIREVISION_BUILD_DIR" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}/build/qnx-sdp8-x86_64"/>
+					<stringMacro name="FIREVISION_CONFIG_NAME" type="VALUE_TEXT" value="qnx-sdp8-x86_64"/>
+					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="x86_64"/>
+					<stringMacro name="FIREVISION_DEPLOY_DIR" type="VALUE_TEXT" value="/tmp/firevision"/>
+				</macros>
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser"/>
@@ -154,6 +168,13 @@
 		</cconfiguration>
 		<cconfiguration id="firevision.config.host">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="firevision.config.host" moduleId="org.eclipse.cdt.core.settings" name="Host">
+				<macros>
+					<stringMacro name="FIREVISION_ROOT" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}"/>
+					<stringMacro name="FIREVISION_BUILD_DIR" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}/build/host-only-debug"/>
+					<stringMacro name="FIREVISION_CONFIG_NAME" type="VALUE_TEXT" value="host-only-debug"/>
+					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="host"/>
+					<stringMacro name="FIREVISION_DEPLOY_DIR" type="VALUE_TEXT" value="/tmp/firevision"/>
+				</macros>
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser"/>
@@ -228,6 +249,13 @@
 		</cconfiguration>
 		<cconfiguration id="firevision.config.debug">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="firevision.config.debug" moduleId="org.eclipse.cdt.core.settings" name="Debug">
+				<macros>
+					<stringMacro name="FIREVISION_ROOT" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}"/>
+					<stringMacro name="FIREVISION_BUILD_DIR" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}/build/momentics-debug"/>
+					<stringMacro name="FIREVISION_CONFIG_NAME" type="VALUE_TEXT" value="Debug"/>
+					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="auto"/>
+					<stringMacro name="FIREVISION_DEPLOY_DIR" type="VALUE_TEXT" value="/tmp/firevision"/>
+				</macros>
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser"/>
@@ -302,6 +330,13 @@
 		</cconfiguration>
 		<cconfiguration id="firevision.config.release">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="firevision.config.release" moduleId="org.eclipse.cdt.core.settings" name="Release">
+				<macros>
+					<stringMacro name="FIREVISION_ROOT" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}"/>
+					<stringMacro name="FIREVISION_BUILD_DIR" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}/build/momentics-release"/>
+					<stringMacro name="FIREVISION_CONFIG_NAME" type="VALUE_TEXT" value="Release"/>
+					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="auto"/>
+					<stringMacro name="FIREVISION_DEPLOY_DIR" type="VALUE_TEXT" value="/tmp/firevision"/>
+				</macros>
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser"/>
@@ -378,6 +413,13 @@
 		</cconfiguration>
 		<cconfiguration id="firevision.config.profile">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="firevision.config.profile" moduleId="org.eclipse.cdt.core.settings" name="Profile">
+				<macros>
+					<stringMacro name="FIREVISION_ROOT" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}"/>
+					<stringMacro name="FIREVISION_BUILD_DIR" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}/build/momentics-profile"/>
+					<stringMacro name="FIREVISION_CONFIG_NAME" type="VALUE_TEXT" value="Profile"/>
+					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="auto"/>
+					<stringMacro name="FIREVISION_DEPLOY_DIR" type="VALUE_TEXT" value="/tmp/firevision"/>
+				</macros>
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser"/>
@@ -454,6 +496,13 @@
 		</cconfiguration>
 		<cconfiguration id="firevision.config.coverage">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="firevision.config.coverage" moduleId="org.eclipse.cdt.core.settings" name="Coverage">
+				<macros>
+					<stringMacro name="FIREVISION_ROOT" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}"/>
+					<stringMacro name="FIREVISION_BUILD_DIR" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}/build/momentics-coverage"/>
+					<stringMacro name="FIREVISION_CONFIG_NAME" type="VALUE_TEXT" value="Coverage"/>
+					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="auto"/>
+					<stringMacro name="FIREVISION_DEPLOY_DIR" type="VALUE_TEXT" value="/tmp/firevision"/>
+				</macros>
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser"/>
@@ -528,6 +577,13 @@
 		</cconfiguration>
 		<cconfiguration id="firevision.config.asan">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="firevision.config.asan" moduleId="org.eclipse.cdt.core.settings" name="ASan">
+				<macros>
+					<stringMacro name="FIREVISION_ROOT" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}"/>
+					<stringMacro name="FIREVISION_BUILD_DIR" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}/build/momentics-asan"/>
+					<stringMacro name="FIREVISION_CONFIG_NAME" type="VALUE_TEXT" value="ASan"/>
+					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="auto"/>
+					<stringMacro name="FIREVISION_DEPLOY_DIR" type="VALUE_TEXT" value="/tmp/firevision"/>
+				</macros>
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser"/>
@@ -602,6 +658,13 @@
 		</cconfiguration>
 		<cconfiguration id="firevision.config.ubsan">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="firevision.config.ubsan" moduleId="org.eclipse.cdt.core.settings" name="UBSan">
+				<macros>
+					<stringMacro name="FIREVISION_ROOT" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}"/>
+					<stringMacro name="FIREVISION_BUILD_DIR" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}/build/momentics-ubsan"/>
+					<stringMacro name="FIREVISION_CONFIG_NAME" type="VALUE_TEXT" value="UBSan"/>
+					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="auto"/>
+					<stringMacro name="FIREVISION_DEPLOY_DIR" type="VALUE_TEXT" value="/tmp/firevision"/>
+				</macros>
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser"/>
@@ -676,6 +739,13 @@
 		</cconfiguration>
 		<cconfiguration id="firevision.config.tsan">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="firevision.config.tsan" moduleId="org.eclipse.cdt.core.settings" name="TSan">
+				<macros>
+					<stringMacro name="FIREVISION_ROOT" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}"/>
+					<stringMacro name="FIREVISION_BUILD_DIR" type="VALUE_PATH_DIR" value="${workspace_loc:/FireVision}/build/momentics-tsan"/>
+					<stringMacro name="FIREVISION_CONFIG_NAME" type="VALUE_TEXT" value="TSan"/>
+					<stringMacro name="FIREVISION_TARGET_ARCH" type="VALUE_TEXT" value="auto"/>
+					<stringMacro name="FIREVISION_DEPLOY_DIR" type="VALUE_TEXT" value="/tmp/firevision"/>
+				</macros>
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser"/>
