@@ -1,13 +1,21 @@
-# QNX Momentics IDE Guidance (`qnx/momentics/`)
+# QNX Momentics IDE Integration (`qnx/momentics/`)
 
-This directory holds reproducible workspace setup guidance for **QNX Momentics IDE** (QNX SDP 8.0).
+FireVision includes portable, pre-configured **QNX Momentics IDE (QNX SDP 8.0)** metadata rooted at the repository top level (`CMakeLists.txt` remains the canonical build system; zero duplicated build logic).
 
-> **Repository Hygiene Rule:** Never commit local Eclipse/Momentics machine state (`.metadata/`, `.project`, `.cproject`, `*.launch`). Those paths are excluded in `.gitignore`.
+## Committed Integration Assets
 
-## Recommended Momentics Setup (Phase 1+)
+- [`.project`](../../.project) — Eclipse project definition (`FireVision`) with C/C++, Managed Make, Scanner Config, and QNX QDE (`com.qnx.tools.ide.qde.core.qnxnature`) natures.
+- [`.cproject`](../../.cproject) — Build configurations mapped 1:1 to `CMakePresets.json`:
+  - `qnx-sdp8-aarch64` (default active)
+  - `qnx-sdp8-x86_64`
+  - `host-only-debug`
+- [`.settings/`](../../.settings/org.eclipse.cdt.core.prefs) — UTF-8 encoding, CDT Fast Indexer preferences, and `language.settings.xml` supporting `qcc`/`q++`/`clang++`/`g++`.
+- [`momentics-build.cmake`](momentics-build.cmake) — Cross-platform CMake script invoked by `.cproject` to run canonical `cmake --preset` and `cmake --build --preset` automatically on first build.
+- [`launches/`](launches/All_QNX_Services_qnx_aarch64.launch) — Pre-configured launch/debug files for all `5` QNX native services (`LoggerService`, `ConfigurationService`, `IPCService`, `BuildingStateService`, `HealthMonitorService`), multi-service Launch Group, and host `CTest` runner.
+- [`targets/qnx-sdp8-targets.xml`](targets/qnx-sdp8-targets.xml) — Portable QNX SDP 8.0 target connection & staging profiles (`qconn` port `8000`, staging `/tmp/firevision`).
+- [`workspace-prefs.epf`](workspace-prefs.epf) — Importable Eclipse workspace preferences matching `.editorconfig` and `.clang-format`.
+- [`open-momentics.sh`](open-momentics.sh) — Convenience launcher script validating `qnxsdp-env.sh` and opening Momentics on this repository.
 
-1. Source QNX SDP 8.0 environment (`source <QNX_SDP_8_0>/qnxsdp-env.sh`) before launching Momentics.
-2. Import FireVision as an existing CMake project pointing to the repository root `CMakeLists.txt`.
-3. Select the `qnx-sdp8-aarch64` or `qnx-sdp8-x86_64` preset from `CMakePresets.json` so Momentics uses `qnx/cmake/qnx-sdp8-toolchain.cmake`.
-4. Configure out-of-source build directories under `build/` (already ignored by `.gitignore`).
-5. Run target binaries and timing/resource profiling on a QNX SDP 8.0 target image or VM, and record evidence under `DOCS/verification/`.
+## Documentation
+
+Follow the complete [Step-by-Step QNX Momentics Import Guide](../../DOCS/development/momentics-import-guide.md) to clone, import, build, deploy, debug, and run all QNX services cleanly with zero manual build configuration.

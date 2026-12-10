@@ -1,0 +1,13 @@
+# FireVision Eclipse / QNX Momentics Workspace Preferences
+# Import via: File -> Import -> General -> Preferences
+file_export_version=3.0
+/instance/org.eclipse.core.resources/encoding=UTF-8
+/instance/org.eclipse.ui.editors/spacesForTabs=true
+/instance/org.eclipse.ui.editors/tabWidth=4
+/instance/org.eclipse.ui.editors/printMargin=true
+/instance/org.eclipse.ui.editors/printMarginColumn=100
+/instance/org.eclipse.cdt.core/indexer/indexerId=org.eclipse.cdt.core.fastIndexer
+/instance/org.eclipse.cdt.core/indexer/indexAllFiles=true
+/instance/org.eclipse.cdt.core/indexer/indexOnOpen=true
+/instance/org.eclipse.cdt.ui/buildConsoleLines=10000
+/instance/org.eclipse.cdt.ui/Console.limitConsoleOutput=false

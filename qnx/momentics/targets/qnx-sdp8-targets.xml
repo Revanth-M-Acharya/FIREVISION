@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Portable QNX SDP 8.0 Target Connection Templates for QNX Momentics IDE.
+  Adjust target hostname/IP in the QNX Targets view after importing, or
+  set up SSH/qconn forwarding to localhost:8000 for QEMU VMs.
+-->
+<qnxTargets version="8.0">
+	<target name="firevision-qnx8-aarch64-qemu" default="true">
+		<architecture>aarch64le</architecture>
+		<os>QNX Neutrino 8.0</os>
+		<connection type="qconn">
+			<host>127.0.0.1</host>
+			<port>8000</port>
+		</connection>
+		<deployment>
+			<uploadDirectory>/tmp/firevision</uploadDirectory>
+			<stageFiles>
+				<file source="config/development.conf" destination="/tmp/firevision/development.conf"/>
+			</stageFiles>
+			<librarySearchPath>/lib:/usr/lib:/usr/local/lib:/tmp/firevision</librarySearchPath>
+		</deployment>
+	</target>
+	<target name="firevision-qnx8-x86_64-vm" default="false">
+		<architecture>x86_64</architecture>
+		<os>QNX Neutrino 8.0</os>
+		<connection type="qconn">
+			<host>127.0.0.1</host>
+			<port>8000</port>
+		</connection>
+		<deployment>
+			<uploadDirectory>/tmp/firevision</uploadDirectory>
+			<stageFiles>
+				<file source="config/development.conf" destination="/tmp/firevision/development.conf"/>
+			</stageFiles>
+			<librarySearchPath>/lib:/usr/lib:/usr/local/lib:/tmp/firevision</librarySearchPath>
+		</deployment>
+	</target>
+</qnxTargets>

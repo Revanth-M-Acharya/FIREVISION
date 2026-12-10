@@ -11,7 +11,7 @@ Per [08-qnx-service-architecture.md](../08-qnx-service-architecture.md), the Mis
 
 - **QNX Software Development Platform (SDP) 8.0** installed on a supported development host (Linux x86_64 / Windows / supported QNX host).
 - Environment sourced via `source <QNX_SDP_8_0>/qnxsdp-env.sh`, exporting `QNX_HOST` and `QNX_TARGET`.
-- **QNX Momentics IDE** (optional GUI; import root `CMakeLists.txt` and select `qnx-sdp8-aarch64` or `qnx-sdp8-x86_64` from `CMakePresets.json`).
+- **QNX Momentics IDE** (optional GUI; repository root includes portable `.project`, `.cproject`, `.settings/`, target profiles, and launch configs — see [QNX Momentics Import Guide](momentics-import-guide.md)).
 
 ### Target Configure and Build Commands
 

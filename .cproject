@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<?fileVersion 4.0.0?>
+<cproject storage_type_id="org.eclipse.cdt.core.XmlProjectDescriptionStorage">
+	<storageModule moduleId="org.eclipse.cdt.core.settings">
+		<cconfiguration id="firevision.config.qnx.sdp8.aarch64">
+			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="firevision.config.qnx.sdp8.aarch64" moduleId="org.eclipse.cdt.core.settings" name="qnx-sdp8-aarch64">
+				<externalSettings/>
+				<extensions>
+					<extension id="org.eclipse.cdt.core.ELF" point="org.eclipse.cdt.core.BinaryParser"/>
+					<extension id="org.eclipse.cdt.core.GASErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
+					<extension id="org.eclipse.cdt.core.GmakeErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
+					<extension id="org.eclipse.cdt.core.GLDErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
+					<extension id="org.eclipse.cdt.core.CWDLocator" point="org.eclipse.cdt.core.ErrorParser"/>
+					<extension id="org.eclipse.cdt.core.GCCErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
+				</extensions>
+			</storageModule>
+			<storageModule moduleId="cdtBuildSystem" version="4.0.0">
+				<configuration artifactName="${ProjName}" buildProperties="" description="QNX SDP 8.0 aarch64le via canonical CMake preset qnx-sdp8-aarch64" errorParsers="org.eclipse.cdt.core.GmakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.CWDLocator" id="firevision.config.qnx.sdp8.aarch64" name="qnx-sdp8-aarch64" parent="org.eclipse.cdt.build.core.prefbase.cfg">
+					<folderInfo id="firevision.config.qnx.sdp8.aarch64.folder" name="/" resourcePath="">
+						<toolChain id="firevision.config.qnx.sdp8.aarch64.toolchain" name="QNX SDP 8.0 CMake Toolchain (aarch64le)" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
+							<targetPlatform binaryParser="org.eclipse.cdt.core.ELF" id="firevision.config.qnx.sdp8.aarch64.platform" isAbstract="false" osList="all" superClass="org.eclipse.cdt.build.core.prefbase.toolchain.platform"/>
+							<builder arguments="-DPRESET=qnx-sdp8-aarch64 -P ${workspace_loc:/FireVision}/qnx/momentics/momentics-build.cmake" autoBuildTarget="" buildPath="${workspace_loc:/FireVision}" cleanBuildTarget="clean" command="cmake" enableAutoBuild="false" enableCleanBuild="true" enabledIncrementalBuild="true" id="firevision.config.qnx.sdp8.aarch64.builder" incrementalBuildTarget="" keepEnvironmentInBuild="true" managedBuildOn="false" name="CMake Preset Builder (qnx-sdp8-aarch64)" parallelBuildOn="true" parallelNumber="optimal" superClass="org.eclipse.cdt.build.core.settings.default.builder"/>
+							<tool id="firevision.config.qnx.sdp8.aarch64.cpp" name="QNX q++ (C++)" superClass="org.eclipse.cdt.build.core.settings.holder.g++">
+								<option id="firevision.config.qnx.sdp8.aarch64.cpp.inc" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/units/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/geometry/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/domain/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/time/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/errors/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/diagnostics/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/events/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/interfaces/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/state_machine/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/graph/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/spatial/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/serialization/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/validation/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/algorithms/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/core/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/logger/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/config/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/ipc/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/building-state/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/config-service/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/ipc-service/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/logger/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/watchdog/include"/>
+									<listOptionValue builtIn="false" value="${env_var:QNX_TARGET}/usr/include"/>
+									<listOptionValue builtIn="false" value="${env_var:QNX_TARGET}/usr/include/c++/v1"/>
+								</option>
+								<option id="firevision.config.qnx.sdp8.aarch64.cpp.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
+									<listOptionValue builtIn="false" value="__cplusplus=201703L"/>
+									<listOptionValue builtIn="false" value="__QNXNTO__=1"/>
+									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=1"/>
+								</option>
+								<inputType id="firevision.config.qnx.sdp8.aarch64.cpp.input" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
+							</tool>
+						</toolChain>
+					</folderInfo>
+					<sourceEntries>
+						<entry flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="qnx"/>
+						<entry flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="shared"/>
+						<entry flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="tests"/>
+					</sourceEntries>
+				</configuration>
+			</storageModule>
+			<storageModule moduleId="org.eclipse.cdt.core.externalSettings"/>
+		</cconfiguration>
+		<cconfiguration id="firevision.config.qnx.sdp8.x86_64">
+			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="firevision.config.qnx.sdp8.x86_64" moduleId="org.eclipse.cdt.core.settings" name="qnx-sdp8-x86_64">
+				<externalSettings/>
+				<extensions>
+					<extension id="org.eclipse.cdt.core.ELF" point="org.eclipse.cdt.core.BinaryParser"/>
+					<extension id="org.eclipse.cdt.core.GASErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
+					<extension id="org.eclipse.cdt.core.GmakeErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
+					<extension id="org.eclipse.cdt.core.GLDErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
+					<extension id="org.eclipse.cdt.core.CWDLocator" point="org.eclipse.cdt.core.ErrorParser"/>
+					<extension id="org.eclipse.cdt.core.GCCErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
+				</extensions>
+			</storageModule>
+			<storageModule moduleId="cdtBuildSystem" version="4.0.0">
+				<configuration artifactName="${ProjName}" buildProperties="" description="QNX SDP 8.0 x86_64 via canonical CMake preset qnx-sdp8-x86_64" errorParsers="org.eclipse.cdt.core.GmakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.CWDLocator" id="firevision.config.qnx.sdp8.x86_64" name="qnx-sdp8-x86_64" parent="org.eclipse.cdt.build.core.prefbase.cfg">
+					<folderInfo id="firevision.config.qnx.sdp8.x86_64.folder" name="/" resourcePath="">
+						<toolChain id="firevision.config.qnx.sdp8.x86_64.toolchain" name="QNX SDP 8.0 CMake Toolchain (x86_64)" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
+							<targetPlatform binaryParser="org.eclipse.cdt.core.ELF" id="firevision.config.qnx.sdp8.x86_64.platform" isAbstract="false" osList="all" superClass="org.eclipse.cdt.build.core.prefbase.toolchain.platform"/>
+							<builder arguments="-DPRESET=qnx-sdp8-x86_64 -P ${workspace_loc:/FireVision}/qnx/momentics/momentics-build.cmake" autoBuildTarget="" buildPath="${workspace_loc:/FireVision}" cleanBuildTarget="clean" command="cmake" enableAutoBuild="false" enableCleanBuild="true" enabledIncrementalBuild="true" id="firevision.config.qnx.sdp8.x86_64.builder" incrementalBuildTarget="" keepEnvironmentInBuild="true" managedBuildOn="false" name="CMake Preset Builder (qnx-sdp8-x86_64)" parallelBuildOn="true" parallelNumber="optimal" superClass="org.eclipse.cdt.build.core.settings.default.builder"/>
+							<tool id="firevision.config.qnx.sdp8.x86_64.cpp" name="QNX q++ (C++)" superClass="org.eclipse.cdt.build.core.settings.holder.g++">
+								<option id="firevision.config.qnx.sdp8.x86_64.cpp.inc" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/units/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/geometry/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/domain/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/time/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/errors/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/diagnostics/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/events/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/interfaces/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/state_machine/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/graph/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/spatial/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/serialization/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/validation/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/algorithms/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/core/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/logger/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/config/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/ipc/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/building-state/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/config-service/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/ipc-service/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/logger/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/watchdog/include"/>
+									<listOptionValue builtIn="false" value="${env_var:QNX_TARGET}/usr/include"/>
+									<listOptionValue builtIn="false" value="${env_var:QNX_TARGET}/usr/include/c++/v1"/>
+								</option>
+								<option id="firevision.config.qnx.sdp8.x86_64.cpp.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
+									<listOptionValue builtIn="false" value="__cplusplus=201703L"/>
+									<listOptionValue builtIn="false" value="__QNXNTO__=1"/>
+									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=1"/>
+								</option>
+								<inputType id="firevision.config.qnx.sdp8.x86_64.cpp.input" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
+							</tool>
+						</toolChain>
+					</folderInfo>
+					<sourceEntries>
+						<entry flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="qnx"/>
+						<entry flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="shared"/>
+						<entry flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="tests"/>
+					</sourceEntries>
+				</configuration>
+			</storageModule>
+			<storageModule moduleId="org.eclipse.cdt.core.externalSettings"/>
+		</cconfiguration>
+		<cconfiguration id="firevision.config.host.only.debug">
+			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="firevision.config.host.only.debug" moduleId="org.eclipse.cdt.core.settings" name="host-only-debug">
+				<externalSettings/>
+				<extensions>
+					<extension id="org.eclipse.cdt.core.ELF" point="org.eclipse.cdt.core.BinaryParser"/>
+					<extension id="org.eclipse.cdt.core.MachO64" point="org.eclipse.cdt.core.BinaryParser"/>
+					<extension id="org.eclipse.cdt.core.GASErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
+					<extension id="org.eclipse.cdt.core.GmakeErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
+					<extension id="org.eclipse.cdt.core.GLDErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
+					<extension id="org.eclipse.cdt.core.CWDLocator" point="org.eclipse.cdt.core.ErrorParser"/>
+					<extension id="org.eclipse.cdt.core.GCCErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
+				</extensions>
+			</storageModule>
+			<storageModule moduleId="cdtBuildSystem" version="4.0.0">
+				<configuration artifactName="${ProjName}" buildProperties="" description="Host-only debug build via canonical CMake preset host-only-debug (non-QNX)" errorParsers="org.eclipse.cdt.core.GmakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.CWDLocator" id="firevision.config.host.only.debug" name="host-only-debug" parent="org.eclipse.cdt.build.core.prefbase.cfg">
+					<folderInfo id="firevision.config.host.only.debug.folder" name="/" resourcePath="">
+						<toolChain id="firevision.config.host.only.debug.toolchain" name="Host CMake Toolchain (Non-QNX)" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
+							<targetPlatform binaryParser="org.eclipse.cdt.core.ELF;org.eclipse.cdt.core.MachO64" id="firevision.config.host.only.debug.platform" isAbstract="false" osList="all" superClass="org.eclipse.cdt.build.core.prefbase.toolchain.platform"/>
+							<builder arguments="-DPRESET=host-only-debug -P ${workspace_loc:/FireVision}/qnx/momentics/momentics-build.cmake" autoBuildTarget="" buildPath="${workspace_loc:/FireVision}" cleanBuildTarget="clean" command="cmake" enableAutoBuild="false" enableCleanBuild="true" enabledIncrementalBuild="true" id="firevision.config.host.only.debug.builder" incrementalBuildTarget="" keepEnvironmentInBuild="true" managedBuildOn="false" name="CMake Preset Builder (host-only-debug)" parallelBuildOn="true" parallelNumber="optimal" superClass="org.eclipse.cdt.build.core.settings.default.builder"/>
+							<tool id="firevision.config.host.only.debug.cpp" name="Host C++ Compiler" superClass="org.eclipse.cdt.build.core.settings.holder.g++">
+								<option id="firevision.config.host.only.debug.cpp.inc" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/units/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/geometry/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/domain/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/time/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/errors/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/diagnostics/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/events/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/interfaces/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/state_machine/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/graph/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/spatial/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/serialization/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/validation/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/algorithms/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/core/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/logger/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/config/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/shared/ipc/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/building-state/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/config-service/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/ipc-service/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/logger/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/FireVision}/qnx/watchdog/include"/>
+								</option>
+								<option id="firevision.config.host.only.debug.cpp.sym" name="Defined Symbols" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
+									<listOptionValue builtIn="false" value="__cplusplus=201703L"/>
+									<listOptionValue builtIn="false" value="FIREVISION_TARGET_QNX=0"/>
+								</option>
+								<inputType id="firevision.config.host.only.debug.cpp.input" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
+							</tool>
+						</toolChain>
+					</folderInfo>
+					<sourceEntries>
+						<entry flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="qnx"/>
+						<entry flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="shared"/>
+						<entry flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="tests"/>
+					</sourceEntries>
+				</configuration>
+			</storageModule>
+			<storageModule moduleId="org.eclipse.cdt.core.externalSettings"/>
+		</cconfiguration>
+	</storageModule>
+	<storageModule moduleId="cdtBuildSystem" version="4.0.0">
+		<project id="FireVision.null.1" name="FireVision"/>
+	</storageModule>
+	<storageModule moduleId="scannerConfiguration">
+		<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
+	</storageModule>
+	<storageModule moduleId="org.eclipse.cdt.core.LanguageSettingsProviders"/>
+	<storageModule moduleId="refreshScope" versionNumber="2">
+		<configuration configurationName="qnx-sdp8-aarch64">
+			<resource resourceType="PROJECT" workspacePath="/FireVision"/>
+		</configuration>
+		<configuration configurationName="qnx-sdp8-x86_64">
+			<resource resourceType="PROJECT" workspacePath="/FireVision"/>
+		</configuration>
+		<configuration configurationName="host-only-debug">
+			<resource resourceType="PROJECT" workspacePath="/FireVision"/>
+		</configuration>
+	</storageModule>
+</cproject>

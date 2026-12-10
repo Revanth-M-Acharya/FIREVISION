@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<launchConfiguration type="com.qnx.tools.ide.qde.launch.qnxApplicationType">
+	<stringAttribute key="org.eclipse.cdt.launch.PROJECT_ATTR" value="FireVision"/>
+	<stringAttribute key="org.eclipse.cdt.launch.PROGRAM_NAME" value="build/qnx-sdp8-aarch64/qnx/watchdog/HealthMonitorService"/>
+	<stringAttribute key="org.eclipse.cdt.launch.DEBUGGER_START_MODE" value="run"/>
+	<stringAttribute key="com.qnx.tools.ide.qde.core.TARGET_NAME" value="default"/>
+	<stringAttribute key="org.eclipse.debug.core.ARGUMENTS" value="/tmp/firevision/development.conf"/>
+	<stringAttribute key="org.eclipse.cdt.launch.WORKING_DIRECTORY" value="/tmp/firevision"/>
+	<booleanAttribute key="com.qnx.tools.ide.qde.core.AUTO_UPLOAD" value="true"/>
+	<stringAttribute key="com.qnx.tools.ide.qde.core.UPLOAD_LOCATION" value="/tmp/firevision"/>
+	<mapAttribute key="org.eclipse.debug.core.environmentVariables">
+		<mapEntry key="LD_LIBRARY_PATH" value="/lib:/usr/lib:/usr/local/lib:/tmp/firevision"/>
+	</mapAttribute>
+	<listAttribute key="org.eclipse.debug.core.MAPPED_RESOURCE_PATHS">
+		<listEntry value="/FireVision"/>
+	</listAttribute>
+	<listAttribute key="org.eclipse.debug.core.MAPPED_RESOURCE_TYPES">
+		<listEntry value="4"/>
+	</listAttribute>
+</launchConfiguration>

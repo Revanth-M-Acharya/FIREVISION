@@ -35,12 +35,12 @@ CTestTestfile.cmake
 Testing/
 compile_commands.json
 
-# QNX Momentics / Eclipse local IDE state
+# QNX Momentics / Eclipse runtime workspace state (portable .project/.cproject/.settings/shared launches are tracked)
 .metadata/
-.settings/
-.cproject
-.project
+.recommenders/
 *.launch
+!qnx/momentics/launches/*.launch
+qnx/momentics/workspace/.metadata/
 
 # Python / FastAPI
 __pycache__/

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<project>
+	<configuration id="firevision.config.qnx.sdp8.aarch64" name="qnx-sdp8-aarch64">
+		<extension point="org.eclipse.cdt.core.LanguageSettingsProvider">
+			<provider copy-of="extension" id="org.eclipse.cdt.ui.UserLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.core.ReferencedProjectsLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.managedbuilder.core.MBSLanguageSettingsProvider"/>
+			<provider class="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" id="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" keep-relative-paths="false" name="CDT GCC Build Output Parser" parameter="(qcc|q\+\+|clang\+\+|clang|g\+\+|gcc|cc)" prefer-non-shared="true"/>
+			<provider-reference id="org.eclipse.cdt.managedbuilder.core.GCCBuiltinSpecsDetector" ref="shared-provider"/>
+		</extension>
+	</configuration>
+	<configuration id="firevision.config.qnx.sdp8.x86_64" name="qnx-sdp8-x86_64">
+		<extension point="org.eclipse.cdt.core.LanguageSettingsProvider">
+			<provider copy-of="extension" id="org.eclipse.cdt.ui.UserLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.core.ReferencedProjectsLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.managedbuilder.core.MBSLanguageSettingsProvider"/>
+			<provider class="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" id="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" keep-relative-paths="false" name="CDT GCC Build Output Parser" parameter="(qcc|q\+\+|clang\+\+|clang|g\+\+|gcc|cc)" prefer-non-shared="true"/>
+			<provider-reference id="org.eclipse.cdt.managedbuilder.core.GCCBuiltinSpecsDetector" ref="shared-provider"/>
+		</extension>
+	</configuration>
+	<configuration id="firevision.config.host.only.debug" name="host-only-debug">
+		<extension point="org.eclipse.cdt.core.LanguageSettingsProvider">
+			<provider copy-of="extension" id="org.eclipse.cdt.ui.UserLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.core.ReferencedProjectsLanguageSettingsProvider"/>
+			<provider copy-of="extension" id="org.eclipse.cdt.managedbuilder.core.MBSLanguageSettingsProvider"/>
+			<provider class="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" id="org.eclipse.cdt.managedbuilder.core.GCCBuildCommandParser" keep-relative-paths="false" name="CDT GCC Build Output Parser" parameter="(qcc|q\+\+|clang\+\+|clang|g\+\+|gcc|cc)" prefer-non-shared="true"/>
+			<provider-reference id="org.eclipse.cdt.managedbuilder.core.GCCBuiltinSpecsDetector" ref="shared-provider"/>
+		</extension>
+	</configuration>
+</project>

@@ -1,0 +1,121 @@
+# FireVision QNX Momentics IDE — Step-by-Step Import & Debug Guide
+
+**Target Platform:** QNX SDP 8.0 (QNX Neutrino RTOS — `aarch64le` & `x86_64`)  
+**Canonical Build System:** Root [CMakeLists.txt](../../CMakeLists.txt) + [CMakePresets.json](../../CMakePresets.json)  
+**Repository Root Metadata:** [`.project`](../../.project), [`.cproject`](../../.cproject), [`.settings/`](../../.settings/org.eclipse.cdt.core.prefs)
+
+This guide explains how a fresh clone of `PROJECT_FIRE` opens directly inside **QNX Momentics IDE** with zero manual CMake/compiler setup while keeping CMake as the single source of truth.
+
+---
+
+## 1. Prerequisites
+
+1. **QNX Software Development Platform (SDP) 8.0** installed with QNX Momentics IDE (`qde`).
+2. **CMake >= 3.23** installed and available on `PATH` inside the shell that launches Momentics.
+3. A **QNX SDP 8.0 target** (physical hardware board or QEMU VM) running `qconn` (default port `8000`) and `pdebug` for live target deployment and GDB debugging.
+
+---
+
+## 2. Clone & Source QNX Environment
+
+Clone the repository and initialize QNX SDP 8.0 environment variables **before** starting Momentics so `QNX_HOST`, `QNX_TARGET`, `qcc`, and `q++` are visible to CMake:
+
+```sh
+git clone <repository-url> PROJECT_FIRE
+cd PROJECT_FIRE
+source /path/to/qnx800/qnxsdp-env.sh
+```
+
+Ensure `cmake --version` reports `3.23` or higher and `qcc -V` succeeds in that terminal.
+
+---
+
+## 3. Open & Import Directly Into QNX Momentics IDE
+
+### Option A — Automated CLI Launch (Recommended on Linux QNX Hosts)
+
+```sh
+./qnx/momentics/open-momentics.sh
+```
+
+This validates `QNX_HOST` and `QNX_TARGET`, opens an external workspace (kept out of git at `~/firevision-momentics-workspace`), and imports the `FireVision` repository root automatically.
+
+### Option B — GUI Import From Any Fresh Workspace
+
+1. Launch Momentics from your sourced terminal (`qde &`).
+2. Choose an external workspace folder outside `PROJECT_FIRE` (or let `.metadata/` stay gitignored).
+3. Select **File -> Import... -> General -> Existing Projects into Workspace** and click **Next**.
+4. Set **Select root directory** to your cloned `PROJECT_FIRE` folder.
+5. Confirm **`FireVision`** appears checked in the Projects list (leave **Copy projects into workspace** unchecked).
+6. Click **Finish**.
+
+### Optional Workspace Formatting & Indexer Preferences
+
+To apply repository-aligned editor defaults (UTF-8, 4 spaces, 100-column print margin, unlimited build console):
+- **File -> Import... -> General -> Preferences** -> browse to `qnx/momentics/workspace-prefs.epf` -> **Finish**.
+
+---
+
+## 4. Build Configurations & Canonical CMake Delegation
+
+Three build configurations appear automatically under **Project -> Build Configurations -> Set Active**, mapped 1:1 to [CMakePresets.json](../../CMakePresets.json):
+
+| Momentics Configuration | CMake Preset | Output Directory | Target |
+|---|---|---|---|
+| `qnx-sdp8-aarch64` *(default)* | `qnx-sdp8-aarch64` | `build/qnx-sdp8-aarch64/` | QNX SDP 8.0 AArch64 (`qcc`/`q++`) |
+| `qnx-sdp8-x86_64` | `qnx-sdp8-x86_64` | `build/qnx-sdp8-x86_64/` | QNX SDP 8.0 x86_64 (`qcc`/`q++`) |
+| `host-only-debug` | `host-only-debug` | `build/host-only-debug/` | Host non-QNX check only |
+
+1. Press **Ctrl+B** (or **Project -> Build Project**).
+2. Momentics invokes `cmake -DPRESET=<active> -P qnx/momentics/momentics-build.cmake`, which automatically configures CMake on a fresh clone if `CMakeCache.txt` does not yet exist and then runs `cmake --build --preset <active>`.
+3. All `18` `shared/*` libraries, `5` native QNX services, and `29` CTest executables build cleanly into `build/<preset>/` using canonical `CMakeLists.txt` rules.
+4. **Project -> Clean** delegates directly to `cmake --build --preset <active> --target clean`.
+
+---
+
+## 5. QNX Target Connection Setup
+
+1. Open **Window -> Show View -> Other... -> QNX -> QNX Targets**.
+2. Click **Add QNX Target** matching the profile in [`qnx-sdp8-targets.xml`](../../qnx/momentics/targets/qnx-sdp8-targets.xml):
+   - **Target Name:** `default` (or mark your active target as the default target in Momentics)
+   - **Host IP:** Your board IP (or `127.0.0.1` for QEMU port-forwarded `qconn`)
+   - **Port:** `8000` (`qconn`)
+3. Stage `config/development.conf` onto the target at `/tmp/firevision/development.conf` (or copy the `config/` directory to the target working directory).
+
+---
+
+## 6. Running & Debugging FireVision QNX Services
+
+Shared launch configurations in `qnx/momentics/launches/` are automatically discovered in **Run -> Run Configurations...** and **Run -> Debug Configurations...**:
+
+| Launch Configuration | Binary Launched | Purpose |
+|---|---|---|
+| `LoggerService_qnx_aarch64` | `build/qnx-sdp8-aarch64/qnx/logger/LoggerService` | Black Box / structured logging service |
+| `ConfigurationService_qnx_aarch64` | `build/qnx-sdp8-aarch64/qnx/config-service/ConfigurationService` | Validated configuration service |
+| `IPCService_qnx_aarch64` | `build/qnx-sdp8-aarch64/qnx/ipc-service/IPCService` | QNX Neutrino native IPC coordination |
+| `BuildingStateService_qnx_aarch64` | `build/qnx-sdp8-aarch64/qnx/building-state/BuildingStateService` | Building State Model (BSM) engine service |
+| `HealthMonitorService_qnx_aarch64` | `build/qnx-sdp8-aarch64/qnx/watchdog/HealthMonitorService` | Heartbeat & supervision watchdog |
+| `BuildingStateService_qnx_x86_64` | `build/qnx-sdp8-x86_64/qnx/building-state/BuildingStateService` | BSM service on QNX x86_64 VM |
+| `All_QNX_Services_qnx_aarch64` | Launch Group (all `5` above in startup order) | Launches core stack with `1s` staging delay |
+| `FireVision_Test_Suite_host_ctest` | `ctest --preset host-only-debug --output-on-failure` | Runs all `29` host unit & stress tests |
+
+To debug any service live on the QNX target:
+1. Select the service under **Debug Configurations -> C/C++ QNX Application**.
+2. Confirm **Target** points to your connected QNX SDP 8.0 target.
+3. Click **Debug** — Momentics uploads the stripped/debug ELF binary to `/tmp/firevision`, attaches `nto*-gdb`, and breaks cleanly at `main()` or any source breakpoint across `qnx/` and `shared/`.
+
+---
+
+## 7. Fresh-Clone Automated Verification
+
+To verify without Momentics GUI that the canonical CMake bridge and metadata match a clean clone:
+
+```sh
+# 1. Confirm host-only preset configures, builds, and passes CTest via Momentics bridge script
+cmake -DPRESET=host-only-debug -P qnx/momentics/momentics-build.cmake
+ctest --preset host-only-debug --output-on-failure
+cmake -DPRESET=host-only-debug -P qnx/momentics/momentics-build.cmake clean
+
+# 2. Confirm QNX preset fails fast without silent host fallback when QNX_HOST is unset
+cmake -DPRESET=qnx-sdp8-aarch64 -P qnx/momentics/momentics-build.cmake
+```
