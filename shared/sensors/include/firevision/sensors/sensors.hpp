@@ -5,6 +5,8 @@
 #include "firevision/sensors/ai_risk_types.hpp"
 #include "firevision/sensors/fire_prediction_engine.hpp"
 #include "firevision/sensors/fire_prediction_types.hpp"
+#include "firevision/sensors/firefighter_twin_engine.hpp"
+#include "firevision/sensors/firefighter_twin_types.hpp"
 #include "firevision/sensors/hazard_engine.hpp"
 #include "firevision/sensors/hazard_engine_types.hpp"
 #include "firevision/sensors/occupancy_intelligence_engine.hpp"

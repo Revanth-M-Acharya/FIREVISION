@@ -163,6 +163,30 @@ add_executable(phase3_2_sensor_event_bus_test phase3_2_sensor_event_bus_test.cpp
 target_link_libraries(phase3_2_sensor_event_bus_test PRIVATE firevision_sensors firevision_building_state_lib)
 add_test(NAME phase3_2_sensor_event_bus_test COMMAND phase3_2_sensor_event_bus_test)
 
+add_executable(phase3_3_sensor_fusion_test phase3_3_sensor_fusion_test.cpp)
+target_link_libraries(phase3_3_sensor_fusion_test PRIVATE firevision_sensors firevision_building_state_lib)
+add_test(NAME phase3_3_sensor_fusion_test COMMAND phase3_3_sensor_fusion_test)
+
+add_executable(phase3_4_fire_prediction_test phase3_4_fire_prediction_test.cpp)
+target_link_libraries(phase3_4_fire_prediction_test PRIVATE firevision_sensors firevision_building_state_lib)
+add_test(NAME phase3_4_fire_prediction_test COMMAND phase3_4_fire_prediction_test)
+
+add_executable(phase3_5_occupancy_intelligence_test phase3_5_occupancy_intelligence_test.cpp)
+target_link_libraries(phase3_5_occupancy_intelligence_test PRIVATE firevision_sensors firevision_building_state_lib)
+add_test(NAME phase3_5_occupancy_intelligence_test COMMAND phase3_5_occupancy_intelligence_test)
+
+add_executable(phase3_6_hazard_engine_test phase3_6_hazard_engine_test.cpp)
+target_link_libraries(phase3_6_hazard_engine_test PRIVATE firevision_sensors firevision_building_state_lib)
+add_test(NAME phase3_6_hazard_engine_test COMMAND phase3_6_hazard_engine_test)
+
+add_executable(phase3_7_ai_risk_engine_test phase3_7_ai_risk_engine_test.cpp)
+target_link_libraries(phase3_7_ai_risk_engine_test PRIVATE firevision_sensors firevision_building_state_lib)
+add_test(NAME phase3_7_ai_risk_engine_test COMMAND phase3_7_ai_risk_engine_test)
+
+add_executable(phase3_8_firefighter_twin_test phase3_8_firefighter_twin_test.cpp)
+target_link_libraries(phase3_8_firefighter_twin_test PRIVATE firevision_sensors firevision_building_state_lib)
+add_test(NAME phase3_8_firefighter_twin_test COMMAND phase3_8_firefighter_twin_test)
+
 set(_fv_unit_test_targets
     phase0_foundation_test
     phase1_logger_test
@@ -200,6 +224,7 @@ set(_fv_unit_test_targets
     phase3_5_occupancy_intelligence_test
     phase3_6_hazard_engine_test
     phase3_7_ai_risk_engine_test
+    phase3_8_firefighter_twin_test
 )
 
 set_tests_properties(${_fv_unit_test_targets} PROPERTIES WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
