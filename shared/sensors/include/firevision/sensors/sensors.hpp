@@ -3,6 +3,8 @@
 
 #include "firevision/sensors/fire_prediction_engine.hpp"
 #include "firevision/sensors/fire_prediction_types.hpp"
+#include "firevision/sensors/occupancy_intelligence_engine.hpp"
+#include "firevision/sensors/occupancy_types.hpp"
 #include "firevision/sensors/sensor_configuration.hpp"
 #include "firevision/sensors/sensor_event_bus.hpp"
 #include "firevision/sensors/sensor_event_publisher.hpp"
