@@ -10,6 +10,7 @@
 #include "firevision/digital_twin/scene/layer_manager.hpp"
 #include "firevision/digital_twin/scene/scene_graph.hpp"
 #include "firevision/digital_twin/serialization/digital_twin_codec.hpp"
+#include "firevision/digital_twin/visualizers/decision_renderer.hpp"
 #include "firevision/digital_twin/visualizers/fire_renderer.hpp"
 #include "firevision/digital_twin/visualizers/firefighter_renderer.hpp"
 #include "firevision/digital_twin/visualizers/occupancy_renderer.hpp"

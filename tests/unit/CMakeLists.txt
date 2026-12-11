@@ -219,6 +219,10 @@ add_executable(phase4_6_firefighter_renderer_test phase4_6_firefighter_renderer_
 target_link_libraries(phase4_6_firefighter_renderer_test PRIVATE firevision_digital_twin firevision_building_state_lib)
 add_test(NAME phase4_6_firefighter_renderer_test COMMAND phase4_6_firefighter_renderer_test)
 
+add_executable(phase4_7_decision_renderer_test phase4_7_decision_renderer_test.cpp)
+target_link_libraries(phase4_7_decision_renderer_test PRIVATE firevision_digital_twin firevision_building_state_lib)
+add_test(NAME phase4_7_decision_renderer_test COMMAND phase4_7_decision_renderer_test)
+
 set(_fv_unit_test_targets
     phase0_foundation_test
     phase1_logger_test
@@ -265,6 +269,7 @@ set(_fv_unit_test_targets
     phase4_4_fire_renderer_test
     phase4_5_occupancy_renderer_test
     phase4_6_firefighter_renderer_test
+    phase4_7_decision_renderer_test
 )
 
 set_tests_properties(${_fv_unit_test_targets} PROPERTIES WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
