@@ -6,6 +6,8 @@
 #include "firevision/sensors/sensor_event_publisher.hpp"
 #include "firevision/sensors/sensor_event_types.hpp"
 #include "firevision/sensors/sensor_factory.hpp"
+#include "firevision/sensors/sensor_fusion_engine.hpp"
+#include "firevision/sensors/sensor_fusion_types.hpp"
 #include "firevision/sensors/sensor_interface.hpp"
 #include "firevision/sensors/sensor_manager.hpp"
 #include "firevision/sensors/sensor_persistence.hpp"
