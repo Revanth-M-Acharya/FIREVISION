@@ -187,6 +187,10 @@ add_executable(phase3_8_firefighter_twin_test phase3_8_firefighter_twin_test.cpp
 target_link_libraries(phase3_8_firefighter_twin_test PRIVATE firevision_sensors firevision_building_state_lib)
 add_test(NAME phase3_8_firefighter_twin_test COMMAND phase3_8_firefighter_twin_test)
 
+add_executable(phase3_9_ai_decision_engine_test phase3_9_ai_decision_engine_test.cpp)
+target_link_libraries(phase3_9_ai_decision_engine_test PRIVATE firevision_sensors firevision_building_state_lib)
+add_test(NAME phase3_9_ai_decision_engine_test COMMAND phase3_9_ai_decision_engine_test)
+
 set(_fv_unit_test_targets
     phase0_foundation_test
     phase1_logger_test
@@ -225,6 +229,7 @@ set(_fv_unit_test_targets
     phase3_6_hazard_engine_test
     phase3_7_ai_risk_engine_test
     phase3_8_firefighter_twin_test
+    phase3_9_ai_decision_engine_test
 )
 
 set_tests_properties(${_fv_unit_test_targets} PROPERTIES WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")

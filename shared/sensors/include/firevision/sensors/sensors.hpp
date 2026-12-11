@@ -1,6 +1,8 @@
 #ifndef FIREVISION_SENSORS_SENSORS_HPP
 #define FIREVISION_SENSORS_SENSORS_HPP
 
+#include "firevision/sensors/ai_decision_engine.hpp"
+#include "firevision/sensors/ai_decision_types.hpp"
 #include "firevision/sensors/ai_risk_engine.hpp"
 #include "firevision/sensors/ai_risk_types.hpp"
 #include "firevision/sensors/fire_prediction_engine.hpp"

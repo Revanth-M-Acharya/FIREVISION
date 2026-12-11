@@ -23,6 +23,7 @@ add_library(firevision_building_state_lib STATIC
     src/bsm_occupancy_bridge.cpp
     src/bsm_hazard_bridge.cpp
     src/bsm_firefighter_twin_bridge.cpp
+    src/bsm_ai_decision_bridge.cpp
 )
 
 target_include_directories(firevision_building_state_lib
