@@ -1,6 +1,8 @@
 #ifndef FIREVISION_SENSORS_SENSORS_HPP
 #define FIREVISION_SENSORS_SENSORS_HPP
 
+#include "firevision/sensors/fire_prediction_engine.hpp"
+#include "firevision/sensors/fire_prediction_types.hpp"
 #include "firevision/sensors/sensor_configuration.hpp"
 #include "firevision/sensors/sensor_event_bus.hpp"
 #include "firevision/sensors/sensor_event_publisher.hpp"

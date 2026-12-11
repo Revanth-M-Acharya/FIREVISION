@@ -19,6 +19,7 @@ add_library(firevision_building_state_lib STATIC
     src/building_importer.cpp
     src/bsm_sensor_sink.cpp
     src/bsm_fusion_sink.cpp
+    src/bsm_fire_predictor_bridge.cpp
 )
 
 target_include_directories(firevision_building_state_lib

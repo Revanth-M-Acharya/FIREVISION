@@ -9,6 +9,8 @@ add_library(firevision_sensors STATIC
     src/sensor_event_publisher.cpp
     src/sensor_fusion_types.cpp
     src/sensor_fusion_engine.cpp
+    src/fire_prediction_types.cpp
+    src/fire_prediction_engine.cpp
     src/sensor_configuration.cpp
     src/sensor_serialization.cpp
     src/sensor_persistence.cpp
