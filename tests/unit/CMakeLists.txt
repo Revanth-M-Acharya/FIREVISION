@@ -191,6 +191,10 @@ add_executable(phase3_9_ai_decision_engine_test phase3_9_ai_decision_engine_test
 target_link_libraries(phase3_9_ai_decision_engine_test PRIVATE firevision_sensors firevision_building_state_lib)
 add_test(NAME phase3_9_ai_decision_engine_test COMMAND phase3_9_ai_decision_engine_test)
 
+add_executable(phase3_10_end_to_end_verification_test phase3_10_end_to_end_verification_test.cpp)
+target_link_libraries(phase3_10_end_to_end_verification_test PRIVATE firevision_sensors firevision_building_state_lib)
+add_test(NAME phase3_10_end_to_end_verification_test COMMAND phase3_10_end_to_end_verification_test)
+
 set(_fv_unit_test_targets
     phase0_foundation_test
     phase1_logger_test
@@ -230,6 +234,7 @@ set(_fv_unit_test_targets
     phase3_7_ai_risk_engine_test
     phase3_8_firefighter_twin_test
     phase3_9_ai_decision_engine_test
+    phase3_10_end_to_end_verification_test
 )
 
 set_tests_properties(${_fv_unit_test_targets} PROPERTIES WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")

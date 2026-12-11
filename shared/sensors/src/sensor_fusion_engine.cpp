@@ -923,14 +923,16 @@ FusedAssessment SensorFusionEngine::compute_hypothesis_locked(
     out.fused_at = now;
     out.conflict.strategy_used = config_.conflict_strategy;
 
-    double prior = config_.prior_fire;
-    switch (hypothesis) {
-        case FusionHypothesisKind::FireIgnition: prior = config_.prior_fire; break;
-        case FusionHypothesisKind::SmokeSpread: prior = config_.prior_smoke; break;
-        case FusionHypothesisKind::EvacuationNeed: prior = config_.prior_evacuation; break;
-        case FusionHypothesisKind::OccupancyPresence: prior = config_.prior_occupancy; break;
-        case FusionHypothesisKind::StructuralThermalRisk: prior = config_.prior_structural; break;
-    }
+    const double prior = [&]() noexcept {
+        switch (hypothesis) {
+            case FusionHypothesisKind::FireIgnition: return config_.prior_fire;
+            case FusionHypothesisKind::SmokeSpread: return config_.prior_smoke;
+            case FusionHypothesisKind::EvacuationNeed: return config_.prior_evacuation;
+            case FusionHypothesisKind::OccupancyPresence: return config_.prior_occupancy;
+            case FusionHypothesisKind::StructuralThermalRisk: return config_.prior_structural;
+        }
+        return config_.prior_fire;
+    }();
 
     // Missing data tracking
     out.missing_data.expected_modalities =
@@ -1171,56 +1173,54 @@ FusedAssessment SensorFusionEngine::compute_hypothesis_locked(
     }
 
     // Fuse probabilities using configured strategy
-    double fused_prob = prior;
-    switch (config_.conflict_strategy) {
-        case ConflictResolutionStrategy::ReliabilityWeightedBayesian: {
-            constexpr double kEvidenceGain = 1.85;
-            double log_odds = logit(prior);
-            for (const auto& it : items) {
-                log_odds += it.raw_weight * kEvidenceGain * logit(it.prob);
-            }
-            fused_prob = sigmoid(log_odds);
-            break;
-        }
-        case ConflictResolutionStrategy::DempsterShaferBelief: {
-            // Dempster's rule of combination on binary frame {Theta, Empty, Ignorance}
-            // mapped via mass m(T) = r * p, m(F) = r * (1-p), m(Theta) = 1 - r
-            double m_t = prior * 0.1;
-            double m_f = (1.0 - prior) * 0.1;
-            double m_u = 0.9;
-            for (const auto& it : items) {
-                const double r = clamp01(it.raw_weight);
-                const double mt2 = r * it.prob;
-                const double mf2 = r * (1.0 - it.prob);
-                const double mu2 = 1.0 - r;
-                const double k = m_t * mf2 + m_f * mt2;
-                const double norm = std::max(1e-6, 1.0 - k);
-                const double next_t = (m_t * mt2 + m_t * mu2 + m_u * mt2) / norm;
-                const double next_f = (m_f * mf2 + m_f * mu2 + m_u * mf2) / norm;
-                const double next_u = (m_u * mu2) / norm;
-                m_t = next_t;
-                m_f = next_f;
-                m_u = next_u;
-            }
-            // Pignistic probability BetP(T) = m_t + 0.5 * m_u
-            fused_prob = clamp01(m_t + 0.5 * m_u);
-            break;
-        }
-        case ConflictResolutionStrategy::ConservativeSafetyMax: {
-            double max_p = prior;
-            for (const auto& it : items) {
-                if (!it.faulted && !it.stale && it.reliability >= 0.40) {
-                    max_p = std::max(max_p, it.prob);
+    double fused_prob = [&]() noexcept {
+        switch (config_.conflict_strategy) {
+            case ConflictResolutionStrategy::ReliabilityWeightedBayesian: {
+                constexpr double kEvidenceGain = 1.85;
+                double log_odds = logit(prior);
+                for (const auto& it : items) {
+                    log_odds += it.raw_weight * kEvidenceGain * logit(it.prob);
                 }
+                return sigmoid(log_odds);
             }
-            fused_prob = max_p;
-            break;
+            case ConflictResolutionStrategy::DempsterShaferBelief: {
+                // Dempster's rule of combination on binary frame {Theta, Empty, Ignorance}
+                // mapped via mass m(T) = r * p, m(F) = r * (1-p), m(Theta) = 1 - r
+                double m_t = prior * 0.1;
+                double m_f = (1.0 - prior) * 0.1;
+                double m_u = 0.9;
+                for (const auto& it : items) {
+                    const double r = clamp01(it.raw_weight);
+                    const double mt2 = r * it.prob;
+                    const double mf2 = r * (1.0 - it.prob);
+                    const double mu2 = 1.0 - r;
+                    const double k = m_t * mf2 + m_f * mt2;
+                    const double norm = std::max(1e-6, 1.0 - k);
+                    const double next_t = (m_t * mt2 + m_t * mu2 + m_u * mt2) / norm;
+                    const double next_f = (m_f * mf2 + m_f * mu2 + m_u * mf2) / norm;
+                    const double next_u = (m_u * mu2) / norm;
+                    m_t = next_t;
+                    m_f = next_f;
+                    m_u = next_u;
+                }
+                // Pignistic probability BetP(T) = m_t + 0.5 * m_u
+                return clamp01(m_t + 0.5 * m_u);
+            }
+            case ConflictResolutionStrategy::ConservativeSafetyMax: {
+                double max_p = prior;
+                for (const auto& it : items) {
+                    if (!it.faulted && !it.stale && it.reliability >= 0.40) {
+                        max_p = std::max(max_p, it.prob);
+                    }
+                }
+                return max_p;
+            }
+            case ConflictResolutionStrategy::MedianConsensus: {
+                return median_prob;
+            }
         }
-        case ConflictResolutionStrategy::MedianConsensus: {
-            fused_prob = median_prob;
-            break;
-        }
-    }
+        return prior;
+    }();
 
     // Evacuation cross-factor coupling: active hazard + occupancy + closed door intensifies need.
     if (hypothesis == FusionHypothesisKind::EvacuationNeed) {
