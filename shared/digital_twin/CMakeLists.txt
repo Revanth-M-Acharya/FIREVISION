@@ -9,6 +9,7 @@ add_library(firevision_digital_twin STATIC
     src/rendering/floor_renderer.cpp
     src/serialization/digital_twin_codec.cpp
     src/visualizers/fire_renderer.cpp
+    src/visualizers/firefighter_renderer.cpp
     src/visualizers/occupancy_renderer.cpp
     src/visualizers/sensor_visualizer.cpp
 )

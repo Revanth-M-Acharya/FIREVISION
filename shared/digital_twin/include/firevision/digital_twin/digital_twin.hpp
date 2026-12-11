@@ -11,6 +11,7 @@
 #include "firevision/digital_twin/scene/scene_graph.hpp"
 #include "firevision/digital_twin/serialization/digital_twin_codec.hpp"
 #include "firevision/digital_twin/visualizers/fire_renderer.hpp"
+#include "firevision/digital_twin/visualizers/firefighter_renderer.hpp"
 #include "firevision/digital_twin/visualizers/occupancy_renderer.hpp"
 #include "firevision/digital_twin/visualizers/sensor_visualizer.hpp"
 
