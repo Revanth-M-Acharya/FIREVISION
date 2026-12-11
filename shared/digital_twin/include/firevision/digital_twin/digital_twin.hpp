@@ -1,6 +1,9 @@
 #ifndef FIREVISION_DIGITAL_TWIN_DIGITAL_TWIN_HPP
 #define FIREVISION_DIGITAL_TWIN_DIGITAL_TWIN_HPP
 
+#include "firevision/digital_twin/blackbox/blackbox_recorder.hpp"
+#include "firevision/digital_twin/blackbox/replay_controller.hpp"
+#include "firevision/digital_twin/blackbox/replay_player.hpp"
 #include "firevision/digital_twin/camera/camera_controller.hpp"
 #include "firevision/digital_twin/dashboard/dashboard_model.hpp"
 #include "firevision/digital_twin/digital_twin_types.hpp"

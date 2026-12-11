@@ -9,6 +9,9 @@ add_library(firevision_digital_twin STATIC
     src/rendering/floor_renderer.cpp
     src/serialization/digital_twin_codec.cpp
     src/serialization/export_manager.cpp
+    src/blackbox/blackbox_recorder.cpp
+    src/blackbox/replay_player.cpp
+    src/blackbox/replay_controller.cpp
     src/dashboard/dashboard_model.cpp
     src/visualizers/decision_renderer.cpp
     src/visualizers/fire_renderer.cpp
