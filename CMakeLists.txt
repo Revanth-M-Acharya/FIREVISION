@@ -140,6 +140,9 @@ add_subdirectory(shared/ipc)
 # Phase 3 perception, sensor fusion, and emergency intelligence infrastructure
 add_subdirectory(shared/sensors)
 
+# Phase 4 Digital Twin & Real-Time Visualization infrastructure
+add_subdirectory(shared/digital_twin)
+
 # Native QNX Neutrino OS services
 add_subdirectory(qnx/building-state)
 add_subdirectory(qnx/logger)

@@ -24,6 +24,7 @@ add_library(firevision_building_state_lib STATIC
     src/bsm_hazard_bridge.cpp
     src/bsm_firefighter_twin_bridge.cpp
     src/bsm_ai_decision_bridge.cpp
+    src/bsm_digital_twin_bridge.cpp
 )
 
 target_include_directories(firevision_building_state_lib
@@ -47,6 +48,7 @@ target_link_libraries(firevision_building_state_lib
         firevision_serialization
         firevision_time
         firevision_sensors
+        firevision_digital_twin
 )
 
 add_executable(BuildingStateService
