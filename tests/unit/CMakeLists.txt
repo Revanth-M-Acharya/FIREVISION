@@ -199,6 +199,7 @@ set(_fv_unit_test_targets
     phase3_4_fire_prediction_test
     phase3_5_occupancy_intelligence_test
     phase3_6_hazard_engine_test
+    phase3_7_ai_risk_engine_test
 )
 
 set_tests_properties(${_fv_unit_test_targets} PROPERTIES WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")

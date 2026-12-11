@@ -15,6 +15,8 @@ add_library(firevision_sensors STATIC
     src/occupancy_intelligence_engine.cpp
     src/hazard_engine_types.cpp
     src/hazard_engine.cpp
+    src/ai_risk_types.cpp
+    src/ai_risk_engine.cpp
     src/sensor_configuration.cpp
     src/sensor_serialization.cpp
     src/sensor_persistence.cpp
