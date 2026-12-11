@@ -4,6 +4,8 @@ add_library(firevision_sensors STATIC
     src/sensor_validation.cpp
     src/sensor_factory.cpp
     src/sensor_registry.cpp
+    src/sensor_event_types.cpp
+    src/sensor_event_bus.cpp
     src/sensor_event_publisher.cpp
     src/sensor_configuration.cpp
     src/sensor_serialization.cpp

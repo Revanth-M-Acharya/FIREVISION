@@ -2,7 +2,9 @@
 #define FIREVISION_SENSORS_SENSORS_HPP
 
 #include "firevision/sensors/sensor_configuration.hpp"
+#include "firevision/sensors/sensor_event_bus.hpp"
 #include "firevision/sensors/sensor_event_publisher.hpp"
+#include "firevision/sensors/sensor_event_types.hpp"
 #include "firevision/sensors/sensor_factory.hpp"
 #include "firevision/sensors/sensor_interface.hpp"
 #include "firevision/sensors/sensor_manager.hpp"

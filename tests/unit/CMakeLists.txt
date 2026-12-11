@@ -159,6 +159,10 @@ add_executable(phase3_1_universal_sensor_framework_test phase3_1_universal_senso
 target_link_libraries(phase3_1_universal_sensor_framework_test PRIVATE firevision_sensors firevision_building_state_lib)
 add_test(NAME phase3_1_universal_sensor_framework_test COMMAND phase3_1_universal_sensor_framework_test)
 
+add_executable(phase3_2_sensor_event_bus_test phase3_2_sensor_event_bus_test.cpp)
+target_link_libraries(phase3_2_sensor_event_bus_test PRIVATE firevision_sensors firevision_building_state_lib)
+add_test(NAME phase3_2_sensor_event_bus_test COMMAND phase3_2_sensor_event_bus_test)
+
 set(_fv_unit_test_targets
     phase0_foundation_test
     phase1_logger_test
@@ -190,6 +194,7 @@ set(_fv_unit_test_targets
     phase2_9_7_performance_profiling_test
     phase2_9_8_stress_test
     phase3_1_universal_sensor_framework_test
+    phase3_2_sensor_event_bus_test
 )
 
 set_tests_properties(${_fv_unit_test_targets} PROPERTIES WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")

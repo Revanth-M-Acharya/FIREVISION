@@ -2,7 +2,7 @@
 
 **Module:** `shared/sensors/` (`firevision_sensors`, namespace `firevision::sensors`)  
 **Upstream Layer Dependencies:** `core`, `config`, `logger`, `domain`, `geometry`, `units`, `time`, `events`, `interfaces`, `serialization`, `validation`, `diagnostics`  
-**Downstream Dependency Isolation:** Zero dependencies on `qnx/*`, `gateway/*`, `frontend/*`, or `simulation/*` (see [dependency-graph.md](dependency-graph.md)).
+**Downstream Dependency Isolation:** Zero dependencies on `qnx/*`, `gateway/*`, `frontend/*`, or `simulation/*`.
 
 ---
 
@@ -132,3 +132,4 @@ stateDiagram-v2
 - **Ownership & Thread Safety:** `ManagedSensor`, `UniversalSensorRegistry`, `UniversalSensorManager`, and `EventBusSensorPublisher` are explicitly non-copyable (`kIsSingleOwnerNonCopyable` statically asserted). `UniversalSensorRegistry` uses `std::shared_mutex` allowing concurrent multi-reader queries alongside serialized registrations/unregistrations. Each `ManagedSensor` guards internal state and its bounded `std::deque<SensorSample>` ring (`max_history = 64`) under an internal `std::mutex`.
 - **Bounded Memory:** Hard bounds enforce `kMaxUniversalSensors = 65536`, bounded per-sensor sample rings, `kMaxCodecStringBytes = 256`, and `kDefaultMaxSensorSnapshotBytes = 32 MiB`, preventing unbounded heap growth under sustained telemetry intake.
 - **Deterministic Persistence:** `SensorBinaryCodec` embeds magic `0x46565553` (`"FVUS"`), contract version `1.0.0`, and an FNV-1a integrity checksum; `SensorRegistryFileStore` commits via atomic `<path>.tmp.<seq>` + `std::filesystem::rename`.
+

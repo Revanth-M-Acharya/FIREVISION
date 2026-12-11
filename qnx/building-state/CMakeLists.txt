@@ -17,6 +17,7 @@ add_library(firevision_building_state_lib STATIC
     src/delta_engine.cpp
     src/json_reader.cpp
     src/building_importer.cpp
+    src/bsm_sensor_sink.cpp
 )
 
 target_include_directories(firevision_building_state_lib
@@ -39,6 +40,7 @@ target_link_libraries(firevision_building_state_lib
         firevision_state_machine
         firevision_serialization
         firevision_time
+        firevision_sensors
 )
 
 add_executable(BuildingStateService
