@@ -10,5 +10,6 @@
 #include "firevision/digital_twin/scene/layer_manager.hpp"
 #include "firevision/digital_twin/scene/scene_graph.hpp"
 #include "firevision/digital_twin/serialization/digital_twin_codec.hpp"
+#include "firevision/digital_twin/visualizers/sensor_visualizer.hpp"
 
 #endif // FIREVISION_DIGITAL_TWIN_DIGITAL_TWIN_HPP
