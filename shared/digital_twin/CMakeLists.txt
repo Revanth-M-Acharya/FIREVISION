@@ -4,6 +4,7 @@ add_library(firevision_digital_twin STATIC
     src/scene/scene_graph.cpp
     src/rendering/mesh_builder.cpp
     src/camera/camera_controller.cpp
+    src/rendering/render_scheduler.cpp
     src/rendering/render_snapshot.cpp
     src/rendering/building_renderer.cpp
     src/rendering/floor_renderer.cpp

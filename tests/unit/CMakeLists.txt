@@ -231,6 +231,10 @@ add_executable(phase4_9_blackbox_replay_test phase4_9_blackbox_replay_test.cpp)
 target_link_libraries(phase4_9_blackbox_replay_test PRIVATE firevision_digital_twin firevision_building_state_lib)
 add_test(NAME phase4_9_blackbox_replay_test COMMAND phase4_9_blackbox_replay_test)
 
+add_executable(phase4_10_digital_twin_verification_test phase4_10_digital_twin_verification_test.cpp)
+target_link_libraries(phase4_10_digital_twin_verification_test PRIVATE firevision_qnx_gateway firevision_digital_twin firevision_building_state_lib)
+add_test(NAME phase4_10_digital_twin_verification_test COMMAND phase4_10_digital_twin_verification_test)
+
 set(_fv_unit_test_targets
     phase0_foundation_test
     phase1_logger_test
@@ -280,6 +284,7 @@ set(_fv_unit_test_targets
     phase4_7_decision_renderer_test
     phase4_8_dashboard_and_gateway_test
     phase4_9_blackbox_replay_test
+    phase4_10_digital_twin_verification_test
 )
 
 set_tests_properties(${_fv_unit_test_targets} PROPERTIES WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")

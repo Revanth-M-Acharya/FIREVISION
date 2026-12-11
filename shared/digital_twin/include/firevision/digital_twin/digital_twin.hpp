@@ -10,6 +10,7 @@
 #include "firevision/digital_twin/rendering/building_renderer.hpp"
 #include "firevision/digital_twin/rendering/floor_renderer.hpp"
 #include "firevision/digital_twin/rendering/mesh_builder.hpp"
+#include "firevision/digital_twin/rendering/render_scheduler.hpp"
 #include "firevision/digital_twin/rendering/render_snapshot.hpp"
 #include "firevision/digital_twin/scene/layer_manager.hpp"
 #include "firevision/digital_twin/scene/scene_graph.hpp"
