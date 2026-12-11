@@ -145,6 +145,7 @@ add_subdirectory(shared/digital_twin)
 
 # Native QNX Neutrino OS services
 add_subdirectory(qnx/building-state)
+add_subdirectory(qnx/gateway)
 add_subdirectory(qnx/logger)
 add_subdirectory(qnx/watchdog)
 add_subdirectory(qnx/config-service)
