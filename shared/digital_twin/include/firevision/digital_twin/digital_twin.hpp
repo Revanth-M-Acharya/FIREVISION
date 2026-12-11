@@ -4,6 +4,7 @@
 #include "firevision/digital_twin/camera/camera_controller.hpp"
 #include "firevision/digital_twin/digital_twin_types.hpp"
 #include "firevision/digital_twin/rendering/building_renderer.hpp"
+#include "firevision/digital_twin/rendering/floor_renderer.hpp"
 #include "firevision/digital_twin/rendering/mesh_builder.hpp"
 #include "firevision/digital_twin/rendering/render_snapshot.hpp"
 #include "firevision/digital_twin/scene/layer_manager.hpp"

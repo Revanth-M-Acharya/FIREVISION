@@ -9,6 +9,7 @@
 #include "firevision/building_state/world_state_manager.hpp"
 #include "firevision/core/status.hpp"
 #include "firevision/digital_twin/rendering/building_renderer.hpp"
+#include "firevision/digital_twin/rendering/floor_renderer.hpp"
 
 namespace firevision::building_state {
 
@@ -23,6 +24,8 @@ public:
     BsmDigitalTwinBridge& operator=(const BsmDigitalTwinBridge&) = delete;
 
     [[nodiscard]] core::Status sync_now();
+    [[nodiscard]] core::Status sync_floor_renderer(
+        digital_twin::FloorRenderer& floor_renderer) const;
 
     [[nodiscard]] std::uint64_t last_synced_bsm_version() const noexcept;
     [[nodiscard]] std::uint64_t last_synced_map_revision() const noexcept;

@@ -208,6 +208,78 @@ core::Status BsmDigitalTwinBridge::sync_now() {
     return core::Status::success();
 }
 
+core::Status BsmDigitalTwinBridge::sync_floor_renderer(
+    digital_twin::FloorRenderer& floor_renderer) const {
+    const WorldStateSnapshot ws = world_manager_.snapshot();
+    const auto geom = build_geometry_input(ws);
+
+    for (const auto& fl : geom.floors) {
+        std::vector<digital_twin::BuildingRoomSpec> frooms;
+        for (const auto& rm : geom.rooms) {
+            if (rm.floor_id == fl.floor_id) {
+                frooms.push_back(rm);
+            }
+        }
+        floor_renderer.configure_floor(fl, std::move(frooms));
+
+        for (const auto& dr : geom.doors) {
+            if (dr.floor_id == fl.floor_id) {
+                digital_twin::FloorPortalState p;
+                p.id = dr.door_id;
+                p.position = dr.position;
+                p.width_m = dr.width_m;
+                p.label = dr.label;
+                p.door_state = dr.blocked
+                                   ? digital_twin::DoorVisualState::Blocked
+                                   : (dr.closed ? digital_twin::DoorVisualState::Closed
+                                                : digital_twin::DoorVisualState::Open);
+                floor_renderer.set_door_state(fl.floor_id, p);
+            }
+        }
+
+        for (const auto& w : geom.windows) {
+            if (w.floor_id == fl.floor_id) {
+                digital_twin::FloorPortalState p;
+                p.id = w.window_id;
+                p.position = w.position;
+                p.width_m = w.width_m;
+                p.window_state = digital_twin::WindowVisualState::Intact;
+                floor_renderer.set_window_state(fl.floor_id, p);
+            }
+        }
+
+        std::vector<digital_twin::FloorNavEdgeSpec> nav_edges;
+        for (const auto& er : geom.escape_routes) {
+            if (er.floor_id == fl.floor_id && er.points.size() >= 2U) {
+                digital_twin::FloorNavEdgeSpec ne;
+                ne.edge_id = er.route_id;
+                ne.from = {er.points.front().x, er.points.front().y};
+                ne.to = {er.points.back().x, er.points.back().y};
+                ne.stair_connection = false;
+                ne.blocked = false;
+                ne.label = er.label;
+                nav_edges.push_back(std::move(ne));
+            }
+        }
+        for (const auto& st : geom.staircases) {
+            if (std::find(st.floor_ids.begin(), st.floor_ids.end(), fl.floor_id) !=
+                st.floor_ids.end()) {
+                digital_twin::FloorNavEdgeSpec ne;
+                ne.edge_id = 100000ULL + st.stair_id;
+                ne.from = st.position;
+                ne.to = st.position;
+                ne.stair_connection = true;
+                ne.blocked = st.blocked;
+                ne.label = st.label;
+                nav_edges.push_back(std::move(ne));
+            }
+        }
+        floor_renderer.set_nav_edges(fl.floor_id, std::move(nav_edges));
+    }
+
+    return core::Status::success();
+}
+
 std::uint64_t BsmDigitalTwinBridge::last_synced_bsm_version() const noexcept {
     std::lock_guard<std::mutex> lock(mutex_);
     return last_bsm_version_;

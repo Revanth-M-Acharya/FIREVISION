@@ -6,6 +6,7 @@ add_library(firevision_digital_twin STATIC
     src/camera/camera_controller.cpp
     src/rendering/render_snapshot.cpp
     src/rendering/building_renderer.cpp
+    src/rendering/floor_renderer.cpp
     src/serialization/digital_twin_codec.cpp
 )
 
