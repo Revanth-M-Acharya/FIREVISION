@@ -3,6 +3,8 @@ add_library(firevision_simulation STATIC
     src/scenario/scenario_engine.cpp
     src/events/event_injection_types.cpp
     src/events/event_injection_engine.cpp
+    src/virtual_sensors/virtual_sensor_types.cpp
+    src/virtual_sensors/virtual_sensor_simulator.cpp
 )
 
 target_include_directories(firevision_simulation
