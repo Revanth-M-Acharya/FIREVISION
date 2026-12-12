@@ -1,6 +1,8 @@
 add_library(firevision_mission STATIC
     src/domain/mission_domain_types.cpp
     src/domain/mission_codec.cpp
+    src/victim/victim_strategy.cpp
+    src/victim/victim_prioritization_engine.cpp
 )
 
 target_include_directories(firevision_mission

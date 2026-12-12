@@ -4,5 +4,7 @@
 #include "firevision/mission/domain/mission_codec.hpp"
 #include "firevision/mission/domain/mission_domain_types.hpp"
 #include "firevision/mission/mission_types.hpp"
+#include "firevision/mission/victim/victim_prioritization_engine.hpp"
+#include "firevision/mission/victim/victim_strategy.hpp"
 
 #endif // FIREVISION_MISSION_MISSION_HPP
