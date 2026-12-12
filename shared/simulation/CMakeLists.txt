@@ -11,6 +11,8 @@ add_library(firevision_simulation STATIC
     src/physics/fire_dynamics_simulator.cpp
     src/timeline/emergency_timeline_types.cpp
     src/timeline/emergency_timeline_engine.cpp
+    src/benchmark/simulation_benchmark.cpp
+    src/verification/monte_carlo_verifier.cpp
 )
 
 target_include_directories(firevision_simulation
