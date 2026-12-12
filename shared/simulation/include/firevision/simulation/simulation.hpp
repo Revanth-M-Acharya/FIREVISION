@@ -10,6 +10,8 @@
 #include "firevision/simulation/scenario/scenario_engine.hpp"
 #include "firevision/simulation/scenario/scenario_types.hpp"
 #include "firevision/simulation/simulation_types.hpp"
+#include "firevision/simulation/timeline/emergency_timeline_engine.hpp"
+#include "firevision/simulation/timeline/emergency_timeline_types.hpp"
 #include "firevision/simulation/virtual_sensors/virtual_sensor_simulator.hpp"
 #include "firevision/simulation/virtual_sensors/virtual_sensor_types.hpp"
 

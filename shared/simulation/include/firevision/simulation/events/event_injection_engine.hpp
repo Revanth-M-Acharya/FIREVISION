@@ -81,6 +81,7 @@ public:
     [[nodiscard]] core::Result<std::size_t> rollback_event(std::uint64_t event_id);
 
     void reset_for_replay();
+    void clear();
     [[nodiscard]] core::Status load_replay_bundle(const EventReplayBundle& bundle);
     [[nodiscard]] EventReplayBundle export_replay_bundle() const;
 

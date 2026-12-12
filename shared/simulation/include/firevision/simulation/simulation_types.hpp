@@ -11,6 +11,8 @@ inline constexpr std::uint32_t kSimulationScenarioMagic = 0x4656534DU; // "FVSM"
 inline constexpr serialization::ContractVersion kSimulationScenarioVersion{1U, 0U, 0U};
 inline constexpr std::uint32_t kSimulationEventJournalMagic = 0x4656454AU; // "FVEJ"
 inline constexpr serialization::ContractVersion kSimulationEventJournalVersion{1U, 0U, 0U};
+inline constexpr std::uint32_t kSimulationTimelineMagic = 0x4656544CU; // "FVTL"
+inline constexpr serialization::ContractVersion kSimulationTimelineVersion{1U, 0U, 0U};
 inline constexpr const char* kSimulatedEnvironmentTag = "SIMULATED";
 
 // Deterministic 64-bit SplitMix/Xorshift PRNG with zero global mutable state.

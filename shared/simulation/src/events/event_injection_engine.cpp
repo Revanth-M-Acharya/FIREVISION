@@ -1037,6 +1037,15 @@ void EventInjectionEngine::reset_for_replay() {
     ++replay_count_;
 }
 
+void EventInjectionEngine::clear() {
+    std::lock_guard<std::mutex> lk(mutex_);
+    schedule_.clear();
+    journal_.clear();
+    current_state_ = baseline_state_;
+    next_sequence_ = 1U;
+    sim_clock_.set_time(time::Timestamp(start_time_ns_, time::ClockDomain::Steady));
+}
+
 core::Status EventInjectionEngine::load_replay_bundle(const EventReplayBundle& bundle) {
     if (!bundle.is_valid()) {
         return core::Status::failure(core::ErrorCode::InvalidArgument,

@@ -9,6 +9,8 @@ add_library(firevision_simulation STATIC
     src/humans/human_behavior_simulator.cpp
     src/physics/fire_dynamics_types.cpp
     src/physics/fire_dynamics_simulator.cpp
+    src/timeline/emergency_timeline_types.cpp
+    src/timeline/emergency_timeline_engine.cpp
 )
 
 target_include_directories(firevision_simulation

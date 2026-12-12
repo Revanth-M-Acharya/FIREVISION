@@ -712,6 +712,15 @@ void VirtualSensorSimulator::reset() {
     }
 }
 
+void VirtualSensorSimulator::clear() {
+    std::lock_guard<std::mutex> lk(mutex_);
+    prng_ = DeterministicPrng(seed_);
+    sim_clock_.set_time(time::Timestamp(start_time_ns_, time::ClockDomain::Steady));
+    sensors_.clear();
+    delayed_queue_.clear();
+    stats_ = VirtualSensorSimulatorStats{};
+}
+
 std::optional<VirtualSensorProfile> VirtualSensorSimulator::find_sensor(
     std::uint64_t sensor_id) const {
     std::lock_guard<std::mutex> lk(mutex_);

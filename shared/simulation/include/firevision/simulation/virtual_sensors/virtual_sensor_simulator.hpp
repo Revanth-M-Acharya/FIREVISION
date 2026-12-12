@@ -67,6 +67,7 @@ public:
         const VirtualEnvironmentStimulus& stimulus);
 
     void reset();
+    void clear();
 
     [[nodiscard]] std::optional<VirtualSensorProfile> find_sensor(std::uint64_t sensor_id) const;
     [[nodiscard]] std::vector<VirtualSensorProfile> sensors() const;
