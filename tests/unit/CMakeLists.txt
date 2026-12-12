@@ -263,6 +263,10 @@ add_executable(phase5_7_benchmark_and_verification_test phase5_7_benchmark_and_v
 target_link_libraries(phase5_7_benchmark_and_verification_test PRIVATE firevision_simulation firevision_building_state_lib)
 add_test(NAME phase5_7_benchmark_and_verification_test COMMAND phase5_7_benchmark_and_verification_test)
 
+add_executable(phase6_1_mission_domain_test phase6_1_mission_domain_test.cpp)
+target_link_libraries(phase6_1_mission_domain_test PRIVATE firevision_mission firevision_building_state_lib)
+add_test(NAME phase6_1_mission_domain_test COMMAND phase6_1_mission_domain_test)
+
 set(_fv_unit_test_targets
     phase0_foundation_test
     phase1_logger_test
@@ -320,6 +324,7 @@ set(_fv_unit_test_targets
     phase5_5_fire_dynamics_test
     phase5_6_emergency_timeline_test
     phase5_7_benchmark_and_verification_test
+    phase6_1_mission_domain_test
 )
 
 set_tests_properties(${_fv_unit_test_targets} PROPERTIES WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")

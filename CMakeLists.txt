@@ -146,6 +146,9 @@ add_subdirectory(shared/digital_twin)
 # Phase 5 Simulation & Scenario Engine
 add_subdirectory(shared/simulation)
 
+# Phase 6 Software-Only Tactical Mission Engine
+add_subdirectory(shared/mission)
+
 # Native QNX Neutrino OS services
 add_subdirectory(qnx/building-state)
 add_subdirectory(qnx/gateway)
