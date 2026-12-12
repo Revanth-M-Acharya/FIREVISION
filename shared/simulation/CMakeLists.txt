@@ -7,6 +7,8 @@ add_library(firevision_simulation STATIC
     src/virtual_sensors/virtual_sensor_simulator.cpp
     src/humans/human_behavior_types.cpp
     src/humans/human_behavior_simulator.cpp
+    src/physics/fire_dynamics_types.cpp
+    src/physics/fire_dynamics_simulator.cpp
 )
 
 target_include_directories(firevision_simulation
