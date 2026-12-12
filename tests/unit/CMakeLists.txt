@@ -239,6 +239,10 @@ add_executable(phase5_1_scenario_engine_test phase5_1_scenario_engine_test.cpp)
 target_link_libraries(phase5_1_scenario_engine_test PRIVATE firevision_simulation firevision_building_state_lib)
 add_test(NAME phase5_1_scenario_engine_test COMMAND phase5_1_scenario_engine_test)
 
+add_executable(phase5_2_event_injection_test phase5_2_event_injection_test.cpp)
+target_link_libraries(phase5_2_event_injection_test PRIVATE firevision_simulation firevision_building_state_lib)
+add_test(NAME phase5_2_event_injection_test COMMAND phase5_2_event_injection_test)
+
 set(_fv_unit_test_targets
     phase0_foundation_test
     phase1_logger_test
@@ -290,6 +294,7 @@ set(_fv_unit_test_targets
     phase4_9_blackbox_replay_test
     phase4_10_digital_twin_verification_test
     phase5_1_scenario_engine_test
+    phase5_2_event_injection_test
 )
 
 set_tests_properties(${_fv_unit_test_targets} PROPERTIES WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
