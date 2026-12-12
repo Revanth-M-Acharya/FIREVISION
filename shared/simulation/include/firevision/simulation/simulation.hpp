@@ -1,0 +1,8 @@
+#ifndef FIREVISION_SIMULATION_SIMULATION_HPP
+#define FIREVISION_SIMULATION_SIMULATION_HPP
+
+#include "firevision/simulation/scenario/scenario_engine.hpp"
+#include "firevision/simulation/scenario/scenario_types.hpp"
+#include "firevision/simulation/simulation_types.hpp"
+
+#endif // FIREVISION_SIMULATION_SIMULATION_HPP

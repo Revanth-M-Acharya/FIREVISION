@@ -143,6 +143,9 @@ add_subdirectory(shared/sensors)
 # Phase 4 Digital Twin & Real-Time Visualization infrastructure
 add_subdirectory(shared/digital_twin)
 
+# Phase 5 Simulation & Scenario Engine
+add_subdirectory(shared/simulation)
+
 # Native QNX Neutrino OS services
 add_subdirectory(qnx/building-state)
 add_subdirectory(qnx/gateway)
