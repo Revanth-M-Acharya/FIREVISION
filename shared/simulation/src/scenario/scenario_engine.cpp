@@ -11,6 +11,15 @@ namespace firevision::simulation {
 
 namespace {
 
+template <typename T>
+void copy_vec(std::vector<T>& dst, const std::vector<T>& src) {
+    dst.clear();
+    dst.reserve(src.size());
+    for (const auto& x : src) {
+        dst.push_back(x);
+    }
+}
+
 std::uint64_t fnv1a_bytes(const std::uint8_t* data, std::size_t len) noexcept {
     std::uint64_t h = 14695981039346656037ULL;
     for (std::size_t i = 0U; i < len; ++i) {
@@ -21,10 +30,12 @@ std::uint64_t fnv1a_bytes(const std::uint8_t* data, std::size_t len) noexcept {
 }
 
 void w_u8(std::vector<std::uint8_t>& o, std::uint8_t v) { o.push_back(v); }
+
 void w_u16(std::vector<std::uint8_t>& o, std::uint16_t v) {
     o.push_back(static_cast<std::uint8_t>((v >> 8U) & 0xFFU));
     o.push_back(static_cast<std::uint8_t>(v & 0xFFU));
 }
+
 void w_bool(std::vector<std::uint8_t>& o, bool v) { o.push_back(v ? 1U : 0U); }
 
 void w_u32(std::vector<std::uint8_t>& o, std::uint32_t v) {
@@ -161,8 +172,12 @@ double metric_value_from(ScenarioRuleMetricKind metric, const ScenarioOutcomeInp
             return static_cast<double>(in.collapsed_rooms);
         case ScenarioRuleMetricKind::ElapsedSeconds:
             return in.elapsed_s;
-        case ScenarioRuleMetricKind::CompletedObjectivesCount:
-            return static_cast<double>(in.completed_objectives);
+        case ScenarioRuleMetricKind::CompletedCriteriaCount:
+            return static_cast<double>(in.completed_criteria);
+        case ScenarioRuleMetricKind::CasualtiesCount:
+            return static_cast<double>(in.casualties_count);
+        case ScenarioRuleMetricKind::FireGrowthRoomsCount:
+            return static_cast<double>(in.fire_growth_rooms);
     }
     return 0.0;
 }
@@ -307,8 +322,8 @@ ScenarioValidationReport ScenarioValidator::validate(const ScenarioDefinition& d
         prev_t = ms.offset_s;
     }
 
-    if (def.objectives.empty()) {
-        rep.warnings.push_back("No scenario objectives specified");
+    if (def.evaluation_criteria.empty()) {
+        rep.warnings.push_back("No scenario evaluation criteria specified");
     }
     if (def.success_conditions.empty()) {
         rep.warnings.push_back("No success_conditions configured");
@@ -386,7 +401,6 @@ ScenarioDefinition ScenarioCatalog::create_preset(ScenarioPresetKind preset, std
     d.hvac.smoke_damper_auto_close = true;
     d.hvac.pressurized_stairwells = (preset != ScenarioPresetKind::EarthquakePlusFire);
 
-    // Occupants (split general + role-specific vulnerable spawns)
     ScenarioOccupantSpawn occ_gen;
     occ_gen.spawn_id = 1U;
     occ_gen.role = sensors::TrackedPersonRole::People;
@@ -407,7 +421,6 @@ ScenarioDefinition ScenarioCatalog::create_preset(ScenarioPresetKind preset, std
     occ_vuln.label = std::string(sensors::to_string(tpl.primary_vuln_role)) + "Group";
     d.occupants.push_back(occ_vuln);
 
-    // Firefighters
     for (std::uint32_t f = 1U; f <= tpl.ff_count; ++f) {
         ScenarioFirefighterSpawn ff;
         ff.firefighter_id = f;
@@ -417,13 +430,12 @@ ScenarioDefinition ScenarioCatalog::create_preset(ScenarioPresetKind preset, std
         ff.entry_room_id = 101U;
         ff.entry_position = {1.0 + static_cast<double>(f), 1.0, 0.0};
         ff.initial_scba_bar = 290.0;
-        ff.initial_mission = (f == 1U)
-                                 ? sensors::FirefighterMissionStatus::InteriorAttack
-                                 : sensors::FirefighterMissionStatus::SearchAndRescue;
+        ff.initial_behavior = (f == 1U)
+                                  ? SimulatedResponderBehavior::Staging
+                                  : SimulatedResponderBehavior::Patrol;
         d.firefighters.push_back(std::move(ff));
     }
 
-    // Representative virtual sensors across building floors
     std::uint64_t next_sid = 1U;
     const std::vector<sensors::UniversalSensorType> suite = {
         sensors::UniversalSensorType::Smoke,
@@ -444,31 +456,31 @@ ScenarioDefinition ScenarioCatalog::create_preset(ScenarioPresetKind preset, std
         }
     }
 
-    d.objectives.push_back({1U, "Evacuate all occupants safely", tpl.origin_floor, origin_room,
-                            300.0, true});
-    d.objectives.push_back({2U, "Contain hazard and clear Mayday/RIT", tpl.origin_floor,
-                            origin_room, 480.0, true});
+    d.evaluation_criteria.push_back(
+        {1U, "Simulation occupant egress threshold met", tpl.origin_floor, origin_room, 300.0, true});
+    d.evaluation_criteria.push_back(
+        {2U, "Thermal growth bounded below structural limit", tpl.origin_floor, origin_room, 480.0, true});
 
-    d.timeline.push_back({0.0, "ScenarioStart", "Initial facility baseline active",
-                          tpl.origin_floor, origin_room, 0.2, "Baseline loaded"});
+    d.timeline.push_back({0.0, "ScenarioStart", "Initial synthetic facility active",
+                          tpl.origin_floor, origin_room, 0.2, "Baseline initialized"});
     d.timeline.push_back({10.0, "IgnitionOrRelease", std::string(to_string(preset)) + " initiated",
                           tpl.origin_floor, origin_room, 0.8, "Primary incident trigger"});
-    d.timeline.push_back({45.0, "ResponderEntry", "Firefighter squads enter structure",
-                          1U, 101U, 0.5, "Squad Alpha & Bravo deployed"});
+    d.timeline.push_back({45.0, "ResponderSpawn", "Simulated firefighter actors enter facility",
+                          1U, 101U, 0.5, "Simulated responders active"});
 
     d.success_conditions.push_back({1U, ScenarioRuleMetricKind::AllOccupantsEvacuated,
                                     RuleComparisonKind::Equal, 1.0,
-                                    "All occupants safely evacuated"});
-    d.success_conditions.push_back({2U, ScenarioRuleMetricKind::UnresolvedMaydayCount,
+                                    "All simulated occupants evacuated"});
+    d.success_conditions.push_back({2U, ScenarioRuleMetricKind::CasualtiesCount,
                                     RuleComparisonKind::Equal, 0.0,
-                                    "Zero unresolved Mayday alerts"});
+                                    "Zero simulated casualties"});
 
     d.failure_conditions.push_back({10U, ScenarioRuleMetricKind::CollapsedRoomsCount,
                                     RuleComparisonKind::GreaterOrEqual, 2.0,
                                     "Multi-compartment structural collapse"});
     d.failure_conditions.push_back({11U, ScenarioRuleMetricKind::MinFirefighterScbaBar,
                                     RuleComparisonKind::LessOrEqual, 5.0,
-                                    "Firefighter SCBA air exhaustion"});
+                                    "Simulated SCBA air exhaustion"});
     d.failure_conditions.push_back({12U, ScenarioRuleMetricKind::ElapsedSeconds,
                                     RuleComparisonKind::GreaterOrEqual, d.duration_limit_s,
                                     "Scenario duration time limit exceeded"});
@@ -492,7 +504,6 @@ std::vector<std::uint8_t> ScenarioCodec::serialize_binary(const ScenarioDefiniti
     w_f64(o, def.duration_limit_s);
     w_u64(o, def.start_time_ns);
 
-    // Building
     w_u64(o, def.building.building_id);
     w_str(o, def.building.building_name);
     w_u64(o, def.building.map_revision);
@@ -504,7 +515,6 @@ std::vector<std::uint8_t> ScenarioCodec::serialize_binary(const ScenarioDefiniti
     w_f64(o, def.building.room_depth_m);
     w_str(o, def.building.optional_building_json_path);
 
-    // Fire origins
     w_u32(o, static_cast<std::uint32_t>(def.fire_origins.size()));
     for (const auto& fo : def.fire_origins) {
         w_u64(o, fo.origin_id);
@@ -519,7 +529,6 @@ std::vector<std::uint8_t> ScenarioCodec::serialize_binary(const ScenarioDefiniti
         w_f64(o, fo.explosion_overpressure_kpa);
     }
 
-    // Weather & HVAC
     w_f64(o, def.weather.ambient_temperature_c);
     w_f64(o, def.weather.wind_speed_mps);
     w_f64(o, def.weather.wind_heading_deg);
@@ -537,7 +546,6 @@ std::vector<std::uint8_t> ScenarioCodec::serialize_binary(const ScenarioDefiniti
         w_u64(o, fl);
     }
 
-    // Occupants
     w_u32(o, static_cast<std::uint32_t>(def.occupants.size()));
     for (const auto& occ : def.occupants) {
         w_u64(o, occ.spawn_id);
@@ -550,7 +558,6 @@ std::vector<std::uint8_t> ScenarioCodec::serialize_binary(const ScenarioDefiniti
         w_str(o, occ.label);
     }
 
-    // Firefighters
     w_u32(o, static_cast<std::uint32_t>(def.firefighters.size()));
     for (const auto& ff : def.firefighters) {
         w_u64(o, ff.firefighter_id);
@@ -560,10 +567,9 @@ std::vector<std::uint8_t> ScenarioCodec::serialize_binary(const ScenarioDefiniti
         w_u64(o, ff.entry_room_id);
         w_pt3(o, ff.entry_position);
         w_f64(o, ff.initial_scba_bar);
-        w_u8(o, static_cast<std::uint8_t>(ff.initial_mission));
+        w_u8(o, static_cast<std::uint8_t>(ff.initial_behavior));
     }
 
-    // Sensors
     w_u32(o, static_cast<std::uint32_t>(def.sensors.size()));
     for (const auto& s : def.sensors) {
         w_u64(o, s.sensor_id);
@@ -579,15 +585,14 @@ std::vector<std::uint8_t> ScenarioCodec::serialize_binary(const ScenarioDefiniti
         w_f64(o, s.sampling_hz);
     }
 
-    // Objectives, Timeline & Rules
-    w_u32(o, static_cast<std::uint32_t>(def.objectives.size()));
-    for (const auto& obj : def.objectives) {
-        w_u64(o, obj.objective_id);
-        w_str(o, obj.title);
-        w_u64(o, obj.target_floor_id);
-        w_u64(o, obj.target_room_id);
-        w_f64(o, obj.deadline_s);
-        w_bool(o, obj.mandatory);
+    w_u32(o, static_cast<std::uint32_t>(def.evaluation_criteria.size()));
+    for (const auto& cr : def.evaluation_criteria) {
+        w_u64(o, cr.criterion_id);
+        w_str(o, cr.title);
+        w_u64(o, cr.target_floor_id);
+        w_u64(o, cr.target_room_id);
+        w_f64(o, cr.deadline_s);
+        w_bool(o, cr.mandatory);
     }
 
     w_u32(o, static_cast<std::uint32_t>(def.timeline.size()));
@@ -702,13 +707,13 @@ core::Result<ScenarioDefinition> ScenarioCodec::deserialize_binary(
     }
     d.firefighters.resize(cnt);
     for (auto& ff : d.firefighters) {
-        std::uint8_t mb = 0U;
+        std::uint8_t bh = 0U;
         if (!rd.u64(ff.firefighter_id) || !rd.str(ff.callsign) || !rd.str(ff.squad_id) ||
             !rd.u64(ff.entry_floor_id) || !rd.u64(ff.entry_room_id) ||
-            !rd.pt3(ff.entry_position) || !rd.f64(ff.initial_scba_bar) || !rd.u8(mb)) {
+            !rd.pt3(ff.entry_position) || !rd.f64(ff.initial_scba_bar) || !rd.u8(bh)) {
             return core::Status::failure(core::ErrorCode::InvalidArgument, "Truncated firefighter");
         }
-        ff.initial_mission = static_cast<sensors::FirefighterMissionStatus>(mb);
+        ff.initial_behavior = static_cast<SimulatedResponderBehavior>(bh);
     }
 
     if (!rd.u32(cnt) || cnt > 100000U) {
@@ -727,13 +732,13 @@ core::Result<ScenarioDefinition> ScenarioCodec::deserialize_binary(
     }
 
     if (!rd.u32(cnt) || cnt > 10000U) {
-        return core::Status::failure(core::ErrorCode::InvalidArgument, "Invalid objective count");
+        return core::Status::failure(core::ErrorCode::InvalidArgument, "Invalid evaluation criteria count");
     }
-    d.objectives.resize(cnt);
-    for (auto& obj : d.objectives) {
-        if (!rd.u64(obj.objective_id) || !rd.str(obj.title) || !rd.u64(obj.target_floor_id) ||
-            !rd.u64(obj.target_room_id) || !rd.f64(obj.deadline_s) || !rd.bl(obj.mandatory)) {
-            return core::Status::failure(core::ErrorCode::InvalidArgument, "Truncated objective");
+    d.evaluation_criteria.resize(cnt);
+    for (auto& cr : d.evaluation_criteria) {
+        if (!rd.u64(cr.criterion_id) || !rd.str(cr.title) || !rd.u64(cr.target_floor_id) ||
+            !rd.u64(cr.target_room_id) || !rd.f64(cr.deadline_s) || !rd.bl(cr.mandatory)) {
+            return core::Status::failure(core::ErrorCode::InvalidArgument, "Truncated criterion");
         }
     }
 
@@ -788,7 +793,7 @@ std::string ScenarioCodec::to_json(const ScenarioDefinition& def) {
        << "\"occupants\":" << def.total_occupant_count() << ","
        << "\"firefighters\":" << def.firefighters.size() << ","
        << "\"sensors\":" << def.sensors.size() << ","
-       << "\"objectives\":" << def.objectives.size() << ","
+       << "\"evaluation_criteria\":" << def.evaluation_criteria.size() << ","
        << "\"timeline_milestones\":" << def.timeline.size() << ","
        << "\"success_rules\":" << def.success_conditions.size() << ","
        << "\"failure_rules\":" << def.failure_conditions.size()
@@ -917,16 +922,28 @@ ScenarioOutcomeEvaluation ScenarioEngine::evaluate_outcomes(const ScenarioOutcom
             out.triggered_failure_rules.push_back(rule.description);
         }
     }
-    if (!out.triggered_failure_rules.empty()) {
-        status_ = ScenarioExecutionStatus::Failed;
-        out.status = status_;
-        return out;
-    }
-
     for (const auto& rule : def.success_conditions) {
         if (rule_satisfied(rule, inputs)) {
             out.satisfied_success_rules.push_back(rule.description);
         }
+    }
+
+    const std::size_t total_crit =
+        std::max<std::size_t>(1U, def.success_conditions.size());
+    out.completion_ratio = static_cast<double>(out.satisfied_success_rules.size()) /
+                           static_cast<double>(total_crit);
+
+    const double base_score = 100.0 * out.completion_ratio;
+    const double penalty =
+        static_cast<double>(inputs.casualties_count) * 40.0 +
+        static_cast<double>(inputs.collapsed_rooms) * 25.0 +
+        static_cast<double>(inputs.fire_growth_rooms) * 3.0;
+    out.scenario_score = std::clamp(base_score - penalty, 0.0, 100.0);
+
+    if (!out.triggered_failure_rules.empty()) {
+        status_ = ScenarioExecutionStatus::Failed;
+        out.status = status_;
+        return out;
     }
     if (!def.success_conditions.empty() &&
         out.satisfied_success_rules.size() == def.success_conditions.size()) {
@@ -939,8 +956,7 @@ ScenarioOutcomeEvaluation ScenarioEngine::evaluate_outcomes(const ScenarioOutcom
     return out;
 }
 
-core::Result<digital_twin::BuildingGeometryInput>
-ScenarioEngine::build_active_building_geometry() const {
+core::Result<ScenarioFacilitySnapshot> ScenarioEngine::build_facility_snapshot() const {
     std::lock_guard<std::mutex> lock(mutex_);
     if (!active_id_.has_value()) {
         return core::Status::failure(core::ErrorCode::NotFound, "No active scenario selected");
@@ -949,30 +965,47 @@ ScenarioEngine::build_active_building_geometry() const {
     if (it == catalog_.end()) {
         return core::Status::failure(core::ErrorCode::NotFound, "Active scenario missing");
     }
-    const auto& b = it->second.building;
-    digital_twin::BuildingGeometryInput geo;
-    geo.building_id = b.building_id;
-    geo.building_name = b.building_name;
-    geo.map_revision = b.map_revision;
-    geo.bsm_version = 1U;
+    const auto& def = it->second;
+    const auto& b = def.building;
+
+    ScenarioFacilitySnapshot snap;
+    snap.scenario_id = def.scenario_id;
+    snap.building_id = b.building_id;
+    snap.building_name = b.building_name;
+    snap.environment_tag = def.environment_tag;
+    snap.map_revision = b.map_revision;
 
     const double total_w = static_cast<double>(b.rooms_per_floor) * b.room_width_m;
     const double total_d = b.room_depth_m;
 
     for (std::uint32_t f = 1U; f <= b.floor_count; ++f) {
         const double elev = static_cast<double>(f - 1U) * b.floor_height_m;
-        geo.floors.push_back({f, f - 1U, elev, b.floor_height_m, "Floor " + std::to_string(f),
-                              {{0.0, 0.0}, {total_w, 0.0}, {total_w, total_d}, {0.0, total_d}}});
+        snap.floors.push_back({f, f - 1U, elev, b.floor_height_m, total_w, total_d,
+                               "Floor " + std::to_string(f)});
         for (std::uint32_t r = 1U; r <= b.rooms_per_floor; ++r) {
             const std::uint64_t rid = static_cast<std::uint64_t>(f) * 100U + r;
             const double x0 = static_cast<double>(r - 1U) * b.room_width_m;
             const double x1 = x0 + b.room_width_m;
-            geo.rooms.push_back({rid, f, "R-" + std::to_string(rid), b.floor_height_m - 0.2,
-                                 {{x0, 0.0}, {x1, 0.0}, {x1, total_d}, {x0, total_d}},
-                                 digital_twin::EpistemicVisualStatus::Simulated});
+            snap.rooms.push_back({rid, f, "R-" + std::to_string(rid), x0, 0.0, x1, total_d,
+                                  b.floor_height_m - 0.2});
+        }
+        for (std::uint32_t e = 1U; e <= b.exits_per_floor; ++e) {
+            const std::uint64_t eid = static_cast<std::uint64_t>(f) * 1000U + e;
+            const double ex_x = (e % 2U == 1U) ? 0.5 : (total_w - 0.5);
+            snap.exits.push_back(
+                {eid, f, {ex_x, total_d * 0.5, elev}, "Exit-" + std::to_string(eid)});
         }
     }
-    return geo;
+
+    if (b.floor_count > 1U) {
+        snap.staircases.push_back({1U, 1U, b.floor_count, {total_w - 1.0, total_d - 1.0}, "Stair-A"});
+        snap.elevators.push_back({1U, 1U, b.floor_count, {1.0, total_d - 1.0}, "Elev-1"});
+    }
+
+    copy_vec(snap.sensors, def.sensors);
+    copy_vec(snap.initial_occupants, def.occupants);
+    copy_vec(snap.initial_firefighters, def.firefighters);
+    return snap;
 }
 
 std::optional<ScenarioDefinition> ScenarioEngine::active_scenario() const {

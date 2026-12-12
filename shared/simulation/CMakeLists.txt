@@ -25,5 +25,4 @@ target_link_libraries(firevision_simulation
         firevision_validation
         firevision_diagnostics
         firevision_sensors
-        firevision_digital_twin
 )

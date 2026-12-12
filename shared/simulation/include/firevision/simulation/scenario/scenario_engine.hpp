@@ -9,7 +9,6 @@
 #include <vector>
 
 #include "firevision/core/status.hpp"
-#include "firevision/digital_twin/rendering/building_renderer.hpp"
 #include "firevision/simulation/scenario/scenario_types.hpp"
 #include "firevision/time/time_sync.hpp"
 
@@ -44,6 +43,7 @@ public:
 };
 
 // Single-Owner Scenario Registry, Lifecycle & Outcome Evaluator (Phase 5.1).
+// Renderer-agnostic & Mission-agnostic synthetic data producer.
 class ScenarioEngine final {
 public:
     explicit ScenarioEngine(std::string engine_id = "sim-scenario-engine");
@@ -63,8 +63,7 @@ public:
     [[nodiscard]] ScenarioOutcomeEvaluation evaluate_outcomes(
         const ScenarioOutcomeInputs& inputs);
 
-    [[nodiscard]] core::Result<digital_twin::BuildingGeometryInput> build_active_building_geometry()
-        const;
+    [[nodiscard]] core::Result<ScenarioFacilitySnapshot> build_facility_snapshot() const;
 
     [[nodiscard]] std::optional<ScenarioDefinition> active_scenario() const;
     [[nodiscard]] std::optional<ScenarioDefinition> find_scenario(std::uint64_t scenario_id) const;

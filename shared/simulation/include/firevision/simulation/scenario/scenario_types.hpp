@@ -8,7 +8,6 @@
 
 #include "firevision/geometry/geometry.hpp"
 #include "firevision/sensors/fire_prediction_types.hpp"
-#include "firevision/sensors/firefighter_twin_types.hpp"
 #include "firevision/sensors/occupancy_types.hpp"
 #include "firevision/sensors/sensor_types.hpp"
 #include "firevision/serialization/serialization.hpp"
@@ -59,6 +58,30 @@ inline constexpr std::size_t kScenarioPresetCount = 16U;
     return "Custom";
 }
 
+// Pure synthetic responder behavior tag (Phase 5 simulation only — not Phase 6 mission state).
+enum class SimulatedResponderBehavior : std::uint8_t {
+    Idle = 0U,
+    Staging = 1U,
+    Patrol = 2U,
+    Advancing = 3U,
+    Searching = 4U,
+    Retreating = 5U,
+    Exiting = 6U
+};
+
+[[nodiscard]] constexpr const char* to_string(SimulatedResponderBehavior b) noexcept {
+    switch (b) {
+        case SimulatedResponderBehavior::Idle: return "Idle";
+        case SimulatedResponderBehavior::Staging: return "Staging";
+        case SimulatedResponderBehavior::Patrol: return "Patrol";
+        case SimulatedResponderBehavior::Advancing: return "Advancing";
+        case SimulatedResponderBehavior::Searching: return "Searching";
+        case SimulatedResponderBehavior::Retreating: return "Retreating";
+        case SimulatedResponderBehavior::Exiting: return "Exiting";
+    }
+    return "Idle";
+}
+
 enum class ScenarioRuleMetricKind : std::uint8_t {
     AllOccupantsEvacuated = 0U,
     TrappedOccupantsCount = 1U,
@@ -68,7 +91,9 @@ enum class ScenarioRuleMetricKind : std::uint8_t {
     MinFirefighterScbaBar = 5U,
     CollapsedRoomsCount = 6U,
     ElapsedSeconds = 7U,
-    CompletedObjectivesCount = 8U
+    CompletedCriteriaCount = 8U,
+    CasualtiesCount = 9U,
+    FireGrowthRoomsCount = 10U
 };
 
 enum class RuleComparisonKind : std::uint8_t {
@@ -165,8 +190,7 @@ struct ScenarioFirefighterSpawn {
     std::uint64_t entry_room_id{101U};
     geometry::Point3D entry_position{0.5, 4.0, 0.0};
     double initial_scba_bar{290.0};
-    sensors::FirefighterMissionStatus initial_mission{
-        sensors::FirefighterMissionStatus::Assigned};
+    SimulatedResponderBehavior initial_behavior{SimulatedResponderBehavior::Staging};
 
     [[nodiscard]] bool operator==(const ScenarioFirefighterSpawn& other) const noexcept;
 };
@@ -187,15 +211,16 @@ struct ScenarioSensorSpec {
     [[nodiscard]] bool operator==(const ScenarioSensorSpec& other) const noexcept;
 };
 
-struct ScenarioObjectiveSpec {
-    std::uint64_t objective_id{1U};
+// Simulation-internal evaluation benchmark (NOT Phase 6 operational Mission Objective).
+struct ScenarioEvaluationCriterion {
+    std::uint64_t criterion_id{1U};
     std::string title{};
     std::uint64_t target_floor_id{1U};
     std::uint64_t target_room_id{101U};
     double deadline_s{300.0};
     bool mandatory{true};
 
-    [[nodiscard]] bool operator==(const ScenarioObjectiveSpec& other) const noexcept;
+    [[nodiscard]] bool operator==(const ScenarioEvaluationCriterion& other) const noexcept;
 };
 
 struct ScenarioTimelineMilestone {
@@ -220,6 +245,76 @@ struct ScenarioConditionRule {
     [[nodiscard]] bool operator==(const ScenarioConditionRule& other) const noexcept;
 };
 
+// Renderer-agnostic canonical facility geometry & actor initial state produced by Phase 5
+// for downstream Phase 2 (Building State Engine) ingestion.
+struct ScenarioFloorDesc {
+    std::uint64_t floor_id{0U};
+    std::uint32_t floor_index{0U};
+    double elevation_m{0.0};
+    double height_m{3.2};
+    double width_m{32.0};
+    double depth_m{8.0};
+    std::string name{};
+};
+
+struct ScenarioRoomDesc {
+    std::uint64_t room_id{0U};
+    std::uint64_t floor_id{0U};
+    std::string name{};
+    double min_x_m{0.0};
+    double min_y_m{0.0};
+    double max_x_m{8.0};
+    double max_y_m{8.0};
+    double ceiling_height_m{3.0};
+};
+
+struct ScenarioExitDesc {
+    std::uint64_t exit_id{0U};
+    std::uint64_t floor_id{0U};
+    geometry::Point3D position{};
+    std::string name{};
+};
+
+struct ScenarioStairDesc {
+    std::uint64_t stair_id{0U};
+    std::uint64_t min_floor_id{1U};
+    std::uint64_t max_floor_id{1U};
+    geometry::Point2D position{};
+    std::string name{};
+};
+
+struct ScenarioElevatorDesc {
+    std::uint64_t elevator_id{0U};
+    std::uint64_t min_floor_id{1U};
+    std::uint64_t max_floor_id{1U};
+    geometry::Point2D position{};
+    std::string name{};
+};
+
+struct ScenarioFacilitySnapshot {
+    std::uint64_t scenario_id{0U};
+    std::uint64_t building_id{1U};
+    std::string building_name{};
+    std::string environment_tag{kSimulatedEnvironmentTag};
+    std::uint64_t map_revision{1U};
+
+    std::vector<ScenarioFloorDesc> floors{};
+    std::vector<ScenarioRoomDesc> rooms{};
+    std::vector<ScenarioExitDesc> exits{};
+    std::vector<ScenarioStairDesc> staircases{};
+    std::vector<ScenarioElevatorDesc> elevators{};
+    std::vector<ScenarioSensorSpec> sensors{};
+    std::vector<ScenarioOccupantSpawn> initial_occupants{};
+    std::vector<ScenarioFirefighterSpawn> initial_firefighters{};
+
+    ScenarioFacilitySnapshot() = default;
+    ScenarioFacilitySnapshot(const ScenarioFacilitySnapshot& other);
+    ScenarioFacilitySnapshot(ScenarioFacilitySnapshot&& other) noexcept = default;
+    ScenarioFacilitySnapshot& operator=(const ScenarioFacilitySnapshot& other);
+    ScenarioFacilitySnapshot& operator=(ScenarioFacilitySnapshot&& other) noexcept = default;
+    ~ScenarioFacilitySnapshot() = default;
+};
+
 struct ScenarioDefinition final : public serialization::Serializable {
     std::uint64_t scenario_id{1U};
     ScenarioPresetKind preset{ScenarioPresetKind::OfficeFire};
@@ -239,7 +334,7 @@ struct ScenarioDefinition final : public serialization::Serializable {
     std::vector<ScenarioOccupantSpawn> occupants{};
     std::vector<ScenarioFirefighterSpawn> firefighters{};
     std::vector<ScenarioSensorSpec> sensors{};
-    std::vector<ScenarioObjectiveSpec> objectives{};
+    std::vector<ScenarioEvaluationCriterion> evaluation_criteria{};
     std::vector<ScenarioTimelineMilestone> timeline{};
     std::vector<ScenarioConditionRule> success_conditions{};
     std::vector<ScenarioConditionRule> failure_conditions{};
@@ -277,16 +372,20 @@ struct ScenarioOutcomeInputs {
     std::size_t evacuated_occupants{0U};
     std::size_t remaining_occupants{0U};
     std::size_t trapped_occupants{0U};
+    std::size_t casualties_count{0U};
     std::size_t active_fire_rooms{0U};
+    std::size_t fire_growth_rooms{0U};
     double max_room_temperature_k{293.15};
     std::size_t unresolved_maydays{0U};
     double min_scba_bar{290.0};
     std::size_t collapsed_rooms{0U};
-    std::size_t completed_objectives{0U};
+    std::size_t completed_criteria{0U};
 };
 
 struct ScenarioOutcomeEvaluation {
     ScenarioExecutionStatus status{ScenarioExecutionStatus::Running};
+    double completion_ratio{0.0};
+    double scenario_score{0.0};
     std::vector<std::string> satisfied_success_rules{};
     std::vector<std::string> triggered_failure_rules{};
 

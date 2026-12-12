@@ -1,5 +1,4 @@
 #include "firevision/core/ownership.hpp"
-#include "firevision/digital_twin/rendering/building_renderer.hpp"
 #include "firevision/simulation/simulation.hpp"
 
 #include <cassert>
@@ -30,7 +29,7 @@ void test_all_16_presets_validate_and_roundtrip() {
         assert(def.total_occupant_count() > 0U);
         assert(!def.firefighters.empty());
         assert(!def.sensors.empty());
-        assert(!def.objectives.empty());
+        assert(!def.evaluation_criteria.empty());
         assert(!def.timeline.empty());
         assert(!def.success_conditions.empty());
         assert(!def.failure_conditions.empty());
@@ -53,7 +52,6 @@ void test_all_16_presets_validate_and_roundtrip() {
         assert(js.find("\"environment_tag\":\"SIMULATED\"") != std::string::npos);
     }
 
-    // Disk save/load check
     const ScenarioDefinition hospital =
         ScenarioCatalog::create_preset(ScenarioPresetKind::HospitalEvacuation, 99ULL);
     const std::string fpath = "/tmp/fv_phase5_1_hospital.fvsm";
@@ -81,7 +79,7 @@ void test_validator_rejects_bad_scenarios() {
     assert(!engine.register_scenario(bad).ok());
 }
 
-void test_engine_lifecycle_outcomes_twin_integration_and_tsan() {
+void test_engine_canonical_facility_snapshot_outcomes_and_tsan() {
     ScenarioEngine engine("p51-engine");
     engine.load_builtin_catalog(42ULL);
     assert(engine.registered_ids().size() == 16U);
@@ -89,44 +87,45 @@ void test_engine_lifecycle_outcomes_twin_integration_and_tsan() {
     assert(engine.activate_preset(ScenarioPresetKind::OfficeFire, 42ULL).ok());
     assert(engine.execution_status() == ScenarioExecutionStatus::Running);
 
-    // Feed generated building geometry into Phase 4 BuildingRenderer
-    const auto geo_res = engine.build_active_building_geometry();
-    assert(geo_res.ok());
-    digital_twin::BuildingRenderer twin_renderer;
-    twin_renderer.load_building(geo_res.value());
-    const auto rframe = twin_renderer.render_frame(0.016);
-    assert(rframe != nullptr);
-    assert(!rframe->meshes.empty());
-    bool saw_simulated_room = false;
-    for (const auto& mb : rframe->meshes) {
-        if (mb.entity.kind == digital_twin::EntityKind::Room) {
-            assert(mb.epistemic == digital_twin::EpistemicVisualStatus::Simulated);
-            saw_simulated_room = true;
-        }
-    }
-    assert(saw_simulated_room);
+    // Produces renderer-agnostic canonical facility snapshot for downstream BSM/Twin
+    const auto fac_res = engine.build_facility_snapshot();
+    assert(fac_res.ok());
+    const auto& fac = fac_res.value();
+    assert(fac.environment_tag == kSimulatedEnvironmentTag);
+    assert(fac.floors.size() == 8U);
+    assert(fac.rooms.size() == 48U);
+    assert(fac.exits.size() == 16U);
+    assert(fac.staircases.size() == 1U);
+    assert(fac.elevators.size() == 1U);
+    assert(!fac.sensors.empty());
+    assert(!fac.initial_occupants.empty());
+    assert(!fac.initial_firefighters.empty());
+    assert(fac.initial_firefighters[0].initial_behavior == SimulatedResponderBehavior::Staging);
 
     // Advance deterministic SimulationClock
     engine.step_clock(5.0);
     assert(engine.elapsed_seconds() >= 4.99);
 
-    // Evaluate success condition
+    // Evaluate success & scenario score
     ScenarioOutcomeInputs ok_in;
     ok_in.elapsed_s = 120.0;
     ok_in.evacuated_occupants = 48U;
     ok_in.remaining_occupants = 0U;
-    ok_in.unresolved_maydays = 0U;
+    ok_in.casualties_count = 0U;
     ok_in.min_scba_bar = 180.0;
     const auto s_eval = engine.evaluate_outcomes(ok_in);
     assert(s_eval.status == ScenarioExecutionStatus::Succeeded);
+    assert(s_eval.completion_ratio >= 0.99);
+    assert(s_eval.scenario_score >= 99.0);
 
-    // Reset and evaluate failure condition (SCBA empty)
+    // Reset and evaluate failure condition (SCBA exhausted)
     engine.reset_active_scenario();
     assert(engine.execution_status() == ScenarioExecutionStatus::Running);
     assert(engine.elapsed_seconds() <= 0.001);
 
     ScenarioOutcomeInputs fail_in;
     fail_in.min_scba_bar = 2.0;
+    fail_in.casualties_count = 1U;
     const auto f_eval = engine.evaluate_outcomes(fail_in);
     assert(f_eval.status == ScenarioExecutionStatus::Failed);
     assert(!f_eval.triggered_failure_rules.empty());
@@ -141,6 +140,7 @@ void test_engine_lifecycle_outcomes_twin_integration_and_tsan() {
     std::thread reader([&]() {
         for (int i = 0; i < 40; ++i) {
             (void)engine.active_scenario();
+            (void)engine.build_facility_snapshot();
             (void)engine.simulation_time();
             (void)engine.execution_status();
         }
@@ -154,7 +154,7 @@ void test_engine_lifecycle_outcomes_twin_integration_and_tsan() {
 int main() {
     test_all_16_presets_validate_and_roundtrip();
     test_validator_rejects_bad_scenarios();
-    test_engine_lifecycle_outcomes_twin_integration_and_tsan();
+    test_engine_canonical_facility_snapshot_outcomes_and_tsan();
     std::cout << "phase5_1_scenario_engine_test: ALL PASSED\n";
     return 0;
 }

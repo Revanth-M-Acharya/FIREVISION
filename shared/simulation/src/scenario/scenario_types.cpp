@@ -89,7 +89,7 @@ bool ScenarioFirefighterSpawn::operator==(const ScenarioFirefighterSpawn& o) con
     return firefighter_id == o.firefighter_id && callsign == o.callsign &&
            squad_id == o.squad_id && entry_floor_id == o.entry_floor_id &&
            entry_room_id == o.entry_room_id && entry_position == o.entry_position &&
-           near(initial_scba_bar, o.initial_scba_bar) && initial_mission == o.initial_mission;
+           near(initial_scba_bar, o.initial_scba_bar) && initial_behavior == o.initial_behavior;
 }
 
 bool ScenarioSensorSpec::operator==(const ScenarioSensorSpec& o) const noexcept {
@@ -100,8 +100,8 @@ bool ScenarioSensorSpec::operator==(const ScenarioSensorSpec& o) const noexcept 
            near(drift_offset, o.drift_offset) && near(sampling_hz, o.sampling_hz);
 }
 
-bool ScenarioObjectiveSpec::operator==(const ScenarioObjectiveSpec& o) const noexcept {
-    return objective_id == o.objective_id && title == o.title &&
+bool ScenarioEvaluationCriterion::operator==(const ScenarioEvaluationCriterion& o) const noexcept {
+    return criterion_id == o.criterion_id && title == o.title &&
            target_floor_id == o.target_floor_id && target_room_id == o.target_room_id &&
            near(deadline_s, o.deadline_s) && mandatory == o.mandatory;
 }
@@ -115,6 +115,43 @@ bool ScenarioTimelineMilestone::operator==(const ScenarioTimelineMilestone& o) c
 bool ScenarioConditionRule::operator==(const ScenarioConditionRule& o) const noexcept {
     return rule_id == o.rule_id && metric == o.metric && comparison == o.comparison &&
            near(threshold_value, o.threshold_value) && description == o.description;
+}
+
+ScenarioFacilitySnapshot::ScenarioFacilitySnapshot(const ScenarioFacilitySnapshot& other)
+    : scenario_id(other.scenario_id),
+      building_id(other.building_id),
+      building_name(other.building_name),
+      environment_tag(other.environment_tag),
+      map_revision(other.map_revision) {
+    copy_vec(floors, other.floors);
+    copy_vec(rooms, other.rooms);
+    copy_vec(exits, other.exits);
+    copy_vec(staircases, other.staircases);
+    copy_vec(elevators, other.elevators);
+    copy_vec(sensors, other.sensors);
+    copy_vec(initial_occupants, other.initial_occupants);
+    copy_vec(initial_firefighters, other.initial_firefighters);
+}
+
+ScenarioFacilitySnapshot& ScenarioFacilitySnapshot::operator=(
+    const ScenarioFacilitySnapshot& other) {
+    if (this == &other) {
+        return *this;
+    }
+    scenario_id = other.scenario_id;
+    building_id = other.building_id;
+    building_name = other.building_name;
+    environment_tag = other.environment_tag;
+    map_revision = other.map_revision;
+    copy_vec(floors, other.floors);
+    copy_vec(rooms, other.rooms);
+    copy_vec(exits, other.exits);
+    copy_vec(staircases, other.staircases);
+    copy_vec(elevators, other.elevators);
+    copy_vec(sensors, other.sensors);
+    copy_vec(initial_occupants, other.initial_occupants);
+    copy_vec(initial_firefighters, other.initial_firefighters);
+    return *this;
 }
 
 ScenarioDefinition::ScenarioDefinition(const ScenarioDefinition& other)
@@ -135,7 +172,7 @@ ScenarioDefinition::ScenarioDefinition(const ScenarioDefinition& other)
     copy_vec(occupants, other.occupants);
     copy_vec(firefighters, other.firefighters);
     copy_vec(sensors, other.sensors);
-    copy_vec(objectives, other.objectives);
+    copy_vec(evaluation_criteria, other.evaluation_criteria);
     copy_vec(timeline, other.timeline);
     copy_vec(success_conditions, other.success_conditions);
     copy_vec(failure_conditions, other.failure_conditions);
@@ -162,7 +199,7 @@ ScenarioDefinition& ScenarioDefinition::operator=(const ScenarioDefinition& othe
     copy_vec(occupants, other.occupants);
     copy_vec(firefighters, other.firefighters);
     copy_vec(sensors, other.sensors);
-    copy_vec(objectives, other.objectives);
+    copy_vec(evaluation_criteria, other.evaluation_criteria);
     copy_vec(timeline, other.timeline);
     copy_vec(success_conditions, other.success_conditions);
     copy_vec(failure_conditions, other.failure_conditions);
@@ -186,7 +223,7 @@ bool ScenarioDefinition::operator==(const ScenarioDefinition& o) const noexcept 
            start_time_ns == o.start_time_ns && building == o.building &&
            fire_origins == o.fire_origins && weather == o.weather && hvac == o.hvac &&
            occupants == o.occupants && firefighters == o.firefighters && sensors == o.sensors &&
-           objectives == o.objectives && timeline == o.timeline &&
+           evaluation_criteria == o.evaluation_criteria && timeline == o.timeline &&
            success_conditions == o.success_conditions &&
            failure_conditions == o.failure_conditions;
 }
@@ -209,7 +246,9 @@ ScenarioValidationReport& ScenarioValidationReport::operator=(
 }
 
 ScenarioOutcomeEvaluation::ScenarioOutcomeEvaluation(const ScenarioOutcomeEvaluation& other)
-    : status(other.status) {
+    : status(other.status),
+      completion_ratio(other.completion_ratio),
+      scenario_score(other.scenario_score) {
     copy_vec(satisfied_success_rules, other.satisfied_success_rules);
     copy_vec(triggered_failure_rules, other.triggered_failure_rules);
 }
@@ -220,6 +259,8 @@ ScenarioOutcomeEvaluation& ScenarioOutcomeEvaluation::operator=(
         return *this;
     }
     status = other.status;
+    completion_ratio = other.completion_ratio;
+    scenario_score = other.scenario_score;
     copy_vec(satisfied_success_rules, other.satisfied_success_rules);
     copy_vec(triggered_failure_rules, other.triggered_failure_rules);
     return *this;
