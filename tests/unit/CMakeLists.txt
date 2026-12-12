@@ -247,6 +247,10 @@ add_executable(phase5_3_virtual_sensor_test phase5_3_virtual_sensor_test.cpp)
 target_link_libraries(phase5_3_virtual_sensor_test PRIVATE firevision_simulation firevision_building_state_lib)
 add_test(NAME phase5_3_virtual_sensor_test COMMAND phase5_3_virtual_sensor_test)
 
+add_executable(phase5_4_human_behavior_test phase5_4_human_behavior_test.cpp)
+target_link_libraries(phase5_4_human_behavior_test PRIVATE firevision_simulation firevision_building_state_lib)
+add_test(NAME phase5_4_human_behavior_test COMMAND phase5_4_human_behavior_test)
+
 set(_fv_unit_test_targets
     phase0_foundation_test
     phase1_logger_test
@@ -300,6 +304,7 @@ set(_fv_unit_test_targets
     phase5_1_scenario_engine_test
     phase5_2_event_injection_test
     phase5_3_virtual_sensor_test
+    phase5_4_human_behavior_test
 )
 
 set_tests_properties(${_fv_unit_test_targets} PROPERTIES WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
