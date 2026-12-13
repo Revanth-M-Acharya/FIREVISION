@@ -291,6 +291,10 @@ add_executable(phase6_7_dynamic_replanning_test phase6_7_dynamic_replanning_test
 target_link_libraries(phase6_7_dynamic_replanning_test PRIVATE firevision_mission firevision_building_state_lib)
 add_test(NAME phase6_7_dynamic_replanning_test COMMAND phase6_7_dynamic_replanning_test)
 
+add_executable(phase6_8_command_recommendation_test phase6_8_command_recommendation_test.cpp)
+target_link_libraries(phase6_8_command_recommendation_test PRIVATE firevision_mission firevision_building_state_lib)
+add_test(NAME phase6_8_command_recommendation_test COMMAND phase6_8_command_recommendation_test)
+
 set(_fv_unit_test_targets
     phase0_foundation_test
     phase1_logger_test
@@ -355,6 +359,7 @@ set(_fv_unit_test_targets
     phase6_5_mission_planner_test
     phase6_6_mission_lifecycle_test
     phase6_7_dynamic_replanning_test
+    phase6_8_command_recommendation_test
 )
 
 set_tests_properties(${_fv_unit_test_targets} PROPERTIES WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
