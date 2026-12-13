@@ -5,6 +5,8 @@ add_library(firevision_mission STATIC
     src/victim/victim_prioritization_engine.cpp
     src/assignment/assignment_strategy.cpp
     src/assignment/firefighter_assignment_engine.cpp
+    src/routing/route_strategy.cpp
+    src/routing/safe_route_planner.cpp
 )
 
 target_include_directories(firevision_mission

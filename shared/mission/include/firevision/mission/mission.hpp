@@ -6,6 +6,9 @@
 #include "firevision/mission/domain/mission_codec.hpp"
 #include "firevision/mission/domain/mission_domain_types.hpp"
 #include "firevision/mission/mission_types.hpp"
+#include "firevision/mission/routing/route_strategy.hpp"
+#include "firevision/mission/routing/route_types.hpp"
+#include "firevision/mission/routing/safe_route_planner.hpp"
 #include "firevision/mission/victim/victim_prioritization_engine.hpp"
 #include "firevision/mission/victim/victim_strategy.hpp"
 
