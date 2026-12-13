@@ -11,6 +11,7 @@ import { Check, Clock, GitBranch, PauseCircle, Shield } from 'lucide-react';
 import { ConfirmationDialog } from '../components/ConfirmationDialog';
 import { StatusBadge } from '../components/StatusBadge';
 import { computeAiDecisionTraces } from '../simulation/AiDecisionExplainEngine';
+import { computeCommunicationNetworkState } from '../simulation/CommunicationNetworkEngine';
 import { computeMultiStageDetectionState } from '../simulation/MultiStageDetectionEngine';
 import { useUiStore } from '../state/useUiStore';
 import type { CommandRecommendation, DigitalTwinSnapshot, MissionItem } from '../types/snapshot';
@@ -53,10 +54,14 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
   );
 
   const aiTraces = useMemo(() => computeAiDecisionTraces(snapshot), [snapshot]);
+  const commNetwork = useMemo(() => computeCommunicationNetworkState(snapshot), [snapshot]);
 
   const combinedTimeline = useMemo(
-    () => [...detectionTimeline, ...snapshot.timeline].sort((a, b) => a.tick - b.tick),
-    [detectionTimeline, snapshot.timeline]
+    () =>
+      [...detectionTimeline, ...commNetwork.timelineEvents, ...snapshot.timeline].sort(
+        (a, b) => a.tick - b.tick
+      ),
+    [detectionTimeline, commNetwork.timelineEvents, snapshot.timeline]
   );
 
   const missionAssignment = useMemo(
@@ -464,31 +469,59 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
           </div>
         )}
 
-        {rightPanelTab === 'timeline' &&
-          (combinedTimeline.length === 0 ? (
-            <div className="rounded border border-fv-border bg-fv-secondary/35 p-4 text-center text-xs text-fv-muted">
-              No incident timeline events recorded yet.
-            </div>
-          ) : (
-            <ul className="space-y-2">
-              {combinedTimeline.map((ev) => (
-                <li
-                  key={ev.sequence}
-                  className="rounded border border-fv-border bg-fv-secondary/40 p-2 text-[11px]"
+        {rightPanelTab === 'timeline' && (
+          <div className="space-y-2.5">
+            <div className="grid grid-cols-2 gap-1.5">
+              {commNetwork.channels.map((ch) => (
+                <div
+                  key={ch.channel}
+                  className="rounded border border-fv-border bg-fv-secondary/50 px-2 py-1 text-[10px]"
                 >
-                  <div className="flex items-center justify-between text-fv-muted">
-                    <span className="inline-flex items-center gap-1 font-mono">
-                      <Clock className="h-3 w-3" aria-hidden="true" />
-                      Tick {ev.tick} • {ev.category}
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="font-semibold text-fv-text">{ch.label}</span>
+                    <span
+                      className={
+                        ch.status === 'Priority'
+                          ? 'text-red-400'
+                          : ch.status === 'Active'
+                            ? 'text-emerald-400'
+                            : 'text-fv-muted'
+                      }
+                    >
+                      {ch.status}
                     </span>
-                    <span>BSM v{ev.bsmVersion}</span>
                   </div>
-                  <p className="mt-1 text-fv-text">{ev.summary}</p>
-                  <p className="mt-0.5 text-fv-muted">Source: {ev.source}</p>
-                </li>
+                  <div className="truncate font-mono text-[9px] text-fv-muted">{ch.detail}</div>
+                </div>
               ))}
-            </ul>
-          ))}
+            </div>
+
+            {combinedTimeline.length === 0 ? (
+              <div className="rounded border border-fv-border bg-fv-secondary/35 p-4 text-center text-xs text-fv-muted">
+                No incident timeline events recorded yet.
+              </div>
+            ) : (
+              <ul className="space-y-2">
+                {combinedTimeline.map((ev) => (
+                  <li
+                    key={ev.sequence}
+                    className="rounded border border-fv-border bg-fv-secondary/40 p-2 text-[11px]"
+                  >
+                    <div className="flex items-center justify-between text-fv-muted">
+                      <span className="inline-flex items-center gap-1 font-mono">
+                        <Clock className="h-3 w-3" aria-hidden="true" />
+                        Tick {ev.tick} • {ev.category}
+                      </span>
+                      <span>BSM v{ev.bsmVersion}</span>
+                    </div>
+                    <p className="mt-1 text-fv-text">{ev.summary}</p>
+                    <p className="mt-0.5 text-fv-muted">Source: {ev.source}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </div>
 
       <ConfirmationDialog
