@@ -55,4 +55,20 @@ OPENAPI_TAGS_METADATA: list[dict[str, str]] = [
             "Health probes, service readiness, version compatibility, and gateway metadata."
         ),
     },
+    {"name": "Facility", "description": "Building floors, rooms, zones, egress, and lifts."},
+    {"name": "Snapshots", "description": "Immutable Digital Twin snapshots & integrity digests."},
+    {"name": "Sensors", "description": "Telemetry sensors across Smoke, Thermal, Gas, and Radar."},
+    {"name": "Fire & Hazards", "description": "Active fires, heat cells, smoke plumes, and CO."},
+    {"name": "Victims", "description": "Occupant triage buckets, survivability, and locations."},
+    {"name": "Robots", "description": "Industrial manufacturing robots and autonomous AGV units."},
+    {"name": "Firefighters", "description": "Responder SCBA, physiology, and assignments."},
+    {"name": "Camera", "description": "Operator 3D viewport camera preset and target control."},
+    {"name": "Replay", "description": "Deterministic timeline playback controls and bookmarks."},
+    {"name": "Timeline", "description": "Ordered incident & simulation event ledger."},
+    {
+        "name": "Simulation",
+        "description": "Synthetic simulation runtime stepping and mode control.",
+    },
+    {"name": "Configuration", "description": "Runtime gateway operational settings & flags."},
+    {"name": "Statistics & Metrics", "description": "Operational statistics, latency, and KPIs."},
 ]

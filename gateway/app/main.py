@@ -16,6 +16,7 @@ from app.core.logging import configure_logging, request_id_ctx
 from app.core.metadata import OPENAPI_TAGS_METADATA, ProjectMetadata
 from app.services.base import ServiceRegistry
 from app.services.health_service import HealthService
+from app.services.simulation_store import TwinStateService
 
 
 def create_app(settings: GatewaySettings | None = None) -> FastAPI:
@@ -26,11 +27,13 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
     configure_logging(resolved_settings, service_id=metadata.service_id)
 
     registry = ServiceRegistry()
+    twin_service = TwinStateService(settings=resolved_settings)
     health_service = HealthService(
         settings=resolved_settings,
         metadata=metadata,
         registry=registry,
     )
+    registry.register(twin_service)
     registry.register(health_service)
 
     app = FastAPI(
@@ -49,6 +52,7 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
     app.state.settings = resolved_settings
     app.state.metadata = metadata
     app.state.registry = registry
+    app.state.twin_service = twin_service
     app.state.health_service = health_service
 
     app.add_middleware(

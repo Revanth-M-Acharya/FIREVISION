@@ -11,6 +11,7 @@ from app.core.logging import request_id_ctx
 from app.core.metadata import ProjectMetadata
 from app.services.base import ServiceRegistry
 from app.services.health_service import HealthService
+from app.services.simulation_store import TwinStateService
 
 
 def get_settings(request: Request) -> GatewaySettings:
@@ -31,6 +32,13 @@ def get_registry(request: Request) -> ServiceRegistry:
 def get_health_service(request: Request) -> HealthService:
     """Inject registered HealthService instance from app.state."""
     return cast(HealthService, request.app.state.health_service)
+
+
+def get_twin_service(request: Request) -> TwinStateService:
+    """Inject registered TwinStateService and count REST invocations."""
+    twin = cast(TwinStateService, request.app.state.twin_service)
+    twin.record_request()
+    return twin
 
 
 def get_request_id() -> str:

@@ -20,6 +20,8 @@ class ErrorCode(StrEnum):
     """Machine-readable standardized error codes exposed by the Gateway."""
 
     CONFIGURATION_ERROR = "CONFIGURATION_ERROR"
+    BAD_REQUEST = "BAD_REQUEST"
+    CONFLICT = "CONFLICT"
     VALIDATION_ERROR = "VALIDATION_ERROR"
     NOT_FOUND = "NOT_FOUND"
     SERVICE_UNAVAILABLE = "SERVICE_UNAVAILABLE"
@@ -77,6 +79,30 @@ class ResourceNotFoundError(GatewayError):
             message,
             code=ErrorCode.NOT_FOUND,
             status_code=status.HTTP_404_NOT_FOUND,
+            details=details,
+        )
+
+
+class ConflictGatewayError(GatewayError):
+    """Raised when a requested state transition conflicts with current mode or lock."""
+
+    def __init__(self, message: str, details: list[ErrorDetail] | None = None) -> None:
+        super().__init__(
+            message,
+            code=ErrorCode.CONFLICT,
+            status_code=status.HTTP_409_CONFLICT,
+            details=details,
+        )
+
+
+class BadRequestGatewayError(GatewayError):
+    """Raised when client parameters violate business domain constraints."""
+
+    def __init__(self, message: str, details: list[ErrorDetail] | None = None) -> None:
+        super().__init__(
+            message,
+            code=ErrorCode.BAD_REQUEST,
+            status_code=status.HTTP_400_BAD_REQUEST,
             details=details,
         )
 
