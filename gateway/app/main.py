@@ -17,6 +17,7 @@ from app.core.metadata import OPENAPI_TAGS_METADATA, ProjectMetadata
 from app.services.base import ServiceRegistry
 from app.services.health_service import HealthService
 from app.services.simulation_store import TwinStateService
+from app.services.sync_manager import SynchronizationManagerService
 from app.services.ws_manager import StreamHubService
 
 
@@ -29,13 +30,15 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
 
     registry = ServiceRegistry()
     twin_service = TwinStateService(settings=resolved_settings)
-    stream_hub = StreamHubService(twin_service=twin_service)
+    sync_manager = SynchronizationManagerService(twin_service=twin_service)
+    stream_hub = StreamHubService(twin_service=twin_service, sync_manager=sync_manager)
     health_service = HealthService(
         settings=resolved_settings,
         metadata=metadata,
         registry=registry,
     )
     registry.register(twin_service)
+    registry.register(sync_manager)
     registry.register(stream_hub)
     registry.register(health_service)
 
@@ -56,6 +59,7 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
     app.state.metadata = metadata
     app.state.registry = registry
     app.state.twin_service = twin_service
+    app.state.sync_manager = sync_manager
     app.state.stream_hub = stream_hub
     app.state.health_service = health_service
 

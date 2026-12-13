@@ -1,4 +1,5 @@
 import type { DigitalTwinSnapshot } from '../types/snapshot';
+import { DigitalTwinSyncClient, type SnapshotDeltaPacketWire } from './DigitalTwinSyncClient';
 import { adaptExternalSnapshot, computeSnapshotIntegrityDigest } from './SnapshotAdapter';
 import type { SnapshotCache } from './SnapshotCache';
 
@@ -57,6 +58,7 @@ export class WebSocketSnapshotClient {
   private readonly baseUrl: string;
   private readonly cache: SnapshotCache;
   private readonly callbacks: WebSocketClientCallbacks;
+  private readonly syncClient = new DigitalTwinSyncClient();
   private socket: WebSocket | null = null;
   private reconnectTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
   private closedByCaller = false;
@@ -170,8 +172,25 @@ export class WebSocketSnapshotClient {
     if (frame.topic === 'snapshot') {
       const adapted = adaptExternalSnapshot(decoded);
       if (adapted.ok && adapted.snapshot) {
-        this.cache.set(adapted.snapshot);
-        this.callbacks.onSnapshot(adapted.snapshot, 'snapshot', frame.seq);
+        const synced = this.syncClient.acceptSnapshot(adapted.snapshot);
+        if (synced.ok && synced.snapshot) {
+          this.cache.set(synced.snapshot);
+          this.callbacks.onSnapshot(synced.snapshot, 'snapshot', frame.seq);
+        }
+      }
+      return;
+    }
+
+    if (frame.topic === 'sync_delta' && decoded && typeof decoded === 'object') {
+      const applied = this.syncClient.applyDelta(
+        this.cache.latest(),
+        decoded as SnapshotDeltaPacketWire
+      );
+      if (applied.ok && applied.snapshot) {
+        this.cache.set(applied.snapshot);
+        this.callbacks.onSnapshot(applied.snapshot, 'sync_delta', frame.seq);
+      } else if (applied.conflict) {
+        this.sendControl({ action: 'recover', last_seq: Math.max(0, (this.lastSeq ?? 1) - 1) });
       }
       return;
     }

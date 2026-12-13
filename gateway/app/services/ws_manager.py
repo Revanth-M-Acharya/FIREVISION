@@ -24,6 +24,7 @@ from app.schemas.streaming import (
 )
 from app.schemas.system import ServiceHealthItem, ServiceState
 from app.services.simulation_store import TwinStateService
+from app.services.sync_manager import SynchronizationManagerService
 
 _LOGGER = get_logger("services.ws_hub")
 
@@ -48,6 +49,7 @@ class StreamHubService:
         self,
         *,
         twin_service: TwinStateService,
+        sync_manager: SynchronizationManagerService | None = None,
         heartbeat_interval_s: float = 5.0,
         heartbeat_timeout_s: float = 20.0,
         default_queue_size: int = 32,
@@ -55,6 +57,8 @@ class StreamHubService:
         history_capacity: int = 256,
     ) -> None:
         self._twin = twin_service
+        self._sync = sync_manager
+        self._last_broadcast_tick: int | None = None
         self._heartbeat_interval_s = heartbeat_interval_s
         self._heartbeat_timeout_s = heartbeat_timeout_s
         self._default_queue_size = default_queue_size
@@ -322,6 +326,22 @@ class StreamHubService:
         ]
         for topic, payload in topic_payloads:
             await self.publish_topic(topic, payload, tick=snap.tick)
+
+        if self._sync is not None:
+            replay = self._twin.get_replay_state()
+            base_tick = (
+                self._last_broadcast_tick
+                if self._last_broadcast_tick is not None
+                else max(0, snap.tick - 1)
+            )
+            if snap.tick >= base_tick or replay.replayMode:
+                delta = self._sync.compute_delta(from_tick=base_tick, to_tick=snap.tick)
+                await self.publish_topic(
+                    "sync_delta",
+                    delta.model_dump(mode="json"),
+                    tick=snap.tick,
+                )
+        self._last_broadcast_tick = snap.tick
 
     def mark_pong(self, client_id: str) -> None:
         session = self._sessions.get(client_id)

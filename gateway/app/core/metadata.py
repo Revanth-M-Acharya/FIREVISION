@@ -72,4 +72,8 @@ OPENAPI_TAGS_METADATA: list[dict[str, str]] = [
     {"name": "Configuration", "description": "Runtime gateway operational settings & flags."},
     {"name": "Statistics & Metrics", "description": "Operational statistics, latency, and KPIs."},
     {"name": "Streaming", "description": "FastAPI WebSocket topic streams, recovery & metrics."},
+    {
+        "name": "Synchronization",
+        "description": "Single-source-of-truth snapshot IDs, deltas, clocks & consistency.",
+    },
 ]

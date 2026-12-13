@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 StreamTopic = Literal[
     "snapshot",
+    "sync_delta",
     "sensor",
     "heat_map",
     "smoke",
@@ -23,6 +24,7 @@ StreamTopic = Literal[
 
 ALL_STREAM_TOPICS: tuple[StreamTopic, ...] = (
     "snapshot",
+    "sync_delta",
     "sensor",
     "heat_map",
     "smoke",

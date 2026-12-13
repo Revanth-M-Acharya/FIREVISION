@@ -14,6 +14,7 @@ from app.api.v1.robots import robots_router
 from app.api.v1.sensors import sensors_router
 from app.api.v1.simulation import simulation_router
 from app.api.v1.snapshots import snapshots_router
+from app.api.v1.sync import sync_router
 from app.api.v1.system import system_router
 from app.api.v1.telemetry import telemetry_router
 from app.api.v1.timeline import timeline_router
@@ -44,6 +45,7 @@ def build_root_router(settings: GatewaySettings) -> APIRouter:
         configuration_router,
         telemetry_router,
         stream_router,
+        sync_router,
     ):
         v1.include_router(router)
 
