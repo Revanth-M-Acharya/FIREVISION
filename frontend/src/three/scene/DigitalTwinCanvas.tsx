@@ -8,6 +8,7 @@ import { computeDynamicBuildingFireState } from '../../simulation/DynamicBuildin
 import { computeHumanBehaviorState } from '../../simulation/HumanBehaviorEngine';
 import { computeMultiAgentResponseState } from '../../simulation/MultiAgentResponseEngine';
 import { computeMultiStageDetectionState } from '../../simulation/MultiStageDetectionEngine';
+import { computeRecoveryState } from '../../simulation/RecoveryEngine';
 import { computeRescueOperationsState } from '../../simulation/RescueOperationsEngine';
 import { DynamicBuildingSystems } from '../effects/DynamicBuildingSystems';
 import { useSettingsStore } from '../../state/useSettingsStore';
@@ -100,6 +101,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
   const dynamicBuilding = useMemo(() => computeDynamicBuildingFireState(snapshot), [snapshot]);
   const multiAgent = useMemo(() => computeMultiAgentResponseState(snapshot), [snapshot]);
   const rescueOps = useMemo(() => computeRescueOperationsState(snapshot), [snapshot]);
+  const recovery = useMemo(() => computeRecoveryState(snapshot), [snapshot]);
 
   return (
     <section
@@ -278,7 +280,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
 
               {layers.heatMap && (
                 <ProceduralHeatMap
-                  heatCells={snapshot.heatCells}
+                  heatCells={recovery.effectiveHeatCells}
                   selectedFloorId={selectedFloorId}
                   floorIsolationOnly={floorIsolationOnly}
                   animated={animateEffects}
@@ -286,7 +288,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
               )}
 
               <ProceduralHazards
-                fires={snapshot.fires}
+                fires={recovery.effectiveFires}
                 smoke={snapshot.smoke}
                 gasClouds={snapshot.gasClouds}
                 showFire={layers.fire}
@@ -405,6 +407,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
             humanSummary={humanBehavior.summary}
             detectionState={detectionState}
             dynamicBuilding={dynamicBuilding}
+            recovery={recovery}
             developerMode={developerMode}
             fps={fps}
             animationPaused={!animateEffects}

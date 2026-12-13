@@ -2,6 +2,7 @@ import type { FactoryOperationalMetrics } from '../../simulation/BaselineFactory
 import type { DynamicBuildingFireState } from '../../simulation/DynamicBuildingFireEngine';
 import type { HumanBehaviorSummary } from '../../simulation/HumanBehaviorEngine';
 import type { MultiStageDetectionState } from '../../simulation/MultiStageDetectionEngine';
+import type { RecoveryState } from '../../simulation/RecoveryEngine';
 import type { DigitalTwinSnapshot, HoverObjectMetadata } from '../../types/snapshot';
 
 interface ViewportOverlayProps {
@@ -10,6 +11,7 @@ interface ViewportOverlayProps {
   readonly humanSummary?: HumanBehaviorSummary;
   readonly detectionState?: MultiStageDetectionState;
   readonly dynamicBuilding?: DynamicBuildingFireState;
+  readonly recovery?: RecoveryState;
   readonly developerMode: boolean;
   readonly fps: number;
   readonly animationPaused: boolean;
@@ -23,6 +25,7 @@ export function ViewportOverlay({
   humanSummary,
   detectionState,
   dynamicBuilding,
+  recovery,
   developerMode,
   fps,
   animationPaused,
@@ -74,21 +77,30 @@ export function ViewportOverlay({
         </div>
 
         <div className="flex items-center gap-2 rounded-md border border-white/[0.08] bg-[#0a0c10]/85 px-2.5 py-1.5 font-mono tabular-nums text-fv-muted backdrop-blur-md">
-          {detectionState && (
+          {recovery?.recoveryActive ? (
             <>
-              <span
-                className={
-                  detectionState.qnxTakeoverActive
-                    ? 'text-red-400'
-                    : detectionState.alarmActive
-                      ? 'text-amber-300'
-                      : 'text-emerald-300'
-                }
-              >
-                {detectionState.stageLabel} ({detectionState.aiConfidencePct}% AI)
+              <span className="text-emerald-300">
+                Recovery: {recovery.stageLabel} ({recovery.recoveryProgressPct}%)
               </span>
               <span className="text-white/20">•</span>
             </>
+          ) : (
+            detectionState && (
+              <>
+                <span
+                  className={
+                    detectionState.qnxTakeoverActive
+                      ? 'text-red-400'
+                      : detectionState.alarmActive
+                        ? 'text-amber-300'
+                        : 'text-emerald-300'
+                  }
+                >
+                  {detectionState.stageLabel} ({detectionState.aiConfidencePct}% AI)
+                </span>
+                <span className="text-white/20">•</span>
+              </>
+            )
           )}
           {factoryMetrics && (
             <>
