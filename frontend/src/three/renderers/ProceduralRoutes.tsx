@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { useUiStore } from '../../state/useUiStore';
 import type { SafeRoute } from '../../types/snapshot';
 import { routeKindColor } from '../../utils/colorScale';
 import { buildRouteTubeGeometry } from '../geometryPool';
@@ -20,6 +21,7 @@ export const ProceduralRoutes = memo(function ProceduralRoutes({
   floorIsolationOnly,
   animated
 }: ProceduralRoutesProps) {
+  const setHoveredObject = useUiStore((s) => s.setHoveredObject);
   const visible = useMemo(
     () => (floorIsolationOnly ? routes.filter((r) => r.floorId === selectedFloorId) : routes),
     [routes, floorIsolationOnly, selectedFloorId]
@@ -68,7 +70,24 @@ export const ProceduralRoutes = memo(function ProceduralRoutes({
   return (
     <group name="procedural-routes">
       {routeItems.map((item) => (
-        <mesh key={item.route.id} geometry={item.geometry} material={item.material} />
+        <mesh
+          key={item.route.id}
+          geometry={item.geometry}
+          material={item.material}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setHoveredObject({
+              label: item.route.label || `${item.route.kind} Safe Route #${item.route.id}`,
+              category: 'Navigation Path',
+              detail: `${item.route.totalDistanceM.toFixed(1)}m • ETA ${Math.round(item.route.estimatedTimeS)}s • Max Hazard ${Math.round(item.route.maxHazard * 100)}%`,
+              status: item.isMissionSelected ? 'Selected Mission' : 'Active Path'
+            });
+          }}
+          onPointerOut={(e) => {
+            e.stopPropagation();
+            setHoveredObject(null);
+          }}
+        />
       ))}
     </group>
   );

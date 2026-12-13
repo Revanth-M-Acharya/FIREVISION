@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { createFireShaderMaterial } from '../../materials/fireShader';
 import { createGasShaderMaterial } from '../../materials/gasShader';
 import { createSmokeShaderMaterial } from '../../materials/smokeShader';
+import { useUiStore } from '../../state/useUiStore';
 import type { FireHazardCell, GasCloud, SmokePlume } from '../../types/snapshot';
 import { buildSeededParticleBuffer } from '../geometryPool';
 
@@ -30,6 +31,7 @@ export const ProceduralHazards = memo(function ProceduralHazards({
   floorIsolationOnly,
   animated
 }: ProceduralHazardsProps) {
+  const setHoveredObject = useUiStore((s) => s.setHoveredObject);
   const visibleFires = useMemo(
     () =>
       showFire
@@ -178,6 +180,25 @@ export const ProceduralHazards = memo(function ProceduralHazards({
             intensity={2.4 * fire.intensity}
             distance={fire.radiusM * 5.5}
           />
+          <mesh
+            position={[0, 0.8, 0]}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              setHoveredObject({
+                label: `Thermal Fire Seat #${fire.id}`,
+                category: 'Active Hazard',
+                detail: `Floor #${fire.floorId} • Intensity ${Math.round(fire.intensity * 100)}% • Radius ${fire.radiusM.toFixed(1)}m`,
+                status: fire.intensity > 0.65 ? 'Critical Flame' : 'Active Combustion'
+              });
+            }}
+            onPointerOut={(e) => {
+              e.stopPropagation();
+              setHoveredObject(null);
+            }}
+          >
+            <sphereGeometry args={[Math.max(1.2, fire.radiusM * 0.45), 8, 8]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
         </group>
       ))}
       {smokeRenderers.map(({ plume, geometry, material }) => (
