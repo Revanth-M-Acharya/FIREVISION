@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 import uuid
 from collections.abc import Awaitable, Callable
 
@@ -17,6 +18,7 @@ from app.core.metadata import OPENAPI_TAGS_METADATA, ProjectMetadata
 from app.services.base import ServiceRegistry
 from app.services.config_service import ConfigurationService
 from app.services.health_service import HealthService
+from app.services.monitoring_service import MonitoringService
 from app.services.qnx_bridge import QnxGatewayBridgeService
 from app.services.simulation_store import TwinStateService
 from app.services.sync_manager import SynchronizationManagerService
@@ -43,6 +45,13 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
         twin_service=twin_service,
         stream_hub=stream_hub,
     )
+    monitoring_service = MonitoringService(
+        settings=resolved_settings,
+        registry=registry,
+        stream_hub=stream_hub,
+        config_service=config_service,
+    )
+    stream_hub.set_timing_callback(monitoring_service.record_ws_timing)
     health_service = HealthService(
         settings=resolved_settings,
         metadata=metadata,
@@ -53,6 +62,7 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
     registry.register(sync_manager)
     registry.register(stream_hub)
     registry.register(qnx_bridge)
+    registry.register(monitoring_service)
     registry.register(health_service)
 
     app = FastAPI(
@@ -76,6 +86,7 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
     app.state.sync_manager = sync_manager
     app.state.stream_hub = stream_hub
     app.state.qnx_bridge = qnx_bridge
+    app.state.monitoring_service = monitoring_service
     app.state.health_service = health_service
 
     app.add_middleware(
@@ -93,11 +104,21 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
     ) -> Response:
         req_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex
         token = request_id_ctx.set(req_id)
+        t0 = time.perf_counter()
+        status_code = 500
         try:
             response = await call_next(request)
+            status_code = response.status_code
         finally:
+            elapsed_ms = (time.perf_counter() - t0) * 1000.0
+            monitoring_service.record_api_timing(
+                path=request.url.path,
+                status_code=status_code,
+                duration_ms=elapsed_ms,
+            )
             request_id_ctx.reset(token)
         response.headers["X-Request-ID"] = req_id
+        response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.3f}"
         return response
 
     register_exception_handlers(app)

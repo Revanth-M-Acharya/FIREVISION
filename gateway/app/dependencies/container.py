@@ -12,6 +12,7 @@ from app.core.metadata import ProjectMetadata
 from app.services.base import ServiceRegistry
 from app.services.config_service import ConfigurationService
 from app.services.health_service import HealthService
+from app.services.monitoring_service import MonitoringService
 from app.services.qnx_bridge import QnxGatewayBridgeService
 from app.services.simulation_store import TwinStateService
 from app.services.sync_manager import SynchronizationManagerService
@@ -63,6 +64,11 @@ def get_qnx_bridge(request: Request) -> QnxGatewayBridgeService:
 def get_config_service(request: Request) -> ConfigurationService:
     """Inject registered ConfigurationService."""
     return cast(ConfigurationService, request.app.state.config_service)
+
+
+def get_monitoring_service(request: Request) -> MonitoringService:
+    """Inject registered MonitoringService."""
+    return cast(MonitoringService, request.app.state.monitoring_service)
 
 
 def get_request_id() -> str:

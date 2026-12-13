@@ -9,6 +9,7 @@ import gzip
 import json
 import time
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Literal
@@ -59,6 +60,7 @@ class StreamHubService:
         self._twin = twin_service
         self._sync = sync_manager
         self._last_broadcast_tick: int | None = None
+        self._timing_callback: Callable[[float], None] | None = None
         self._heartbeat_interval_s = heartbeat_interval_s
         self._heartbeat_timeout_s = heartbeat_timeout_s
         self._default_queue_size = default_queue_size
@@ -111,6 +113,10 @@ class StreamHubService:
 
         for cid in list(self._sessions.keys()):
             await self.disconnect(cid)
+
+    def set_timing_callback(self, callback: Callable[[float], None]) -> None:
+        """Attach optional latency observer for WS publish duration telemetry."""
+        self._timing_callback = callback
 
     def health_status(self) -> ServiceHealthItem:
         return ServiceHealthItem(
@@ -277,6 +283,7 @@ class StreamHubService:
         *,
         tick: int,
     ) -> int:
+        t0 = time.perf_counter()
         self._seq += 1
         seq = self._seq
         self._messages_published += 1
@@ -294,6 +301,8 @@ class StreamHubService:
                     compress=session.compress,
                 )
                 self._enqueue_with_backpressure(session, encoded)
+        if self._timing_callback is not None:
+            self._timing_callback((time.perf_counter() - t0) * 1000.0)
         return seq
 
     async def broadcast_all_topics(self) -> None:

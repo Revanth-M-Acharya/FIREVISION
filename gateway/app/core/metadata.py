@@ -80,4 +80,8 @@ OPENAPI_TAGS_METADATA: list[dict[str, str]] = [
         "name": "QNX Gateway",
         "description": "IPC protocol abstraction, mock/real switching & event translation.",
     },
+    {
+        "name": "Monitoring",
+        "description": "Structured logs, CPU/RAM resources, API/WS/FPS timings & diagnostics.",
+    },
 ]
