@@ -1,0 +1,123 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { OrbitControls, OrthographicCamera, PerspectiveCamera } from '@react-three/drei';
+import * as THREE from 'three';
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import type { BuildingModel, CameraPreset, FirefighterState } from '../../types/snapshot';
+
+interface CameraRigProps {
+  readonly preset: CameraPreset;
+  readonly building: BuildingModel;
+  readonly selectedFloorId: number;
+  readonly selectedRoomId: number | null;
+  readonly firefighters: readonly FirefighterState[];
+  readonly selectedFirefighterId: number | null;
+  readonly resetNonce: number;
+}
+
+export function CameraRig({
+  preset,
+  building,
+  selectedFloorId,
+  selectedRoomId,
+  firefighters,
+  selectedFirefighterId,
+  resetNonce
+}: CameraRigProps) {
+  const controlsRef = useRef<OrbitControlsImpl>(null);
+  const { camera } = useThree();
+
+  const desired = useMemo(() => {
+    const floor = building.floors.find((f) => f.id === selectedFloorId) ?? building.floors[0];
+    const floorY = floor?.elevationM ?? 0;
+
+    if (preset === 'Top') {
+      return {
+        pos: new THREE.Vector3(24, floorY + 54, 16.01),
+        target: new THREE.Vector3(24, floorY, 16)
+      };
+    }
+    if (preset === 'Orthographic') {
+      return {
+        pos: new THREE.Vector3(58, floorY + 34, 48),
+        target: new THREE.Vector3(24, floorY + 4, 16)
+      };
+    }
+    if (preset === 'Perspective') {
+      return {
+        pos: new THREE.Vector3(-8, 22, 46),
+        target: new THREE.Vector3(24, 6, 16)
+      };
+    }
+    if (preset === 'FloorIsolation') {
+      return {
+        pos: new THREE.Vector3(50, floorY + 24, 42),
+        target: new THREE.Vector3(24, floorY, 16)
+      };
+    }
+    if (preset === 'RoomFocus') {
+      const room =
+        building.rooms.find((r) => r.id === selectedRoomId) ??
+        building.rooms.find((r) => r.floorId === selectedFloorId);
+      if (room && room.boundary.length > 0) {
+        const cx = room.boundary.reduce((s, p) => s + p.x, 0) / room.boundary.length;
+        const cz = room.boundary.reduce((s, p) => s + p.y, 0) / room.boundary.length;
+        const roomFloor = building.floors.find((f) => f.id === room.floorId)?.elevationM ?? floorY;
+        return {
+          pos: new THREE.Vector3(cx + 14, roomFloor + 12, cz + 14),
+          target: new THREE.Vector3(cx, roomFloor + 1, cz)
+        };
+      }
+    }
+    if (preset === 'AutoFollow') {
+      const ff = firefighters.find((f) => f.id === selectedFirefighterId) ?? firefighters[0];
+      if (ff) {
+        return {
+          pos: new THREE.Vector3(ff.position.x + 12, ff.position.y + 10, ff.position.z + 12),
+          target: new THREE.Vector3(ff.position.x, ff.position.y + 1, ff.position.z)
+        };
+      }
+    }
+    // Isometric / FreeOrbit default
+    return {
+      pos: new THREE.Vector3(56, 32, 48),
+      target: new THREE.Vector3(24, 5, 16)
+    };
+  }, [preset, building, selectedFloorId, selectedRoomId, firefighters, selectedFirefighterId]);
+
+  useEffect(() => {
+    if (preset === 'FreeOrbit') {
+      return;
+    }
+    camera.position.copy(desired.pos);
+    if (controlsRef.current) {
+      controlsRef.current.target.copy(desired.target);
+      controlsRef.current.update();
+    }
+  }, [preset, desired, resetNonce, camera]);
+
+  useFrame(() => {
+    if (preset === 'AutoFollow' && controlsRef.current) {
+      controlsRef.current.target.lerp(desired.target, 0.12);
+      controlsRef.current.update();
+    }
+  });
+
+  return (
+    <>
+      {preset === 'Orthographic' ? (
+        <OrthographicCamera makeDefault position={[58, 38, 48]} zoom={14} near={0.1} far={300} />
+      ) : (
+        <PerspectiveCamera makeDefault position={[56, 32, 48]} fov={45} near={0.1} far={400} />
+      )}
+      <OrbitControls
+        ref={controlsRef}
+        enableDamping
+        dampingFactor={0.08}
+        maxPolarAngle={Math.PI * 0.49}
+        minDistance={6}
+        maxDistance={150}
+      />
+    </>
+  );
+}

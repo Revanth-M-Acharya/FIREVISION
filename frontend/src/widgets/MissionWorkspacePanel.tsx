@@ -1,0 +1,376 @@
+import { useMemo, useState } from 'react';
+import {
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  getSortedRowModel,
+  type SortingState,
+  useReactTable
+} from '@tanstack/react-table';
+import { Check, Clock, GitBranch, PauseCircle, Shield } from 'lucide-react';
+import { ConfirmationDialog } from '../components/ConfirmationDialog';
+import { StatusBadge } from '../components/StatusBadge';
+import { useUiStore } from '../state/useUiStore';
+import type { CommandRecommendation, DigitalTwinSnapshot, MissionItem } from '../types/snapshot';
+import { priorityBadgeTone } from '../utils/colorScale';
+import { formatPercent } from '../utils/formatters';
+
+interface MissionWorkspacePanelProps {
+  readonly snapshot: DigitalTwinSnapshot;
+  readonly operatorRole: string;
+}
+
+const columnHelper = createColumnHelper<MissionItem>();
+
+export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspacePanelProps) {
+  const rightPanelTab = useUiStore((s) => s.rightPanelTab);
+  const selectedMissionId = useUiStore((s) => s.selectedMissionId);
+  const replayMode = useUiStore((s) => s.replayMode);
+  const advisoryActions = useUiStore((s) => s.advisoryActions);
+
+  const setRightPanelTab = useUiStore((s) => s.setRightPanelTab);
+  const selectMission = useUiStore((s) => s.selectMission);
+  const selectFloor = useUiStore((s) => s.selectFloor);
+  const selectRoom = useUiStore((s) => s.selectRoom);
+  const recordAdvisoryDecision = useUiStore((s) => s.recordAdvisoryDecision);
+
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [pendingRec, setPendingRec] = useState<{
+    rec: CommandRecommendation;
+    kind: 'Approved' | 'Held' | 'Dismissed';
+  } | null>(null);
+
+  const selectedMission = useMemo(
+    () => snapshot.missions.find((m) => m.id === selectedMissionId) ?? snapshot.missions[0] ?? null,
+    [snapshot.missions, selectedMissionId]
+  );
+
+  const missionAssignment = useMemo(
+    () =>
+      selectedMission
+        ? (snapshot.assignments.find((a) => a.missionId === selectedMission.id) ?? null)
+        : null,
+    [snapshot.assignments, selectedMission]
+  );
+
+  const columns = useMemo(
+    () => [
+      columnHelper.accessor('priority', {
+        header: 'Priority',
+        cell: (info) => (
+          <StatusBadge tone={priorityBadgeTone(info.getValue())} label={info.getValue()} />
+        )
+      }),
+      columnHelper.accessor('kind', {
+        header: 'Kind',
+        cell: (info) => <span className="font-mono text-[11px]">{info.getValue()}</span>
+      }),
+      columnHelper.accessor('status', {
+        header: 'State',
+        cell: (info) => <span className="text-[11px] text-fv-muted">{info.getValue()}</span>
+      }),
+      columnHelper.accessor('assigneeCallsign', {
+        header: 'Crew',
+        cell: (info) => (
+          <span className="font-mono text-[11px]">{info.getValue() ?? 'Unassigned'}</span>
+        )
+      })
+    ],
+    []
+  );
+
+  const data = useMemo(() => [...snapshot.missions], [snapshot.missions]);
+
+  const table = useReactTable({
+    data,
+    columns,
+    state: { sorting },
+    onSortingChange: setSorting,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel()
+  });
+
+  return (
+    <aside
+      aria-label="Mission Workspace and Advisories"
+      className="flex h-full min-h-[360px] flex-col overflow-hidden rounded border border-fv-border bg-fv-panel"
+    >
+      <div className="flex items-center justify-between border-b border-fv-border px-3 py-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-fv-text">
+          Mission Workspace
+        </h2>
+        <span className="font-mono text-[11px] text-fv-muted">
+          {snapshot.missions.length} active
+        </span>
+      </div>
+
+      <div
+        role="tablist"
+        aria-label="Mission sections"
+        className="grid grid-cols-4 border-b border-fv-border bg-fv-secondary text-[11px]"
+      >
+        {(
+          [
+            ['queue', 'Queue'],
+            ['details', 'Details'],
+            ['advisories', `Advisories (${snapshot.recommendations.length})`],
+            ['timeline', 'Timeline']
+          ] as const
+        ).map(([key, label]) => {
+          const active = rightPanelTab === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setRightPanelTab(key)}
+              className={`min-h-[32px] truncate px-2 py-1 font-medium ${
+                active
+                  ? 'border-b-2 border-fv-primary bg-fv-panel text-fv-text'
+                  : 'text-fv-muted hover:text-fv-text'
+              }`}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-3 text-xs">
+        {rightPanelTab === 'queue' && (
+          <div className="space-y-2">
+            <div
+              className="table-wrapper rounded border border-fv-border"
+              tabIndex={0}
+              role="region"
+              aria-label="Mission queue table"
+            >
+              <table className="w-full border-collapse text-left">
+                <caption className="visually-hidden">Prioritized Mission Queue</caption>
+                <thead className="bg-fv-secondary text-[11px] text-fv-muted">
+                  {table.getHeaderGroups().map((hg) => (
+                    <tr key={hg.id}>
+                      {hg.headers.map((header) => (
+                        <th key={header.id} scope="col" className="px-2 py-1.5 font-semibold">
+                          <button
+                            type="button"
+                            onClick={header.column.getToggleSortingHandler()}
+                            className="inline-flex items-center gap-1 hover:text-fv-text"
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                          </button>
+                        </th>
+                      ))}
+                    </tr>
+                  ))}
+                </thead>
+                <tbody className="divide-y divide-fv-border">
+                  {table.getRowModel().rows.map((row) => {
+                    const m = row.original;
+                    const selected = m.id === selectedMission?.id;
+                    return (
+                      <tr
+                        key={row.id}
+                        onClick={() => {
+                          selectMission(m.id);
+                          selectFloor(m.floorId);
+                          selectRoom(m.roomId);
+                        }}
+                        className={`cursor-pointer transition-colors ${
+                          selected ? 'bg-fv-primary/20' : 'hover:bg-fv-secondary/60'
+                        }`}
+                      >
+                        {row.getVisibleCells().map((cell) => (
+                          <td key={cell.id} className="px-2 py-1.5">
+                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {selectedMission && (
+              <div className="rounded border border-fv-border bg-fv-secondary/50 p-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-fv-text">{selectedMission.title}</span>
+                  <span className="font-mono text-[11px] text-fv-muted">
+                    {formatPercent(selectedMission.progressRatio)}
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px] text-fv-muted">{selectedMission.reason}</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {rightPanelTab === 'details' && selectedMission && (
+          <div className="space-y-3">
+            <div className="rounded border border-fv-border bg-fv-secondary/60 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                <span className="font-mono text-[11px] text-fv-muted">
+                  MISSION #{selectedMission.id}
+                </span>
+                <StatusBadge
+                  tone={priorityBadgeTone(selectedMission.priority)}
+                  label={selectedMission.priority}
+                />
+              </div>
+              <h3 className="mt-1.5 text-sm font-semibold text-fv-text">{selectedMission.title}</h3>
+              <p className="mt-1 text-fv-muted">{selectedMission.reason}</p>
+
+              <div className="mt-3">
+                <div className="mb-1 flex justify-between text-[11px] text-fv-muted">
+                  <span>Progress</span>
+                  <span className="font-mono">{formatPercent(selectedMission.progressRatio)}</span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded bg-fv-bg">
+                  <div
+                    className="h-full bg-fv-primary"
+                    style={{ width: formatPercent(selectedMission.progressRatio) }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded border border-fv-border bg-fv-secondary/40 p-3">
+              <h4 className="flex items-center gap-1.5 font-semibold text-fv-text">
+                <Shield className="h-3.5 w-3.5 text-fv-primary" aria-hidden="true" />
+                Crew Assignment & SCBA Margin
+              </h4>
+              {missionAssignment ? (
+                <dl className="mt-2 grid grid-cols-2 gap-1.5 text-[11px]">
+                  <dt className="text-fv-muted">Primary:</dt>
+                  <dd className="font-mono">{missionAssignment.primaryCallsign}</dd>
+                  <dt className="text-fv-muted">Backup:</dt>
+                  <dd className="font-mono">
+                    {missionAssignment.backupCallsigns.join(', ') || 'None'}
+                  </dd>
+                  <dt className="text-fv-muted">RIT Standby:</dt>
+                  <dd className="font-mono">{missionAssignment.ritCallsign ?? 'None'}</dd>
+                  <dt className="text-fv-muted">SCBA Margin:</dt>
+                  <dd className="font-mono text-fv-success">{missionAssignment.scbaMarginS}s</dd>
+                </dl>
+              ) : (
+                <p className="mt-1 text-[11px] text-fv-muted">Queued / awaiting team assignment.</p>
+              )}
+            </div>
+
+            <div className="rounded border border-fv-border bg-fv-secondary/40 p-3">
+              <h4 className="flex items-center gap-1.5 font-semibold text-fv-text">
+                <GitBranch className="h-3.5 w-3.5 text-fv-warning" aria-hidden="true" />
+                Mission DAG Dependencies & Evidence
+              </h4>
+              <p className="mt-1 text-[11px] text-fv-muted">
+                Parent: {selectedMission.parentMissionId ?? 'Root'} • Children:{' '}
+                {selectedMission.childMissionIds.join(', ') || 'None'}
+              </p>
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px] text-fv-muted">
+                {selectedMission.evidence.map((ev) => (
+                  <li key={ev}>{ev}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+
+        {rightPanelTab === 'advisories' && (
+          <div className="space-y-2.5">
+            {replayMode && (
+              <div
+                role="status"
+                className="rounded border border-fv-warning/60 bg-fv-warning/10 p-2 text-[11px] text-amber-200"
+              >
+                Read-Only Replay Active: Advisory action submission is locked.
+              </div>
+            )}
+            {snapshot.recommendations.map((rec) => {
+              const logged = advisoryActions[rec.id];
+              const currentDecision = logged?.decision ?? rec.operatorDecision;
+              return (
+                <div
+                  key={rec.id}
+                  className="rounded border border-fv-border bg-fv-secondary/50 p-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-semibold text-fv-text">{rec.title}</span>
+                    <StatusBadge tone="muted" label="Advisory Only" />
+                  </div>
+                  <p className="mt-1 text-[11px] text-fv-muted">{rec.reason}</p>
+                  <p className="mt-1 font-mono text-[11px] text-fv-muted">
+                    Confidence: {formatPercent(rec.confidence)} • Status: {currentDecision}
+                  </p>
+                  {logged && (
+                    <p className="mt-1 text-[11px] text-emerald-300">
+                      Logged by {logged.operatorRole}: &ldquo;{logged.reason}&rdquo;
+                    </p>
+                  )}
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      disabled={replayMode}
+                      onClick={() => setPendingRec({ rec, kind: 'Approved' })}
+                      className="inline-flex min-h-[28px] items-center gap-1 rounded bg-fv-success px-2 py-1 text-[11px] font-medium text-white disabled:cursor-not-allowed disabled:opacity-45"
+                    >
+                      <Check className="h-3 w-3" aria-hidden="true" />
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      disabled={replayMode}
+                      onClick={() => setPendingRec({ rec, kind: 'Held' })}
+                      className="inline-flex min-h-[28px] items-center gap-1 rounded border border-fv-warning/70 bg-fv-warning/15 px-2 py-1 text-[11px] text-amber-200 disabled:cursor-not-allowed disabled:opacity-45"
+                    >
+                      <PauseCircle className="h-3 w-3" aria-hidden="true" />
+                      Hold
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {rightPanelTab === 'timeline' && (
+          <ul className="space-y-2">
+            {snapshot.timeline.map((ev) => (
+              <li
+                key={ev.sequence}
+                className="rounded border border-fv-border bg-fv-secondary/40 p-2 text-[11px]"
+              >
+                <div className="flex items-center justify-between text-fv-muted">
+                  <span className="inline-flex items-center gap-1 font-mono">
+                    <Clock className="h-3 w-3" aria-hidden="true" />
+                    Tick {ev.tick} • {ev.category}
+                  </span>
+                  <span>BSM v{ev.bsmVersion}</span>
+                </div>
+                <p className="mt-1 text-fv-text">{ev.summary}</p>
+                <p className="mt-0.5 text-fv-muted">Source: {ev.source}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <ConfirmationDialog
+        recommendation={pendingRec?.rec ?? null}
+        decisionKind={pendingRec?.kind ?? 'Approved'}
+        onCancel={() => setPendingRec(null)}
+        onConfirm={(id, kind, reason) => {
+          recordAdvisoryDecision({
+            recommendationId: id,
+            decision: kind,
+            reason,
+            operatorRole,
+            decidedAtMs: Date.now()
+          });
+          setPendingRec(null);
+        }}
+      />
+    </aside>
+  );
+}

@@ -1,0 +1,245 @@
+import { memo, useEffect, useMemo } from 'react';
+import * as THREE from 'three';
+import { getSharedBuildingMaterials } from '../../materials/buildingMaterials';
+import type { BuildingModel } from '../../types/snapshot';
+import { buildExtrudedRoomPerimeterGeometry, buildPolygonShapeGeometry } from '../geometryPool';
+
+interface ProceduralBuildingProps {
+  readonly building: BuildingModel;
+  readonly selectedFloorId: number;
+  readonly selectedRoomId: number | null;
+  readonly floorIsolationOnly: boolean;
+  readonly showZones: boolean;
+  readonly onSelectFloor: (floorId: number) => void;
+  readonly onSelectRoom: (roomId: number, floorId: number) => void;
+}
+
+export const ProceduralBuilding = memo(function ProceduralBuilding({
+  building,
+  selectedFloorId,
+  selectedRoomId,
+  floorIsolationOnly,
+  showZones,
+  onSelectFloor,
+  onSelectRoom
+}: ProceduralBuildingProps) {
+  const mats = useMemo(() => getSharedBuildingMaterials(), []);
+
+  const floorElevationMap = useMemo(() => {
+    const map = new Map<number, number>();
+    for (const f of building.floors) {
+      map.set(f.id, f.elevationM);
+    }
+    return map;
+  }, [building.floors]);
+
+  const visibleFloors = useMemo(
+    () =>
+      floorIsolationOnly
+        ? building.floors.filter((f) => f.id === selectedFloorId)
+        : building.floors,
+    [building.floors, floorIsolationOnly, selectedFloorId]
+  );
+
+  const visibleFloorSet = useMemo(() => new Set(visibleFloors.map((f) => f.id)), [visibleFloors]);
+
+  const roomGeometries = useMemo(() => {
+    return building.rooms.map((room) => {
+      const floorGeo = buildPolygonShapeGeometry(room.boundary);
+      const wallGeo = buildExtrudedRoomPerimeterGeometry(room.boundary, room.ceilingHeightM, 0.16);
+      const edgeGeo = new THREE.EdgesGeometry(wallGeo);
+      return { room, floorGeo, wallGeo, edgeGeo };
+    });
+  }, [building.rooms]);
+
+  const zoneGeometries = useMemo(() => {
+    return building.zones.map((zone) => {
+      const shapeGeo = buildPolygonShapeGeometry(zone.boundary);
+      const edgesGeo = new THREE.EdgesGeometry(shapeGeo);
+      return { zone, shapeGeo, edgesGeo };
+    });
+  }, [building.zones]);
+
+  useEffect(() => {
+    return () => {
+      for (const item of roomGeometries) {
+        item.floorGeo.dispose();
+        item.wallGeo.dispose();
+        item.edgeGeo.dispose();
+      }
+      for (const z of zoneGeometries) {
+        z.shapeGeo.dispose();
+        z.edgesGeo.dispose();
+      }
+    };
+  }, [roomGeometries, zoneGeometries]);
+
+  return (
+    <group name="procedural-building">
+      {/* Floor Plates */}
+      {visibleFloors.map((floor) => {
+        const selected = floor.id === selectedFloorId;
+        const cx = floor.footprint.x + floor.footprint.widthM / 2;
+        const cz = floor.footprint.y + floor.footprint.heightM / 2;
+        return (
+          <group key={floor.id} position={[cx, floor.elevationM - 0.12, cz]}>
+            <mesh
+              material={selected ? mats.floorSelected : mats.floorDefault}
+              receiveShadow
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectFloor(floor.id);
+              }}
+            >
+              <boxGeometry args={[floor.footprint.widthM, 0.22, floor.footprint.heightM]} />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* Rooms (ShapeGeometry floor pad + ExtrudeGeometry perimeter walls + EdgesGeometry) */}
+      {roomGeometries.map(({ room, floorGeo, wallGeo, edgeGeo }) => {
+        if (!visibleFloorSet.has(room.floorId)) {
+          return null;
+        }
+        const yBase = floorElevationMap.get(room.floorId) ?? 0;
+        const isSelected = room.id === selectedRoomId;
+        return (
+          <group key={room.id} position={[0, yBase, 0]}>
+            <mesh
+              geometry={floorGeo}
+              material={isSelected ? mats.roomHighlighted : mats.corridorMat}
+              position={[0, 0.03, 0]}
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectRoom(room.id, room.floorId);
+              }}
+            />
+            <mesh geometry={wallGeo} material={mats.wallDefault} />
+            <lineSegments geometry={edgeGeo} material={mats.edgeOutlineMat} />
+          </group>
+        );
+      })}
+
+      {/* Zones & Boundaries */}
+      {showZones &&
+        zoneGeometries.map(({ zone, edgesGeo }) => {
+          if (!visibleFloorSet.has(zone.floorId)) {
+            return null;
+          }
+          const yBase = floorElevationMap.get(zone.floorId) ?? 0;
+          return (
+            <lineSegments key={zone.id} geometry={edgesGeo} position={[0, yBase + 0.08, 0]}>
+              <lineBasicMaterial color={zone.isolated ? '#43A047' : '#FFB300'} />
+            </lineSegments>
+          );
+        })}
+
+      {/* Corridors / Hallways */}
+      {building.corridors.map((corr) => {
+        if (!visibleFloorSet.has(corr.floorId)) {
+          return null;
+        }
+        const len = Math.hypot(corr.end.x - corr.start.x, corr.end.z - corr.start.z);
+        const mx = (corr.start.x + corr.end.x) / 2;
+        const mz = (corr.start.z + corr.end.z) / 2;
+        return (
+          <mesh key={corr.id} position={[mx, corr.start.y + 0.04, mz]} material={mats.corridorMat}>
+            <boxGeometry args={[Math.max(1, len), 0.08, corr.widthM]} />
+          </mesh>
+        );
+      })}
+
+      {/* Doors */}
+      {building.doors.map((door) => {
+        if (!visibleFloorSet.has(door.floorId)) {
+          return null;
+        }
+        return (
+          <mesh
+            key={door.id}
+            position={[door.position.x, door.position.y + door.heightM / 2, door.position.z]}
+            rotation={[0, door.rotationY + (door.open ? 0.85 : 0), 0]}
+            material={door.open ? mats.doorOpenMat : mats.doorFireMat}
+          >
+            <boxGeometry args={[0.14, door.heightM, door.widthM]} />
+          </mesh>
+        );
+      })}
+
+      {/* Windows */}
+      {building.windows.map((win) => {
+        if (!visibleFloorSet.has(win.floorId)) {
+          return null;
+        }
+        return (
+          <mesh
+            key={win.id}
+            position={[win.position.x, win.position.y + 1.4, win.position.z]}
+            rotation={[0, win.rotationY, 0]}
+            material={win.breached ? mats.windowBreachedMat : mats.windowGlassMat}
+          >
+            <boxGeometry args={[0.1, win.heightM, win.widthM]} />
+          </mesh>
+        );
+      })}
+
+      {/* Staircases */}
+      {building.staircases.map((stair) => (
+        <group key={stair.id}>
+          {building.floors.map((fl) => {
+            if (!stair.connectedFloors.includes(fl.id) || !visibleFloorSet.has(fl.id)) {
+              return null;
+            }
+            return (
+              <group
+                key={`${stair.id}-${fl.id}`}
+                position={[stair.position.x, fl.elevationM, stair.position.y]}
+              >
+                <mesh position={[0, fl.heightM / 2, 0]} material={mats.stairMat}>
+                  <boxGeometry args={[stair.widthM, fl.heightM, stair.widthM]} />
+                </mesh>
+              </group>
+            );
+          })}
+        </group>
+      ))}
+
+      {/* Elevators */}
+      {building.elevators.map((elev) => (
+        <group key={elev.id}>
+          {building.floors.map((fl) => {
+            if (!elev.servedFloors.includes(fl.id) || !visibleFloorSet.has(fl.id)) {
+              return null;
+            }
+            return (
+              <mesh
+                key={`${elev.id}-${fl.id}`}
+                position={[elev.position.x, fl.elevationM + fl.heightM / 2, elev.position.y]}
+                material={mats.elevatorMat}
+              >
+                <boxGeometry args={[elev.cabWidthM, fl.heightM, elev.cabWidthM]} />
+              </mesh>
+            );
+          })}
+        </group>
+      ))}
+
+      {/* Emergency Exits */}
+      {building.exits.map((ex) => {
+        if (!visibleFloorSet.has(ex.floorId)) {
+          return null;
+        }
+        return (
+          <mesh
+            key={ex.id}
+            position={[ex.position.x, ex.position.y + 1.2, ex.position.z]}
+            material={ex.blocked ? mats.exitBlockedMat : mats.exitSafeMat}
+          >
+            <boxGeometry args={[ex.widthM, 2.4, 0.35]} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+});
