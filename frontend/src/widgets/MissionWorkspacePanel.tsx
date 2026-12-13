@@ -10,6 +10,7 @@ import {
 import { Check, Clock, GitBranch, PauseCircle, Shield } from 'lucide-react';
 import { ConfirmationDialog } from '../components/ConfirmationDialog';
 import { StatusBadge } from '../components/StatusBadge';
+import { computeMultiStageDetectionState } from '../simulation/MultiStageDetectionEngine';
 import { useUiStore } from '../state/useUiStore';
 import type { CommandRecommendation, DigitalTwinSnapshot, MissionItem } from '../types/snapshot';
 import { priorityBadgeTone } from '../utils/colorScale';
@@ -43,6 +44,16 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
   const selectedMission = useMemo(
     () => snapshot.missions.find((m) => m.id === selectedMissionId) ?? snapshot.missions[0] ?? null,
     [snapshot.missions, selectedMissionId]
+  );
+
+  const detectionTimeline = useMemo(
+    () => computeMultiStageDetectionState(snapshot).timelineEvents,
+    [snapshot]
+  );
+
+  const combinedTimeline = useMemo(
+    () => [...detectionTimeline, ...snapshot.timeline].sort((a, b) => a.tick - b.tick),
+    [detectionTimeline, snapshot.timeline]
   );
 
   const missionAssignment = useMemo(
@@ -412,13 +423,13 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
         )}
 
         {rightPanelTab === 'timeline' &&
-          (snapshot.timeline.length === 0 ? (
+          (combinedTimeline.length === 0 ? (
             <div className="rounded border border-fv-border bg-fv-secondary/35 p-4 text-center text-xs text-fv-muted">
               No incident timeline events recorded yet.
             </div>
           ) : (
             <ul className="space-y-2">
-              {snapshot.timeline.map((ev) => (
+              {combinedTimeline.map((ev) => (
                 <li
                   key={ev.sequence}
                   className="rounded border border-fv-border bg-fv-secondary/40 p-2 text-[11px]"

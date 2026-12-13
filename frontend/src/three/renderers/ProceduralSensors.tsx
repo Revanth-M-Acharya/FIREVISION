@@ -1,13 +1,24 @@
 import { memo, useMemo } from 'react';
+import type { SensorReactionInfo } from '../../simulation/MultiStageDetectionEngine';
 import { useUiStore } from '../../state/useUiStore';
 import type { SensorState } from '../../types/snapshot';
 import { sensorHealthColor } from '../../utils/colorScale';
 
 interface ProceduralSensorsProps {
   readonly sensors: readonly SensorState[];
+  readonly sensorReactions?: Readonly<Record<number, SensorReactionInfo>>;
   readonly selectedFloorId: number;
   readonly floorIsolationOnly: boolean;
 }
+
+const REACTION_RING_COLOR: Record<SensorReactionInfo['reaction'], string> = {
+  Normal: '#2E8B57',
+  PreAlarm: '#F59E0B',
+  Triggered: '#EF4444',
+  CrossValidated: '#DC2626',
+  Degraded: '#D97706',
+  Conflicting: '#FB923C'
+};
 
 const KIND_DISPLAY: Record<SensorState['kind'], string> = {
   Smoke: 'Smoke Detector',
@@ -19,6 +30,7 @@ const KIND_DISPLAY: Record<SensorState['kind'], string> = {
 
 export const ProceduralSensors = memo(function ProceduralSensors({
   sensors,
+  sensorReactions,
   selectedFloorId,
   floorIsolationOnly
 }: ProceduralSensorsProps) {
@@ -31,11 +43,18 @@ export const ProceduralSensors = memo(function ProceduralSensors({
   return (
     <group name="procedural-sensors">
       {visible.map((sensor) => {
-        const col = sensorHealthColor(sensor.health);
+        const reactionInfo = sensorReactions?.[sensor.id];
+        const reaction = reactionInfo?.reaction ?? 'Normal';
+        const col =
+          reaction === 'Normal' ? sensorHealthColor(sensor.health) : REACTION_RING_COLOR[reaction];
+        const activeAlert = reaction !== 'Normal';
         const hoverMeta = {
           label: `${KIND_DISPLAY[sensor.kind]} (${sensor.label})`,
           category: `Sensor • ${sensor.health}`,
-          detail: `${sensor.value} ${sensor.unit} • Conf ${Math.round(sensor.confidence * 100)}%`
+          detail: reactionInfo
+            ? `${reactionInfo.summary} • Conf ${Math.round(sensor.confidence * 100)}%`
+            : `${sensor.value} ${sensor.unit} • Conf ${Math.round(sensor.confidence * 100)}%`,
+          status: reaction
         };
         return (
           <group
@@ -50,6 +69,18 @@ export const ProceduralSensors = memo(function ProceduralSensors({
               setHoveredObject(null);
             }}
           >
+            {activeAlert && (
+              <mesh position={[0, -0.22, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                <ringGeometry args={[0.55, 0.82, 20]} />
+                <meshStandardMaterial
+                  color={col}
+                  emissive={col}
+                  emissiveIntensity={reaction === 'CrossValidated' ? 1.6 : 1.1}
+                  transparent
+                  opacity={0.85}
+                />
+              </mesh>
+            )}
             {sensor.kind === 'Smoke' && (
               <mesh>
                 <cylinderGeometry args={[0.38, 0.42, 0.28, 16]} />

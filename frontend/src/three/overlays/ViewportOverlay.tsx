@@ -1,9 +1,11 @@
 import type { FactoryOperationalMetrics } from '../../simulation/BaselineFactoryLifeEngine';
+import type { MultiStageDetectionState } from '../../simulation/MultiStageDetectionEngine';
 import type { DigitalTwinSnapshot, HoverObjectMetadata } from '../../types/snapshot';
 
 interface ViewportOverlayProps {
   readonly snapshot: DigitalTwinSnapshot;
   readonly factoryMetrics?: FactoryOperationalMetrics;
+  readonly detectionState?: MultiStageDetectionState;
   readonly developerMode: boolean;
   readonly fps: number;
   readonly animationPaused: boolean;
@@ -14,6 +16,7 @@ interface ViewportOverlayProps {
 export function ViewportOverlay({
   snapshot,
   factoryMetrics,
+  detectionState,
   developerMode,
   fps,
   animationPaused,
@@ -65,6 +68,22 @@ export function ViewportOverlay({
         </div>
 
         <div className="flex items-center gap-2 rounded-md border border-white/[0.08] bg-[#0a0c10]/85 px-2.5 py-1.5 font-mono tabular-nums text-fv-muted backdrop-blur-md">
+          {detectionState && (
+            <>
+              <span
+                className={
+                  detectionState.qnxTakeoverActive
+                    ? 'text-red-400'
+                    : detectionState.alarmActive
+                      ? 'text-amber-300'
+                      : 'text-emerald-300'
+                }
+              >
+                {detectionState.stageLabel} ({detectionState.aiConfidencePct}% AI)
+              </span>
+              <span className="text-white/20">•</span>
+            </>
+          )}
           {factoryMetrics && (
             <>
               <span className="hidden text-emerald-300 xl:inline">

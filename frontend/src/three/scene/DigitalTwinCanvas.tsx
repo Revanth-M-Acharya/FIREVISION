@@ -4,6 +4,7 @@ import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useFpsMonitor } from '../../hooks/useFpsMonitor';
 import { computeBaselineFactoryState } from '../../simulation/BaselineFactoryLifeEngine';
+import { computeMultiStageDetectionState } from '../../simulation/MultiStageDetectionEngine';
 import { useSettingsStore } from '../../state/useSettingsStore';
 import { useUiStore } from '../../state/useUiStore';
 import type { DigitalTwinSnapshot } from '../../types/snapshot';
@@ -85,6 +86,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
     () => computeBaselineFactoryState(snapshot.tick, snapshot.building),
     [snapshot.tick, snapshot.building]
   );
+  const detectionState = useMemo(() => computeMultiStageDetectionState(snapshot), [snapshot]);
 
   return (
     <section
@@ -298,6 +300,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
               {layers.sensors && (
                 <ProceduralSensors
                   sensors={snapshot.sensors}
+                  sensorReactions={detectionState.sensorReactions}
                   selectedFloorId={selectedFloorId}
                   floorIsolationOnly={floorIsolationOnly}
                 />
@@ -372,6 +375,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
           <ViewportOverlay
             snapshot={snapshot}
             factoryMetrics={factoryState.metrics}
+            detectionState={detectionState}
             developerMode={developerMode}
             fps={fps}
             animationPaused={!animateEffects}
