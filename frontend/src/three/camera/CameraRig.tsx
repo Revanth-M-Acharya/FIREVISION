@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, OrthographicCamera, PerspectiveCamera } from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import { computeCameraDirectorShot } from '../../simulation/CameraDirectorEngine';
 import type {
   BuildingModel,
   CameraPreset,
@@ -13,6 +14,7 @@ import type {
 
 interface CameraRigProps {
   readonly preset: CameraPreset;
+  readonly tick?: number;
   readonly building: BuildingModel;
   readonly selectedFloorId: number;
   readonly selectedRoomId: number | null;
@@ -26,6 +28,7 @@ interface CameraRigProps {
 
 export function CameraRig({
   preset,
+  tick = 0,
   building,
   selectedFloorId,
   selectedRoomId,
@@ -217,15 +220,11 @@ export function CameraRig({
     }
 
     if (preset === 'GuidedTour') {
-      const primaryFire = fires[0];
-      const cx = primaryFire ? primaryFire.position.x * 0.4 + centerX * 0.6 : centerX;
-      const cy = primaryFire ? primaryFire.position.y * 0.5 + 5.5 : 7;
-      const cz = primaryFire ? primaryFire.position.z * 0.4 + centerZ * 0.6 : centerZ;
-      const t = clock.elapsedTime * 0.18;
-      scratchPos.set(cx + Math.cos(t) * 64, cy + 34 + Math.sin(t * 0.7) * 7, cz + Math.sin(t) * 56);
-      scratchTarget.set(cx, cy, cz);
-      camera.position.lerp(scratchPos, alpha * 0.6);
-      controls.target.lerp(scratchTarget, alpha * 0.8);
+      const shot = computeCameraDirectorShot(tick, building);
+      scratchPos.set(shot.position[0], shot.position[1], shot.position[2]);
+      scratchTarget.set(shot.target[0], shot.target[1], shot.target[2]);
+      camera.position.lerp(scratchPos, alpha * 0.55);
+      controls.target.lerp(scratchTarget, alpha * 0.75);
       controls.update();
       return;
     }

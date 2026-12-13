@@ -30,7 +30,7 @@ const CAMERA_PRESETS: ReadonlyArray<{ value: CameraPreset; label: string }> = [
   { value: 'MissionFocus', label: 'Mission Follow' },
   { value: 'IncidentFocus', label: 'Incident Focus' },
   { value: 'Top', label: 'Top View' },
-  { value: 'GuidedTour', label: 'Guided Tour' },
+  { value: 'GuidedTour', label: 'Auto-Director (Story)' },
   { value: 'Perspective', label: 'Perspective' },
   { value: 'Orthographic', label: 'Orthographic' }
 ];

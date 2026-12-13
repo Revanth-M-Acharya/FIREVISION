@@ -217,6 +217,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
 
               <CameraRig
                 preset={cameraPreset}
+                tick={snapshot.tick}
                 building={snapshot.building}
                 selectedFloorId={selectedFloorId}
                 selectedRoomId={selectedRoomId}
