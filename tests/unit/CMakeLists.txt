@@ -283,6 +283,10 @@ add_executable(phase6_5_mission_planner_test phase6_5_mission_planner_test.cpp)
 target_link_libraries(phase6_5_mission_planner_test PRIVATE firevision_mission firevision_building_state_lib)
 add_test(NAME phase6_5_mission_planner_test COMMAND phase6_5_mission_planner_test)
 
+add_executable(phase6_6_mission_lifecycle_test phase6_6_mission_lifecycle_test.cpp)
+target_link_libraries(phase6_6_mission_lifecycle_test PRIVATE firevision_mission firevision_building_state_lib)
+add_test(NAME phase6_6_mission_lifecycle_test COMMAND phase6_6_mission_lifecycle_test)
+
 set(_fv_unit_test_targets
     phase0_foundation_test
     phase1_logger_test
@@ -345,6 +349,7 @@ set(_fv_unit_test_targets
     phase6_3_firefighter_assignment_test
     phase6_4_safe_route_planner_test
     phase6_5_mission_planner_test
+    phase6_6_mission_lifecycle_test
 )
 
 set_tests_properties(${_fv_unit_test_targets} PROPERTIES WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")

@@ -5,6 +5,7 @@
 #include "firevision/mission/assignment/firefighter_assignment_engine.hpp"
 #include "firevision/mission/domain/mission_codec.hpp"
 #include "firevision/mission/domain/mission_domain_types.hpp"
+#include "firevision/mission/lifecycle/mission_lifecycle_manager.hpp"
 #include "firevision/mission/mission_types.hpp"
 #include "firevision/mission/planner/mission_planner.hpp"
 #include "firevision/mission/routing/route_strategy.hpp"
