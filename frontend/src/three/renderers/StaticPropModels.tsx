@@ -1,5 +1,6 @@
-import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react';
+import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useGLTF } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { BuildingModel } from '../../types/snapshot';
 import { STATIC_MODEL_MANIFEST, type StaticModelAssetSpec } from '../assets/staticModelManifest';
@@ -75,6 +76,7 @@ interface StaticPropModelsProps {
   readonly building: BuildingModel;
   readonly selectedFloorId: number;
   readonly floorIsolationOnly: boolean;
+  readonly animated?: boolean;
 }
 
 interface PlacementItem {
@@ -88,8 +90,27 @@ interface PlacementItem {
 export function StaticPropModels({
   building,
   selectedFloorId,
-  floorIsolationOnly
+  floorIsolationOnly,
+  animated = true
 }: StaticPropModelsProps) {
+  const fireBeaconRedRef = useRef<THREE.MeshStandardMaterial>(null);
+  const fireBeaconAmberRef = useRef<THREE.MeshStandardMaterial>(null);
+  const emsBeaconRef = useRef<THREE.MeshStandardMaterial>(null);
+  const ledStripRef = useRef<THREE.MeshStandardMaterial>(null);
+
+  useFrame(({ clock }) => {
+    if (!animated) return;
+    const t = clock.elapsedTime;
+    const pulseA = Math.sin(t * 7.5) > 0 ? 2.4 : 0.2;
+    const pulseB = Math.sin(t * 7.5) <= 0 ? 2.2 : 0.2;
+    if (fireBeaconRedRef.current) fireBeaconRedRef.current.emissiveIntensity = pulseA;
+    if (fireBeaconAmberRef.current) fireBeaconAmberRef.current.emissiveIntensity = pulseB;
+    if (emsBeaconRef.current) emsBeaconRef.current.emissiveIntensity = pulseB;
+    if (ledStripRef.current) {
+      ledStripRef.current.emissiveIntensity = 0.7 + 0.5 * Math.sin(t * 3.2);
+    }
+  });
+
   const groundFloor = building.floors[0];
   const topFloor = building.floors[building.floors.length - 1];
   const fp = groundFloor?.footprint ?? { x: 0, y: 0, widthM: 48, heightM: 32 };
@@ -128,6 +149,12 @@ export function StaticPropModels({
             spec: STATIC_MODEL_MANIFEST.command_console,
             pos: [cx + 1.4, floor.elevationM, cz + 0.8],
             rot: Math.PI
+          },
+          {
+            key: `laptop-${room.id}`,
+            spec: STATIC_MODEL_MANIFEST.laptop,
+            pos: [cx + 0.5, floor.elevationM + 0.02, cz + 1.4],
+            rot: Math.PI * 0.8
           }
         );
       } else if (t.includes('utility') || t.includes('mech') || l.includes('utility')) {
@@ -171,15 +198,34 @@ export function StaticPropModels({
             spec: STATIC_MODEL_MANIFEST.office_chair,
             pos: [cx, floor.elevationM, cz - 1.0],
             rot: 0
+          },
+          {
+            key: `plant-${room.id}`,
+            spec: STATIC_MODEL_MANIFEST.potted_plant,
+            pos: [cx + 2.2, floor.elevationM, cz - 1.4],
+            rot: 0
           }
         );
-      } else if (l.includes('med') || t.includes('clinic') || l.includes('ward')) {
-        list.push({
-          key: `bed-${room.id}`,
-          spec: STATIC_MODEL_MANIFEST.medical_bed,
-          pos: [cx, floor.elevationM, cz],
-          rot: Math.PI * 0.5
-        });
+      } else if (
+        l.includes('med') ||
+        t.includes('clinic') ||
+        l.includes('ward') ||
+        t.includes('lab')
+      ) {
+        list.push(
+          {
+            key: `bed-${room.id}`,
+            spec: STATIC_MODEL_MANIFEST.medical_bed,
+            pos: [cx - 0.8, floor.elevationM, cz],
+            rot: Math.PI * 0.5
+          },
+          {
+            key: `cart-${room.id}`,
+            spec: STATIC_MODEL_MANIFEST.medical_cart,
+            pos: [cx + 1.4, floor.elevationM, cz + 0.6],
+            rot: 0
+          }
+        );
       }
     }
 
@@ -205,14 +251,14 @@ export function StaticPropModels({
       }
     }
 
-    return list.slice(0, 28);
+    return list.slice(0, 34);
   }, [building.doors, building.floors, building.rooms, building.staircases, visibleFloorIds]);
 
   return (
     <GlbErrorBoundary>
       <Suspense fallback={null}>
         <group name="static-glb-equipment">
-          {/* Ground Exterior Fire/EMS Bays & Triage Props */}
+          {/* Exterior Campus Vehicles, Service Yard, Parking, Gate & Plants */}
           {groundVisible && (
             <>
               <GlbInstance
@@ -220,15 +266,108 @@ export function StaticPropModels({
                 position={[fp.x + 8, -0.14, fp.y + fp.heightM + 5.2]}
                 rotationY={Math.PI * 0.5}
               />
+              {/* Living Blinking Lightbar & Headlights on Fire Engine */}
+              <mesh position={[fp.x + 9.2, 2.75, fp.y + fp.heightM + 5.2]}>
+                <boxGeometry args={[0.35, 0.22, 1.1]} />
+                <meshStandardMaterial
+                  ref={fireBeaconRedRef}
+                  color="#ef4444"
+                  emissive="#ef4444"
+                  emissiveIntensity={2.0}
+                  toneMapped={false}
+                />
+              </mesh>
+              <mesh position={[fp.x + 10.9, 0.75, fp.y + fp.heightM + 5.2]}>
+                <boxGeometry args={[0.1, 0.25, 1.6]} />
+                <meshStandardMaterial
+                  color="#fef9c3"
+                  emissive="#fde047"
+                  emissiveIntensity={1.5}
+                  toneMapped={false}
+                />
+              </mesh>
+
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.ambulance}
                 position={[fp.x + fp.widthM - 9, -0.14, fp.y + fp.heightM + 5.2]}
                 rotationY={-Math.PI * 0.5}
               />
+              {/* Living EMS Lightbar */}
+              <mesh position={[fp.x + fp.widthM - 10.1, 2.75, fp.y + fp.heightM + 5.2]}>
+                <boxGeometry args={[0.32, 0.22, 1.0]} />
+                <meshStandardMaterial
+                  ref={emsBeaconRef}
+                  color="#f59e0b"
+                  emissive="#f59e0b"
+                  emissiveIntensity={1.8}
+                  toneMapped={false}
+                />
+              </mesh>
+
+              {/* Facility Van + Staff Sedans in West Parking Lot */}
+              <GlbInstance
+                spec={STATIC_MODEL_MANIFEST.van}
+                position={[fp.x - 8, -0.16, fp.y + 6]}
+                rotationY={Math.PI * 0.5}
+              />
+              <GlbInstance
+                spec={STATIC_MODEL_MANIFEST.sedan}
+                position={[fp.x - 8, -0.16, fp.y + 13]}
+                rotationY={Math.PI * 0.5}
+              />
+              <GlbInstance
+                spec={STATIC_MODEL_MANIFEST.sedan}
+                position={[fp.x - 8, -0.16, fp.y + 20]}
+                rotationY={Math.PI * 0.5}
+              />
+
+              {/* Security Access Portal at South Gate */}
+              <GlbInstance
+                spec={STATIC_MODEL_MANIFEST.security_gate}
+                position={[fp.x - 8.8, -0.16, fp.y + fp.heightM + 3.2]}
+                rotationY={Math.PI * 0.5}
+              />
+
+              {/* Service / Waste Yard Dumpster & Refuse Bins */}
+              <GlbInstance
+                spec={STATIC_MODEL_MANIFEST.dumpster_container}
+                position={[fp.x + fp.widthM + 4.4, -0.18, fp.y + 18]}
+                rotationY={0}
+              />
+              <GlbInstance
+                spec={STATIC_MODEL_MANIFEST.waste_bin}
+                position={[fp.x + fp.widthM + 2.5, -0.18, fp.y + 22]}
+              />
+              <GlbInstance
+                spec={STATIC_MODEL_MANIFEST.waste_bin}
+                position={[fp.x + fp.widthM + 4.0, -0.18, fp.y + 22]}
+              />
+
+              {/* Entrance Planters & Medical Triage Bed */}
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.medical_bed}
                 position={[fp.x + fp.widthM - 4.2, -0.14, fp.y + fp.heightM + 4.4]}
                 rotationY={Math.PI * 0.5}
+              />
+              <GlbInstance
+                spec={STATIC_MODEL_MANIFEST.potted_plant}
+                position={[fp.x + fp.widthM * 0.44, -0.12, fp.y + fp.heightM + 2.1]}
+              />
+              <GlbInstance
+                spec={STATIC_MODEL_MANIFEST.potted_plant}
+                position={[fp.x + fp.widthM * 0.56, -0.12, fp.y + fp.heightM + 2.1]}
+              />
+
+              {/* Safety Perimeter Cones & Barrier Rails */}
+              <GlbInstance
+                spec={STATIC_MODEL_MANIFEST.fence_rail}
+                position={[fp.x + 17.5, -0.14, fp.y + fp.heightM + 3.0]}
+                rotationY={0}
+              />
+              <GlbInstance
+                spec={STATIC_MODEL_MANIFEST.fence_rail}
+                position={[fp.x + fp.widthM - 17.5, -0.14, fp.y + fp.heightM + 3.0]}
+                rotationY={0}
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.safety_cone}
@@ -245,7 +384,7 @@ export function StaticPropModels({
             </>
           )}
 
-          {/* Top Floor / Mechanical Plant Chiller + Generator */}
+          {/* Top Floor / Rooftop HVAC Chiller, Generator, Cooling Tower, Ducts & Comms Dish */}
           {roofVisible && topFloor && (
             <>
               <GlbInstance
@@ -258,10 +397,36 @@ export function StaticPropModels({
                 position={[fp.x + fp.widthM - 11, topFloor.elevationM, fp.y + 4.8]}
                 rotationY={0}
               />
+              <GlbInstance
+                spec={STATIC_MODEL_MANIFEST.cooling_tower}
+                position={[fp.x + fp.widthM - 15.5, topFloor.elevationM, fp.y + 4.5]}
+                rotationY={0}
+              />
+              <GlbInstance
+                spec={STATIC_MODEL_MANIFEST.air_duct_elbow}
+                position={[fp.x + fp.widthM - 13.2, topFloor.elevationM, fp.y + 5.8]}
+                rotationY={Math.PI * 0.5}
+              />
+              <GlbInstance
+                spec={STATIC_MODEL_MANIFEST.satellite_dish}
+                position={[fp.x + 6, topFloor.elevationM, fp.y + 5]}
+                rotationY={Math.PI * 0.35}
+              />
+              {/* Blinking Equipment Warning LED on Rooftop Plant */}
+              <mesh position={[fp.x + fp.widthM - 5.5, topFloor.elevationM + 1.25, fp.y + 4.5]}>
+                <sphereGeometry args={[0.14, 10, 10]} />
+                <meshStandardMaterial
+                  ref={fireBeaconAmberRef}
+                  color="#f59e0b"
+                  emissive="#f59e0b"
+                  emissiveIntensity={1.6}
+                  toneMapped={false}
+                />
+              </mesh>
             </>
           )}
 
-          {/* Interior Facility Props (Desks, Computers, Racks, Relays, Standpipes, Lamps) */}
+          {/* Interior Equipment Props & Subtle Blinking Console Telemetry LED */}
           {interiorProps.map((item) => (
             <GlbInstance
               key={item.key}
@@ -271,6 +436,16 @@ export function StaticPropModels({
               scaleMultiplier={item.scale}
             />
           ))}
+          <mesh position={[fp.x + 8, (groundFloor?.elevationM ?? 0) + 1.35, fp.y + 6]}>
+            <boxGeometry args={[0.25, 0.08, 0.08]} />
+            <meshStandardMaterial
+              ref={ledStripRef}
+              color="#22c55e"
+              emissive="#22c55e"
+              emissiveIntensity={1.0}
+              toneMapped={false}
+            />
+          </mesh>
         </group>
       </Suspense>
     </GlbErrorBoundary>

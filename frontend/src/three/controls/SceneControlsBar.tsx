@@ -25,7 +25,8 @@ const CAMERA_PRESETS: readonly CameraPreset[] = [
   'AutoFollow',
   'FloorIsolation',
   'RoomFocus',
-  'MissionFocus'
+  'MissionFocus',
+  'GuidedTour'
 ];
 
 const LAYER_LABELS: ReadonlyArray<{ key: keyof LayerVisibility; label: string }> = [

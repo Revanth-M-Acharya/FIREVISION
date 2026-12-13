@@ -392,7 +392,8 @@ export type CameraPreset =
   | 'AutoFollow'
   | 'FloorIsolation'
   | 'RoomFocus'
-  | 'MissionFocus';
+  | 'MissionFocus'
+  | 'GuidedTour';
 
 export interface LayerVisibility {
   readonly building: boolean;

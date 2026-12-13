@@ -1,25 +1,37 @@
 /**
- * Verified catalog of 16 lightweight CC0 3D facility, medical, office,
- * utility, and emergency staging GLB models stored under `/public/models/*.glb`.
- * Total disk footprint: ~552.8 KB across all assets.
+ * Verified catalog of 28 lightweight CC0 3D facility, medical, office, utility,
+ * site infrastructure, and emergency vehicle GLB models stored under `/public/models/*.glb`.
+ * Combined footprint: ~971 KB total across all 28 assets.
  */
 
 export type StaticModelId =
   | 'firetruck'
   | 'ambulance'
+  | 'van'
+  | 'sedan'
   | 'generator'
   | 'hvac_chiller'
+  | 'cooling_tower'
+  | 'satellite_dish'
+  | 'air_duct_elbow'
   | 'relay_panel'
   | 'command_console'
   | 'office_computer'
+  | 'laptop'
   | 'office_desk'
   | 'office_chair'
   | 'storage_locker'
   | 'medical_bed'
+  | 'medical_cart'
   | 'barrels_rail'
   | 'standpipe'
   | 'emergency_lamp'
   | 'door_frame'
+  | 'security_gate'
+  | 'fence_rail'
+  | 'dumpster_container'
+  | 'waste_bin'
+  | 'potted_plant'
   | 'safety_cone';
 
 export interface StaticModelAssetSpec {
@@ -59,6 +71,28 @@ export const STATIC_MODEL_MANIFEST: Record<StaticModelId, StaticModelAssetSpec> 
     defaultScale: 1.6,
     groundOffsetY: 0.3
   },
+  van: {
+    id: 'van',
+    url: '/models/van.glb',
+    label: 'Facility Support / Hazmat Van',
+    source: SOURCE_KENNEY,
+    license: 'CC0-1.0',
+    fileBytes: 129388,
+    triangles: 2082,
+    defaultScale: 1.6,
+    groundOffsetY: 0.3
+  },
+  sedan: {
+    id: 'sedan',
+    url: '/models/sedan.glb',
+    label: 'Staff Responder Sedan',
+    source: SOURCE_KENNEY,
+    license: 'CC0-1.0',
+    fileBytes: 127116,
+    triangles: 2032,
+    defaultScale: 1.5,
+    groundOffsetY: 0.3
+  },
   generator: {
     id: 'generator',
     url: '/models/machine_generator.glb',
@@ -79,6 +113,39 @@ export const STATIC_MODEL_MANIFEST: Record<StaticModelId, StaticModelAssetSpec> 
     fileBytes: 10420,
     triangles: 126,
     defaultScale: 2.0,
+    groundOffsetY: 0
+  },
+  cooling_tower: {
+    id: 'cooling_tower',
+    url: '/models/chimney_detailed.glb',
+    label: 'Exhaust Stack & Cooling Tower',
+    source: SOURCE_KENNEY,
+    license: 'CC0-1.0',
+    fileBytes: 23584,
+    triangles: 332,
+    defaultScale: 1.55,
+    groundOffsetY: 0
+  },
+  satellite_dish: {
+    id: 'satellite_dish',
+    url: '/models/satelliteDish_detailed.glb',
+    label: 'Rooftop Emergency Comms Array',
+    source: SOURCE_KENNEY,
+    license: 'CC0-1.0',
+    fileBytes: 26180,
+    triangles: 390,
+    defaultScale: 2.0,
+    groundOffsetY: 0
+  },
+  air_duct_elbow: {
+    id: 'air_duct_elbow',
+    url: '/models/pipe_cornerRound.glb',
+    label: 'HVAC Ventilation Duct Elbow',
+    source: SOURCE_KENNEY,
+    license: 'CC0-1.0',
+    fileBytes: 20884,
+    triangles: 352,
+    defaultScale: 1.45,
     groundOffsetY: 0
   },
   relay_panel: {
@@ -112,6 +179,17 @@ export const STATIC_MODEL_MANIFEST: Record<StaticModelId, StaticModelAssetSpec> 
     fileBytes: 7712,
     triangles: 88,
     defaultScale: 1.5,
+    groundOffsetY: 0
+  },
+  laptop: {
+    id: 'laptop',
+    url: '/models/laptop.glb',
+    label: 'Field Diagnostics Terminal',
+    source: SOURCE_KENNEY,
+    license: 'CC0-1.0',
+    fileBytes: 6332,
+    triangles: 68,
+    defaultScale: 1.1,
     groundOffsetY: 0
   },
   office_desk: {
@@ -158,6 +236,17 @@ export const STATIC_MODEL_MANIFEST: Record<StaticModelId, StaticModelAssetSpec> 
     defaultScale: 1.25,
     groundOffsetY: 0
   },
+  medical_cart: {
+    id: 'medical_cart',
+    url: '/models/bathroomCabinetDrawer.glb',
+    label: 'Lab & Trauma Supply Cart',
+    source: SOURCE_KENNEY,
+    license: 'CC0-1.0',
+    fileBytes: 26924,
+    triangles: 384,
+    defaultScale: 1.75,
+    groundOffsetY: -0.05
+  },
   barrels_rail: {
     id: 'barrels_rail',
     url: '/models/barrels_rail.glb',
@@ -200,6 +289,61 @@ export const STATIC_MODEL_MANIFEST: Record<StaticModelId, StaticModelAssetSpec> 
     fileBytes: 2940,
     triangles: 28,
     defaultScale: 2.1,
+    groundOffsetY: 0
+  },
+  security_gate: {
+    id: 'security_gate',
+    url: '/models/gate_complex.glb',
+    label: 'Perimeter Security Access Portal',
+    source: SOURCE_KENNEY,
+    license: 'CC0-1.0',
+    fileBytes: 29868,
+    triangles: 460,
+    defaultScale: 2.2,
+    groundOffsetY: 0
+  },
+  fence_rail: {
+    id: 'fence_rail',
+    url: '/models/rail_middle.glb',
+    label: 'Security Perimeter Fence Section',
+    source: SOURCE_KENNEY,
+    license: 'CC0-1.0',
+    fileBytes: 4928,
+    triangles: 46,
+    defaultScale: 3.0,
+    groundOffsetY: 0
+  },
+  dumpster_container: {
+    id: 'dumpster_container',
+    url: '/models/craft_cargoA.glb',
+    label: 'Service Yard Waste / Storage Container',
+    source: SOURCE_KENNEY,
+    license: 'CC0-1.0',
+    fileBytes: 18980,
+    triangles: 264,
+    defaultScale: 1.45,
+    groundOffsetY: 0
+  },
+  waste_bin: {
+    id: 'waste_bin',
+    url: '/models/trashcan.glb',
+    label: 'Facility Refuse Bin',
+    source: SOURCE_KENNEY,
+    license: 'CC0-1.0',
+    fileBytes: 6572,
+    triangles: 68,
+    defaultScale: 1.35,
+    groundOffsetY: 0
+  },
+  potted_plant: {
+    id: 'potted_plant',
+    url: '/models/pottedPlant.glb',
+    label: 'Entrance & Lobby Planter',
+    source: SOURCE_KENNEY,
+    license: 'CC0-1.0',
+    fileBytes: 7324,
+    triangles: 60,
+    defaultScale: 1.8,
     groundOffsetY: 0
   },
   safety_cone: {

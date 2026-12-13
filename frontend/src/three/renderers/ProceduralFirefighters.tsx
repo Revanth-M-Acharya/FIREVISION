@@ -15,22 +15,35 @@ interface ProceduralFirefightersProps {
 function ResponderActor({
   ff,
   selected,
+  animated,
   onSelect
 }: {
   readonly ff: FirefighterState;
   readonly selected: boolean;
+  readonly animated: boolean;
   readonly onSelect: (id: number) => void;
 }) {
   const groupRef = useRef<THREE.Group>(null);
+  const beaconRef = useRef<THREE.MeshBasicMaterial>(null);
   const targetVec = useMemo(
     () => new THREE.Vector3(ff.position.x, ff.position.y, ff.position.z),
     [ff.position.x, ff.position.y, ff.position.z]
   );
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     const grp = groupRef.current;
     if (!grp) return;
+    const moving = grp.position.distanceTo(targetVec) > 0.05;
     grp.position.lerp(targetVec, 1 - Math.exp(-Math.min(delta, 0.1) * 9));
+    if (animated) {
+      const stride = moving
+        ? Math.abs(Math.sin(clock.elapsedTime * 8.5 + ff.id)) * 0.06
+        : Math.sin(clock.elapsedTime * 2.1 + ff.id) * 0.018;
+      grp.position.y = THREE.MathUtils.lerp(grp.position.y, ff.position.y + stride, 0.35);
+      if (beaconRef.current) {
+        beaconRef.current.opacity = 0.55 + 0.45 * Math.sin(clock.elapsedTime * 4.5 + ff.id);
+      }
+    }
   });
 
   const badgeColor = firefighterStateColor(ff.state);
@@ -58,10 +71,25 @@ function ResponderActor({
       </mesh>
       <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.45, selected ? 0.85 : 0.65, 24]} />
-        <meshBasicMaterial color={selected ? '#FFFFFF' : badgeColor} side={THREE.DoubleSide} />
+        <meshBasicMaterial
+          ref={beaconRef}
+          color={selected ? '#FFFFFF' : badgeColor}
+          transparent
+          opacity={0.9}
+          side={THREE.DoubleSide}
+        />
       </mesh>
     </group>
   );
+}
+
+interface ProceduralFirefightersProps {
+  readonly firefighters: readonly FirefighterState[];
+  readonly selectedFloorId: number;
+  readonly selectedFirefighterId: number | null;
+  readonly floorIsolationOnly: boolean;
+  readonly animated?: boolean;
+  readonly onSelectFirefighter: (id: number) => void;
 }
 
 export const ProceduralFirefighters = memo(function ProceduralFirefighters({
@@ -69,6 +97,7 @@ export const ProceduralFirefighters = memo(function ProceduralFirefighters({
   selectedFloorId,
   selectedFirefighterId,
   floorIsolationOnly,
+  animated = true,
   onSelectFirefighter
 }: ProceduralFirefightersProps) {
   const visible = useMemo(
@@ -84,6 +113,7 @@ export const ProceduralFirefighters = memo(function ProceduralFirefighters({
           key={ff.id}
           ff={ff}
           selected={ff.id === selectedFirefighterId}
+          animated={animated}
           onSelect={onSelectFirefighter}
         />
       ))}

@@ -119,12 +119,15 @@ export function getSharedBuildingMaterials() {
     windowGlassMat: new THREE.MeshPhysicalMaterial({
       color: '#64748b',
       transparent: true,
-      opacity: 0.32,
-      roughness: 0.08,
-      metalness: 0.2,
-      reflectivity: 0.9,
+      opacity: 0.36,
+      roughness: 0.06,
+      metalness: 0.1,
+      ior: 1.52,
+      transmission: 0.42,
+      thickness: 0.14,
+      reflectivity: 0.92,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.08
+      clearcoatRoughness: 0.06
     }),
     windowBreachedMat: new THREE.MeshStandardMaterial({
       color: '#F59E0B',

@@ -164,7 +164,66 @@ export const FacilityEnvironment = memo(function FacilityEnvironment({
         </mesh>
       </group>
 
-      {/* Perimeter Security Fence */}
+      {/* Raised Road Curbs & Pedestrian Crosswalk */}
+      <mesh position={[cx, -0.11, fp.y + fp.heightM + 3.4]} receiveShadow>
+        <boxGeometry args={[fp.widthM + 34, 0.14, 0.35]} />
+        <meshStandardMaterial color="#3a414e" roughness={0.85} />
+      </mesh>
+      {[-2, -0.8, 0.4, 1.6, 2.8].map((off, idx) => (
+        <mesh key={`xwalk-${idx}`} position={[cx + off, -0.155, fp.y + fp.heightM + 5.8]}>
+          <boxGeometry args={[0.6, 0.015, 2.8]} />
+          <meshStandardMaterial color="#e5e7eb" roughness={0.7} />
+        </mesh>
+      ))}
+
+      {/* Fire Hydrants at Curb Corners */}
+      {(
+        [
+          [fp.x + 15.5, fp.y + fp.heightM + 2.8],
+          [fp.x + fp.widthM - 3.0, fp.y + fp.heightM + 2.8]
+        ] as const
+      ).map(([hx, hz], idx) => (
+        <group key={`hydrant-${idx}`} position={[hx, -0.14, hz]}>
+          <mesh position={[0, 0.45, 0]} castShadow>
+            <cylinderGeometry args={[0.16, 0.19, 0.9, 10]} />
+            <meshStandardMaterial color="#b91c1c" roughness={0.35} metalness={0.4} />
+          </mesh>
+          <mesh position={[0, 0.68, 0]} rotation={[0, 0, Math.PI * 0.5]}>
+            <cylinderGeometry args={[0.09, 0.09, 0.48, 8]} />
+            <meshStandardMaterial color="#d1d5db" roughness={0.3} metalness={0.8} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Emergency Assembly / Muster Point Pad (North-East Apron) */}
+      <group position={[fp.x + fp.widthM + 6.8, -0.14, fp.y + 2]}>
+        <mesh receiveShadow>
+          <boxGeometry args={[6.4, 0.08, 6.4]} />
+          <meshStandardMaterial color="#142d20" roughness={0.82} />
+        </mesh>
+        <mesh position={[0, 1.4, -2.5]}>
+          <cylinderGeometry args={[0.08, 0.08, 2.8, 8]} />
+          <meshStandardMaterial color="#64748b" metalness={0.75} roughness={0.3} />
+        </mesh>
+        <mesh position={[0, 2.5, -2.5]}>
+          <boxGeometry args={[1.4, 0.75, 0.1]} />
+          <meshStandardMaterial color="#2e8b57" emissive="#1e5f3b" emissiveIntensity={0.65} />
+        </mesh>
+      </group>
+
+      {/* Utility Poles & Transformer Pad */}
+      <group position={[fp.x + fp.widthM + 9.2, 0, fp.y + fp.heightM + 10]}>
+        <mesh position={[0, 3.6, 0]} castShadow>
+          <cylinderGeometry args={[0.14, 0.18, 7.2, 8]} />
+          <meshStandardMaterial color="#4b3f35" roughness={0.9} />
+        </mesh>
+        <mesh position={[0, 6.7, 0]}>
+          <boxGeometry args={[2.2, 0.14, 0.14]} />
+          <meshStandardMaterial color="#52525b" roughness={0.6} />
+        </mesh>
+      </group>
+
+      {/* Perimeter Security Fence & Landscape Bushes */}
       {fenceSegments.map((seg, i) => (
         <mesh key={`fence-${i}`} position={[seg.pos[0], seg.pos[1], seg.pos[2]]}>
           <boxGeometry args={[seg.size[0], seg.size[1], seg.size[2]]} />
@@ -197,7 +256,7 @@ export const FacilityEnvironment = memo(function FacilityEnvironment({
         </group>
       ))}
 
-      {/* Lightweight Low-Poly Trees / Perimeter Landscaping */}
+      {/* Lightweight Low-Poly Trees & Shrubs */}
       {TREE_OFFSETS.map(([dx, dz], idx) => (
         <group key={`tree-${idx}`} position={[fp.x + dx, -0.18, fp.y + dz]}>
           <mesh position={[0, 1.1, 0]} castShadow>
@@ -207,6 +266,10 @@ export const FacilityEnvironment = memo(function FacilityEnvironment({
           <mesh position={[0, 2.9, 0]} castShadow>
             <coneGeometry args={[1.35, 3.0, 7]} />
             <meshStandardMaterial color="#1f3a2c" roughness={0.86} />
+          </mesh>
+          <mesh position={[1.15, 0.45, 0.4]} castShadow>
+            <dodecahedronGeometry args={[0.55, 0]} />
+            <meshStandardMaterial color="#254233" roughness={0.9} />
           </mesh>
         </group>
       ))}

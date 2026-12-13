@@ -162,6 +162,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                 selectedRoomId={selectedRoomId}
                 selectedMissionId={selectedMissionId}
                 missions={snapshot.missions}
+                fires={snapshot.fires}
                 firefighters={snapshot.firefighters}
                 selectedFirefighterId={selectedFirefighterId}
                 resetNonce={cameraResetNonce}
@@ -194,6 +195,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                     building={snapshot.building}
                     selectedFloorId={selectedFloorId}
                     floorIsolationOnly={floorIsolationOnly}
+                    animated={animateEffects}
                   />
                 </>
               )}
@@ -233,6 +235,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                   selectedFloorId={selectedFloorId}
                   selectedFirefighterId={selectedFirefighterId}
                   floorIsolationOnly={floorIsolationOnly}
+                  animated={animateEffects}
                   onSelectFirefighter={selectFirefighter}
                 />
               )}

@@ -137,13 +137,13 @@ export const ProceduralHazards = memo(function ProceduralHazards({
       }
       const pl = lightRefs.current[idx];
       if (pl) {
-        const flicker = 0.84 + 0.16 * Math.sin(t * 11.3 + idx * 1.9) * Math.cos(t * 5.7);
-        pl.intensity = 2.4 * r.fire.intensity * flicker;
+        const flicker = 0.8 + 0.2 * Math.sin(t * 12.1 + idx * 1.9) * Math.cos(t * 6.3 + idx);
+        pl.intensity = 2.6 * r.fire.intensity * flicker;
       }
     });
     for (const r of smokeRenderers) {
       if (r.material.uniforms.uTime) {
-        r.material.uniforms.uTime.value = t;
+        r.material.uniforms.uTime.value = t * (0.9 + r.plume.opacity * 0.35);
       }
     }
     for (const r of gasRenderers) {

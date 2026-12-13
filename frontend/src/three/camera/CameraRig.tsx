@@ -6,6 +6,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type {
   BuildingModel,
   CameraPreset,
+  FireHazardCell,
   FirefighterState,
   MissionItem
 } from '../../types/snapshot';
@@ -17,6 +18,7 @@ interface CameraRigProps {
   readonly selectedRoomId: number | null;
   readonly selectedMissionId: number | null;
   readonly missions: readonly MissionItem[];
+  readonly fires: readonly FireHazardCell[];
   readonly firefighters: readonly FirefighterState[];
   readonly selectedFirefighterId: number | null;
   readonly resetNonce: number;
@@ -29,6 +31,7 @@ export function CameraRig({
   selectedRoomId,
   selectedMissionId,
   missions,
+  fires,
   firefighters,
   selectedFirefighterId,
   resetNonce
@@ -36,6 +39,7 @@ export function CameraRig({
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const { camera } = useThree();
   const isTransitioningRef = useRef(false);
+  const userInteractingRef = useRef(false);
 
   const desired = useMemo(() => {
     const floor = building.floors.find((f) => f.id === selectedFloorId) ?? building.floors[0];
@@ -120,6 +124,7 @@ export function CameraRig({
   ]);
 
   useEffect(() => {
+    userInteractingRef.current = false;
     if (preset === 'FreeOrbit') {
       isTransitioningRef.current = false;
       return;
@@ -127,11 +132,28 @@ export function CameraRig({
     isTransitioningRef.current = true;
   }, [preset, desired, resetNonce]);
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     const controls = controlsRef.current;
     if (!controls) return;
-    // Smooth exponential ease-out decay independent of frame rate
-    const alpha = 1 - Math.exp(-Math.min(delta, 0.1) * 5.8);
+    const alpha = 1 - Math.exp(-Math.min(delta, 0.1) * 5.2);
+
+    if (preset === 'GuidedTour' && !userInteractingRef.current) {
+      const primaryFire = fires[0];
+      const cx = primaryFire ? primaryFire.position.x * 0.35 + 24 * 0.65 : 24;
+      const cy = primaryFire ? primaryFire.position.y * 0.5 + 3.5 : 5;
+      const cz = primaryFire ? primaryFire.position.z * 0.35 + 16 * 0.65 : 16;
+      const t = clock.elapsedTime * 0.22;
+      const tourPos = new THREE.Vector3(
+        cx + Math.cos(t) * 34,
+        cy + 19 + Math.sin(t * 0.7) * 5,
+        cz + Math.sin(t) * 30
+      );
+      const tourTarget = new THREE.Vector3(cx, cy, cz);
+      camera.position.lerp(tourPos, alpha * 0.6);
+      controls.target.lerp(tourTarget, alpha * 0.8);
+      controls.update();
+      return;
+    }
 
     if (preset === 'AutoFollow') {
       camera.position.lerp(desired.pos, alpha * 0.72);
@@ -163,13 +185,17 @@ export function CameraRig({
       <OrbitControls
         ref={controlsRef}
         enableDamping
-        dampingFactor={0.055}
+        dampingFactor={0.045}
         rotateSpeed={0.78}
         panSpeed={0.85}
         zoomSpeed={0.92}
         maxPolarAngle={Math.PI * 0.49}
         minDistance={6}
         maxDistance={160}
+        onStart={() => {
+          userInteractingRef.current = true;
+          isTransitioningRef.current = false;
+        }}
       />
     </>
   );

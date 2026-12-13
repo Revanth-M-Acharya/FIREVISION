@@ -123,6 +123,13 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
     getSortedRowModel: getSortedRowModel()
   });
 
+  const primaryFire = snapshot.fires[0];
+  const primaryFloor = primaryFire
+    ? snapshot.building.floors.find((f) => f.id === primaryFire.floorId)
+    : undefined;
+  const trappedCount = snapshot.occupants.filter((o) => o.trapped).length;
+  const nextRec = snapshot.recommendations[0];
+
   return (
     <aside
       aria-label="Mission Workspace and Advisories"
@@ -135,6 +142,27 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
         <span className="font-mono text-[11px] tabular-nums text-fv-muted">
           {snapshot.missions.length} active
         </span>
+      </div>
+
+      {/* Incident Storytelling Attention Strip (Presentation-Only Snapshot Summary) */}
+      <div
+        aria-label="Incident situation brief"
+        className="border-b border-fv-border bg-gradient-to-r from-red-950/40 via-[#101216] to-[#101216] px-3.5 py-2 text-[11px]"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-semibold text-red-200">
+            {primaryFire
+              ? `Active Fire • Floor ${primaryFloor?.label ?? primaryFire.floorId}`
+              : 'Monitoring Facility'}
+          </span>
+          <span className="font-mono tabular-nums text-amber-300">
+            {trappedCount} Trapped • {snapshot.firefighters.length} Responding
+          </span>
+        </div>
+        <p className="mt-0.5 truncate text-fv-muted">
+          Next:{' '}
+          <span className="text-fv-text">{nextRec ? nextRec.title : 'Maintain perimeter'}</span>
+        </p>
       </div>
 
       <div
