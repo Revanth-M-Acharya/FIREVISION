@@ -1440,6 +1440,27 @@ class TwinStateService:
                 return sensor
         raise ResourceNotFoundError(f"Sensor id={sensor_id} not found")
 
+    def update_sensor_reading(
+        self,
+        sensor_id: int,
+        *,
+        value: float,
+        unit: str | None = None,
+    ) -> SensorState | None:
+        """Update sensor value/unit in-place across the active tick frame safely."""
+        frame = self._frames[self._current_tick]
+        updated_item: SensorState | None = None
+        new_sensors: list[SensorState] = []
+        for s in frame.sensors:
+            if s.id == sensor_id:
+                updated_item = s.model_copy(update={"value": value, "unit": unit or s.unit})
+                new_sensors.append(updated_item)
+            else:
+                new_sensors.append(s)
+        if updated_item is not None:
+            self._frames[self._current_tick] = frame.model_copy(update={"sensors": new_sensors})
+        return updated_item
+
     def get_hazards(self) -> HazardAggregateResponse:
         snap = self.latest_snapshot()
         return HazardAggregateResponse(

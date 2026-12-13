@@ -58,6 +58,25 @@ describe('WebSocketSnapshotClient (Zero-Polling Streaming)', () => {
 
     expect(received).toEqual([3]);
     expect(cache.latest()?.tick).toBe(3);
+
+    // Partial sensor telemetry patch without geometry preserves position safely
+    await client.handleMessage(
+      JSON.stringify({
+        kind: 'data',
+        seq: 3,
+        topic: 'sensor',
+        tick: 3,
+        timestampUtc: new Date().toISOString(),
+        compressed: false,
+        encoding: 'json',
+        payload: [{ id: frame3.sensors[0]!.id, value: 412.5, unit: 'C' }]
+      })
+    );
+    const updatedSensors = cache.latest()?.sensors ?? [];
+    expect(updatedSensors.length).toBe(frame3.sensors.length);
+    expect(updatedSensors[0]?.value).toBe(412.5);
+    expect(updatedSensors[0]?.position.x).toBe(frame3.sensors[0]!.position.x);
+
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
   });

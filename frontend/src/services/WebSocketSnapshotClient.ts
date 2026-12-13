@@ -49,6 +49,31 @@ async function decodeWirePayload(frame: StreamEnvelopeWire): Promise<unknown> {
   return JSON.parse(text) as unknown;
 }
 
+function mergePositionedEntities<
+  T extends { readonly id: number; readonly position?: { readonly x: number } }
+>(existing: readonly T[], incoming: readonly unknown[]): T[] {
+  const fullItems = incoming.filter((item): item is T => {
+    if (!item || typeof item !== 'object') return false;
+    const candidate = item as { id?: unknown; position?: { x?: unknown } };
+    return typeof candidate.id === 'number' && typeof candidate.position?.x === 'number';
+  });
+  if (fullItems.length === incoming.length && incoming.length > 0) {
+    return fullItems;
+  }
+  const byId = new Map<number, T>(existing.map((item) => [item.id, item]));
+  for (const raw of incoming) {
+    if (!raw || typeof raw !== 'object') continue;
+    const patch = raw as Partial<T> & { id?: unknown };
+    if (typeof patch.id === 'number') {
+      const prev = byId.get(patch.id);
+      if (prev) {
+        byId.set(patch.id, { ...prev, ...patch });
+      }
+    }
+  }
+  return Array.from(byId.values());
+}
+
 /**
  * Zero-polling FastAPI WebSocket streaming client (Phase 9.3).
  * Supports gzip+base64 decompression, heartbeat pong replies, topic updates,
@@ -202,9 +227,17 @@ export class WebSocketSnapshotClient {
 
     let patched: DigitalTwinSnapshot | null = null;
     if (frame.topic === 'sensor' && Array.isArray(decoded)) {
-      patched = { ...base, tick: frame.tick, sensors: decoded as DigitalTwinSnapshot['sensors'] };
+      patched = {
+        ...base,
+        tick: frame.tick,
+        sensors: mergePositionedEntities(base.sensors, decoded)
+      };
     } else if (frame.topic === 'fire' && Array.isArray(decoded)) {
-      patched = { ...base, tick: frame.tick, fires: decoded as DigitalTwinSnapshot['fires'] };
+      patched = {
+        ...base,
+        tick: frame.tick,
+        fires: mergePositionedEntities(base.fires, decoded)
+      };
     } else if (frame.topic === 'heat_map' && Array.isArray(decoded)) {
       patched = {
         ...base,
@@ -212,18 +245,22 @@ export class WebSocketSnapshotClient {
         heatCells: decoded as DigitalTwinSnapshot['heatCells']
       };
     } else if (frame.topic === 'smoke' && Array.isArray(decoded)) {
-      patched = { ...base, tick: frame.tick, smoke: decoded as DigitalTwinSnapshot['smoke'] };
+      patched = {
+        ...base,
+        tick: frame.tick,
+        smoke: mergePositionedEntities(base.smoke, decoded)
+      };
     } else if (frame.topic === 'firefighter' && Array.isArray(decoded)) {
       patched = {
         ...base,
         tick: frame.tick,
-        firefighters: decoded as DigitalTwinSnapshot['firefighters']
+        firefighters: mergePositionedEntities(base.firefighters, decoded)
       };
     } else if (frame.topic === 'victim' && Array.isArray(decoded)) {
       patched = {
         ...base,
         tick: frame.tick,
-        occupants: decoded as DigitalTwinSnapshot['occupants']
+        occupants: mergePositionedEntities(base.occupants, decoded)
       };
     } else if (frame.topic === 'timeline' && Array.isArray(decoded)) {
       patched = {

@@ -244,12 +244,12 @@ class QnxGatewayBridgeService:
             raise
 
         self._received += 1
-        self._apply_non_safety_normalization(event)
+        published_payload = self._apply_non_safety_normalization(event)
 
         topic_cast: StreamTopic = event.targetTopic
         await self._hub.publish_topic(
             topic_cast,
-            [event.normalizedPayload],
+            published_payload,
             tick=event.tick,
         )
         self._record_log(
@@ -261,7 +261,14 @@ class QnxGatewayBridgeService:
         )
         return event
 
-    def _apply_non_safety_normalization(self, event: NormalizedTwinEvent) -> None:
+    def _apply_non_safety_normalization(self, event: NormalizedTwinEvent) -> list[object]:
+        if event.targetTopic == "sensor":
+            sensor_id = int(str(event.normalizedPayload["id"]))
+            val = float(str(event.normalizedPayload.get("value", 0.0)))
+            unit = str(event.normalizedPayload.get("unit", "C"))
+            self._twin.update_sensor_reading(sensor_id, value=val, unit=unit)
+            return [s.model_dump(mode="json") for s in self._twin.list_sensors()]
+
         if event.targetTopic == "robot":
             robot_id = int(str(event.normalizedPayload["id"]))
             estop_raw = event.normalizedPayload.get("estopEngaged")
@@ -270,6 +277,9 @@ class QnxGatewayBridgeService:
                     robot_id,
                     RobotStateUpdateRequest(estopEngaged=estop_raw),
                 )
+            return [r.model_dump(mode="json") for r in self._twin.list_robots()]
+
+        return [event.normalizedPayload]
 
     async def publish_command(self, cmd: QnxCommandEnvelope) -> QnxPublishResult:
         """Encode and send a non-safety-critical envelope across the active QNX transport."""
