@@ -18,16 +18,18 @@ interface SceneControlsBarProps {
 }
 
 const CAMERA_PRESETS: ReadonlyArray<{ value: CameraPreset; label: string }> = [
-  { value: 'Isometric', label: 'Isometric' },
-  { value: 'FreeOrbit', label: 'Free Orbit' },
-  { value: 'MissionFocus', label: 'Mission Follow' },
+  { value: 'Isometric', label: 'Orbit Camera (Isometric)' },
+  { value: 'FreeOrbit', label: 'Orbit Camera' },
+  { value: 'FreeFly', label: 'Free Fly' },
+  { value: 'DroneView', label: 'Drone Camera' },
+  { value: 'InteriorWalkthrough', label: 'Walkthrough Camera' },
+  { value: 'RoomFocus', label: 'Inspection Camera' },
+  { value: 'VehicleFollow', label: 'Vehicle Follow' },
   { value: 'AutoFollow', label: 'Responder Follow' },
+  { value: 'FloorIsolation', label: 'Floor Focus' },
+  { value: 'MissionFocus', label: 'Mission Follow' },
   { value: 'IncidentFocus', label: 'Incident Focus' },
-  { value: 'DroneView', label: 'Drone View' },
-  { value: 'InteriorWalkthrough', label: 'Interior Walkthrough' },
   { value: 'Top', label: 'Top View' },
-  { value: 'FloorIsolation', label: 'Floor Isolation' },
-  { value: 'RoomFocus', label: 'Room Focus' },
   { value: 'GuidedTour', label: 'Guided Tour' },
   { value: 'Perspective', label: 'Perspective' },
   { value: 'Orthographic', label: 'Orthographic' }

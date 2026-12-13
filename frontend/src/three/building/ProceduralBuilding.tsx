@@ -43,6 +43,9 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
     [building.floors, floorIsolationOnly, selectedFloorId]
   );
 
+  const topFloor = building.floors[building.floors.length - 1];
+  const groundFp = building.floors[0]?.footprint ?? { x: 0, y: 0, widthM: 140, heightM: 84 };
+
   const visibleFloorSet = useMemo(() => new Set(visibleFloors.map((f) => f.id)), [visibleFloors]);
 
   const roomGeometries = useMemo(() => {
@@ -101,23 +104,93 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
                 args={[floor.footprint.widthM + 0.14, 0.08, floor.footprint.heightM + 0.14]}
               />
             </mesh>
-            {/* Structural Concrete Columns along floor grid bays */}
-            {[-floor.footprint.widthM * 0.46, 0, floor.footprint.widthM * 0.46].map((colX) =>
-              [-floor.footprint.heightM * 0.45, floor.footprint.heightM * 0.45].map((colZ) => (
+            {/* Structural Concrete Columns + Overhead Steel Portal Beams */}
+            {[-0.44, -0.22, 0, 0.22, 0.44].map((xFrac) => (
+              <group key={`bay-${floor.id}-${xFrac}`}>
+                {[-floor.footprint.heightM * 0.45, 0, floor.footprint.heightM * 0.45].map(
+                  (colZ) => (
+                    <mesh
+                      key={`col-${floor.id}-${xFrac}-${colZ}`}
+                      position={[floor.footprint.widthM * xFrac, floor.heightM / 2 + 0.11, colZ]}
+                      material={mats.columnMat}
+                      castShadow
+                      receiveShadow
+                    >
+                      <boxGeometry args={[0.48, floor.heightM, 0.48]} />
+                    </mesh>
+                  )
+                )}
                 <mesh
-                  key={`col-${floor.id}-${colX}-${colZ}`}
-                  position={[colX, floor.heightM / 2 + 0.11, colZ]}
-                  material={mats.columnMat}
-                  castShadow
-                  receiveShadow
+                  position={[floor.footprint.widthM * xFrac, floor.heightM - 0.18, 0]}
+                  material={mats.portalBeamMat}
                 >
-                  <boxGeometry args={[0.42, floor.heightM, 0.42]} />
+                  <boxGeometry args={[0.36, 0.45, floor.footprint.heightM * 0.92]} />
                 </mesh>
-              ))
-            )}
+              </group>
+            ))}
           </group>
         );
       })}
+
+      {/* Exterior Observation Balconies (Level 1 & Level 2 South Facade) */}
+      {visibleFloors
+        .filter((f) => f.id === 2 || f.id === 3)
+        .map((floor) => (
+          <group
+            key={`balcony-${floor.id}`}
+            position={[
+              floor.footprint.x + floor.footprint.widthM * 0.5,
+              floor.elevationM,
+              floor.footprint.y + floor.footprint.heightM + 1.4
+            ]}
+          >
+            <mesh material={mats.catwalkMat} receiveShadow castShadow>
+              <boxGeometry args={[28, 0.18, 2.8]} />
+            </mesh>
+            <mesh position={[0, 0.65, 1.32]} material={mats.glassPartitionMat}>
+              <boxGeometry args={[28, 1.15, 0.08]} />
+            </mesh>
+            <mesh position={[0, 1.25, 1.32]} material={mats.steelRailingMat}>
+              <boxGeometry args={[28, 0.08, 0.1]} />
+            </mesh>
+          </group>
+        ))}
+
+      {/* Vertical Service Roof Access Ladder with Safety Cage (Ground -> Level M) */}
+      {!floorIsolationOnly && topFloor && (
+        <group
+          position={[groundFp.x + groundFp.widthM - 2, 0, groundFp.y + groundFp.heightM - 6]}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setHoveredObject({
+              label: 'East Mechanical Service Ladder',
+              category: 'Vertical Access',
+              detail: 'Caged maintenance ladder connecting Ground to Level M roof',
+              status: 'Locked • Authorized Access'
+            });
+          }}
+          onPointerOut={(e) => {
+            e.stopPropagation();
+            setHoveredObject(null);
+          }}
+        >
+          <mesh
+            position={[0.35, (topFloor.elevationM + 1.2) / 2, -0.3]}
+            material={mats.safetyYellowMat}
+          >
+            <boxGeometry args={[0.08, topFloor.elevationM + 1.2, 0.08]} />
+          </mesh>
+          <mesh
+            position={[0.35, (topFloor.elevationM + 1.2) / 2, 0.3]}
+            material={mats.safetyYellowMat}
+          >
+            <boxGeometry args={[0.08, topFloor.elevationM + 1.2, 0.08]} />
+          </mesh>
+          <mesh position={[0.7, topFloor.elevationM / 2 + 2.5, 0]} material={mats.steelRailingMat}>
+            <cylinderGeometry args={[0.45, 0.45, topFloor.elevationM - 2, 10, 1, true]} />
+          </mesh>
+        </group>
+      )}
 
       {/* Rooms (ShapeGeometry floor pad + ExtrudeGeometry perimeter walls + EdgesGeometry) */}
       {roomGeometries.map(({ room, floorGeo, wallGeo, edgeGeo }) => {
@@ -126,11 +199,22 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
         }
         const yBase = floorElevationMap.get(room.floorId) ?? 0;
         const isSelected = room.id === selectedRoomId;
+        const roomType = room.type.toLowerCase();
+        const isIndustrialHall =
+          roomType.includes('assembly') ||
+          roomType.includes('battery') ||
+          roomType.includes('warehouse') ||
+          roomType.includes('chemical');
+        const floorMat = isSelected
+          ? mats.roomHighlighted
+          : isIndustrialHall
+            ? mats.epoxyHallMat
+            : mats.corridorMat;
         return (
           <group key={room.id} position={[0, yBase, 0]}>
             <mesh
               geometry={floorGeo}
-              material={isSelected ? mats.roomHighlighted : mats.corridorMat}
+              material={floorMat}
               position={[0, 0.03, 0]}
               onClick={(e) => {
                 e.stopPropagation();
@@ -141,7 +225,8 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
                 setHoveredObject({
                   label: room.label,
                   category: `Department • ${room.type}`,
-                  detail: `Floor #${room.floorId} • Ceiling ${room.ceilingHeightM}m`
+                  detail: `Floor #${room.floorId} • Ceiling ${room.ceilingHeightM}m • Fire Zone #${room.zoneId}`,
+                  status: room.id === 201 ? 'Active Thermal Hazard' : 'Operational'
                 });
               }}
               onPointerOut={(e) => {
@@ -169,7 +254,7 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
           );
         })}
 
-      {/* Corridors / Hallways */}
+      {/* Corridors / Hallways + Glazed Sightline Partitions */}
       {building.corridors.map((corr) => {
         if (!visibleFloorSet.has(corr.floorId)) {
           return null;
@@ -177,30 +262,57 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
         const len = Math.hypot(corr.end.x - corr.start.x, corr.end.z - corr.start.z);
         const mx = (corr.start.x + corr.end.x) / 2;
         const mz = (corr.start.z + corr.end.z) / 2;
+        const isHorizontal =
+          Math.abs(corr.end.x - corr.start.x) >= Math.abs(corr.end.z - corr.start.z);
+        const angle =
+          Math.atan2(corr.end.x - corr.start.x, corr.end.z - corr.start.z) - Math.PI / 2;
         return (
-          <mesh key={corr.id} position={[mx, corr.start.y + 0.04, mz]} material={mats.corridorMat}>
-            <boxGeometry args={[Math.max(1, len), 0.08, corr.widthM]} />
-          </mesh>
+          <group
+            key={corr.id}
+            position={[mx, corr.start.y + 0.04, mz]}
+            rotation={[0, isHorizontal ? 0 : angle, 0]}
+          >
+            <mesh material={mats.corridorMat}>
+              <boxGeometry args={[Math.max(1, len), 0.08, corr.widthM]} />
+            </mesh>
+            {isHorizontal && len > 40 && (
+              <mesh position={[0, 0.6, -corr.widthM / 2]} material={mats.glassPartitionMat}>
+                <boxGeometry args={[len * 0.4, 1.1, 0.06]} />
+              </mesh>
+            )}
+          </group>
         );
       })}
 
-      {/* Doors */}
+      {/* Doors & Industrial Gates */}
       {building.doors.map((door) => {
         if (!visibleFloorSet.has(door.floorId)) {
           return null;
         }
+        const isIndustrialGate = door.widthM >= 3.0;
         return (
           <mesh
             key={door.id}
             position={[door.position.x, door.position.y + door.heightM / 2, door.position.z]}
             rotation={[0, door.rotationY + (door.open ? 0.85 : 0), 0]}
-            material={door.open ? mats.doorOpenMat : mats.doorFireMat}
+            material={
+              isIndustrialGate
+                ? mats.portalBeamMat
+                : door.open
+                  ? mats.doorOpenMat
+                  : mats.doorFireMat
+            }
             onPointerOver={(e) => {
               e.stopPropagation();
               setHoveredObject({
-                label: door.fireRated ? `Fire-Rated Door #${door.id}` : `Door #${door.id}`,
-                category: door.open ? 'Status: Open' : 'Status: Closed',
-                detail: `Width ${door.widthM}m • Floor #${door.floorId}`
+                label: isIndustrialGate
+                  ? `Industrial Roll-Up Gate #${door.id}`
+                  : door.fireRated
+                    ? `Fire-Rated Door #${door.id}`
+                    : `Door #${door.id}`,
+                category: isIndustrialGate ? 'Freight & Logistics Gate' : 'Egress & Access Portal',
+                detail: `Width ${door.widthM}m × ${door.heightM}m • Floor #${door.floorId}`,
+                status: door.open ? 'Open' : 'Closed / Fire-Sealed'
               });
             }}
             onPointerOut={(e) => {
@@ -245,8 +357,11 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
                   e.stopPropagation();
                   setHoveredObject({
                     label: stair.label,
-                    category: stair.enclosed ? 'Enclosed Stairwell' : 'Exterior Fire Escape',
-                    detail: `Serves ${stair.connectedFloors.length} levels`
+                    category: stair.enclosed
+                      ? 'Vertical Access • Stairwell'
+                      : 'Exterior Fire Escape',
+                    detail: `Serves ${stair.connectedFloors.length} levels (Width ${stair.widthM}m)`,
+                    status: stair.enclosed ? 'Pressurized & Clear' : 'Exterior Clear'
                   });
                 }}
                 onPointerOut={(e) => {
@@ -292,8 +407,11 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
                   e.stopPropagation();
                   setHoveredObject({
                     label: elev.label,
-                    category: elev.firefighterServiceCapable ? 'Fire Service Lift' : 'Cargo Lift',
-                    detail: `Serves ${elev.servedFloors.length} levels`
+                    category: elev.firefighterServiceCapable
+                      ? 'Vertical Transport • Fire Lift'
+                      : 'Vertical Transport • Cargo Lift',
+                    detail: `Serves ${elev.servedFloors.length} levels • Phase I Recall`,
+                    status: elev.firefighterServiceCapable ? 'Fire Service Ready' : 'Locked Out'
                   });
                 }}
                 onPointerOut={(e) => {
@@ -322,8 +440,9 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
               e.stopPropagation();
               setHoveredObject({
                 label: `Emergency Exit: ${ex.label}`,
-                category: ex.blocked ? 'BLOCKED EXIT' : 'CLEAR EGRESS',
-                detail: `Width ${ex.widthM}m`
+                category: 'Life Safety Egress',
+                detail: `Muster egress door • Width ${ex.widthM}m`,
+                status: ex.blocked ? 'BLOCKED BY SMOKE' : 'CLEAR EGRESS'
               });
             }}
             onPointerOut={(e) => {

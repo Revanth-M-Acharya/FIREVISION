@@ -20,6 +20,12 @@ let cachedMaterials: {
   readonly windowBreachedMat: THREE.MeshStandardMaterial;
   readonly doorFireMat: THREE.MeshStandardMaterial;
   readonly doorOpenMat: THREE.MeshStandardMaterial;
+  readonly portalBeamMat: THREE.MeshStandardMaterial;
+  readonly epoxyHallMat: THREE.MeshStandardMaterial;
+  readonly catwalkMat: THREE.MeshStandardMaterial;
+  readonly glassPartitionMat: THREE.MeshPhysicalMaterial;
+  readonly industrialPipeMat: THREE.MeshStandardMaterial;
+  readonly safetyYellowMat: THREE.MeshStandardMaterial;
   readonly edgeOutlineMat: THREE.LineBasicMaterial;
 } | null = null;
 
@@ -145,6 +151,46 @@ export function getSharedBuildingMaterials() {
       color: '#3d7055',
       roughness: 0.6,
       metalness: 0.15
+    }),
+    portalBeamMat: new THREE.MeshStandardMaterial({
+      color: '#39414e',
+      bumpMap: bumpTex,
+      bumpScale: 0.012,
+      roughness: 0.44,
+      metalness: 0.72
+    }),
+    epoxyHallMat: new THREE.MeshStandardMaterial({
+      color: '#252c38',
+      roughness: 0.36,
+      metalness: 0.24,
+      transparent: true,
+      opacity: 0.88
+    }),
+    catwalkMat: new THREE.MeshStandardMaterial({
+      color: '#4b5563',
+      roughness: 0.42,
+      metalness: 0.82
+    }),
+    glassPartitionMat: new THREE.MeshPhysicalMaterial({
+      color: '#94a3b8',
+      transparent: true,
+      opacity: 0.28,
+      roughness: 0.08,
+      metalness: 0.15,
+      ior: 1.5,
+      transmission: 0.35,
+      thickness: 0.08,
+      clearcoat: 1.0
+    }),
+    industrialPipeMat: new THREE.MeshStandardMaterial({
+      color: '#64748b',
+      roughness: 0.32,
+      metalness: 0.84
+    }),
+    safetyYellowMat: new THREE.MeshStandardMaterial({
+      color: '#eab308',
+      roughness: 0.42,
+      metalness: 0.22
     }),
     edgeOutlineMat: new THREE.LineBasicMaterial({
       color: '#475569',

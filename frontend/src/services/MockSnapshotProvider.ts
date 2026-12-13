@@ -22,7 +22,7 @@ function buildStaticFacility(): BuildingModel {
     id: 901,
     name: 'ASTRAFORGE ADVANCED MANUFACTURING COMPLEX (AMC-01)',
     classification: 'Industrial',
-    siteName: 'AMC-01 Campus / QNX Twin',
+    siteName: 'AMC-01 Industrial Campus / QNX Twin',
     provenanceKind: 'SyntheticDemo',
     floors: [
       {
@@ -31,97 +31,98 @@ function buildStaticFacility(): BuildingModel {
         label: 'G',
         kind: 'Ground',
         elevationM: 0,
-        heightM: 4.8,
-        footprint: { x: 0, y: 0, widthM: 96, heightM: 56 }
+        heightM: 6.2,
+        footprint: { x: 0, y: 0, widthM: 140, heightM: 84 }
       },
       {
         id: 2,
         orderIndex: 1,
         label: '1',
         kind: 'Standard',
-        elevationM: 5.4,
-        heightM: 4.4,
-        footprint: { x: 0, y: 0, widthM: 96, heightM: 56 }
+        elevationM: 6.8,
+        heightM: 5.8,
+        footprint: { x: 0, y: 0, widthM: 140, heightM: 84 }
       },
       {
         id: 3,
         orderIndex: 2,
         label: '2',
         kind: 'Standard',
-        elevationM: 10.4,
-        heightM: 4.2,
-        footprint: { x: 0, y: 0, widthM: 96, heightM: 56 }
+        elevationM: 13.2,
+        heightM: 5.0,
+        footprint: { x: 0, y: 0, widthM: 140, heightM: 84 }
       },
       {
         id: 4,
         orderIndex: 3,
         label: 'M',
         kind: 'Mechanical',
-        elevationM: 15.2,
-        heightM: 3.8,
-        footprint: { x: 8, y: 6, widthM: 80, heightM: 44 }
+        elevationM: 18.8,
+        heightM: 4.4,
+        footprint: { x: 14, y: 10, widthM: 112, heightM: 64 }
       }
     ],
     zones: [
       {
         id: 10,
         floorId: 1,
-        name: 'Zone-G Assembly & Receiving',
+        name: 'Zone-G Power, Pump & Receiving',
         classification: 'FireCompartment',
         boundary: [
           { x: 0, y: 0 },
-          { x: 48, y: 0 },
-          { x: 48, y: 56 },
-          { x: 0, y: 56 }
+          { x: 74, y: 0 },
+          { x: 74, y: 84 },
+          { x: 0, y: 84 }
         ],
         isolated: false,
         hazardScore: 0.25,
-        memberRooms: [101, 102, 103, 104, 105]
+        memberRooms: [101, 102, 104, 105, 107, 108, 109, 110, 111, 112, 113]
       },
       {
         id: 20,
         floorId: 2,
-        name: 'Zone-1 Thermal Lab & Battery Mfg',
+        name: 'Zone-1 Thermal Lab, Battery & Production',
         classification: 'FireCompartment',
         boundary: [
           { x: 0, y: 0 },
-          { x: 52, y: 0 },
-          { x: 52, y: 34 },
-          { x: 0, y: 34 }
+          { x: 96, y: 0 },
+          { x: 96, y: 48 },
+          { x: 0, y: 48 }
         ],
         isolated: false,
         hazardScore: 0.84,
-        memberRooms: [201, 202, 203, 204]
+        memberRooms: [201, 202, 203, 205, 206, 207, 208, 209, 210, 211, 212]
       },
       {
         id: 30,
         floorId: 3,
-        name: 'Zone-2 Control, Medical & QC',
+        name: 'Zone-2 R&D Labs, Control & Medical',
         classification: 'SmokeZone',
         boundary: [
-          { x: 34, y: 0 },
-          { x: 96, y: 0 },
-          { x: 96, y: 56 },
-          { x: 34, y: 56 }
+          { x: 38, y: 0 },
+          { x: 140, y: 0 },
+          { x: 140, y: 84 },
+          { x: 38, y: 84 }
         ],
         isolated: true,
         hazardScore: 0.42,
-        memberRooms: [301, 302, 303, 304, 401, 402]
+        memberRooms: [301, 302, 303, 304, 305, 306, 307, 308, 401, 402, 403, 404]
       }
     ],
     rooms: [
+      // Ground Floor: Reception, Security, Emergency Control, Fire Station, Loading Dock/Truck Bay, Maintenance, Pump, Electrical, Generator, Warehouse, Storage
       {
         id: 101,
         floorId: 1,
         zoneId: 10,
-        label: 'Visitor Reception & Security Office',
+        label: 'Visitor Reception & Lobby',
         type: 'Lobby',
-        ceilingHeightM: 4.4,
+        ceilingHeightM: 5.6,
         boundary: [
           { x: 2, y: 2 },
-          { x: 20, y: 2 },
-          { x: 20, y: 22 },
-          { x: 2, y: 22 }
+          { x: 24, y: 2 },
+          { x: 24, y: 34 },
+          { x: 2, y: 34 }
         ],
         hasWindow: true
       },
@@ -129,115 +130,144 @@ function buildStaticFacility(): BuildingModel {
         id: 102,
         floorId: 1,
         zoneId: 10,
-        label: 'Emergency Operations Center',
+        label: 'Site Security Checkpoint',
         type: 'Security',
-        ceilingHeightM: 4.4,
+        ceilingHeightM: 5.6,
         boundary: [
-          { x: 22, y: 2 },
-          { x: 42, y: 2 },
-          { x: 42, y: 22 },
-          { x: 22, y: 22 }
+          { x: 26, y: 2 },
+          { x: 46, y: 2 },
+          { x: 46, y: 34 },
+          { x: 26, y: 34 }
         ],
         hasWindow: true
       },
       {
-        id: 103,
+        id: 109,
         floorId: 1,
         zoneId: 10,
-        label: 'Robotics Wing',
-        type: 'Assembly',
-        ceilingHeightM: 4.4,
+        label: 'Emergency Control Room',
+        type: 'Security',
+        ceilingHeightM: 5.6,
         boundary: [
-          { x: 44, y: 2 },
-          { x: 68, y: 2 },
-          { x: 68, y: 24 },
-          { x: 44, y: 24 }
+          { x: 48, y: 2 },
+          { x: 70, y: 2 },
+          { x: 70, y: 34 },
+          { x: 48, y: 34 }
         ],
         hasWindow: true
+      },
+      {
+        id: 110,
+        floorId: 1,
+        zoneId: 10,
+        label: 'Campus Fire Station Bay',
+        type: 'Emergency',
+        ceilingHeightM: 5.8,
+        boundary: [
+          { x: 72, y: 2 },
+          { x: 96, y: 2 },
+          { x: 96, y: 34 },
+          { x: 72, y: 34 }
+        ]
       },
       {
         id: 104,
         floorId: 1,
         zoneId: 10,
-        label: 'Receiving & Loading Dock',
+        label: 'Loading Dock & Truck Bay',
         type: 'Logistics',
-        ceilingHeightM: 4.4,
+        ceilingHeightM: 5.8,
         boundary: [
-          { x: 70, y: 2 },
-          { x: 94, y: 2 },
-          { x: 94, y: 24 },
-          { x: 70, y: 24 }
+          { x: 98, y: 2 },
+          { x: 138, y: 2 },
+          { x: 138, y: 34 },
+          { x: 98, y: 34 }
         ]
       },
       {
         id: 105,
         floorId: 1,
         zoneId: 10,
-        label: 'Electrical Vault & Switchgear',
+        label: 'Main Electrical Room',
         type: 'Utility',
-        ceilingHeightM: 4.2,
+        ceilingHeightM: 5.4,
         boundary: [
-          { x: 2, y: 32 },
-          { x: 22, y: 32 },
-          { x: 22, y: 54 },
-          { x: 2, y: 54 }
+          { x: 2, y: 48 },
+          { x: 26, y: 48 },
+          { x: 26, y: 82 },
+          { x: 2, y: 82 }
         ]
       },
       {
-        id: 106,
+        id: 112,
         floorId: 1,
         zoneId: 10,
-        label: 'Assembly Hall & Machine Bay',
-        type: 'Assembly',
-        ceilingHeightM: 4.5,
+        label: 'Diesel Generator Vault',
+        type: 'Utility',
+        ceilingHeightM: 5.4,
         boundary: [
-          { x: 24, y: 32 },
-          { x: 56, y: 32 },
-          { x: 56, y: 54 },
-          { x: 24, y: 54 }
-        ],
-        hasWindow: true
-      },
-      {
-        id: 107,
-        floorId: 1,
-        zoneId: 10,
-        label: 'Autonomous Warehouse & Shipping',
-        type: 'Warehouse',
-        ceilingHeightM: 4.5,
-        boundary: [
-          { x: 58, y: 32 },
-          { x: 78, y: 32 },
-          { x: 78, y: 54 },
-          { x: 58, y: 54 }
+          { x: 28, y: 48 },
+          { x: 52, y: 48 },
+          { x: 52, y: 82 },
+          { x: 28, y: 82 }
         ]
       },
       {
         id: 108,
         floorId: 1,
         zoneId: 10,
-        label: 'Generator & Fire Pump Room',
+        label: 'Fire Pump Room',
         type: 'Utility',
-        ceilingHeightM: 4.2,
+        ceilingHeightM: 5.4,
         boundary: [
-          { x: 80, y: 32 },
-          { x: 94, y: 32 },
-          { x: 94, y: 54 },
-          { x: 80, y: 54 }
+          { x: 54, y: 48 },
+          { x: 76, y: 48 },
+          { x: 76, y: 82 },
+          { x: 54, y: 82 }
         ]
       },
+      {
+        id: 111,
+        floorId: 1,
+        zoneId: 10,
+        label: 'Facility Maintenance Hall',
+        type: 'Mechanical',
+        ceilingHeightM: 5.4,
+        boundary: [
+          { x: 78, y: 48 },
+          { x: 102, y: 48 },
+          { x: 102, y: 82 },
+          { x: 78, y: 82 }
+        ]
+      },
+      {
+        id: 107,
+        floorId: 1,
+        zoneId: 10,
+        label: 'Autonomous Warehouse & Storage',
+        type: 'Warehouse',
+        ceilingHeightM: 5.8,
+        boundary: [
+          { x: 104, y: 48 },
+          { x: 138, y: 48 },
+          { x: 138, y: 82 },
+          { x: 104, y: 82 }
+        ]
+      },
+
+      // Level 1: Thermal Lab 201, Server Facility 202, Battery Mfg 203, Production Line A/B, Assembly Hall, Robotics Cells, Machine Shop, Inspection, Packaging, Material Flow
       {
         id: 201,
         floorId: 2,
         zoneId: 20,
-        label: 'Thermal Laboratory 201',
+        label: 'Thermal Lab 201',
         type: 'Laboratory',
-        ceilingHeightM: 4.0,
+        ceilingHeightM: 5.4,
         boundary: [
           { x: 2, y: 2 },
-          { x: 26, y: 2 },
-          { x: 26, y: 24 },
-          { x: 2, y: 24 }
+          { x: 34, y: 2 },
+          { x: 34, y: 34 },
+          { x: 2, y: 34 }
         ],
         hasWindow: true
       },
@@ -247,12 +277,42 @@ function buildStaticFacility(): BuildingModel {
         zoneId: 20,
         label: 'Server Facility 202',
         type: 'DataCenter',
-        ceilingHeightM: 4.0,
+        ceilingHeightM: 5.4,
         boundary: [
-          { x: 28, y: 2 },
-          { x: 50, y: 2 },
-          { x: 50, y: 24 },
-          { x: 28, y: 24 }
+          { x: 36, y: 2 },
+          { x: 64, y: 2 },
+          { x: 64, y: 34 },
+          { x: 36, y: 34 }
+        ],
+        hasWindow: true
+      },
+      {
+        id: 209,
+        floorId: 2,
+        zoneId: 20,
+        label: 'Production Line A',
+        type: 'AssemblyLine',
+        ceilingHeightM: 5.4,
+        boundary: [
+          { x: 66, y: 2 },
+          { x: 102, y: 2 },
+          { x: 102, y: 34 },
+          { x: 66, y: 34 }
+        ],
+        hasWindow: true
+      },
+      {
+        id: 210,
+        floorId: 2,
+        zoneId: 20,
+        label: 'Production Line B & Packaging',
+        type: 'Packaging',
+        ceilingHeightM: 5.4,
+        boundary: [
+          { x: 104, y: 2 },
+          { x: 138, y: 2 },
+          { x: 138, y: 34 },
+          { x: 104, y: 34 }
         ],
         hasWindow: true
       },
@@ -260,44 +320,14 @@ function buildStaticFacility(): BuildingModel {
         id: 203,
         floorId: 2,
         zoneId: 20,
-        label: 'Battery Manufacturing 203',
+        label: 'Battery Manufacturing & Robotics Cells',
         type: 'BatteryCell',
-        ceilingHeightM: 4.0,
+        ceilingHeightM: 5.4,
         boundary: [
-          { x: 2, y: 32 },
-          { x: 38, y: 32 },
-          { x: 38, y: 54 },
-          { x: 2, y: 54 }
-        ],
-        hasWindow: true
-      },
-      {
-        id: 204,
-        floorId: 2,
-        zoneId: 20,
-        label: 'Chemical Processing Lab',
-        type: 'ChemicalLab',
-        ceilingHeightM: 4.0,
-        boundary: [
-          { x: 52, y: 2 },
-          { x: 74, y: 2 },
-          { x: 74, y: 24 },
-          { x: 52, y: 24 }
-        ],
-        hasWindow: true
-      },
-      {
-        id: 205,
-        floorId: 2,
-        zoneId: 20,
-        label: 'Quality Inspection Cleanroom',
-        type: 'Inspection',
-        ceilingHeightM: 4.0,
-        boundary: [
-          { x: 40, y: 32 },
-          { x: 70, y: 32 },
-          { x: 70, y: 54 },
-          { x: 40, y: 54 }
+          { x: 2, y: 48 },
+          { x: 48, y: 48 },
+          { x: 48, y: 82 },
+          { x: 2, y: 82 }
         ],
         hasWindow: true
       },
@@ -305,28 +335,46 @@ function buildStaticFacility(): BuildingModel {
         id: 206,
         floorId: 2,
         zoneId: 20,
-        label: 'Machine Hall & Maintenance',
-        type: 'Mechanical',
-        ceilingHeightM: 4.0,
+        label: 'Assembly Hall & Machine Shop',
+        type: 'Assembly',
+        ceilingHeightM: 5.4,
         boundary: [
-          { x: 76, y: 2 },
-          { x: 94, y: 2 },
-          { x: 94, y: 24 },
-          { x: 76, y: 24 }
-        ]
+          { x: 50, y: 48 },
+          { x: 96, y: 48 },
+          { x: 96, y: 82 },
+          { x: 50, y: 82 }
+        ],
+        hasWindow: true
       },
+      {
+        id: 205,
+        floorId: 2,
+        zoneId: 20,
+        label: 'Quality Inspection & Material Flow',
+        type: 'Inspection',
+        ceilingHeightM: 5.4,
+        boundary: [
+          { x: 98, y: 48 },
+          { x: 138, y: 48 },
+          { x: 138, y: 82 },
+          { x: 98, y: 82 }
+        ],
+        hasWindow: true
+      },
+
+      // Level 2: Medical Bay 301, Central Control Room, Research Labs, Battery Lab, Electronics Lab, Testing Area, Server Room, Meeting Rooms
       {
         id: 301,
         floorId: 3,
         zoneId: 30,
-        label: 'Medical Bay 301',
+        label: 'Medical Bay 301 & Decontamination',
         type: 'CareRoom',
-        ceilingHeightM: 3.8,
+        ceilingHeightM: 4.6,
         boundary: [
           { x: 2, y: 2 },
-          { x: 28, y: 2 },
-          { x: 28, y: 24 },
-          { x: 2, y: 24 }
+          { x: 34, y: 2 },
+          { x: 34, y: 34 },
+          { x: 2, y: 34 }
         ],
         hasWindow: true
       },
@@ -336,27 +384,27 @@ function buildStaticFacility(): BuildingModel {
         zoneId: 30,
         label: 'Central Control Room',
         type: 'Security',
-        ceilingHeightM: 3.8,
+        ceilingHeightM: 4.6,
         boundary: [
-          { x: 30, y: 2 },
-          { x: 64, y: 2 },
-          { x: 64, y: 24 },
-          { x: 30, y: 24 }
+          { x: 36, y: 2 },
+          { x: 72, y: 2 },
+          { x: 72, y: 34 },
+          { x: 36, y: 34 }
         ],
         hasWindow: true
       },
       {
-        id: 303,
+        id: 305,
         floorId: 3,
         zoneId: 30,
-        label: 'Conference & Rest Area',
-        type: 'Office',
-        ceilingHeightM: 3.8,
+        label: 'Battery & Electronics Lab',
+        type: 'ChemicalLab',
+        ceilingHeightM: 4.6,
         boundary: [
-          { x: 2, y: 32 },
-          { x: 44, y: 32 },
-          { x: 44, y: 54 },
-          { x: 2, y: 54 }
+          { x: 74, y: 2 },
+          { x: 106, y: 2 },
+          { x: 106, y: 34 },
+          { x: 74, y: 34 }
         ],
         hasWindow: true
       },
@@ -364,43 +412,103 @@ function buildStaticFacility(): BuildingModel {
         id: 304,
         floorId: 3,
         zoneId: 30,
-        label: 'Engineering & Pipe Gallery',
-        type: 'Utility',
-        ceilingHeightM: 3.8,
+        label: 'Research & Environmental Testing Area',
+        type: 'Laboratory',
+        ceilingHeightM: 4.6,
         boundary: [
-          { x: 66, y: 2 },
-          { x: 94, y: 2 },
-          { x: 94, y: 24 },
-          { x: 66, y: 24 }
+          { x: 108, y: 2 },
+          { x: 138, y: 2 },
+          { x: 138, y: 34 },
+          { x: 108, y: 34 }
         ],
         hasWindow: true
       },
       {
+        id: 303,
+        floorId: 3,
+        zoneId: 30,
+        label: 'Executive Meeting Rooms & Rest Wing',
+        type: 'Office',
+        ceilingHeightM: 4.6,
+        boundary: [
+          { x: 2, y: 48 },
+          { x: 64, y: 48 },
+          { x: 64, y: 82 },
+          { x: 2, y: 82 }
+        ],
+        hasWindow: true
+      },
+      {
+        id: 308,
+        floorId: 3,
+        zoneId: 30,
+        label: 'Core Server Room & Redundancy Vault',
+        type: 'DataCenter',
+        ceilingHeightM: 4.6,
+        boundary: [
+          { x: 66, y: 48 },
+          { x: 138, y: 48 },
+          { x: 138, y: 82 },
+          { x: 66, y: 82 }
+        ],
+        hasWindow: true
+      },
+
+      // Level M: Mechanical Floor, HVAC, Cooling Towers, Water Plant, Pipe Network, Electrical Distribution
+      {
         id: 401,
         floorId: 4,
         zoneId: 30,
-        label: 'Utility Plant & HVAC Penthouse',
+        label: 'HVAC & Air Handling Penthouse',
         type: 'Mechanical',
-        ceilingHeightM: 3.4,
+        ceilingHeightM: 4.0,
         boundary: [
-          { x: 14, y: 10 },
-          { x: 52, y: 10 },
-          { x: 52, y: 40 },
-          { x: 14, y: 40 }
+          { x: 18, y: 14 },
+          { x: 64, y: 14 },
+          { x: 64, y: 40 },
+          { x: 18, y: 40 }
         ]
       },
       {
         id: 402,
         floorId: 4,
         zoneId: 30,
-        label: 'Chiller & Pipe Shaft Penthouse',
+        label: 'Cooling Towers & Water Treatment Plant',
         type: 'Utility',
-        ceilingHeightM: 3.4,
+        ceilingHeightM: 4.0,
         boundary: [
-          { x: 56, y: 10 },
-          { x: 82, y: 10 },
-          { x: 82, y: 40 },
-          { x: 56, y: 40 }
+          { x: 68, y: 14 },
+          { x: 120, y: 14 },
+          { x: 120, y: 40 },
+          { x: 68, y: 40 }
+        ]
+      },
+      {
+        id: 403,
+        floorId: 4,
+        zoneId: 30,
+        label: 'Process Pipe Network & Manifold Deck',
+        type: 'Mechanical',
+        ceilingHeightM: 4.0,
+        boundary: [
+          { x: 18, y: 46 },
+          { x: 64, y: 46 },
+          { x: 64, y: 70 },
+          { x: 18, y: 70 }
+        ]
+      },
+      {
+        id: 404,
+        floorId: 4,
+        zoneId: 30,
+        label: 'Electrical Distribution Switchgear Loft',
+        type: 'Utility',
+        ceilingHeightM: 4.0,
+        boundary: [
+          { x: 68, y: 46 },
+          { x: 120, y: 46 },
+          { x: 120, y: 70 },
+          { x: 68, y: 70 }
         ]
       }
     ],
@@ -408,9 +516,9 @@ function buildStaticFacility(): BuildingModel {
       {
         id: 1,
         floorId: 1,
-        position: { x: 21, y: 0, z: 12 },
-        widthM: 1.8,
-        heightM: 2.4,
+        position: { x: 25, y: 0, z: 18 },
+        widthM: 2.2,
+        heightM: 2.8,
         rotationY: 0,
         open: true,
         fireRated: false
@@ -418,9 +526,9 @@ function buildStaticFacility(): BuildingModel {
       {
         id: 2,
         floorId: 1,
-        position: { x: 43, y: 0, z: 12 },
-        widthM: 1.8,
-        heightM: 2.4,
+        position: { x: 47, y: 0, z: 18 },
+        widthM: 2.2,
+        heightM: 2.8,
         rotationY: 0,
         open: true,
         fireRated: true
@@ -428,9 +536,9 @@ function buildStaticFacility(): BuildingModel {
       {
         id: 3,
         floorId: 1,
-        position: { x: 69, y: 0, z: 12 },
-        widthM: 2.2,
-        heightM: 2.6,
+        position: { x: 97, y: 0, z: 18 },
+        widthM: 3.4,
+        heightM: 3.6,
         rotationY: 0,
         open: true,
         fireRated: true
@@ -438,9 +546,9 @@ function buildStaticFacility(): BuildingModel {
       {
         id: 4,
         floorId: 1,
-        position: { x: 40, y: 0, z: 32 },
-        widthM: 2.0,
-        heightM: 2.4,
+        position: { x: 52, y: 0, z: 48 },
+        widthM: 2.4,
+        heightM: 2.8,
         rotationY: Math.PI / 2,
         open: true,
         fireRated: true
@@ -448,9 +556,9 @@ function buildStaticFacility(): BuildingModel {
       {
         id: 5,
         floorId: 2,
-        position: { x: 27, y: 5.4, z: 12 },
-        widthM: 1.6,
-        heightM: 2.4,
+        position: { x: 35, y: 6.8, z: 18 },
+        widthM: 2.0,
+        heightM: 2.6,
         rotationY: 0,
         open: false,
         fireRated: true
@@ -458,9 +566,9 @@ function buildStaticFacility(): BuildingModel {
       {
         id: 6,
         floorId: 2,
-        position: { x: 16, y: 5.4, z: 24 },
-        widthM: 1.8,
-        heightM: 2.4,
+        position: { x: 20, y: 6.8, z: 34 },
+        widthM: 2.2,
+        heightM: 2.6,
         rotationY: Math.PI / 2,
         open: true,
         fireRated: true
@@ -468,29 +576,29 @@ function buildStaticFacility(): BuildingModel {
       {
         id: 7,
         floorId: 2,
-        position: { x: 51, y: 5.4, z: 12 },
-        widthM: 1.6,
-        heightM: 2.4,
+        position: { x: 65, y: 6.8, z: 18 },
+        widthM: 2.4,
+        heightM: 2.8,
         rotationY: 0,
-        open: false,
+        open: true,
         fireRated: true
       },
       {
         id: 8,
         floorId: 2,
-        position: { x: 38, y: 5.4, z: 32 },
-        widthM: 1.8,
-        heightM: 2.4,
-        rotationY: Math.PI / 2,
+        position: { x: 103, y: 6.8, z: 18 },
+        widthM: 2.4,
+        heightM: 2.8,
+        rotationY: 0,
         open: true,
         fireRated: true
       },
       {
         id: 9,
         floorId: 3,
-        position: { x: 29, y: 10.4, z: 12 },
-        widthM: 1.6,
-        heightM: 2.4,
+        position: { x: 35, y: 13.2, z: 18 },
+        widthM: 2.0,
+        heightM: 2.6,
         rotationY: 0,
         open: false,
         fireRated: true
@@ -498,9 +606,9 @@ function buildStaticFacility(): BuildingModel {
       {
         id: 10,
         floorId: 3,
-        position: { x: 65, y: 10.4, z: 12 },
-        widthM: 1.6,
-        heightM: 2.4,
+        position: { x: 73, y: 13.2, z: 18 },
+        widthM: 2.0,
+        heightM: 2.6,
         rotationY: 0,
         open: true,
         fireRated: true
@@ -510,54 +618,63 @@ function buildStaticFacility(): BuildingModel {
       {
         id: 1,
         floorId: 1,
-        position: { x: 11, y: 0, z: 2 },
-        widthM: 6.0,
-        heightM: 2.0,
+        position: { x: 12, y: 0, z: 2 },
+        widthM: 8.0,
+        heightM: 2.6,
         rotationY: Math.PI / 2,
         breached: false
       },
       {
         id: 2,
         floorId: 1,
-        position: { x: 56, y: 0, z: 2 },
-        widthM: 8.0,
-        heightM: 2.0,
+        position: { x: 58, y: 0, z: 2 },
+        widthM: 10.0,
+        heightM: 2.6,
         rotationY: Math.PI / 2,
         breached: false
       },
       {
         id: 3,
         floorId: 2,
-        position: { x: 14, y: 5.4, z: 2 },
-        widthM: 6.0,
-        heightM: 2.0,
+        position: { x: 16, y: 6.8, z: 2 },
+        widthM: 8.0,
+        heightM: 2.4,
         rotationY: Math.PI / 2,
         breached: true
       },
       {
         id: 4,
         floorId: 2,
-        position: { x: 40, y: 5.4, z: 2 },
-        widthM: 6.0,
-        heightM: 2.0,
+        position: { x: 50, y: 6.8, z: 2 },
+        widthM: 8.0,
+        heightM: 2.4,
         rotationY: Math.PI / 2,
         breached: false
       },
       {
         id: 5,
-        floorId: 3,
-        position: { x: 14, y: 10.4, z: 2 },
-        widthM: 6.0,
-        heightM: 2.0,
+        floorId: 2,
+        position: { x: 84, y: 6.8, z: 2 },
+        widthM: 10.0,
+        heightM: 2.4,
         rotationY: Math.PI / 2,
         breached: false
       },
       {
         id: 6,
         floorId: 3,
-        position: { x: 48, y: 10.4, z: 2 },
+        position: { x: 18, y: 13.2, z: 2 },
         widthM: 8.0,
-        heightM: 2.0,
+        heightM: 2.2,
+        rotationY: Math.PI / 2,
+        breached: false
+      },
+      {
+        id: 7,
+        floorId: 3,
+        position: { x: 54, y: 13.2, z: 2 },
+        widthM: 10.0,
+        heightM: 2.2,
         rotationY: Math.PI / 2,
         breached: false
       }
@@ -566,78 +683,95 @@ function buildStaticFacility(): BuildingModel {
       {
         id: 201,
         floorId: 1,
-        label: 'G-Main Industrial Spine',
-        widthM: 4.5,
-        start: { x: 2, y: 0, z: 28 },
-        end: { x: 94, y: 0, z: 28 }
+        label: 'G-Main Industrial Logistics Spine',
+        widthM: 7.5,
+        start: { x: 2, y: 0, z: 41 },
+        end: { x: 138, y: 0, z: 41 }
       },
       {
         id: 202,
         floorId: 2,
-        label: '1F-Glass Skybridge Spine',
-        widthM: 4.5,
-        start: { x: 2, y: 5.4, z: 28 },
-        end: { x: 94, y: 5.4, z: 28 }
+        label: '1F-Glass Corridor & Production Spine',
+        widthM: 7.5,
+        start: { x: 2, y: 6.8, z: 41 },
+        end: { x: 138, y: 6.8, z: 41 }
       },
       {
         id: 203,
         floorId: 3,
-        label: '2F-Control & Catwalk Spine',
-        widthM: 4.5,
-        start: { x: 2, y: 10.4, z: 28 },
-        end: { x: 94, y: 10.4, z: 28 }
+        label: '2F-R&D Control Bridge Spine',
+        widthM: 7.5,
+        start: { x: 2, y: 13.2, z: 41 },
+        end: { x: 138, y: 13.2, z: 41 }
       },
       {
         id: 204,
         floorId: 4,
-        label: 'M-Pipe Corridor',
-        widthM: 3.4,
-        start: { x: 12, y: 15.2, z: 25 },
-        end: { x: 84, y: 15.2, z: 25 }
+        label: 'M-Main Pipe & Service Gallery',
+        widthM: 5.0,
+        start: { x: 16, y: 18.8, z: 43 },
+        end: { x: 122, y: 18.8, z: 43 }
       }
     ],
     staircases: [
       {
         id: 301,
         label: 'Stair-A West Core',
-        widthM: 3.2,
-        position: { x: 76, y: 46 },
+        widthM: 4.0,
+        position: { x: 108, y: 74 },
         enclosed: true,
         connectedFloors: [1, 2, 3, 4]
       },
       {
         id: 302,
-        label: 'Stair-B Central Core',
-        widthM: 3.2,
-        position: { x: 48, y: 28 },
+        label: 'Stair-B Central Atrium',
+        widthM: 4.0,
+        position: { x: 70, y: 41 },
         enclosed: true,
         connectedFloors: [1, 2, 3, 4]
       },
       {
         id: 303,
         label: 'Stair-C East Fire Escape',
-        widthM: 3.0,
-        position: { x: 92, y: 46 },
+        widthM: 3.6,
+        position: { x: 136, y: 74 },
         enclosed: false,
         connectedFloors: [1, 2, 3]
+      },
+      {
+        id: 304,
+        label: 'Stair-D Maintenance & Roof Access',
+        widthM: 3.6,
+        position: { x: 108, y: 16 },
+        enclosed: true,
+        connectedFloors: [1, 2, 3, 4]
       }
     ],
     elevators: [
       {
         id: 401,
         label: 'Fire Lift 1 (West)',
-        cabWidthM: 3.0,
-        cabHeightM: 2.8,
-        position: { x: 68, y: 46 },
+        cabWidthM: 3.6,
+        cabHeightM: 3.2,
+        position: { x: 96, y: 74 },
         firefighterServiceCapable: true,
         servedFloors: [1, 2, 3, 4]
       },
       {
         id: 402,
-        label: 'Freight Cargo Lift 2',
-        cabWidthM: 3.6,
-        cabHeightM: 3.0,
-        position: { x: 84, y: 46 },
+        label: 'Freight Lift 2 (East)',
+        cabWidthM: 4.4,
+        cabHeightM: 3.6,
+        position: { x: 120, y: 74 },
+        firefighterServiceCapable: true,
+        servedFloors: [1, 2, 3, 4]
+      },
+      {
+        id: 403,
+        label: 'Material Lift 3 (Center)',
+        cabWidthM: 4.0,
+        cabHeightM: 3.4,
+        position: { x: 46, y: 41 },
         firefighterServiceCapable: true,
         servedFloors: [1, 2, 3, 4]
       }
@@ -646,33 +780,49 @@ function buildStaticFacility(): BuildingModel {
       {
         id: 501,
         floorId: 1,
-        label: 'Exit North Gate',
-        position: { x: 18, y: 0, z: 1 },
-        widthM: 3.8,
+        label: 'Exit North Reception',
+        position: { x: 14, y: 0, z: 1 },
+        widthM: 4.8,
         blocked: false
       },
       {
         id: 502,
         floorId: 1,
-        label: 'Exit East Dock',
-        position: { x: 95, y: 0, z: 28 },
-        widthM: 3.8,
+        label: 'Exit East Freight Dock',
+        position: { x: 139, y: 0, z: 41 },
+        widthM: 5.0,
         blocked: false
       },
       {
         id: 503,
         floorId: 1,
-        label: 'Exit South Plaza',
-        position: { x: 48, y: 0, z: 55 },
-        widthM: 4.2,
+        label: 'Exit South Fire Bay',
+        position: { x: 84, y: 0, z: 83 },
+        widthM: 5.2,
         blocked: false
       },
       {
         id: 504,
         floorId: 1,
-        label: 'Exit West Security',
-        position: { x: 1, y: 0, z: 28 },
-        widthM: 3.6,
+        label: 'Exit West Electrical',
+        position: { x: 1, y: 0, z: 41 },
+        widthM: 4.4,
+        blocked: false
+      },
+      {
+        id: 505,
+        floorId: 1,
+        label: 'Exit South Assembly',
+        position: { x: 38, y: 0, z: 83 },
+        widthM: 4.8,
+        blocked: false
+      },
+      {
+        id: 506,
+        floorId: 1,
+        label: 'Exit North Logistics',
+        position: { x: 118, y: 0, z: 1 },
+        widthM: 5.2,
         blocked: false
       }
     ]
@@ -690,19 +840,19 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       id: 1,
       floorId: 2,
       roomId: 201,
-      position: { x: 13, y: 5.4, z: 12 },
+      position: { x: 16, y: 6.8, z: 18 },
       intensity: 0.65 + 0.35 * phase,
       heatReleaseKw: 880 + Math.round(1120 * phase),
-      radiusM: 3.4 + 1.8 * phase
+      radiusM: 4.2 + 2.2 * phase
     },
     {
       id: 2,
       floorId: 2,
       roomId: 202,
-      position: { x: 38, y: 5.4, z: 11 },
+      position: { x: 48, y: 6.8, z: 17 },
       intensity: 0.3 + 0.55 * phase,
       heatReleaseKw: 340 + Math.round(620 * phase),
-      radiusM: 2.4 + 1.4 * phase
+      radiusM: 3.0 + 1.8 * phase
     }
   ];
 
@@ -711,28 +861,28 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       id: 1,
       floorId: 2,
       roomId: 201,
-      position: { x: 13, y: 6.4, z: 12 },
+      position: { x: 16, y: 7.8, z: 18 },
       opacity: 0.5 + 0.4 * phase,
-      heightM: 3.8,
-      radiusM: 7.5
+      heightM: 4.4,
+      radiusM: 9.0
     },
     {
       id: 2,
       floorId: 2,
       roomId: 202,
-      position: { x: 38, y: 6.4, z: 12 },
+      position: { x: 48, y: 7.8, z: 17 },
       opacity: 0.35 + 0.42 * phase,
-      heightM: 3.2,
-      radiusM: 6.2
+      heightM: 3.8,
+      radiusM: 7.2
     },
     {
       id: 3,
       floorId: 3,
       roomId: 301,
-      position: { x: 14, y: 11.4, z: 13 },
+      position: { x: 18, y: 14.2, z: 18 },
       opacity: 0.25 + 0.35 * phase,
-      heightM: 3.0,
-      radiusM: 6.5
+      heightM: 3.5,
+      radiusM: 7.5
     }
   ];
 
@@ -741,9 +891,9 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       id: 1,
       floorId: 2,
       roomId: 201,
-      center: { x: 14, y: 5.55, z: 13 },
-      widthM: 20,
-      depthM: 18,
+      center: { x: 18, y: 6.95, z: 18 },
+      widthM: 28,
+      depthM: 24,
       temperatureC: Math.round(240 + 410 * phase),
       normalizedHeat: 0.55 + 0.42 * phase
     },
@@ -751,9 +901,9 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       id: 2,
       floorId: 2,
       roomId: 202,
-      center: { x: 39, y: 5.55, z: 13 },
-      widthM: 18,
-      depthM: 16,
+      center: { x: 50, y: 6.95, z: 18 },
+      widthM: 24,
+      depthM: 22,
       temperatureC: Math.round(95 + 190 * phase),
       normalizedHeat: 0.32 + 0.4 * phase
     },
@@ -761,9 +911,9 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       id: 3,
       floorId: 2,
       roomId: 203,
-      center: { x: 20, y: 5.55, z: 42 },
-      widthM: 28,
-      depthM: 18,
+      center: { x: 25, y: 6.95, z: 65 },
+      widthM: 36,
+      depthM: 26,
       temperatureC: Math.round(48 + 75 * phase),
       normalizedHeat: 0.18 + 0.22 * phase
     },
@@ -771,9 +921,9 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       id: 4,
       floorId: 3,
       roomId: 301,
-      center: { x: 15, y: 10.55, z: 13 },
-      widthM: 22,
-      depthM: 18,
+      center: { x: 18, y: 13.35, z: 18 },
+      widthM: 28,
+      depthM: 24,
       temperatureC: Math.round(42 + 65 * phase),
       normalizedHeat: 0.15 + 0.25 * phase
     }
@@ -784,19 +934,19 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       id: 1,
       floorId: 2,
       roomId: 201,
-      position: { x: 16, y: 6.2, z: 14 },
+      position: { x: 20, y: 7.6, z: 20 },
       coPpm: Math.round(320 + 680 * phase),
       density: 0.48 + 0.42 * phase,
-      radiusM: 6.0
+      radiusM: 7.5
     },
     {
       id: 2,
       floorId: 3,
       roomId: 302,
-      position: { x: 46, y: 11.2, z: 13 },
+      position: { x: 54, y: 14.0, z: 18 },
       coPpm: Math.round(80 + 210 * phase),
       density: 0.22 + 0.3 * phase,
-      radiusM: 5.4
+      radiusM: 6.5
     }
   ];
 
@@ -807,7 +957,7 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       kind: 'Smoke',
       floorId: 2,
       roomId: 201,
-      position: { x: 13, y: 9.0, z: 12 },
+      position: { x: 16, y: 11.4, z: 18 },
       value: Number((0.68 + 0.28 * phase).toFixed(2)),
       unit: 'obs/m',
       health: 'Healthy',
@@ -820,7 +970,7 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       kind: 'ThermalCamera',
       floorId: 2,
       roomId: 201,
-      position: { x: 6, y: 8.8, z: 6 },
+      position: { x: 8, y: 11.0, z: 8 },
       value: Math.round(310 + 360 * phase),
       unit: '°C',
       health: 'Healthy',
@@ -833,7 +983,7 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       kind: 'Gas',
       floorId: 2,
       roomId: 201,
-      position: { x: 22, y: 8.2, z: 18 },
+      position: { x: 28, y: 10.2, z: 24 },
       value: Math.round(320 + 680 * phase),
       unit: 'ppm CO',
       health: tick > 25 ? 'Degraded' : 'Healthy',
@@ -846,7 +996,7 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       kind: 'Radar',
       floorId: 2,
       roomId: 203,
-      position: { x: 20, y: 8.9, z: 42 },
+      position: { x: 25, y: 11.2, z: 64 },
       value: 3,
       unit: 'targets',
       health: 'Healthy',
@@ -859,7 +1009,7 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       kind: 'Camera',
       floorId: 1,
       roomId: 101,
-      position: { x: 11, y: 4.1, z: 12 },
+      position: { x: 14, y: 5.0, z: 18 },
       value: 1,
       unit: 'clear',
       health: 'Healthy',
@@ -872,7 +1022,7 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       kind: 'Smoke',
       floorId: 3,
       roomId: 301,
-      position: { x: 15, y: 13.6, z: 13 },
+      position: { x: 18, y: 17.0, z: 18 },
       value: Number((0.24 + 0.35 * phase).toFixed(2)),
       unit: 'obs/m',
       health: tick > 30 ? 'Conflicting' : 'Healthy',
@@ -881,11 +1031,11 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
     },
     {
       id: 1007,
-      label: 'GAS-204',
+      label: 'GAS-305',
       kind: 'Gas',
-      floorId: 2,
-      roomId: 204,
-      position: { x: 62, y: 8.2, z: 14 },
+      floorId: 3,
+      roomId: 305,
+      position: { x: 90, y: 17.0, z: 18 },
       value: Math.round(90 + 180 * phase),
       unit: 'ppm VOC',
       health: 'Healthy',
@@ -894,12 +1044,12 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
     },
     {
       id: 1008,
-      label: 'THM-103',
+      label: 'THM-209',
       kind: 'ThermalCamera',
-      floorId: 1,
-      roomId: 103,
-      position: { x: 56, y: 4.2, z: 13 },
-      value: 38,
+      floorId: 2,
+      roomId: 209,
+      position: { x: 84, y: 11.2, z: 18 },
+      value: 41,
       unit: '°C',
       health: 'Healthy',
       confidence: 0.97,
@@ -910,9 +1060,9 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       label: 'SMK-106',
       kind: 'Smoke',
       floorId: 1,
-      roomId: 106,
-      position: { x: 40, y: 4.2, z: 43 },
-      value: 0.05,
+      roomId: 107,
+      position: { x: 120, y: 5.0, z: 65 },
+      value: 0.04,
       unit: 'obs/m',
       health: 'Healthy',
       confidence: 0.95,
@@ -924,11 +1074,37 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       kind: 'Camera',
       floorId: 3,
       roomId: 302,
-      position: { x: 47, y: 13.4, z: 13 },
+      position: { x: 54, y: 17.0, z: 18 },
       value: 1,
       unit: 'active',
       health: 'Healthy',
       confidence: 0.99,
+      updatedAtMs: timestampMs
+    },
+    {
+      id: 1011,
+      label: 'THM-210',
+      kind: 'ThermalCamera',
+      floorId: 2,
+      roomId: 210,
+      position: { x: 122, y: 11.2, z: 18 },
+      value: 36,
+      unit: '°C',
+      health: 'Healthy',
+      confidence: 0.96,
+      updatedAtMs: timestampMs
+    },
+    {
+      id: 1012,
+      label: 'GAS-108',
+      kind: 'Gas',
+      floorId: 1,
+      roomId: 108,
+      position: { x: 64, y: 4.8, z: 64 },
+      value: 18,
+      unit: 'ppm CO',
+      health: 'Healthy',
+      confidence: 0.98,
       updatedAtMs: timestampMs
     }
   ];
@@ -939,7 +1115,7 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       label: 'Occupant-01 (Trapped)',
       floorId: 2,
       roomId: 201,
-      position: { x: 19, y: 5.5, z: 16 },
+      position: { x: 24, y: 6.9, z: 22 },
       bucket: 'Trapped',
       priorityScore: 94.5,
       survivability: Math.max(0.25, 0.72 - 0.35 * phase),
@@ -951,7 +1127,7 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       label: 'Occupant-02 (Critical)',
       floorId: 2,
       roomId: 202,
-      position: { x: 40, y: 5.5, z: 15 },
+      position: { x: 50, y: 6.9, z: 20 },
       bucket: 'Critical',
       priorityScore: 86.2,
       survivability: Math.max(0.35, 0.8 - 0.3 * phase),
@@ -963,7 +1139,7 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       label: 'Occupant-03 (High)',
       floorId: 2,
       roomId: 203,
-      position: { x: 20 + phase * 8, y: 5.5, z: 42 },
+      position: { x: 25 + phase * 14, y: 6.9, z: 62 },
       bucket: 'High',
       priorityScore: 67.4,
       survivability: 0.84,
@@ -975,7 +1151,7 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       label: 'Occupant-04 (Missing)',
       floorId: 3,
       roomId: 301,
-      position: { x: 16, y: 10.5, z: 14 },
+      position: { x: 20, y: 13.3, z: 20 },
       bucket: 'Missing',
       priorityScore: 73.0,
       survivability: 0.76,
@@ -987,7 +1163,7 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       label: 'Occupant-05 (Medium)',
       floorId: 3,
       roomId: 302,
-      position: { x: 48, y: 10.5, z: 16 },
+      position: { x: 56, y: 13.3, z: 22 },
       bucket: 'Medium',
       priorityScore: 42.1,
       survivability: 0.91,
@@ -999,7 +1175,7 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       label: 'Occupant-06 (Safe)',
       floorId: 1,
       roomId: 101,
-      position: { x: 12, y: 0.1, z: 8 },
+      position: { x: 14, y: 0.1, z: 12 },
       bucket: tick > 15 ? 'AlreadyRescued' : 'AlreadySafe',
       priorityScore: 0,
       survivability: 1.0,
@@ -1008,14 +1184,14 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
     }
   ];
 
-  const advance = phase * 10;
+  const advance = phase * 16;
   const firefighters: FirefighterState[] = [
     {
       id: 1,
       callsign: 'E1-LEAD',
       floorId: 2,
       roomId: 201,
-      position: { x: 26 - advance * 0.5, y: 5.5, z: 28 - advance * 0.8 },
+      position: { x: 38 - advance * 0.7, y: 6.9, z: 38 - advance * 0.9 },
       state: tick > 28 ? 'Exiting' : 'InteriorAttack',
       scbaPressureBar: Math.round(285 - 70 * phase),
       scbaRemainingS: Math.round(1720 - 520 * phase),
@@ -1028,7 +1204,7 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       callsign: 'E1-RESCUE',
       floorId: 2,
       roomId: 201,
-      position: { x: 29 - advance * 0.45, y: 5.5, z: 24 },
+      position: { x: 42 - advance * 0.65, y: 6.9, z: 34 },
       state: 'SearchAndRescue',
       scbaPressureBar: Math.round(280 - 65 * phase),
       scbaRemainingS: Math.round(1680 - 480 * phase),
@@ -1041,7 +1217,7 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       callsign: 'L2-VENT',
       floorId: 3,
       roomId: 301,
-      position: { x: 46 - advance * 0.6, y: 10.5, z: 28 },
+      position: { x: 64 - advance * 0.9, y: 13.3, z: 38 },
       state: 'EnRoute',
       scbaPressureBar: Math.round(290 - 25 * phase),
       scbaRemainingS: Math.round(1800 - 180 * phase),
@@ -1053,8 +1229,8 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       id: 4,
       callsign: 'RIT-ALPHA',
       floorId: 1,
-      roomId: 102,
-      position: { x: 32, y: 0.1, z: 16 },
+      roomId: 109,
+      position: { x: 56, y: 0.1, z: 24 },
       state: 'RITStandby',
       scbaPressureBar: 295,
       scbaRemainingS: 1850,
@@ -1072,30 +1248,30 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       floorId: 2,
       kind: 'Mission',
       waypoints: [
-        { x: 48, y: 0.5, z: 28 },
-        { x: 48, y: 5.8, z: 28 },
-        { x: 22, y: 5.8, z: 28 },
-        { x: 19, y: 5.8, z: 16 }
+        { x: 70, y: 0.6, z: 41 },
+        { x: 70, y: 7.3, z: 41 },
+        { x: 30, y: 7.3, z: 41 },
+        { x: 24, y: 7.3, z: 22 }
       ],
-      totalDistanceM: 48.5,
-      estimatedTimeS: 42,
+      totalDistanceM: 72.5,
+      estimatedTimeS: 54,
       maxHazard: 0.62
     },
     {
       id: 2,
-      label: 'Occupant Egress Corridor (Safe)',
+      label: 'Battery & Production Egress Corridor (Safe)',
       missionId: 3,
       floorId: 2,
       kind: 'Safe',
       waypoints: [
-        { x: 20, y: 5.8, z: 42 },
-        { x: 76, y: 5.8, z: 42 },
-        { x: 76, y: 5.8, z: 46 },
-        { x: 76, y: 0.5, z: 46 },
-        { x: 95, y: 0.5, z: 28 }
+        { x: 25, y: 7.3, z: 62 },
+        { x: 108, y: 7.3, z: 62 },
+        { x: 108, y: 7.3, z: 74 },
+        { x: 108, y: 0.6, z: 74 },
+        { x: 139, y: 0.6, z: 41 }
       ],
-      totalDistanceM: 94.0,
-      estimatedTimeS: 68,
+      totalDistanceM: 146.0,
+      estimatedTimeS: 92,
       maxHazard: 0.18
     },
     {
@@ -1105,12 +1281,12 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       floorId: 3,
       kind: 'Caution',
       waypoints: [
-        { x: 48, y: 10.8, z: 28 },
-        { x: 16, y: 10.8, z: 28 },
-        { x: 16, y: 10.8, z: 14 }
+        { x: 70, y: 13.7, z: 41 },
+        { x: 20, y: 13.7, z: 41 },
+        { x: 20, y: 13.7, z: 20 }
       ],
-      totalDistanceM: 46.0,
-      estimatedTimeS: 48,
+      totalDistanceM: 76.0,
+      estimatedTimeS: 62,
       maxHazard: 0.45
     },
     {
@@ -1120,27 +1296,43 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       floorId: 2,
       kind: 'Blocked',
       waypoints: [
-        { x: 13, y: 5.8, z: 12 },
-        { x: 14, y: 5.8, z: 2 }
+        { x: 16, y: 7.3, z: 18 },
+        { x: 16, y: 7.3, z: 2 }
       ],
-      totalDistanceM: 10.1,
+      totalDistanceM: 16.0,
       estimatedTimeS: 0,
       maxHazard: 0.94
     },
     {
       id: 5,
-      label: 'Ground Logistics Staging Route',
+      label: 'Ground Fire Station to Central Atrium Route',
       missionId: 5,
       floorId: 1,
       kind: 'Safe',
       waypoints: [
-        { x: 18, y: 0.5, z: 2 },
-        { x: 32, y: 0.5, z: 16 },
-        { x: 48, y: 0.5, z: 28 }
+        { x: 84, y: 0.6, z: 18 },
+        { x: 84, y: 0.6, z: 41 },
+        { x: 70, y: 0.6, z: 41 }
       ],
-      totalDistanceM: 38.4,
-      estimatedTimeS: 29,
+      totalDistanceM: 37.0,
+      estimatedTimeS: 26,
       maxHazard: 0.08
+    },
+    {
+      id: 6,
+      label: 'East Production Line B Evacuation Spine',
+      missionId: 3,
+      floorId: 2,
+      kind: 'Safe',
+      waypoints: [
+        { x: 120, y: 7.3, z: 18 },
+        { x: 120, y: 7.3, z: 41 },
+        { x: 136, y: 7.3, z: 74 },
+        { x: 136, y: 0.6, z: 74 }
+      ],
+      totalDistanceM: 78.2,
+      estimatedTimeS: 51,
+      maxHazard: 0.14
     }
   ];
 
@@ -1159,7 +1351,7 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       routeId: 1,
       progressRatio: Math.min(1, 0.2 + 0.8 * phase),
       confidence: 0.94,
-      reason: 'Occupant-01 trapped under high heat & CO; Stair-A access open.',
+      reason: 'Occupant-01 trapped under high heat & CO; Stair-B access open.',
       evidence: ['SMK-201 > 0.68 obs/m', 'THM-201 rising', 'VictimPriority=Trapped'],
       updatedAtMs: timestampMs
     },
@@ -1177,7 +1369,7 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       routeId: 1,
       progressRatio: Math.min(0.95, 0.15 + 0.75 * phase),
       confidence: 0.92,
-      reason: 'Sustained HRR > 680 kW threatens Server Wing 202.',
+      reason: 'Sustained HRR > 880 kW threatens Server Facility 202.',
       evidence: ['Room 201 untenable', 'HRR escalated'],
       updatedAtMs: timestampMs
     },
@@ -1188,7 +1380,7 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       kind: 'Evacuation',
       priority: 'High',
       status: 'Accepted',
-      title: 'Evacuate Conference 203 via Stair-A',
+      title: 'Evacuate Battery Manufacturing 203 via Stair-A',
       floorId: 2,
       roomId: 203,
       assigneeCallsign: null,
@@ -1224,14 +1416,14 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
       kind: 'Monitor',
       priority: 'Medium',
       status: 'Executing',
-      title: 'RIT standby readiness in Ground Staging Control',
+      title: 'RIT standby readiness in Ground Fire Bay',
       floorId: 1,
-      roomId: 102,
+      roomId: 109,
       assigneeCallsign: 'RIT-ALPHA',
-      routeId: null,
+      routeId: 5,
       progressRatio: 1.0,
       confidence: 0.99,
-      reason: 'Mandatory RIT coverage for interior Floor 1 teams.',
+      reason: 'Mandatory RIT coverage for interior Level 1 teams.',
       evidence: ['RIT=RIT-ALPHA', 'SCBA=295 bar'],
       updatedAtMs: timestampMs
     },
@@ -1289,7 +1481,7 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
     {
       id: 1,
       kind: 'EvacuateFloor',
-      title: 'Advisory: Evacuate Floor 1 Standard Wing',
+      title: 'Advisory: Evacuate Level 1 Assembly & Thermal Wing',
       reason: 'Thermal Lab 201 untenable and CO plume migrating along 1F-Spine.',
       floorId: 2,
       roomId: 201,
@@ -1302,8 +1494,8 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
     {
       id: 2,
       kind: 'SealZone',
-      title: 'Advisory: Close fire dampers for Zone-1 Kitchen & Lab',
-      reason: 'Isolating Zone-1 prevents smoke migration into Stair-A stairwell.',
+      title: 'Advisory: Close fire dampers for Zone-1 Thermal & Battery Mfg',
+      reason: 'Isolating Zone-1 prevents smoke migration into Stair-B stairwell.',
       floorId: 2,
       roomId: 202,
       priority: 'High',
@@ -1315,8 +1507,8 @@ export function buildSimulatedSnapshotAtTick(tick: number): DigitalTwinSnapshot 
     {
       id: 3,
       kind: 'CloseElevator',
-      title: 'Advisory: Recall Fire Lift 1 & prohibit civilian lift use',
-      reason: 'Active fire hazard detected on Level 1.',
+      title: 'Advisory: Recall Fire Lift 1 & prohibit freight lift civilian use',
+      reason: 'Active thermal hazard detected on Level 1.',
       floorId: 2,
       roomId: 201,
       priority: 'High',

@@ -31,6 +31,12 @@ describe('Procedural Three.js Geometries and Shaders', () => {
 
     expect(floorShape.attributes.position?.count).toBeGreaterThan(0);
     expect(wallExtrude.attributes.position?.count).toBeGreaterThan(0);
+    floorShape.computeBoundingBox();
+    wallExtrude.computeBoundingBox();
+    expect(floorShape.boundingBox?.min.z).toBeGreaterThanOrEqual(-0.001);
+    expect(floorShape.boundingBox?.max.z).toBeGreaterThan(7.9);
+    expect(wallExtrude.boundingBox?.min.z).toBeGreaterThanOrEqual(-0.001);
+    expect(wallExtrude.boundingBox?.max.z).toBeGreaterThan(7.9);
     expect(tube.attributes.position?.count).toBeGreaterThan(0);
     expect(particles.attributes.position?.count).toBe(64);
     expect(gridTex.image.width).toBe(64);

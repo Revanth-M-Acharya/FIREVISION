@@ -58,6 +58,10 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
     try {
       if (!document.fullscreenElement) {
         await document.documentElement.requestFullscreen();
+        const kb = (
+          navigator as Navigator & { keyboard?: { lock?: (keys: string[]) => Promise<void> } }
+        ).keyboard;
+        kb?.lock?.(['Escape']).catch(() => undefined);
       } else {
         await document.exitFullscreen();
       }
@@ -110,13 +114,13 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
           />
 
           <span
-            className="hidden shrink-0 whitespace-nowrap text-fv-muted xl:inline"
+            className="hidden shrink-0 whitespace-nowrap text-fv-muted 2xl:inline"
             title={snapshot.building.name}
           >
-            Site <strong className="font-medium text-fv-text">ASTRAFORGE AMC-01</strong>
+            Site <strong className="font-medium text-fv-text">AMC-01</strong>
           </span>
 
-          <span className="hidden shrink-0 font-mono tabular-nums text-fv-muted 2xl:inline">
+          <span className="hidden shrink-0 font-mono tabular-nums text-fv-muted xl:inline">
             {snapshot.incidentId}
           </span>
         </div>

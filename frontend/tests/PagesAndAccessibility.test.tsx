@@ -71,9 +71,13 @@ describe('FireVision Pages, Accessibility & Safety Locks', () => {
     ).toBeNull();
   });
 
-  it('toggles pure Model View mode hiding HUD and restores UI on Escape', async () => {
-    useUiStore.setState({ modelViewMode: false });
+  it('toggles pure Model View mode hiding HUD and restores UI via Exit Model View without leaving fullscreen', async () => {
+    useUiStore.setState({ modelViewMode: false, isFullscreen: false });
     renderAtRoute('/');
+
+    const fsBtn = await screen.findByRole('button', { name: /Enter Fullscreen/i });
+    fireEvent.click(fsBtn);
+    expect(useUiStore.getState().isFullscreen).toBe(true);
 
     const enterBtn = await screen.findByRole('button', { name: /Enter Model View/i });
     fireEvent.click(enterBtn);
@@ -81,6 +85,13 @@ describe('FireVision Pages, Accessibility & Safety Locks', () => {
     expect(screen.queryByRole('navigation', { name: 'Primary' })).toBeNull();
     expect(screen.queryByRole('heading', { name: /Command Center/i })).toBeNull();
 
+    const exitModelBtn = await screen.findByRole('button', { name: /Exit Model View/i });
+    fireEvent.click(exitModelBtn);
+
+    expect(await screen.findByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
+    expect(useUiStore.getState().isFullscreen).toBe(true);
+
+    fireEvent.click(enterBtn);
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(await screen.findByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
   });

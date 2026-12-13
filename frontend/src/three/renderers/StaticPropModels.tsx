@@ -68,7 +68,8 @@ function GlbInstance({
   const hoverLabel = meta ?? {
     label: spec.label,
     category: 'Facility Asset',
-    detail: 'CC0 Industrial / Emergency Asset'
+    detail: 'CC0 Industrial / Emergency Asset',
+    status: 'Operational'
   };
 
   const handleOver = (e: ThreeEvent<PointerEvent>) => {
@@ -134,7 +135,8 @@ export function StaticPropModels({
 
   const groundFloor = building.floors[0];
   const topFloor = building.floors[building.floors.length - 1];
-  const fp = groundFloor?.footprint ?? { x: 0, y: 0, widthM: 96, heightM: 56 };
+  const fp = groundFloor?.footprint ?? { x: 0, y: 0, widthM: 140, heightM: 84 };
+  const roofFp = topFloor?.footprint ?? { x: 14, y: 10, widthM: 112, heightM: 64 };
   const terrainY = -0.16;
 
   const visibleFloorIds = useMemo(() => {
@@ -168,7 +170,8 @@ export function StaticPropModels({
             meta: {
               label: 'Server Rack Cluster A',
               category: 'IT Infrastructure',
-              detail: room.label
+              detail: `${room.label} — Redundant compute & telemetry rack`,
+              status: 'Online • N+1 Nominal'
             }
           },
           {
@@ -179,7 +182,8 @@ export function StaticPropModels({
             meta: {
               label: 'Server Rack Cluster B',
               category: 'IT Infrastructure',
-              detail: room.label
+              detail: `${room.label} — Storage & SCADA historian rack`,
+              status: 'Online • Nominal'
             }
           },
           {
@@ -187,7 +191,12 @@ export function StaticPropModels({
             spec: STATIC_MODEL_MANIFEST.command_console,
             pos: [cx, floor.elevationM, cz + 2.4],
             rot: Math.PI,
-            meta: { label: 'Control Console', category: 'Data Operations', detail: room.label }
+            meta: {
+              label: 'Control Console',
+              category: 'Data Operations',
+              detail: `${room.label} — Operator SCADA workstation`,
+              status: 'Active Telemetry'
+            }
           }
         );
       } else if (t.includes('battery') || t.includes('assembly')) {
@@ -195,27 +204,38 @@ export function StaticPropModels({
           {
             key: `cell-${room.id}`,
             spec: STATIC_MODEL_MANIFEST.generator,
-            pos: [cx - 3.2, floor.elevationM, cz],
+            pos: [cx - 3.6, floor.elevationM, cz - 1.5],
             rot: 0,
             meta: {
-              label: l.includes('robot') ? 'Industrial Robot Cell' : 'Battery Assembly Cell',
+              label: l.includes('robot') ? 'Industrial Robot Controller' : 'Battery Assembly Cell',
               category: 'Manufacturing',
-              detail: room.label
+              detail: `${room.label} — High-voltage cell drive unit`,
+              status: room.id === 201 ? 'Thermal Alarm (E-Stop)' : 'Automated Cycle'
             }
           },
           {
             key: `panel-${room.id}`,
             spec: STATIC_MODEL_MANIFEST.relay_panel,
-            pos: [cx + 3.4, floor.elevationM, cz - 1.5],
+            pos: [cx + 3.8, floor.elevationM, cz - 1.5],
             rot: Math.PI * 0.5,
-            meta: { label: 'Electrical Switchgear', category: 'Power Control', detail: room.label }
+            meta: {
+              label: 'Electrical Switchgear',
+              category: 'Power Control',
+              detail: `${room.label} — 480V motor control cabinet`,
+              status: room.id === 201 ? 'Isolated' : 'Energized'
+            }
           },
           {
             key: `drums-${room.id}`,
             spec: STATIC_MODEL_MANIFEST.barrels_rail,
-            pos: [cx + 2.8, floor.elevationM, cz + 2.2],
+            pos: [cx + 3.2, floor.elevationM, cz + 2.4],
             rot: 0,
-            meta: { label: 'Electrolyte & Coolant Bank', category: 'Storage', detail: room.label }
+            meta: {
+              label: 'Electrolyte & Coolant Bank',
+              category: 'Material Supply',
+              detail: `${room.label} — Containment manifold`,
+              status: 'Sealed'
+            }
           }
         );
       } else if (t.includes('chemical') || l.includes('chemical')) {
@@ -223,20 +243,26 @@ export function StaticPropModels({
           {
             key: `chem-${room.id}`,
             spec: STATIC_MODEL_MANIFEST.barrels_rail,
-            pos: [cx - 2.5, floor.elevationM, cz],
+            pos: [cx - 2.8, floor.elevationM, cz],
             rot: 0,
             meta: {
               label: 'Chemical Storage Containment',
               category: 'Hazardous Material',
-              detail: room.label
+              detail: `${room.label} — Secondary spill bund rack`,
+              status: room.id === 202 ? 'Smoke Venting Active' : 'Containment Nominal'
             }
           },
           {
             key: `cart-${room.id}`,
             spec: STATIC_MODEL_MANIFEST.medical_cart,
-            pos: [cx + 2.5, floor.elevationM, cz + 1.0],
+            pos: [cx + 2.8, floor.elevationM, cz + 1.0],
             rot: 0,
-            meta: { label: 'Lab Titration Cart', category: 'Chemical Lab', detail: room.label }
+            meta: {
+              label: 'Lab Titration Cart',
+              category: 'Chemical Lab',
+              detail: `${room.label} — Mobile assay & sampling station`,
+              status: 'Standby'
+            }
           }
         );
       } else if (t.includes('utility') || t.includes('mech') || l.includes('pump')) {
@@ -244,31 +270,38 @@ export function StaticPropModels({
           {
             key: `gen-${room.id}`,
             spec: STATIC_MODEL_MANIFEST.generator,
-            pos: [cx - 2.8, floor.elevationM, cz - 1.2],
+            pos: [cx - 3.2, floor.elevationM, cz - 1.2],
             rot: 0,
             meta: {
-              label: l.includes('pump') ? 'Fire Pump Unit' : 'Backup Generator',
+              label: l.includes('pump') ? 'Fire Pump Drive Unit' : 'Switchgear Backup Generator',
               category: 'Critical Utility',
-              detail: room.label
+              detail: `${room.label} — Primary standby plant power`,
+              status: 'Running • Nominal'
             }
           },
           {
             key: `relay-${room.id}`,
             spec: STATIC_MODEL_MANIFEST.relay_panel,
-            pos: [cx + 2.4, floor.elevationM, cz + 1.6],
+            pos: [cx + 2.6, floor.elevationM, cz + 1.6],
             rot: Math.PI * 0.5,
             meta: {
               label: 'Electrical Switchgear',
               category: 'Power Distribution',
-              detail: room.label
+              detail: `${room.label} — Medium-voltage bus protection`,
+              status: 'Energized'
             }
           },
           {
             key: `pipe-${room.id}`,
             spec: STATIC_MODEL_MANIFEST.standpipe,
-            pos: [cx + 0.2, floor.elevationM, cz - 2.2],
+            pos: [cx + 0.2, floor.elevationM, cz - 2.4],
             rot: 0,
-            meta: { label: 'High-Pressure Fire Riser', category: 'Suppression', detail: room.label }
+            meta: {
+              label: 'High-Pressure Fire Riser',
+              category: 'Suppression',
+              detail: `${room.label} — Standpipe 165 PSI header`,
+              status: 'Pressurized'
+            }
           }
         );
       } else if (
@@ -283,7 +316,12 @@ export function StaticPropModels({
             spec: STATIC_MODEL_MANIFEST.office_desk,
             pos: [cx, floor.elevationM, cz],
             rot: 0,
-            meta: { label: 'Control Console Desk', category: 'Command & Admin', detail: room.label }
+            meta: {
+              label: 'Control Console Desk',
+              category: 'Command & Admin',
+              detail: `${room.label} — Duty officer station`,
+              status: 'Manned'
+            }
           },
           {
             key: `comp-${room.id}`,
@@ -294,7 +332,8 @@ export function StaticPropModels({
             meta: {
               label: 'Operations Telemetry Terminal',
               category: 'Command',
-              detail: room.label
+              detail: `${room.label} — Live facility alarm feed`,
+              status: 'Online'
             }
           },
           {
@@ -302,14 +341,24 @@ export function StaticPropModels({
             spec: STATIC_MODEL_MANIFEST.office_chair,
             pos: [cx, floor.elevationM, cz - 1.3],
             rot: 0,
-            meta: { label: 'Operator Workstation', category: 'Command', detail: room.label }
+            meta: {
+              label: 'Operator Workstation',
+              category: 'Command',
+              detail: room.label,
+              status: 'Nominal'
+            }
           },
           {
             key: `plant-${room.id}`,
             spec: STATIC_MODEL_MANIFEST.potted_plant,
-            pos: [cx + 3.4, floor.elevationM, cz - 1.8],
+            pos: [cx + 3.8, floor.elevationM, cz - 1.8],
             rot: 0,
-            meta: { label: 'Facility Interior Planter', category: 'Interior', detail: room.label }
+            meta: {
+              label: 'Facility Interior Planter',
+              category: 'Interior',
+              detail: room.label,
+              status: 'Nominal'
+            }
           }
         );
       } else if (t.includes('careroom') || l.includes('medical')) {
@@ -319,7 +368,12 @@ export function StaticPropModels({
             spec: STATIC_MODEL_MANIFEST.medical_bed,
             pos: [cx - 2.0, floor.elevationM, cz],
             rot: Math.PI * 0.5,
-            meta: { label: 'Trauma Triage Bed', category: 'Medical Room', detail: room.label }
+            meta: {
+              label: 'Trauma Triage Bed',
+              category: 'Medical Room',
+              detail: `${room.label} — Stabilization bay`,
+              status: 'Ready • Clean'
+            }
           },
           {
             key: `medkit-${room.id}`,
@@ -329,7 +383,8 @@ export function StaticPropModels({
             meta: {
               label: 'Medical Kit & Trauma Cart',
               category: 'Medical Room',
-              detail: room.label
+              detail: `${room.label} — Defibrillator & O2 kit`,
+              status: 'Stocked'
             }
           }
         );
@@ -342,7 +397,8 @@ export function StaticPropModels({
           meta: {
             label: 'Automated Storage Rack',
             category: 'Warehouse / Dock',
-            detail: room.label
+            detail: `${room.label} — High-bay pallet inventory`,
+            status: 'Nominal'
           }
         });
       }
@@ -354,19 +410,20 @@ export function StaticPropModels({
         list.push({
           key: `scba-${stair.id}-${fl.id}`,
           spec: STATIC_MODEL_MANIFEST.relay_panel,
-          pos: [stair.position.x - 2.2, fl.elevationM, stair.position.y],
+          pos: [stair.position.x - 2.4, fl.elevationM, stair.position.y],
           rot: 0,
           scale: 0.85,
           meta: {
             label: 'SCBA & Fire Cabinet Station',
             category: 'Life Safety',
-            detail: `${stair.label} • ${fl.label}`
+            detail: `${stair.label} • Level ${fl.label}`,
+            status: 'Pressurized • Accessible'
           }
         });
       }
     }
 
-    return list.slice(0, 56);
+    return list.slice(0, 64);
   }, [building.floors, building.rooms, building.staircases, visibleFloorIds]);
 
   return (
@@ -378,17 +435,18 @@ export function StaticPropModels({
             <>
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.firetruck}
-                position={[fp.x + 16, terrainY, fp.y + fp.heightM + 6.5]}
+                position={[fp.x + 24, terrainY, fp.y + fp.heightM + 8.5]}
                 rotationY={Math.PI * 0.5}
-                scaleMultiplier={1.25}
+                scaleMultiplier={1.32}
                 meta={{
-                  label: 'Engine 1 Fire Apparatus',
+                  label: 'Fire Engine 1 (Pumper Apparatus)',
                   category: 'Emergency Fleet',
-                  detail: 'South Staging Apron'
+                  detail: 'South Staging Apron • 2,000 GPM Pump & Foam Unit',
+                  status: 'Staged • Pump Ready'
                 }}
               />
-              <mesh position={[fp.x + 17.5, terrainY + 3.45, fp.y + fp.heightM + 6.5]}>
-                <boxGeometry args={[0.45, 0.26, 1.35]} />
+              <mesh position={[fp.x + 25.5, terrainY + 3.55, fp.y + fp.heightM + 8.5]}>
+                <boxGeometry args={[0.48, 0.26, 1.4]} />
                 <meshStandardMaterial
                   ref={fireBeaconRedRef}
                   color="#ef4444"
@@ -397,7 +455,7 @@ export function StaticPropModels({
                   toneMapped={false}
                 />
               </mesh>
-              <mesh position={[fp.x + 19.8, terrainY + 0.9, fp.y + fp.heightM + 6.5]}>
+              <mesh position={[fp.x + 27.9, terrainY + 0.92, fp.y + fp.heightM + 8.5]}>
                 <boxGeometry args={[0.12, 0.3, 1.9]} />
                 <meshStandardMaterial
                   color="#fef9c3"
@@ -409,16 +467,17 @@ export function StaticPropModels({
 
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.ambulance}
-                position={[fp.x + fp.widthM - 16, terrainY, fp.y + fp.heightM + 6.5]}
+                position={[fp.x + fp.widthM - 24, terrainY, fp.y + fp.heightM + 8.5]}
                 rotationY={-Math.PI * 0.5}
-                scaleMultiplier={1.25}
+                scaleMultiplier={1.3}
                 meta={{
-                  label: 'EMS Rescue Unit 4',
+                  label: 'EMS Rescue Ambulance 4',
                   category: 'Emergency Fleet',
-                  detail: 'Medical Triage Bay'
+                  detail: 'South Medical Triage Bay • ALS Trauma Support',
+                  status: 'Staged • ALS Online'
                 }}
               />
-              <mesh position={[fp.x + fp.widthM - 17.4, terrainY + 3.45, fp.y + fp.heightM + 6.5]}>
+              <mesh position={[fp.x + fp.widthM - 25.4, terrainY + 3.5, fp.y + fp.heightM + 8.5]}>
                 <boxGeometry args={[0.4, 0.24, 1.25]} />
                 <meshStandardMaterial
                   ref={emsBeaconRef}
@@ -429,190 +488,221 @@ export function StaticPropModels({
                 />
               </mesh>
 
-              {/* West Employee & Hazmat Parking Vehicles */}
+              {/* West Employee & Hazmat Parking Vehicles aligned inside parking stalls */}
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.van}
-                position={[fp.x - 10, terrainY, fp.y + 10]}
+                position={[fp.x - 14, terrainY, fp.y + 13]}
                 rotationY={Math.PI * 0.5}
-                scaleMultiplier={1.2}
+                scaleMultiplier={1.22}
                 meta={{
                   label: 'Hazmat Support Van',
                   category: 'Facility Fleet',
-                  detail: 'West Parking Stall'
+                  detail: 'West Parking Stall 01 • Gas Monitoring Gear',
+                  status: 'Parked • Ready'
                 }}
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.sedan}
-                position={[fp.x - 10, terrainY, fp.y + 18]}
+                position={[fp.x - 14, terrainY, fp.y + 25]}
                 rotationY={Math.PI * 0.5}
-                scaleMultiplier={1.2}
+                scaleMultiplier={1.22}
                 meta={{
-                  label: 'Safety Officer Vehicle',
+                  label: 'Plant Safety Officer Vehicle',
                   category: 'Facility Fleet',
-                  detail: 'West Parking Stall'
+                  detail: 'West Parking Stall 03 • EHS Patrol Unit',
+                  status: 'Parked'
                 }}
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.sedan}
-                position={[fp.x - 10, terrainY, fp.y + 26]}
+                position={[fp.x - 14, terrainY, fp.y + 37]}
                 rotationY={Math.PI * 0.5}
-                scaleMultiplier={1.2}
+                scaleMultiplier={1.22}
                 meta={{
-                  label: 'Inspector Sedan',
+                  label: 'Engineering Shift Sedan',
                   category: 'Facility Fleet',
-                  detail: 'West Parking Stall'
+                  detail: 'West Parking Stall 05 • Visitor / Staff Bay',
+                  status: 'Parked'
+                }}
+              />
+              <GlbInstance
+                spec={STATIC_MODEL_MANIFEST.van}
+                position={[fp.x - 14, terrainY, fp.y + 49]}
+                rotationY={Math.PI * 0.5}
+                scaleMultiplier={1.22}
+                meta={{
+                  label: 'Logistics Maintenance Van',
+                  category: 'Facility Fleet',
+                  detail: 'West Parking Stall 07 • Calibration Workshop',
+                  status: 'Parked'
                 }}
               />
 
               {/* Security Gatehouse Portal & Guardrails */}
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.security_gate}
-                position={[fp.x - 11.5, terrainY, fp.y + fp.heightM + 4.2]}
+                position={[fp.x - 16, terrainY, fp.y + fp.heightM + 6.5]}
                 rotationY={Math.PI * 0.5}
                 meta={{
                   label: 'AMC-01 Main Security Portal',
                   category: 'Campus Access',
-                  detail: 'Badge & Barrier Gate'
+                  detail: 'South-West Arterial Gate • Automated Boom Barrier',
+                  status: 'Emergency Override Open'
                 }}
               />
 
               {/* East Freight Loading Dock & Service Waste Containment */}
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.dumpster_container}
-                position={[fp.x + fp.widthM + 6.5, terrainY, fp.y + 38]}
+                position={[fp.x + fp.widthM + 6.5, terrainY, fp.y + 39]}
                 rotationY={0}
                 meta={{
-                  label: 'Waste & Scrap Container',
+                  label: 'Scrap & Industrial Roll-Off Container',
                   category: 'Service Yard',
-                  detail: 'East Logistics Zone'
+                  detail: 'East Loading Dock Apron • Metal Swarf Containment',
+                  status: 'Locked • 42% Capacity'
                 }}
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.waste_bin}
-                position={[fp.x + fp.widthM + 3.5, terrainY, fp.y + 44]}
+                position={[fp.x + fp.widthM + 4.0, terrainY, fp.y + 45]}
                 meta={{
-                  label: 'Sorting Refuse Bin',
+                  label: 'Sorting Refuse Station',
                   category: 'Service Yard',
-                  detail: 'East Logistics Zone'
+                  detail: 'East Loading Dock Yard • Segregated Packaging',
+                  status: 'Nominal'
                 }}
               />
 
-              {/* Medical Triage Stretcher & Planters */}
+              {/* Medical Triage Stretcher & Visitor Plaza Planters */}
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.medical_bed}
-                position={[fp.x + fp.widthM - 7, terrainY, fp.y + fp.heightM + 5.2]}
+                position={[fp.x + fp.widthM - 12, terrainY, fp.y + fp.heightM + 6.2]}
                 rotationY={Math.PI * 0.5}
                 meta={{
                   label: 'Mobile Trauma Stretcher',
                   category: 'EMS Triage',
-                  detail: 'Exterior Bay'
+                  detail: 'Exterior Ambulance Staging Bay',
+                  status: 'Sanitized • Ready'
                 }}
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.potted_plant}
-                position={[fp.x + 15, terrainY, fp.y - 2.2]}
+                position={[fp.x + 12, terrainY, fp.y - 3.0]}
                 meta={{
-                  label: 'Visitor Plaza Planter',
-                  category: 'Campus',
-                  detail: 'North Entrance'
+                  label: 'Reception Plaza Planter',
+                  category: 'Campus Landscaping',
+                  detail: 'North Reception Entrance Walkway',
+                  status: 'Nominal'
                 }}
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.potted_plant}
-                position={[fp.x + 21, terrainY, fp.y - 2.2]}
+                position={[fp.x + 20, terrainY, fp.y - 3.0]}
                 meta={{
-                  label: 'Visitor Plaza Planter',
-                  category: 'Campus',
-                  detail: 'North Entrance'
+                  label: 'Reception Plaza Planter',
+                  category: 'Campus Landscaping',
+                  detail: 'North Reception Entrance Walkway',
+                  status: 'Nominal'
                 }}
               />
 
               {/* Cones & Fence Rails */}
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.safety_cone}
-                position={[fp.x + 24, terrainY, fp.y + fp.heightM + 3.8]}
+                position={[fp.x + 34, terrainY, fp.y + fp.heightM + 4.4]}
                 meta={{
                   label: 'Exclusion Zone Cone',
                   category: 'Perimeter Safety',
-                  detail: 'Fire Lane Border'
+                  detail: 'Fire Apparatus Staging Boundary',
+                  status: 'Active Cordon'
                 }}
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.safety_cone}
-                position={[fp.x + 8, terrainY, fp.y + fp.heightM + 3.8]}
+                position={[fp.x + 14, terrainY, fp.y + fp.heightM + 4.4]}
                 meta={{
                   label: 'Exclusion Zone Cone',
                   category: 'Perimeter Safety',
-                  detail: 'Fire Lane Border'
+                  detail: 'Fire Apparatus Staging Boundary',
+                  status: 'Active Cordon'
                 }}
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.fence_rail}
-                position={[fp.x + 32, terrainY, fp.y + fp.heightM + 3.6]}
+                position={[fp.x + 48, terrainY, fp.y + fp.heightM + 4.2]}
                 rotationY={0}
                 meta={{
-                  label: 'Safety Barrier Rail',
+                  label: 'Safety Pedestrian Barrier',
                   category: 'Perimeter Safety',
-                  detail: 'Front Walkway'
+                  detail: 'South Command Curb Line',
+                  status: 'Secured'
                 }}
               />
             </>
           )}
 
-          {/* Top Mechanical Level Penthouse & Rooftop HVAC / Cooling Towers / Comms */}
+          {/* Top Mechanical Level M Penthouse & Rooftop HVAC / Cooling Towers / Comms */}
           {roofVisible && topFloor && (
             <>
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.generator}
-                position={[fp.x + fp.widthM - 16, topFloor.elevationM, fp.y + 10]}
+                position={[roofFp.x + roofFp.widthM - 16, topFloor.elevationM, roofFp.y + 12]}
                 rotationY={Math.PI * 0.5}
                 meta={{
-                  label: 'Main Diesel Generator 2MW',
-                  category: 'Utility Plant',
-                  detail: 'Level M Penthouse'
+                  label: 'Level M Standby Diesel Generator 2MW',
+                  category: 'Mechanical Plant',
+                  detail: 'Level M East Bay • Emergency Life-Safety Power',
+                  status: 'Running Under Load'
                 }}
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.hvac_chiller}
-                position={[fp.x + fp.widthM - 28, topFloor.elevationM, fp.y + 11]}
+                position={[roofFp.x + roofFp.widthM - 32, topFloor.elevationM, roofFp.y + 13]}
                 rotationY={0}
                 meta={{
-                  label: 'Industrial HVAC Chiller',
-                  category: 'Ventilation',
-                  detail: 'Level M Penthouse'
+                  label: 'Centrifugal HVAC Chiller A',
+                  category: 'Mechanical / HVAC',
+                  detail: 'Level M Chiller Plant • Cleanroom Glycol Loop',
+                  status: 'Active Cooling'
                 }}
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.cooling_tower}
-                position={[fp.x + fp.widthM - 38, topFloor.elevationM, fp.y + 10]}
+                position={[roofFp.x + roofFp.widthM - 48, topFloor.elevationM, roofFp.y + 12]}
                 rotationY={0}
                 meta={{
                   label: 'Cooling Tower Exhaust Stack',
-                  category: 'HVAC Plant',
-                  detail: 'Level M Penthouse'
+                  category: 'Mechanical / HVAC',
+                  detail: 'Level M Heat Rejection Bank',
+                  status: 'Fans Running 82%'
                 }}
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.air_duct_elbow}
-                position={[fp.x + fp.widthM - 33, topFloor.elevationM, fp.y + 13]}
+                position={[roofFp.x + roofFp.widthM - 40, topFloor.elevationM, roofFp.y + 17]}
                 rotationY={Math.PI * 0.5}
                 meta={{
-                  label: 'HVAC Air Duct Trunk',
-                  category: 'Ventilation',
-                  detail: 'Level M Penthouse'
+                  label: 'Main HVAC Supply Duct Trunk',
+                  category: 'Mechanical / HVAC',
+                  detail: 'Level M Air Handling Distribution',
+                  status: 'Smoke Damper Armed'
                 }}
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.satellite_dish}
-                position={[fp.x + 12, topFloor.elevationM, fp.y + 10]}
+                position={[roofFp.x + 14, topFloor.elevationM, roofFp.y + 12]}
                 rotationY={Math.PI * 0.35}
                 meta={{
-                  label: 'Emergency Comms Uplink',
+                  label: 'Emergency SatCom Telemetry Uplink',
                   category: 'Communications',
-                  detail: 'Level M Penthouse'
+                  detail: 'Level M West Roof Platform • Redundant EOC Link',
+                  status: 'Lock Acquired'
                 }}
               />
-              <mesh position={[fp.x + fp.widthM - 16, topFloor.elevationM + 1.5, fp.y + 10]}>
+              <mesh
+                position={[roofFp.x + roofFp.widthM - 16, topFloor.elevationM + 1.5, roofFp.y + 12]}
+              >
                 <sphereGeometry args={[0.18, 10, 10]} />
                 <meshStandardMaterial
                   ref={fireBeaconAmberRef}

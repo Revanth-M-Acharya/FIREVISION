@@ -389,7 +389,9 @@ export type CameraPreset =
   | 'Perspective'
   | 'Orthographic'
   | 'FreeOrbit'
+  | 'FreeFly'
   | 'AutoFollow'
+  | 'VehicleFollow'
   | 'FloorIsolation'
   | 'RoomFocus'
   | 'MissionFocus'
@@ -402,6 +404,7 @@ export interface HoverObjectMetadata {
   readonly label: string;
   readonly category: string;
   readonly detail: string;
+  readonly status?: string;
 }
 
 export interface LayerVisibility {
