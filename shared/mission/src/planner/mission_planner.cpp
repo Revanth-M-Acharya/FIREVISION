@@ -43,28 +43,6 @@ namespace {
     return static_cast<int>(p);
 }
 
-[[nodiscard]] std::uint64_t find_room_node_id(
-    const std::vector<sensors::DecisionGraphNode>& nodes,
-    domain::ids::RoomId room_id) noexcept {
-    for (const auto& n : nodes) {
-        if (n.room_id == room_id) {
-            return n.node_id;
-        }
-    }
-    return 0U;
-}
-
-[[nodiscard]] geometry::Point3D find_room_position(
-    const std::vector<sensors::DecisionGraphNode>& nodes,
-    domain::ids::RoomId room_id) noexcept {
-    for (const auto& n : nodes) {
-        if (n.room_id == room_id) {
-            return n.position;
-        }
-    }
-    return geometry::Point3D{};
-}
-
 [[nodiscard]] std::uint64_t find_staging_node_id(
     const MissionInputSnapshot& input) noexcept {
     for (const auto& n : input.graph_nodes) {
@@ -92,7 +70,12 @@ MissionPlanOutput MissionPlanner::plan(const MissionInputSnapshot& input) {
     std::vector<MissionDependency> graph_edges;
     std::vector<MissionID> graph_nodes;
     std::vector<sensors::RouteRecommendation> route_plans;
-    std::vector<MissionDecision> all_decisions = victim_res.decisions;
+    std::vector<MissionDecision> all_decisions;
+    all_decisions.reserve(victim_res.decisions.size() + config_.max_missions_per_plan);
+    all_decisions.insert(
+        all_decisions.end(),
+        std::make_move_iterator(victim_res.decisions.begin()),
+        std::make_move_iterator(victim_res.decisions.end()));
 
     std::uint64_t next_mission_id = 1U;
     std::uint64_t next_decision_id = static_cast<std::uint64_t>(all_decisions.size()) + 1U;
@@ -368,39 +351,71 @@ MissionPlanOutput MissionPlanner::plan(const MissionInputSnapshot& input) {
     std::vector<assignment::AssignmentRequest> assign_requests;
     assign_requests.reserve(missions.size());
 
+    struct CachedRoute {
+        bool found{false};
+        double travel_time_s{30.0};
+    };
+    std::unordered_map<std::uint64_t, CachedRoute> route_cache;
+    route_cache.reserve(input.graph_nodes.size() * 2U + 1U);
+
+    std::unordered_map<std::uint64_t, const sensors::DecisionGraphNode*> node_by_room;
+    node_by_room.reserve(input.graph_nodes.size());
+    for (const auto& n : input.graph_nodes) {
+        if (node_by_room.find(n.room_id.value()) == node_by_room.end()) {
+            node_by_room.emplace(n.room_id.value(), &n);
+        }
+    }
+
     for (auto& m : missions) {
-        const std::uint64_t target_node =
-            find_room_node_id(input.graph_nodes, m.objective.target_room_id);
+        std::uint64_t target_node = 0U;
+        geometry::Point3D target_pos{};
+        if (const auto nit = node_by_room.find(m.objective.target_room_id.value());
+            nit != node_by_room.end()) {
+            target_node = nit->second->node_id;
+            target_pos = nit->second->position;
+        }
         double route_cost_s = 30.0;
 
         if (staging_node != 0U && target_node != 0U && !input.graph_nodes.empty()) {
-            routing::RouteRequest rreq{};
-            rreq.request_id = next_route_id++;
-            rreq.mission_id = m.mission_id;
-            rreq.source_node_id = staging_node;
-            rreq.target_node_id = target_node;
-            rreq.route_kind = (m.kind == MissionKind::Evacuation)
-                                  ? routing::MissionRouteKind::EvacuationRoute
-                                  : routing::MissionRouteKind::FirefighterRoute;
-            rreq.algorithm = config_.default_route_algorithm;
-            rreq.require_backup = config_.enable_backup_routes;
-            rreq.timestamp = input.timestamp;
-            rreq.route_version = plan_version;
+            const routing::MissionRouteKind rkind =
+                (m.kind == MissionKind::Evacuation)
+                    ? routing::MissionRouteKind::EvacuationRoute
+                    : routing::MissionRouteKind::FirefighterRoute;
+            const std::uint64_t cache_key =
+                (target_node << 1U) | (rkind == routing::MissionRouteKind::EvacuationRoute ? 1ULL : 0ULL);
+            const auto cit = route_cache.find(cache_key);
+            if (cit != route_cache.end()) {
+                if (cit->second.found) {
+                    route_cost_s = cit->second.travel_time_s;
+                }
+            } else {
+                routing::RouteRequest rreq{};
+                rreq.request_id = next_route_id++;
+                rreq.mission_id = m.mission_id;
+                rreq.source_node_id = staging_node;
+                rreq.target_node_id = target_node;
+                rreq.route_kind = rkind;
+                rreq.algorithm = config_.default_route_algorithm;
+                rreq.require_backup = config_.enable_backup_routes;
+                rreq.timestamp = input.timestamp;
+                rreq.route_version = plan_version;
 
-            const routing::RouteResult rres = route_planner_.plan_route(rreq, input);
-            route_plans.push_back(rres.primary_route);
-            if (rres.backup_route.has_value()) {
-                route_plans.push_back(*rres.backup_route);
-            }
-            all_decisions.push_back(rres.decision);
-            if (rres.found) {
-                route_cost_s = rres.primary_route.estimated_travel_time_s;
+                const routing::RouteResult rres = route_planner_.plan_route(rreq, input);
+                route_plans.push_back(rres.primary_route);
+                if (rres.backup_route.has_value()) {
+                    route_plans.push_back(*rres.backup_route);
+                }
+                all_decisions.push_back(rres.decision);
+                if (rres.found) {
+                    route_cost_s = rres.primary_route.estimated_travel_time_s;
+                }
+                route_cache.emplace(cache_key, CachedRoute{rres.found, route_cost_s});
             }
         }
 
         assignment::AssignmentRequest areq{};
         areq.mission = m;
-        areq.target_position = find_room_position(input.graph_nodes, m.objective.target_room_id);
+        areq.target_position = target_pos;
         areq.estimated_route_cost_s = route_cost_s;
         assign_requests.push_back(std::move(areq));
     }

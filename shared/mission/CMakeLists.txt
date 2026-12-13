@@ -13,6 +13,8 @@ add_library(firevision_mission STATIC
     src/recommendations/recommendation_strategy.cpp
     src/recommendations/command_recommendation_engine.cpp
     src/timeline/mission_timeline_recorder.cpp
+    src/verification/mission_benchmark.cpp
+    src/verification/mission_verifier.cpp
 )
 
 target_include_directories(firevision_mission

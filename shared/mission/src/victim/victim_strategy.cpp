@@ -199,12 +199,9 @@ VictimScoringOutput RuleBasedVictimScoringStrategy::score(
         confidence = clamp01(confidence * 0.75);
     }
 
-    std::ostringstream ev;
-    ev << "priority_score=" << priority_score
-       << ";danger_index=" << danger_index
-       << ";survivability=" << survivability
-       << ";rescue_time_s=" << estimated_rescue_time_s;
-    out.evidence.push_back(ev.str());
+    out.evidence.push_back(
+        "priority=" + std::to_string(static_cast<int>(priority_score)) +
+        ";danger=" + std::to_string(static_cast<int>(danger_index * 100.0)));
     if (room_hazard != nullptr && !room_hazard->dominant_threat.empty()) {
         out.evidence.push_back("room_dominant_threat=" + room_hazard->dominant_threat);
     }

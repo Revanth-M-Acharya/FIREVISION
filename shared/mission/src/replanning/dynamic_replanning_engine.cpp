@@ -9,12 +9,10 @@ namespace firevision::mission::replanning {
 namespace {
 
 [[nodiscard]] std::string mission_key(const MissionState& m) {
-    std::ostringstream os;
-    os << static_cast<int>(m.kind) << ":"
-       << m.objective.target_room_id.value() << ":"
-       << m.objective.target_victim_id.value() << ":"
-       << m.objective.target_zone_id.value();
-    return os.str();
+    return std::to_string(static_cast<int>(m.kind)) + ":" +
+           std::to_string(m.objective.target_room_id.value()) + ":" +
+           std::to_string(m.objective.target_victim_id.value()) + ":" +
+           std::to_string(m.objective.target_zone_id.value());
 }
 
 } // namespace
@@ -249,12 +247,68 @@ ReplanResult DynamicReplanningEngine::evaluate_and_replan(
         return res;
     }
 
-    const planner::MissionPlanOutput planned = planner.plan(current_input);
-    res.replan_triggered = true;
-    res.updated_snapshot = planned.snapshot;
-    res.validation_report = planned.validation_report;
-    if (planned.snapshot != nullptr) {
-        res.diffs = compute_diffs(previous_snapshot, *planned.snapshot, res.triggers);
+    // Incremental fast-path for localized room-hazard triggers (FireSpread / ExplosionOrCollapse /
+    // SensorConfidenceChange) when victim/responder rosters did not change.
+    bool room_only_triggers = !previous_snapshot.mission_list.empty() &&
+                              previous_input.victims.size() == current_input.victims.size();
+    std::unordered_set<std::uint64_t> affected_rooms;
+    for (const auto& t : res.triggers) {
+        if (t.kind == ReplanTriggerKind::FireSpread ||
+            t.kind == ReplanTriggerKind::ExplosionOrCollapse ||
+            t.kind == ReplanTriggerKind::SensorConfidenceChange) {
+            affected_rooms.insert(t.entity_id);
+        } else {
+            room_only_triggers = false;
+            break;
+        }
+    }
+
+    if (room_only_triggers && !affected_rooms.empty()) {
+        std::unordered_map<std::uint64_t, const sensors::RoomHazardAssessment*> cur_hazards;
+        cur_hazards.reserve(current_input.hazard_assessments.size());
+        for (const auto& h : current_input.hazard_assessments) {
+            cur_hazards[h.room_id.value()] = &h;
+        }
+
+        auto snap = std::make_shared<MissionSnapshot>(previous_snapshot);
+        snap->timestamp = current_input.timestamp;
+        snap->simulation_tick = current_input.simulation_tick;
+        ++snap->versions.mission_version;
+        ++snap->versions.snapshot_version;
+
+        for (auto& m : snap->mission_list) {
+            if (affected_rooms.find(m.objective.target_room_id.value()) == affected_rooms.end()) {
+                continue;
+            }
+            if (const auto hit = cur_hazards.find(m.objective.target_room_id.value());
+                hit != cur_hazards.end()) {
+                const auto* h = hit->second;
+                m.risk.exposure_risk = h->hazard_score;
+                m.risk.collapse_risk = h->collapse_risk;
+                m.risk.thermal_risk = h->heat_score;
+                m.risk.composite_risk = h->hazard_score;
+                if (!h->tenable || h->hazard_score >= 0.80) {
+                    m.priority = MissionPriority::Critical;
+                } else if (h->hazard_score >= 0.60) {
+                    m.priority = MissionPriority::High;
+                }
+                ++m.version;
+                m.metadata.updated_at = current_input.timestamp;
+            }
+        }
+
+        res.replan_triggered = true;
+        res.diffs = compute_diffs(previous_snapshot, *snap, res.triggers);
+        res.validation_report = MissionValidator::validate_graph(snap->graph);
+        res.updated_snapshot = std::move(snap);
+    } else {
+        const planner::MissionPlanOutput planned = planner.plan(current_input);
+        res.replan_triggered = true;
+        res.updated_snapshot = planned.snapshot;
+        res.validation_report = planned.validation_report;
+        if (planned.snapshot != nullptr) {
+            res.diffs = compute_diffs(previous_snapshot, *planned.snapshot, res.triggers);
+        }
     }
 
     res.decision.decision_id = 1U;

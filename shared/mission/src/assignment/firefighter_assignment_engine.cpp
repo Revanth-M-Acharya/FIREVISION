@@ -205,15 +205,28 @@ AssignmentBatchResult FirefighterAssignmentEngine::assign_batch(
         index_by_id[working_responders[i].responder_id.value()] = i;
     }
 
+    std::unordered_map<std::uint64_t, const sensors::RoomHazardAssessment*> hazard_by_room;
+    hazard_by_room.reserve(hazards.size());
+    for (const auto& h : hazards) {
+        hazard_by_room[h.room_id.value()] = &h;
+    }
+    std::vector<sensors::RoomHazardAssessment> single_hazard;
+    single_hazard.reserve(1U);
+
     double sum_workload = 0.0;
     double min_margin = std::numeric_limits<double>::max();
     std::uint64_t next_id = 1U;
 
     for (const auto& req : requests) {
+        single_hazard.clear();
+        if (const auto hit = hazard_by_room.find(req.mission.objective.target_room_id.value());
+            hit != hazard_by_room.end()) {
+            single_hazard.push_back(*hit->second);
+        }
         AssignmentOutcome out = assign_mission(
             req,
             working_responders,
-            hazards,
+            single_hazard,
             timestamp,
             assignment_version,
             next_id++);

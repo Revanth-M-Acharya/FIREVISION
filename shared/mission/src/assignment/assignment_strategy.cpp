@@ -50,12 +50,10 @@ AssignmentCandidateScore RuleBasedAssignmentStrategy::evaluate_candidate(
         non_negative(mission.objective.target_duration_s) + non_negative(estimated_route_cost_s);
     out.estimated_scba_margin_s = responder.scba_remaining_s - mission_duration_s;
 
-    auto reject = [&](const std::string& code, const std::string& msg) {
+    auto reject = [&](const char* /*code*/, const char* msg) {
         out.eligible = false;
         out.suitability_score = 0.0;
         out.rejection_reason = msg;
-        out.reasons.push_back(MissionReason{code, msg, "firefighter_assignment"});
-        out.evidence.push_back("rejected:" + msg);
         return out;
     };
 
@@ -148,13 +146,9 @@ AssignmentCandidateScore RuleBasedAssignmentStrategy::evaluate_candidate(
         "RESPONDER_ELIGIBLE_RANKED",
         "Responder passed SCBA, biometric, equipment, and workload checks",
         "firefighter_assignment"});
-
-    std::ostringstream ev;
-    ev << "suitability=" << out.suitability_score
-       << ";scba_margin_s=" << out.estimated_scba_margin_s
-       << ";distance_m=" << out.distance_m
-       << ";active_missions=" << responder.active_mission_count;
-    out.evidence.push_back(ev.str());
+    out.evidence.push_back(
+        "responder_id=" + std::to_string(responder.responder_id.value()) +
+        ";active_missions=" + std::to_string(responder.active_mission_count));
     return out;
 }
 
