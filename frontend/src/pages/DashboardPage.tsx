@@ -1,7 +1,10 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { AlertTriangle, Flame, Map, Radio, Users } from 'lucide-react';
+import { AlertTriangle, Flame, Map, Radio, ShieldAlert, Users } from 'lucide-react';
 import { FloatingFloorPlanWindow } from '../components/FloatingFloorPlanWindow';
+import { StatusBadge } from '../components/StatusBadge';
+import { computeCommandCenterActivationState } from '../simulation/CommandCenterActivationEngine';
 import { useUiStore } from '../state/useUiStore';
 import { DigitalTwinCanvas } from '../three/scene/DigitalTwinCanvas';
 import type { DigitalTwinSnapshot } from '../types/snapshot';
@@ -25,6 +28,7 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
   const setFloorPlanOpen = useUiStore((s) => s.setFloorPlanOpen);
   const toggleFloorPlanOpen = useUiStore((s) => s.toggleFloorPlanOpen);
   const toggleFloorPlanPinned = useUiStore((s) => s.toggleFloorPlanPinned);
+  const activation = useMemo(() => computeCommandCenterActivationState(snapshot), [snapshot]);
 
   if (modelViewMode) {
     return <DigitalTwinCanvas snapshot={snapshot} />;
@@ -34,6 +38,12 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
     (s) => s.health === 'Conflicting' || s.health === 'Degraded' || s.health === 'Offline'
   );
   const affectedFloors = new Set(snapshot.fires.map((f) => f.floorId));
+  const postureTone =
+    activation.posture === 'QnxAuthoritative' || activation.posture === 'Emergency'
+      ? 'danger'
+      : activation.posture === 'Alert'
+        ? 'warning'
+        : 'success';
 
   return (
     <motion.div
@@ -63,6 +73,51 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
           [Space] Play/Pause • [ / ] Step • R Reset • Alt+Arrows Floor
         </span>
       </div>
+
+      {/* Command Center Activation & Subsystem Health Banner */}
+      <section
+        aria-label="Command Center Activation Status"
+        className={`flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-[11px] transition-colors ${
+          activation.posture === 'QnxAuthoritative' || activation.posture === 'Emergency'
+            ? 'border-red-700/60 bg-red-950/35 text-red-100'
+            : activation.posture === 'Alert'
+              ? 'border-amber-600/50 bg-amber-950/25 text-amber-100'
+              : 'border-fv-border bg-fv-panel text-fv-text'
+        }`}
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-fv-danger" aria-hidden="true" />
+          <StatusBadge tone={postureTone} label={activation.posture} />
+          <span className="truncate font-semibold tracking-wide">{activation.bannerTitle}</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums">
+          <span>AI {activation.aiConfidencePct}%</span>
+          <span className="text-white/20">•</span>
+          <span>
+            HRR {activation.totalHeatReleaseKw} kW (+{activation.fireGrowthPct}%)
+          </span>
+          <span className="hidden text-white/20 lg:inline">•</span>
+          <span className="hidden lg:inline">
+            {activation.activeMissionsCount} Missions / {activation.pendingDecisionsCount} Decisions
+          </span>
+          <div className="hidden items-center gap-1 2xl:flex">
+            {activation.subsystemHealth.map((sub) => (
+              <span
+                key={sub.name}
+                className={`rounded border px-1.5 py-0.5 text-[10px] ${
+                  sub.status === 'Degraded'
+                    ? 'border-amber-600/60 bg-amber-950/40 text-amber-200'
+                    : sub.status === 'Authoritative'
+                      ? 'border-red-600/60 bg-red-950/50 text-red-200'
+                      : 'border-fv-border bg-fv-secondary/70 text-fv-muted'
+                }`}
+              >
+                {sub.name}: {sub.status}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* Primary Hero Workspace Grid: ~68% 3D Digital Twin + 32% Mission Control */}
       <div className="grid min-h-[540px] flex-1 grid-cols-1 gap-2.5 xl:grid-cols-12">
@@ -195,9 +250,12 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
             </Link>
           </div>
           <ul className="mt-2 space-y-1.5 text-[11px]">
-            {snapshot.timeline.slice(-3).map((ev) => (
-              <li key={ev.sequence} className="truncate text-fv-muted">
-                <span className="font-mono text-fv-text">[T{ev.tick}]</span> {ev.summary}
+            {activation.liveComms.slice(-3).map((ev) => (
+              <li key={ev.id} className="truncate text-fv-muted">
+                <span className="font-mono text-fv-text">
+                  [T{ev.tick} {ev.sender}]
+                </span>{' '}
+                {ev.message}
               </li>
             ))}
           </ul>
