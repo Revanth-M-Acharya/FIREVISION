@@ -11,6 +11,13 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 EnvironmentProfile = Literal["development", "testing", "staging", "production"]
 LogFormat = Literal["json", "console"]
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+QnxBridgeMode = Literal["mock", "real"]
+QnxProtocolKind = Literal[
+    "mock_in_memory",
+    "tcp_qconn_bridge",
+    "qnx_msg_passing_json",
+    "posix_mq_json",
+]
 
 
 class GatewaySettings(BaseSettings):
@@ -66,6 +73,19 @@ class GatewaySettings(BaseSettings):
     site_name: str = Field(
         default="ASTRAFORGE AMC-01",
         description="Configured industrial complex identifier served in metadata.",
+    )
+    qnx_mode: QnxBridgeMode = Field(
+        default="mock",
+        description="QNX gateway transport mode ('mock' loopback or 'real' IPC socket).",
+    )
+    qnx_protocol: QnxProtocolKind = Field(
+        default="mock_in_memory",
+        description="Wire framing protocol used by the QNX IPC abstraction.",
+    )
+    qnx_endpoint: str = Field(
+        default="mock://qnx/dev/name/firevision_bus",
+        min_length=1,
+        description="Target QNX endpoint URI (e.g. tcp://127.0.0.1:9100 or mock://...).",
     )
 
     @field_validator("api_v1_prefix")

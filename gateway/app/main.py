@@ -16,6 +16,7 @@ from app.core.logging import configure_logging, request_id_ctx
 from app.core.metadata import OPENAPI_TAGS_METADATA, ProjectMetadata
 from app.services.base import ServiceRegistry
 from app.services.health_service import HealthService
+from app.services.qnx_bridge import QnxGatewayBridgeService
 from app.services.simulation_store import TwinStateService
 from app.services.sync_manager import SynchronizationManagerService
 from app.services.ws_manager import StreamHubService
@@ -32,6 +33,11 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
     twin_service = TwinStateService(settings=resolved_settings)
     sync_manager = SynchronizationManagerService(twin_service=twin_service)
     stream_hub = StreamHubService(twin_service=twin_service, sync_manager=sync_manager)
+    qnx_bridge = QnxGatewayBridgeService(
+        settings=resolved_settings,
+        twin_service=twin_service,
+        stream_hub=stream_hub,
+    )
     health_service = HealthService(
         settings=resolved_settings,
         metadata=metadata,
@@ -40,6 +46,7 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
     registry.register(twin_service)
     registry.register(sync_manager)
     registry.register(stream_hub)
+    registry.register(qnx_bridge)
     registry.register(health_service)
 
     app = FastAPI(
@@ -61,6 +68,7 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
     app.state.twin_service = twin_service
     app.state.sync_manager = sync_manager
     app.state.stream_hub = stream_hub
+    app.state.qnx_bridge = qnx_bridge
     app.state.health_service = health_service
 
     app.add_middleware(

@@ -9,6 +9,7 @@ from app.api.v1.configuration import configuration_router
 from app.api.v1.facility import facility_router
 from app.api.v1.fire import fire_router
 from app.api.v1.firefighters import firefighters_router
+from app.api.v1.qnx import qnx_router
 from app.api.v1.replay import replay_router
 from app.api.v1.robots import robots_router
 from app.api.v1.sensors import sensors_router
@@ -46,6 +47,7 @@ def build_root_router(settings: GatewaySettings) -> APIRouter:
         telemetry_router,
         stream_router,
         sync_router,
+        qnx_router,
     ):
         v1.include_router(router)
 

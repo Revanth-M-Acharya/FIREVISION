@@ -11,6 +11,7 @@ from app.core.logging import request_id_ctx
 from app.core.metadata import ProjectMetadata
 from app.services.base import ServiceRegistry
 from app.services.health_service import HealthService
+from app.services.qnx_bridge import QnxGatewayBridgeService
 from app.services.simulation_store import TwinStateService
 from app.services.sync_manager import SynchronizationManagerService
 from app.services.ws_manager import StreamHubService
@@ -51,6 +52,11 @@ def get_stream_hub(request: Request) -> StreamHubService:
 def get_sync_manager(request: Request) -> SynchronizationManagerService:
     """Inject registered SynchronizationManagerService."""
     return cast(SynchronizationManagerService, request.app.state.sync_manager)
+
+
+def get_qnx_bridge(request: Request) -> QnxGatewayBridgeService:
+    """Inject registered QnxGatewayBridgeService."""
+    return cast(QnxGatewayBridgeService, request.app.state.qnx_bridge)
 
 
 def get_request_id() -> str:

@@ -76,4 +76,8 @@ OPENAPI_TAGS_METADATA: list[dict[str, str]] = [
         "name": "Synchronization",
         "description": "Single-source-of-truth snapshot IDs, deltas, clocks & consistency.",
     },
+    {
+        "name": "QNX Gateway",
+        "description": "IPC protocol abstraction, mock/real switching & event translation.",
+    },
 ]
