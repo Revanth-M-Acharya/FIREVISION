@@ -1,0 +1,17 @@
+{
+  "log_level": "DEBUG",
+  "log_format": "console",
+  "docs_enabled": true,
+  "gateway_port": 8091,
+  "telemetry": {
+    "telemetry_rate_hz": 10.0
+  },
+  "streaming": {
+    "default_queue_size": 16
+  },
+  "features": {
+    "ws_compression": true,
+    "ws_delta_sync": true,
+    "enable_mock_qnx_simulation": true
+  }
+}

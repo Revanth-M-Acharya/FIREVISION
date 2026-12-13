@@ -1,0 +1,22 @@
+# Production profile overrides (YAML)
+gateway_host: "0.0.0.0"
+log_level: "INFO"
+log_format: "json"
+docs_enabled: false
+debug: false
+cors_origins:
+  - "http://127.0.0.1:8080"
+  - "http://localhost:8080"
+
+telemetry:
+  telemetry_rate_hz: 10.0
+
+streaming:
+  default_queue_size: 64
+  compression_threshold_bytes: 256
+
+features:
+  ws_compression: true
+  ws_delta_sync: true
+  strict_checksum_validation: true
+  enable_experimental_ai_hooks: false

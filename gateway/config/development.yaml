@@ -1,0 +1,13 @@
+# Development profile overrides (YAML)
+log_level: "DEBUG"
+log_format: "console"
+docs_enabled: true
+cors_origins:
+  - "http://127.0.0.1:5173"
+  - "http://localhost:5173"
+
+telemetry:
+  telemetry_rate_hz: 10.0
+
+features:
+  enable_mock_qnx_simulation: true

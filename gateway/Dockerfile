@@ -28,6 +28,7 @@ WORKDIR /app
 
 COPY --from=builder /opt/venv /opt/venv
 COPY pyproject.toml .
+COPY config ./config
 COPY app ./app
 
 USER firevision

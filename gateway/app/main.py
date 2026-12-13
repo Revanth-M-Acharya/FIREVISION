@@ -15,6 +15,7 @@ from app.core.lifecycle import gateway_lifespan
 from app.core.logging import configure_logging, request_id_ctx
 from app.core.metadata import OPENAPI_TAGS_METADATA, ProjectMetadata
 from app.services.base import ServiceRegistry
+from app.services.config_service import ConfigurationService
 from app.services.health_service import HealthService
 from app.services.qnx_bridge import QnxGatewayBridgeService
 from app.services.simulation_store import TwinStateService
@@ -31,6 +32,10 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
 
     registry = ServiceRegistry()
     twin_service = TwinStateService(settings=resolved_settings)
+    config_service = ConfigurationService(
+        settings=resolved_settings,
+        twin_service=twin_service,
+    )
     sync_manager = SynchronizationManagerService(twin_service=twin_service)
     stream_hub = StreamHubService(twin_service=twin_service, sync_manager=sync_manager)
     qnx_bridge = QnxGatewayBridgeService(
@@ -44,6 +49,7 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
         registry=registry,
     )
     registry.register(twin_service)
+    registry.register(config_service)
     registry.register(sync_manager)
     registry.register(stream_hub)
     registry.register(qnx_bridge)
@@ -66,6 +72,7 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
     app.state.metadata = metadata
     app.state.registry = registry
     app.state.twin_service = twin_service
+    app.state.config_service = config_service
     app.state.sync_manager = sync_manager
     app.state.stream_hub = stream_hub
     app.state.qnx_bridge = qnx_bridge

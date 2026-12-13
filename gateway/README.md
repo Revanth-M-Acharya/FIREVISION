@@ -2,7 +2,7 @@
 
 **Owner:** Integration & Platform Engineering  
 **Stack:** Python 3.11+ · FastAPI 0.119 · Pydantic v2 · Uvicorn  
-**Phase Status:** Phase 9.5 — QNX Gateway Middleware Layer Complete
+**Phase Status:** Phase 9.7 — Centralized JSON/YAML/Env Configuration Complete
 
 ## Architectural Boundary
 
@@ -29,6 +29,7 @@ Per [06-overall-system-architecture.md](../DOCS/06-overall-system-architecture.m
 - **Real-Time Streaming:** `WS /api/v1/ws/stream`, `WS /api/v1/ws/topics/{topic}`, `GET /api/v1/stream/topics`, `GET /api/v1/stream/metrics`
 - **Synchronization:** `GET /api/v1/sync/status`, `/version`, `/delta`, `/clock`, `/validate`, `POST /api/v1/sync/reconcile` (`sync_delta` WS frames)
 - **QNX Gateway:** `GET /api/v1/qnx/status`, `/logs`, `POST /api/v1/qnx/mode` (`mock` / `real`), `/ingest`, `/publish`, `/mock/simulate`, `/poll-once`
+- **Configuration Management:** `GET/PATCH /api/v1/configuration`, `/full`, `/features`, `POST /reload`, `POST /profile/{profile}` (`gateway/config/` YAML/JSON + `FIREVISION_*` env)
 
 ## Running Locally
 

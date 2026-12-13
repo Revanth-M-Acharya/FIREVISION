@@ -10,6 +10,7 @@ from app.core.config import GatewaySettings
 from app.core.logging import request_id_ctx
 from app.core.metadata import ProjectMetadata
 from app.services.base import ServiceRegistry
+from app.services.config_service import ConfigurationService
 from app.services.health_service import HealthService
 from app.services.qnx_bridge import QnxGatewayBridgeService
 from app.services.simulation_store import TwinStateService
@@ -57,6 +58,11 @@ def get_sync_manager(request: Request) -> SynchronizationManagerService:
 def get_qnx_bridge(request: Request) -> QnxGatewayBridgeService:
     """Inject registered QnxGatewayBridgeService."""
     return cast(QnxGatewayBridgeService, request.app.state.qnx_bridge)
+
+
+def get_config_service(request: Request) -> ConfigurationService:
+    """Inject registered ConfigurationService."""
+    return cast(ConfigurationService, request.app.state.config_service)
 
 
 def get_request_id() -> str:

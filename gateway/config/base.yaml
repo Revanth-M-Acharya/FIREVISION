@@ -1,0 +1,31 @@
+# Base configuration shared across all FireVision Gateway profiles (Phase 9.7)
+gateway_host: "127.0.0.1"
+gateway_port: 8000
+api_v1_prefix: "/api/v1"
+debug: false
+
+telemetry:
+  site_name: "ASTRAFORGE AMC-01"
+  telemetry_rate_hz: 10.0
+  max_archive_ticks: 40
+
+streaming:
+  heartbeat_interval_s: 5.0
+  heartbeat_timeout_s: 20.0
+  default_queue_size: 32
+  compression_threshold_bytes: 512
+  history_capacity: 256
+
+qnx:
+  mode: "mock"
+  protocol: "mock_in_memory"
+  endpoint: "mock://qnx/dev/name/firevision_bus"
+
+features:
+  ws_compression: true
+  ws_delta_sync: true
+  ws_recovery_buffer: true
+  qnx_auto_normalize: true
+  strict_checksum_validation: true
+  enable_experimental_ai_hooks: false
+  enable_mock_qnx_simulation: true
