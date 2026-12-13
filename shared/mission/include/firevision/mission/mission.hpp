@@ -8,6 +8,7 @@
 #include "firevision/mission/lifecycle/mission_lifecycle_manager.hpp"
 #include "firevision/mission/mission_types.hpp"
 #include "firevision/mission/planner/mission_planner.hpp"
+#include "firevision/mission/replanning/dynamic_replanning_engine.hpp"
 #include "firevision/mission/routing/route_strategy.hpp"
 #include "firevision/mission/routing/route_types.hpp"
 #include "firevision/mission/routing/safe_route_planner.hpp"

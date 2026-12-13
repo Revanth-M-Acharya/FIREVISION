@@ -9,6 +9,7 @@ add_library(firevision_mission STATIC
     src/routing/safe_route_planner.cpp
     src/planner/mission_planner.cpp
     src/lifecycle/mission_lifecycle_manager.cpp
+    src/replanning/dynamic_replanning_engine.cpp
 )
 
 target_include_directories(firevision_mission
