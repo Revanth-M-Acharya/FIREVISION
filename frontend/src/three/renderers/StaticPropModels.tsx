@@ -137,7 +137,9 @@ export function StaticPropModels({
   const topFloor = building.floors[building.floors.length - 1];
   const fp = groundFloor?.footprint ?? { x: 0, y: 0, widthM: 140, heightM: 84 };
   const roofFp = topFloor?.footprint ?? { x: 14, y: 10, widthM: 112, heightM: 64 };
-  const terrainY = -0.16;
+  const bayY = -0.155;
+  const apronY = -0.14;
+  const roadY = -0.18;
 
   const visibleFloorIds = useMemo(() => {
     if (floorIsolationOnly) {
@@ -435,7 +437,7 @@ export function StaticPropModels({
             <>
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.firetruck}
-                position={[fp.x + 24, terrainY, fp.y + fp.heightM + 8.5]}
+                position={[fp.x + 24, bayY, fp.y + fp.heightM + 8.5]}
                 rotationY={Math.PI * 0.5}
                 scaleMultiplier={1.32}
                 meta={{
@@ -445,7 +447,7 @@ export function StaticPropModels({
                   status: 'Staged • Pump Ready'
                 }}
               />
-              <mesh position={[fp.x + 25.5, terrainY + 3.55, fp.y + fp.heightM + 8.5]}>
+              <mesh position={[fp.x + 25.5, bayY + 3.55, fp.y + fp.heightM + 8.5]}>
                 <boxGeometry args={[0.48, 0.26, 1.4]} />
                 <meshStandardMaterial
                   ref={fireBeaconRedRef}
@@ -455,7 +457,7 @@ export function StaticPropModels({
                   toneMapped={false}
                 />
               </mesh>
-              <mesh position={[fp.x + 27.9, terrainY + 0.92, fp.y + fp.heightM + 8.5]}>
+              <mesh position={[fp.x + 27.9, bayY + 0.92, fp.y + fp.heightM + 8.5]}>
                 <boxGeometry args={[0.12, 0.3, 1.9]} />
                 <meshStandardMaterial
                   color="#fef9c3"
@@ -467,7 +469,7 @@ export function StaticPropModels({
 
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.ambulance}
-                position={[fp.x + fp.widthM - 24, terrainY, fp.y + fp.heightM + 8.5]}
+                position={[fp.x + fp.widthM - 24, bayY, fp.y + fp.heightM + 8.5]}
                 rotationY={-Math.PI * 0.5}
                 scaleMultiplier={1.3}
                 meta={{
@@ -477,7 +479,7 @@ export function StaticPropModels({
                   status: 'Staged • ALS Online'
                 }}
               />
-              <mesh position={[fp.x + fp.widthM - 25.4, terrainY + 3.5, fp.y + fp.heightM + 8.5]}>
+              <mesh position={[fp.x + fp.widthM - 25.4, bayY + 3.5, fp.y + fp.heightM + 8.5]}>
                 <boxGeometry args={[0.4, 0.24, 1.25]} />
                 <meshStandardMaterial
                   ref={emsBeaconRef}
@@ -491,7 +493,7 @@ export function StaticPropModels({
               {/* West Employee & Hazmat Parking Vehicles aligned inside parking stalls */}
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.van}
-                position={[fp.x - 14, terrainY, fp.y + 13]}
+                position={[fp.x - 14, roadY, fp.y + 13]}
                 rotationY={Math.PI * 0.5}
                 scaleMultiplier={1.22}
                 meta={{
@@ -503,7 +505,7 @@ export function StaticPropModels({
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.sedan}
-                position={[fp.x - 14, terrainY, fp.y + 25]}
+                position={[fp.x - 14, roadY, fp.y + 25]}
                 rotationY={Math.PI * 0.5}
                 scaleMultiplier={1.22}
                 meta={{
@@ -515,7 +517,7 @@ export function StaticPropModels({
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.sedan}
-                position={[fp.x - 14, terrainY, fp.y + 37]}
+                position={[fp.x - 14, roadY, fp.y + 37]}
                 rotationY={Math.PI * 0.5}
                 scaleMultiplier={1.22}
                 meta={{
@@ -527,7 +529,7 @@ export function StaticPropModels({
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.van}
-                position={[fp.x - 14, terrainY, fp.y + 49]}
+                position={[fp.x - 14, roadY, fp.y + 49]}
                 rotationY={Math.PI * 0.5}
                 scaleMultiplier={1.22}
                 meta={{
@@ -541,7 +543,7 @@ export function StaticPropModels({
               {/* Security Gatehouse Portal & Guardrails */}
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.security_gate}
-                position={[fp.x - 16, terrainY, fp.y + fp.heightM + 6.5]}
+                position={[fp.x - 16, roadY, fp.y + fp.heightM + 6.5]}
                 rotationY={Math.PI * 0.5}
                 meta={{
                   label: 'AMC-01 Main Security Portal',
@@ -554,7 +556,7 @@ export function StaticPropModels({
               {/* East Freight Loading Dock & Service Waste Containment */}
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.dumpster_container}
-                position={[fp.x + fp.widthM + 6.5, terrainY, fp.y + 39]}
+                position={[fp.x + fp.widthM + 6.5, roadY, fp.y + 39]}
                 rotationY={0}
                 meta={{
                   label: 'Scrap & Industrial Roll-Off Container',
@@ -565,7 +567,7 @@ export function StaticPropModels({
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.waste_bin}
-                position={[fp.x + fp.widthM + 4.0, terrainY, fp.y + 45]}
+                position={[fp.x + fp.widthM + 4.0, apronY, fp.y + 45]}
                 meta={{
                   label: 'Sorting Refuse Station',
                   category: 'Service Yard',
@@ -577,7 +579,7 @@ export function StaticPropModels({
               {/* Medical Triage Stretcher & Visitor Plaza Planters */}
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.medical_bed}
-                position={[fp.x + fp.widthM - 12, terrainY, fp.y + fp.heightM + 6.2]}
+                position={[fp.x + fp.widthM - 12, bayY, fp.y + fp.heightM + 6.2]}
                 rotationY={Math.PI * 0.5}
                 meta={{
                   label: 'Mobile Trauma Stretcher',
@@ -588,7 +590,7 @@ export function StaticPropModels({
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.potted_plant}
-                position={[fp.x + 12, terrainY, fp.y - 3.0]}
+                position={[fp.x + 12, apronY, fp.y - 3.0]}
                 meta={{
                   label: 'Reception Plaza Planter',
                   category: 'Campus Landscaping',
@@ -598,7 +600,7 @@ export function StaticPropModels({
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.potted_plant}
-                position={[fp.x + 20, terrainY, fp.y - 3.0]}
+                position={[fp.x + 20, apronY, fp.y - 3.0]}
                 meta={{
                   label: 'Reception Plaza Planter',
                   category: 'Campus Landscaping',
@@ -610,7 +612,7 @@ export function StaticPropModels({
               {/* Cones & Fence Rails */}
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.safety_cone}
-                position={[fp.x + 34, terrainY, fp.y + fp.heightM + 4.4]}
+                position={[fp.x + 34, apronY, fp.y + fp.heightM + 4.4]}
                 meta={{
                   label: 'Exclusion Zone Cone',
                   category: 'Perimeter Safety',
@@ -620,7 +622,7 @@ export function StaticPropModels({
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.safety_cone}
-                position={[fp.x + 14, terrainY, fp.y + fp.heightM + 4.4]}
+                position={[fp.x + 14, apronY, fp.y + fp.heightM + 4.4]}
                 meta={{
                   label: 'Exclusion Zone Cone',
                   category: 'Perimeter Safety',
@@ -630,7 +632,7 @@ export function StaticPropModels({
               />
               <GlbInstance
                 spec={STATIC_MODEL_MANIFEST.fence_rail}
-                position={[fp.x + 48, terrainY, fp.y + fp.heightM + 4.2]}
+                position={[fp.x + 48, apronY, fp.y + fp.heightM + 4.2]}
                 rotationY={0}
                 meta={{
                   label: 'Safety Pedestrian Barrier',

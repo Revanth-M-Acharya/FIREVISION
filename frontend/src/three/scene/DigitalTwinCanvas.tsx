@@ -102,7 +102,6 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
 
       <div
         className="relative flex-1 bg-[#07080a]"
-        onPointerLeave={() => useUiStore.getState().setHoveredObject(null)}
         onPointerMove={(e) => {
           const el = tooltipRef.current;
           if (!el) return;
@@ -121,13 +120,8 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
         {hasWebGl ? (
           <Suspense
             fallback={
-              <div
-                role="status"
-                aria-label="Initializing 3D Digital Twin"
-                className="flex h-full flex-col items-center justify-center gap-2 text-xs text-fv-muted"
-              >
-                <div className="h-6 w-6 animate-spin rounded-full border-2 border-fv-border border-t-fv-primary" />
-                <span>Initializing Three.js Digital Twin…</span>
+              <div className="flex h-full items-center justify-center text-xs text-fv-muted">
+                Initializing Three.js procedural scene…
               </div>
             }
           >
@@ -206,7 +200,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
 
               <FacilityEnvironment building={snapshot.building} />
               <ContactShadows
-                position={[70, -0.18, 42]}
+                position={[70, -0.135, 42]}
                 opacity={0.45}
                 scale={240}
                 blur={1.8}

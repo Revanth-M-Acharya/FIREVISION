@@ -124,10 +124,16 @@ export const FacilityEnvironment = memo(function FacilityEnvironment({
       {Array.from({ length: 30 }).map((_, idx) => (
         <mesh
           key={`lane-${idx}`}
-          position={[fp.x - 28 + idx * 6.8, -0.17, fp.y + fp.heightM + 13.5]}
+          position={[fp.x - 28 + idx * 6.8, -0.172, fp.y + fp.heightM + 13.5]}
         >
           <boxGeometry args={[3.2, 0.015, 0.22]} />
-          <meshStandardMaterial color="#d97706" roughness={0.6} />
+          <meshStandardMaterial
+            color="#d97706"
+            roughness={0.6}
+            polygonOffset
+            polygonOffsetFactor={-1}
+            polygonOffsetUnits={-1}
+          />
         </mesh>
       ))}
 

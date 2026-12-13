@@ -75,14 +75,21 @@ export function getSharedBuildingMaterials() {
       emissive: '#B45309',
       emissiveIntensity: 0.34,
       transparent: true,
-      opacity: 0.38
+      opacity: 0.38,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1
     }),
     corridorMat: new THREE.MeshStandardMaterial({
       color: '#1c2028',
       roughness: 0.88,
       metalness: 0.12,
       transparent: true,
-      opacity: 0.82
+      opacity: 0.82,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1
     }),
     stairMat: new THREE.MeshStandardMaterial({
       color: '#464d59',
@@ -164,7 +171,10 @@ export function getSharedBuildingMaterials() {
       roughness: 0.36,
       metalness: 0.24,
       transparent: true,
-      opacity: 0.88
+      opacity: 0.88,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1
     }),
     catwalkMat: new THREE.MeshStandardMaterial({
       color: '#4b5563',
