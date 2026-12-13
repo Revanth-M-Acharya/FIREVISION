@@ -64,14 +64,21 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
 
   const [effectsPaused, setEffectsPaused] = useState(false);
   const [hasWebGl, setHasWebGl] = useState(false);
+  const [osReducedMotion, setOsReducedMotion] = useState(false);
   const tooltipRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setHasWebGl(isWebGlAvailable());
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!mq) return undefined;
+    setOsReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setOsReducedMotion(e.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
   }, []);
 
   const fps = useFpsMonitor(developerMode);
-  const animateEffects = !reducedMotion && !effectsPaused;
+  const animateEffects = !reducedMotion && !osReducedMotion && !effectsPaused;
 
   return (
     <section

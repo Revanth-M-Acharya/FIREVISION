@@ -22,6 +22,9 @@ export function useKeyboardShortcuts(floorIds: readonly number[]) {
         return;
       }
       if (event.key === ' ' && !event.shiftKey) {
+        if (target?.closest('button, a, summary, [role="button"]')) {
+          return;
+        }
         event.preventDefault();
         ui.setPlaying(!ui.playing);
       } else if (event.key === '[') {
