@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { getSharedBuildingMaterials } from '../../materials/buildingMaterials';
+import { useUiStore } from '../../state/useUiStore';
 import type { BuildingModel } from '../../types/snapshot';
 import { buildExtrudedRoomPerimeterGeometry, buildPolygonShapeGeometry } from '../geometryPool';
 
@@ -24,6 +25,7 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
   onSelectRoom
 }: ProceduralBuildingProps) {
   const mats = useMemo(() => getSharedBuildingMaterials(), []);
+  const setHoveredObject = useUiStore((s) => s.setHoveredObject);
 
   const floorElevationMap = useMemo(() => {
     const map = new Map<number, number>();
@@ -134,6 +136,18 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
                 e.stopPropagation();
                 onSelectRoom(room.id, room.floorId);
               }}
+              onPointerOver={(e) => {
+                e.stopPropagation();
+                setHoveredObject({
+                  label: room.label,
+                  category: `Department • ${room.type}`,
+                  detail: `Floor #${room.floorId} • Ceiling ${room.ceilingHeightM}m`
+                });
+              }}
+              onPointerOut={(e) => {
+                e.stopPropagation();
+                setHoveredObject(null);
+              }}
             />
             <mesh geometry={wallGeo} material={mats.wallDefault} />
             <lineSegments geometry={edgeGeo} material={mats.edgeOutlineMat} />
@@ -181,6 +195,18 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
             position={[door.position.x, door.position.y + door.heightM / 2, door.position.z]}
             rotation={[0, door.rotationY + (door.open ? 0.85 : 0), 0]}
             material={door.open ? mats.doorOpenMat : mats.doorFireMat}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              setHoveredObject({
+                label: door.fireRated ? `Fire-Rated Door #${door.id}` : `Door #${door.id}`,
+                category: door.open ? 'Status: Open' : 'Status: Closed',
+                detail: `Width ${door.widthM}m • Floor #${door.floorId}`
+              });
+            }}
+            onPointerOut={(e) => {
+              e.stopPropagation();
+              setHoveredObject(null);
+            }}
           >
             <boxGeometry args={[0.14, door.heightM, door.widthM]} />
           </mesh>
@@ -215,6 +241,18 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
               <group
                 key={`${stair.id}-${fl.id}`}
                 position={[stair.position.x, fl.elevationM, stair.position.y]}
+                onPointerOver={(e) => {
+                  e.stopPropagation();
+                  setHoveredObject({
+                    label: stair.label,
+                    category: stair.enclosed ? 'Enclosed Stairwell' : 'Exterior Fire Escape',
+                    detail: `Serves ${stair.connectedFloors.length} levels`
+                  });
+                }}
+                onPointerOut={(e) => {
+                  e.stopPropagation();
+                  setHoveredObject(null);
+                }}
               >
                 <mesh position={[0, fl.heightM / 2, 0]} material={mats.stairMat} castShadow>
                   <boxGeometry args={[stair.widthM, fl.heightM, stair.widthM]} />
@@ -250,6 +288,18 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
                 key={`${elev.id}-${fl.id}`}
                 position={[elev.position.x, fl.elevationM + fl.heightM / 2, elev.position.y]}
                 material={mats.elevatorMat}
+                onPointerOver={(e) => {
+                  e.stopPropagation();
+                  setHoveredObject({
+                    label: elev.label,
+                    category: elev.firefighterServiceCapable ? 'Fire Service Lift' : 'Cargo Lift',
+                    detail: `Serves ${elev.servedFloors.length} levels`
+                  });
+                }}
+                onPointerOut={(e) => {
+                  e.stopPropagation();
+                  setHoveredObject(null);
+                }}
               >
                 <boxGeometry args={[elev.cabWidthM, fl.heightM, elev.cabWidthM]} />
               </mesh>
@@ -265,7 +315,22 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
         }
         const mat = ex.blocked ? mats.exitBlockedMat : mats.exitSafeMat;
         return (
-          <group key={ex.id} position={[ex.position.x, ex.position.y, ex.position.z]}>
+          <group
+            key={ex.id}
+            position={[ex.position.x, ex.position.y, ex.position.z]}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              setHoveredObject({
+                label: `Emergency Exit: ${ex.label}`,
+                category: ex.blocked ? 'BLOCKED EXIT' : 'CLEAR EGRESS',
+                detail: `Width ${ex.widthM}m`
+              });
+            }}
+            onPointerOut={(e) => {
+              e.stopPropagation();
+              setHoveredObject(null);
+            }}
+          >
             <mesh position={[0, 1.2, 0]} material={mat}>
               <boxGeometry args={[ex.widthM, 2.4, 0.35]} />
             </mesh>

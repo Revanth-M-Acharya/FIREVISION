@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { useUiStore } from '../../state/useUiStore';
 import type { OccupantState } from '../../types/snapshot';
 import { victimBucketColor } from '../../utils/colorScale';
 
@@ -15,6 +16,7 @@ export const ProceduralOccupants = memo(function ProceduralOccupants({
   floorIsolationOnly
 }: ProceduralOccupantsProps) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
+  const setHoveredObject = useUiStore((s) => s.setHoveredObject);
   const visible = useMemo(
     () => (floorIsolationOnly ? occupants.filter((o) => o.floorId === selectedFloorId) : occupants),
     [occupants, floorIsolationOnly, selectedFloorId]
@@ -65,7 +67,25 @@ export const ProceduralOccupants = memo(function ProceduralOccupants({
 
   return (
     <group name="procedural-occupants">
-      <instancedMesh ref={meshRef} args={[geometry, material, visible.length]} />
+      <instancedMesh
+        ref={meshRef}
+        args={[geometry, material, visible.length]}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          const occ = e.instanceId !== undefined ? visible[e.instanceId] : undefined;
+          if (occ) {
+            setHoveredObject({
+              label: `Victim ${occ.label}`,
+              category: `Occupant • ${occ.bucket}`,
+              detail: `Priority ${occ.priorityScore.toFixed(1)} • Survivability ${Math.round(occ.survivability * 100)}%`
+            });
+          }
+        }}
+        onPointerOut={(e) => {
+          e.stopPropagation();
+          setHoveredObject(null);
+        }}
+      />
       {visible
         .filter((o) => o.trapped)
         .map((o) => (

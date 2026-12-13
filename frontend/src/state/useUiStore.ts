@@ -3,6 +3,7 @@ import type {
   BlackBoxBookmark,
   CameraPreset,
   CommandRecommendation,
+  HoverObjectMetadata,
   LayerVisibility
 } from '../types/snapshot';
 
@@ -34,6 +35,9 @@ interface UiState {
   advisoryActions: Readonly<Record<number, OperatorAdvisoryAction>>;
   floorPlanOpen: boolean;
   floorPlanPinned: boolean;
+  modelViewMode: boolean;
+  isFullscreen: boolean;
+  hoveredObject: HoverObjectMetadata | null;
 
   selectFloor: (floorId: number) => void;
   selectRoom: (roomId: number | null) => void;
@@ -52,6 +56,10 @@ interface UiState {
   setFloorPlanOpen: (open: boolean) => void;
   toggleFloorPlanOpen: () => void;
   toggleFloorPlanPinned: () => void;
+  setModelViewMode: (enabled: boolean) => void;
+  toggleModelViewMode: () => void;
+  setIsFullscreen: (fs: boolean) => void;
+  setHoveredObject: (meta: HoverObjectMetadata | null) => void;
   addBookmark: (tick: number, label: string) => void;
   removeBookmark: (id: string) => void;
   recordAdvisoryDecision: (action: OperatorAdvisoryAction) => void;
@@ -91,6 +99,9 @@ export const useUiStore = create<UiState>((set) => ({
   advisoryActions: {},
   floorPlanOpen: false,
   floorPlanPinned: false,
+  modelViewMode: false,
+  isFullscreen: false,
+  hoveredObject: null,
 
   selectFloor: (floorId) => set({ selectedFloorId: floorId }),
   selectRoom: (roomId) => set({ selectedRoomId: roomId }),
@@ -131,6 +142,10 @@ export const useUiStore = create<UiState>((set) => ({
   setFloorPlanOpen: (open) => set({ floorPlanOpen: open }),
   toggleFloorPlanOpen: () => set((s) => ({ floorPlanOpen: !s.floorPlanOpen })),
   toggleFloorPlanPinned: () => set((s) => ({ floorPlanPinned: !s.floorPlanPinned })),
+  setModelViewMode: (enabled) => set({ modelViewMode: enabled }),
+  toggleModelViewMode: () => set((s) => ({ modelViewMode: !s.modelViewMode })),
+  setIsFullscreen: (fs) => set({ isFullscreen: fs }),
+  setHoveredObject: (meta) => set({ hoveredObject: meta }),
   addBookmark: (tick, label) =>
     set((s) => ({
       bookmarks: [

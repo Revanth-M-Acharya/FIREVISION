@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -42,6 +42,8 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
   const cameraPreset = useUiStore((s) => s.cameraPreset);
   const floorIsolationOnly = useUiStore((s) => s.floorIsolationOnly);
   const floorPlanOpen = useUiStore((s) => s.floorPlanOpen);
+  const modelViewMode = useUiStore((s) => s.modelViewMode);
+  const hoveredObject = useUiStore((s) => s.hoveredObject);
   const cameraResetNonce = useUiStore((s) => s.cameraResetNonce);
   const layers = useUiStore((s) => s.layers);
 
@@ -51,6 +53,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
   const setCameraPreset = useUiStore((s) => s.setCameraPreset);
   const setFloorIsolationOnly = useUiStore((s) => s.setFloorIsolationOnly);
   const toggleFloorPlanOpen = useUiStore((s) => s.toggleFloorPlanOpen);
+  const toggleModelViewMode = useUiStore((s) => s.toggleModelViewMode);
   const triggerCameraReset = useUiStore((s) => s.triggerCameraReset);
   const toggleLayer = useUiStore((s) => s.toggleLayer);
 
@@ -59,6 +62,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
 
   const [effectsPaused, setEffectsPaused] = useState(false);
   const [hasWebGl, setHasWebGl] = useState(false);
+  const tooltipRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setHasWebGl(isWebGlAvailable());
@@ -70,24 +74,47 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
   return (
     <section
       aria-label="3D Procedural Digital Twin Viewport"
-      className="flex h-full min-h-[460px] flex-col overflow-hidden rounded-lg border border-fv-border bg-fv-panel shadow-fv-elevated"
+      className={
+        modelViewMode
+          ? 'fixed inset-0 z-50 flex h-screen w-screen flex-col overflow-hidden bg-[#07080a]'
+          : 'flex h-full min-h-[460px] flex-col overflow-hidden rounded-lg border border-fv-border bg-fv-panel shadow-fv-elevated'
+      }
     >
-      <SceneControlsBar
-        floors={snapshot.building.floors}
-        selectedFloorId={selectedFloorId}
-        cameraPreset={cameraPreset}
-        floorIsolationOnly={floorIsolationOnly}
-        floorPlanOpen={floorPlanOpen}
-        layers={layers}
-        onSelectFloor={selectFloor}
-        onSetPreset={setCameraPreset}
-        onToggleIsolation={() => setFloorIsolationOnly(!floorIsolationOnly)}
-        onToggleFloorPlan={toggleFloorPlanOpen}
-        onResetCamera={triggerCameraReset}
-        onToggleLayer={toggleLayer}
-      />
+      {!modelViewMode && (
+        <SceneControlsBar
+          floors={snapshot.building.floors}
+          selectedFloorId={selectedFloorId}
+          cameraPreset={cameraPreset}
+          floorIsolationOnly={floorIsolationOnly}
+          floorPlanOpen={floorPlanOpen}
+          layers={layers}
+          onSelectFloor={selectFloor}
+          onSetPreset={setCameraPreset}
+          onToggleIsolation={() => setFloorIsolationOnly(!floorIsolationOnly)}
+          onToggleFloorPlan={toggleFloorPlanOpen}
+          onToggleModelView={toggleModelViewMode}
+          onResetCamera={triggerCameraReset}
+          onToggleLayer={toggleLayer}
+        />
+      )}
 
-      <div className="relative flex-1 bg-[#07080a]">
+      <div
+        className="relative flex-1 bg-[#07080a]"
+        onPointerMove={(e) => {
+          const el = tooltipRef.current;
+          if (!el) return;
+          const rect = e.currentTarget.getBoundingClientRect();
+          const x = Math.min(
+            Math.max(12, e.clientX - rect.left + 16),
+            Math.max(12, rect.width - 260)
+          );
+          const y = Math.min(
+            Math.max(12, e.clientY - rect.top + 16),
+            Math.max(12, rect.height - 84)
+          );
+          el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        }}
+      >
         {hasWebGl ? (
           <Suspense
             fallback={
@@ -108,23 +135,23 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
               aria-label={`3D view of ${snapshot.building.name} at tick ${snapshot.tick}`}
             >
               <color attach="background" args={['#07080a']} />
-              <fogExp2 attach="fog" args={['#07080a', 0.0042]} />
+              <fogExp2 attach="fog" args={['#07080a', 0.0024]} />
 
               {/* Calibrated emergency command studio + fire rim lighting */}
               <ambientLight intensity={0.62} />
               <directionalLight
-                position={[44, 62, 36]}
+                position={[86, 96, 68]}
                 intensity={1.45}
                 color="#fff3e6"
                 castShadow
                 shadow-mapSize={[2048, 2048]}
                 shadow-bias={-0.0004}
-                shadow-camera-left={-45}
-                shadow-camera-right={45}
-                shadow-camera-top={45}
-                shadow-camera-bottom={-45}
+                shadow-camera-left={-85}
+                shadow-camera-right={85}
+                shadow-camera-top={85}
+                shadow-camera-bottom={-85}
               />
-              <directionalLight position={[-32, 24, -24]} intensity={0.55} color="#b91c1c" />
+              <directionalLight position={[-32, 32, -24]} intensity={0.55} color="#b91c1c" />
               <hemisphereLight args={['#d8e0ec', '#161a22', 0.78]} />
 
               {/* Procedural PBR studio reflections (zero external HDR fetch) */}
@@ -133,25 +160,25 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                   form="rect"
                   intensity={1.7}
                   color="#f5f5f5"
-                  position={[24, 30, 16]}
+                  position={[48, 40, 28]}
                   rotation={[Math.PI / 2, 0, 0]}
-                  scale={[50, 40, 1]}
+                  scale={[110, 80, 1]}
                 />
                 <Lightformer
                   form="rect"
                   intensity={0.9}
                   color="#ea580c"
-                  position={[-20, 14, 32]}
+                  position={[-20, 18, 48]}
                   rotation={[0, Math.PI / 4, 0]}
-                  scale={[20, 8, 1]}
+                  scale={[30, 12, 1]}
                 />
                 <Lightformer
                   form="rect"
                   intensity={0.7}
                   color="#94a3b8"
-                  position={[60, 18, -10]}
+                  position={[120, 22, -16]}
                   rotation={[0, -Math.PI / 3, 0]}
-                  scale={[22, 10, 1]}
+                  scale={[32, 14, 1]}
                 />
               </Environment>
 
@@ -170,11 +197,11 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
 
               <FacilityEnvironment building={snapshot.building} />
               <ContactShadows
-                position={[24, -0.17, 16]}
+                position={[48, -0.18, 28]}
                 opacity={0.45}
-                scale={98}
+                scale={165}
                 blur={1.8}
-                far={14}
+                far={18}
               />
 
               {layers.building && (
@@ -273,13 +300,38 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
           </div>
         )}
 
-        <ViewportOverlay
-          snapshot={snapshot}
-          developerMode={developerMode}
-          fps={fps}
-          animationPaused={!animateEffects}
-          onToggleAnimation={() => setEffectsPaused((p) => !p)}
-        />
+        {/* Cursor-Following Smooth Hover Tooltip */}
+        <div
+          ref={tooltipRef}
+          role="status"
+          aria-live="polite"
+          className={`pointer-events-none absolute left-0 top-0 z-30 w-60 rounded-md border border-white/15 bg-[#0a0c10]/90 px-3 py-2 text-xs shadow-fv-elevated backdrop-blur-md transition-opacity duration-150 ${
+            hoveredObject ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          {hoveredObject && (
+            <>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-400">
+                {hoveredObject.category}
+              </div>
+              <div className="mt-0.5 font-semibold text-fv-text">{hoveredObject.label}</div>
+              <div className="mt-0.5 font-mono text-[11px] tabular-nums text-fv-muted">
+                {hoveredObject.detail}
+              </div>
+            </>
+          )}
+        </div>
+
+        {!modelViewMode && (
+          <ViewportOverlay
+            snapshot={snapshot}
+            developerMode={developerMode}
+            fps={fps}
+            animationPaused={!animateEffects}
+            hoveredObject={null}
+            onToggleAnimation={() => setEffectsPaused((p) => !p)}
+          />
+        )}
       </div>
     </section>
   );

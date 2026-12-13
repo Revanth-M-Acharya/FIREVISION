@@ -1,13 +1,16 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
-  Clock,
   Activity,
   BarChart3,
   BookOpen,
+  Clock,
+  Eye,
   Flame,
   HardDrive,
   Info,
+  Maximize2,
+  Minimize2,
   Settings,
   ShieldCheck,
   Wind
@@ -15,6 +18,7 @@ import {
 import { StatusBadge } from '../components/StatusBadge';
 import { useFpsMonitor } from '../hooks/useFpsMonitor';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
+import { useUiStore } from '../state/useUiStore';
 import type { DigitalTwinSnapshot } from '../types/snapshot';
 import { formatUtcTimestamp } from '../utils/formatters';
 import { ReplayTimelineBar } from '../widgets/ReplayTimelineBar';
@@ -37,6 +41,30 @@ const NAV_ITEMS = [
 export function CommandShell({ snapshot, gatewayWarning, children }: CommandShellProps) {
   useKeyboardShortcuts(snapshot.building.floors.map((f) => f.id));
   const fps = useFpsMonitor(true);
+  const modelViewMode = useUiStore((s) => s.modelViewMode);
+  const toggleModelViewMode = useUiStore((s) => s.toggleModelViewMode);
+  const isFullscreen = useUiStore((s) => s.isFullscreen);
+  const setIsFullscreen = useUiStore((s) => s.setIsFullscreen);
+
+  useEffect(() => {
+    const syncFs = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', syncFs);
+    return () => document.removeEventListener('fullscreenchange', syncFs);
+  }, [setIsFullscreen]);
+
+  const handleToggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      setIsFullscreen(!isFullscreen);
+    }
+  };
 
   const feedTone =
     snapshot.feedStatus === 'Nominal'
@@ -45,8 +73,22 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
         ? 'warning'
         : 'danger';
 
+  if (modelViewMode) {
+    return (
+      <div className="h-screen w-screen overflow-hidden bg-fv-bg text-fv-text">
+        <main id="main-content" className="h-full w-full">
+          {children}
+        </main>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-fv-bg text-fv-text">
+    <div
+      className={`flex h-screen flex-col overflow-hidden bg-fv-bg text-fv-text ${
+        isFullscreen ? 'fv-fullscreen-active' : ''
+      }`}
+    >
       <a href="#main-content" className="skip-link visually-hidden">
         Skip to main content
       </a>
@@ -67,8 +109,11 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
             className="shrink-0 font-semibold"
           />
 
-          <span className="hidden truncate text-fv-muted xl:inline">
-            Site <strong className="font-medium text-fv-text">{snapshot.building.name}</strong>
+          <span
+            className="hidden shrink-0 whitespace-nowrap text-fv-muted xl:inline"
+            title={snapshot.building.name}
+          >
+            Site <strong className="font-medium text-fv-text">ASTRAFORGE AMC-01</strong>
           </span>
 
           <span className="hidden shrink-0 font-mono tabular-nums text-fv-muted 2xl:inline">
@@ -76,7 +121,7 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
           </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           {gatewayWarning && <StatusBadge tone="warning" label={gatewayWarning} />}
           <span
             className="hidden items-center gap-1 rounded border border-fv-border bg-fv-panel px-2 py-0.5 font-mono text-[11px] tabular-nums text-fv-muted 2xl:inline-flex"
@@ -99,6 +144,33 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
             label={`Mode: ${snapshot.sourceMode}`}
             className="hidden sm:inline-flex"
           />
+          <button
+            type="button"
+            onClick={toggleModelViewMode}
+            aria-label="Enter Model View"
+            className="inline-flex min-h-[26px] items-center gap-1 rounded border border-fv-border bg-fv-secondary px-2 py-0.5 text-[11px] font-medium text-fv-text transition-colors hover:bg-white/10"
+          >
+            <Eye className="h-3 w-3 text-red-400" aria-hidden="true" />
+            <span className="hidden md:inline">Model View</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleToggleFullscreen()}
+            aria-pressed={isFullscreen}
+            aria-label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+            className={`inline-flex min-h-[26px] items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+              isFullscreen
+                ? 'border-amber-500/60 bg-amber-950/50 text-amber-200'
+                : 'border-fv-border bg-fv-secondary text-fv-text hover:bg-white/10'
+            }`}
+          >
+            {isFullscreen ? (
+              <Minimize2 className="h-3 w-3" aria-hidden="true" />
+            ) : (
+              <Maximize2 className="h-3 w-3" aria-hidden="true" />
+            )}
+            <span className="hidden xl:inline">{isFullscreen ? 'Exit FS' : 'Fullscreen'}</span>
+          </button>
           <span className="hidden items-center gap-1 font-mono text-[11px] tabular-nums text-fv-muted 2xl:inline-flex">
             <Clock className="h-3 w-3" aria-hidden="true" />
             {formatUtcTimestamp(snapshot.timestampMs)}

@@ -71,6 +71,20 @@ describe('FireVision Pages, Accessibility & Safety Locks', () => {
     ).toBeNull();
   });
 
+  it('toggles pure Model View mode hiding HUD and restores UI on Escape', async () => {
+    useUiStore.setState({ modelViewMode: false });
+    renderAtRoute('/');
+
+    const enterBtn = await screen.findByRole('button', { name: /Enter Model View/i });
+    fireEvent.click(enterBtn);
+
+    expect(screen.queryByRole('navigation', { name: 'Primary' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: /Command Center/i })).toBeNull();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(await screen.findByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
+  });
+
   it('enforces read-only replay lockout on advisory recommendation buttons', async () => {
     useUiStore.setState({ replayMode: true, rightPanelTab: 'advisories' });
     renderAtRoute('/');

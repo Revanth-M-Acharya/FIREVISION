@@ -41,33 +41,46 @@ export function CameraRig({
   const isTransitioningRef = useRef(false);
   const userInteractingRef = useRef(false);
 
+  const groundFp = building.floors[0]?.footprint ?? { x: 0, y: 0, widthM: 96, heightM: 56 };
+  const centerX = groundFp.x + groundFp.widthM / 2;
+  const centerZ = groundFp.y + groundFp.heightM / 2;
+
   const desired = useMemo(() => {
     const floor = building.floors.find((f) => f.id === selectedFloorId) ?? building.floors[0];
     const floorY = floor?.elevationM ?? 0;
 
     if (preset === 'Top') {
       return {
-        pos: new THREE.Vector3(24, floorY + 56, 16.01),
-        target: new THREE.Vector3(24, floorY, 16)
+        pos: new THREE.Vector3(centerX, floorY + 92, centerZ + 0.01),
+        target: new THREE.Vector3(centerX, floorY, centerZ)
       };
     }
     if (preset === 'Orthographic') {
       return {
-        pos: new THREE.Vector3(58, floorY + 34, 48),
-        target: new THREE.Vector3(24, floorY + 4, 16)
+        pos: new THREE.Vector3(centerX + 66, floorY + 48, centerZ + 58),
+        target: new THREE.Vector3(centerX, floorY + 5, centerZ)
       };
     }
     if (preset === 'Perspective') {
       return {
-        pos: new THREE.Vector3(-12, 22, 48),
-        target: new THREE.Vector3(24, 6, 16)
+        pos: new THREE.Vector3(-24, 30, centerZ + 44),
+        target: new THREE.Vector3(centerX, 6, centerZ)
       };
     }
     if (preset === 'FloorIsolation') {
       return {
-        pos: new THREE.Vector3(50, floorY + 24, 42),
-        target: new THREE.Vector3(24, floorY, 16)
+        pos: new THREE.Vector3(centerX + 54, floorY + 34, centerZ + 48),
+        target: new THREE.Vector3(centerX, floorY, centerZ)
       };
+    }
+    if (preset === 'IncidentFocus') {
+      const f = fires[0];
+      if (f) {
+        return {
+          pos: new THREE.Vector3(f.position.x + 22, f.position.y + 16, f.position.z + 22),
+          target: new THREE.Vector3(f.position.x, f.position.y + 1.5, f.position.z)
+        };
+      }
     }
     if (preset === 'MissionFocus') {
       const m = missions.find((item) => item.id === selectedMissionId) ?? missions[0];
@@ -80,8 +93,8 @@ export function CameraRig({
         const cz = room.boundary.reduce((s, p) => s + p.y, 0) / room.boundary.length;
         const roomFloor = building.floors.find((f) => f.id === room.floorId)?.elevationM ?? floorY;
         return {
-          pos: new THREE.Vector3(cx + 15, roomFloor + 11, cz + 15),
-          target: new THREE.Vector3(cx, roomFloor + 1.2, cz)
+          pos: new THREE.Vector3(cx + 22, roomFloor + 16, cz + 22),
+          target: new THREE.Vector3(cx, roomFloor + 1.5, cz)
         };
       }
     }
@@ -94,8 +107,8 @@ export function CameraRig({
         const cz = room.boundary.reduce((s, p) => s + p.y, 0) / room.boundary.length;
         const roomFloor = building.floors.find((f) => f.id === room.floorId)?.elevationM ?? floorY;
         return {
-          pos: new THREE.Vector3(cx + 14, roomFloor + 12, cz + 14),
-          target: new THREE.Vector3(cx, roomFloor + 1, cz)
+          pos: new THREE.Vector3(cx + 20, roomFloor + 15, cz + 20),
+          target: new THREE.Vector3(cx, roomFloor + 1.5, cz)
         };
       }
     }
@@ -103,26 +116,31 @@ export function CameraRig({
       const ff = firefighters.find((f) => f.id === selectedFirefighterId) ?? firefighters[0];
       if (ff) {
         return {
-          pos: new THREE.Vector3(ff.position.x + 12, ff.position.y + 10, ff.position.z + 12),
-          target: new THREE.Vector3(ff.position.x, ff.position.y + 1, ff.position.z)
+          pos: new THREE.Vector3(ff.position.x + 18, ff.position.y + 14, ff.position.z + 18),
+          target: new THREE.Vector3(ff.position.x, ff.position.y + 1.2, ff.position.z)
         };
       }
     }
+    // Wide Cinematic Isometric framing AMC-01 + bays + roads
     return {
-      pos: new THREE.Vector3(64, 34, 54),
-      target: new THREE.Vector3(24, 3.5, 19)
+      pos: new THREE.Vector3(centerX + 68, 48, centerZ + 58),
+      target: new THREE.Vector3(centerX, 4.5, centerZ)
     };
   }, [
     preset,
     building,
+    centerX,
+    centerZ,
     selectedFloorId,
     selectedRoomId,
     selectedMissionId,
     missions,
+    fires,
     firefighters,
     selectedFirefighterId
   ]);
 
+  // Only start smooth camera flight when user explicitly changes preset / selection / reset — never on playback ticks
   useEffect(() => {
     userInteractingRef.current = false;
     if (preset === 'FreeOrbit') {
@@ -130,27 +148,74 @@ export function CameraRig({
       return;
     }
     isTransitioningRef.current = true;
-  }, [preset, desired, resetNonce]);
+  }, [
+    preset,
+    selectedFloorId,
+    selectedRoomId,
+    selectedMissionId,
+    selectedFirefighterId,
+    resetNonce
+  ]);
 
   useFrame(({ clock }, delta) => {
     const controls = controlsRef.current;
     if (!controls) return;
-    const alpha = 1 - Math.exp(-Math.min(delta, 0.1) * 5.2);
+    const alpha = 1 - Math.exp(-Math.min(delta, 0.1) * 5.0);
 
-    if (preset === 'GuidedTour' && !userInteractingRef.current) {
-      const primaryFire = fires[0];
-      const cx = primaryFire ? primaryFire.position.x * 0.35 + 24 * 0.65 : 24;
-      const cy = primaryFire ? primaryFire.position.y * 0.5 + 3.5 : 5;
-      const cz = primaryFire ? primaryFire.position.z * 0.35 + 16 * 0.65 : 16;
-      const t = clock.elapsedTime * 0.22;
-      const tourPos = new THREE.Vector3(
-        cx + Math.cos(t) * 34,
-        cy + 19 + Math.sin(t * 0.7) * 5,
-        cz + Math.sin(t) * 30
+    // Operator mouse interaction immediately halts all automatic camera movements
+    if (userInteractingRef.current) {
+      if (camera.position.y < 1.2) camera.position.y = 1.2;
+      return;
+    }
+
+    if (preset === 'DroneView') {
+      const t = clock.elapsedTime * 0.16;
+      const dronePos = new THREE.Vector3(
+        centerX + Math.cos(t) * 66,
+        36 + Math.sin(t * 0.6) * 8,
+        centerZ + Math.sin(t) * 56
       );
-      const tourTarget = new THREE.Vector3(cx, cy, cz);
+      const droneTarget = new THREE.Vector3(centerX, 5, centerZ);
+      camera.position.lerp(dronePos, alpha * 0.55);
+      controls.target.lerp(droneTarget, alpha * 0.8);
+      controls.update();
+      return;
+    }
+
+    if (preset === 'InteriorWalkthrough') {
+      const floor =
+        building.floors.find((f) => f.id === selectedFloorId) ??
+        building.floors[1] ??
+        building.floors[0];
+      const floorY = floor?.elevationM ?? 0;
+      const walkX = centerX + Math.sin(clock.elapsedTime * 0.18) * 28;
+      // Stay clear of Stair-B Central Core inside the 4.5m industrial spine corridor
+      const spineZ = centerZ - 1.5;
+      const eyePos = new THREE.Vector3(walkX, floorY + 2.3, spineZ);
+      const lookTarget = new THREE.Vector3(
+        walkX + (Math.cos(clock.elapsedTime * 0.18) >= 0 ? 14 : -14),
+        floorY + 1.8,
+        spineZ
+      );
+      camera.position.lerp(eyePos, alpha * 0.65);
+      controls.target.lerp(lookTarget, alpha * 0.85);
+      controls.update();
+      return;
+    }
+
+    if (preset === 'GuidedTour') {
+      const primaryFire = fires[0];
+      const cx = primaryFire ? primaryFire.position.x * 0.4 + centerX * 0.6 : centerX;
+      const cy = primaryFire ? primaryFire.position.y * 0.5 + 4.5 : 6;
+      const cz = primaryFire ? primaryFire.position.z * 0.4 + centerZ * 0.6 : centerZ;
+      const t = clock.elapsedTime * 0.2;
+      const tourPos = new THREE.Vector3(
+        cx + Math.cos(t) * 48,
+        cy + 26 + Math.sin(t * 0.7) * 6,
+        cz + Math.sin(t) * 42
+      );
       camera.position.lerp(tourPos, alpha * 0.6);
-      controls.target.lerp(tourTarget, alpha * 0.8);
+      controls.target.lerp(new THREE.Vector3(cx, cy, cz), alpha * 0.8);
       controls.update();
       return;
     }
@@ -167,14 +232,13 @@ export function CameraRig({
       controls.target.lerp(desired.target, alpha);
       controls.update();
       if (
-        camera.position.distanceTo(desired.pos) < 0.06 &&
-        controls.target.distanceTo(desired.target) < 0.06
+        camera.position.distanceTo(desired.pos) < 0.08 &&
+        controls.target.distanceTo(desired.target) < 0.08
       ) {
         isTransitioningRef.current = false;
       }
     }
 
-    // Prevent camera from clipping below ground plane
     if (camera.position.y < 1.2) {
       camera.position.y = 1.2;
     }
@@ -183,9 +247,21 @@ export function CameraRig({
   return (
     <>
       {preset === 'Orthographic' ? (
-        <OrthographicCamera makeDefault position={[58, 38, 48]} zoom={14} near={0.1} far={300} />
+        <OrthographicCamera
+          makeDefault
+          position={[centerX + 66, 48, centerZ + 58]}
+          zoom={9}
+          near={0.1}
+          far={450}
+        />
       ) : (
-        <PerspectiveCamera makeDefault position={[64, 34, 54]} fov={44} near={0.1} far={400} />
+        <PerspectiveCamera
+          makeDefault
+          position={[centerX + 68, 48, centerZ + 58]}
+          fov={44}
+          near={0.1}
+          far={600}
+        />
       )}
       <OrbitControls
         ref={controlsRef}
@@ -193,10 +269,10 @@ export function CameraRig({
         dampingFactor={0.045}
         rotateSpeed={0.78}
         panSpeed={0.85}
-        zoomSpeed={0.92}
+        zoomSpeed={0.95}
         maxPolarAngle={Math.PI * 0.49}
         minDistance={6}
-        maxDistance={160}
+        maxDistance={260}
         onStart={() => {
           userInteractingRef.current = true;
           isTransitioningRef.current = false;

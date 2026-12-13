@@ -17,6 +17,10 @@ export function useKeyboardShortcuts(floorIds: readonly number[]) {
       }
 
       const ui = useUiStore.getState();
+      if (event.key === 'Escape' && ui.modelViewMode) {
+        ui.setModelViewMode(false);
+        return;
+      }
       if (event.key === ' ' && !event.shiftKey) {
         event.preventDefault();
         ui.setPlaying(!ui.playing);

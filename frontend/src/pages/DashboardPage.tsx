@@ -19,11 +19,16 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
   const selectedMissionId = useUiStore((s) => s.selectedMissionId);
   const floorPlanOpen = useUiStore((s) => s.floorPlanOpen);
   const floorPlanPinned = useUiStore((s) => s.floorPlanPinned);
+  const modelViewMode = useUiStore((s) => s.modelViewMode);
   const selectFloor = useUiStore((s) => s.selectFloor);
   const selectRoom = useUiStore((s) => s.selectRoom);
   const setFloorPlanOpen = useUiStore((s) => s.setFloorPlanOpen);
   const toggleFloorPlanOpen = useUiStore((s) => s.toggleFloorPlanOpen);
   const toggleFloorPlanPinned = useUiStore((s) => s.toggleFloorPlanPinned);
+
+  if (modelViewMode) {
+    return <DigitalTwinCanvas snapshot={snapshot} />;
+  }
 
   const conflictingSensors = snapshot.sensors.filter(
     (s) => s.health === 'Conflicting' || s.health === 'Degraded' || s.health === 'Offline'

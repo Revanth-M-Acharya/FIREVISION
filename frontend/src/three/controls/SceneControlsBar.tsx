@@ -1,4 +1,4 @@
-import { Layers, Map, RotateCcw, Video } from 'lucide-react';
+import { Eye, Layers, Map, RotateCcw, Video } from 'lucide-react';
 import type { CameraPreset, FloorModel, LayerVisibility } from '../../types/snapshot';
 
 interface SceneControlsBarProps {
@@ -12,21 +12,25 @@ interface SceneControlsBarProps {
   readonly onSetPreset: (preset: CameraPreset) => void;
   readonly onToggleIsolation: () => void;
   readonly onToggleFloorPlan: () => void;
+  readonly onToggleModelView: () => void;
   readonly onResetCamera: () => void;
   readonly onToggleLayer: (layer: keyof LayerVisibility) => void;
 }
 
-const CAMERA_PRESETS: readonly CameraPreset[] = [
-  'Isometric',
-  'Top',
-  'Perspective',
-  'Orthographic',
-  'FreeOrbit',
-  'AutoFollow',
-  'FloorIsolation',
-  'RoomFocus',
-  'MissionFocus',
-  'GuidedTour'
+const CAMERA_PRESETS: ReadonlyArray<{ value: CameraPreset; label: string }> = [
+  { value: 'Isometric', label: 'Isometric' },
+  { value: 'FreeOrbit', label: 'Free Orbit' },
+  { value: 'MissionFocus', label: 'Mission Follow' },
+  { value: 'AutoFollow', label: 'Responder Follow' },
+  { value: 'IncidentFocus', label: 'Incident Focus' },
+  { value: 'DroneView', label: 'Drone View' },
+  { value: 'InteriorWalkthrough', label: 'Interior Walkthrough' },
+  { value: 'Top', label: 'Top View' },
+  { value: 'FloorIsolation', label: 'Floor Isolation' },
+  { value: 'RoomFocus', label: 'Room Focus' },
+  { value: 'GuidedTour', label: 'Guided Tour' },
+  { value: 'Perspective', label: 'Perspective' },
+  { value: 'Orthographic', label: 'Orthographic' }
 ];
 
 const LAYER_LABELS: ReadonlyArray<{ key: keyof LayerVisibility; label: string }> = [
@@ -53,6 +57,7 @@ export function SceneControlsBar({
   onSetPreset,
   onToggleIsolation,
   onToggleFloorPlan,
+  onToggleModelView,
   onResetCamera,
   onToggleLayer
 }: SceneControlsBarProps) {
@@ -105,6 +110,14 @@ export function SceneControlsBar({
           <Map className="h-3 w-3 text-amber-400" aria-hidden="true" />
           2D Floor Plan
         </button>
+        <button
+          type="button"
+          onClick={onToggleModelView}
+          className="inline-flex min-h-[26px] items-center gap-1.5 rounded border border-fv-border bg-fv-secondary px-2.5 py-0.5 text-[11px] font-medium text-fv-text transition-colors hover:bg-white/10"
+        >
+          <Eye className="h-3 w-3 text-red-400" aria-hidden="true" />
+          Model View
+        </button>
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
@@ -119,8 +132,8 @@ export function SceneControlsBar({
           className="min-h-[26px] rounded border border-fv-border bg-fv-secondary px-2 py-0.5 text-[11px] text-fv-text"
         >
           {CAMERA_PRESETS.map((p) => (
-            <option key={p} value={p}>
-              {p}
+            <option key={p.value} value={p.value}>
+              {p.label}
             </option>
           ))}
         </select>

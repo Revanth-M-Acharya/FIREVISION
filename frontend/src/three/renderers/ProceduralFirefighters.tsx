@@ -1,6 +1,7 @@
 import { memo, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { useUiStore } from '../../state/useUiStore';
 import type { FirefighterState } from '../../types/snapshot';
 import { firefighterStateColor } from '../../utils/colorScale';
 
@@ -25,6 +26,7 @@ function ResponderActor({
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const beaconRef = useRef<THREE.MeshBasicMaterial>(null);
+  const setHoveredObject = useUiStore((s) => s.setHoveredObject);
   const targetVec = useMemo(
     () => new THREE.Vector3(ff.position.x, ff.position.y, ff.position.z),
     [ff.position.x, ff.position.y, ff.position.z]
@@ -55,6 +57,18 @@ function ResponderActor({
       onClick={(e) => {
         e.stopPropagation();
         onSelect(ff.id);
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setHoveredObject({
+          label: `Responder ${ff.callsign}`,
+          category: `Crew • ${ff.state}`,
+          detail: `SCBA ${ff.scbaPressureBar} bar • HR ${ff.heartRateBpm} bpm`
+        });
+      }}
+      onPointerOut={(e) => {
+        e.stopPropagation();
+        setHoveredObject(null);
       }}
     >
       <mesh position={[0, 0.78, 0]} castShadow>

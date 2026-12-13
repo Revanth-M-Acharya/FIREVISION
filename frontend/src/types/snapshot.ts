@@ -393,7 +393,16 @@ export type CameraPreset =
   | 'FloorIsolation'
   | 'RoomFocus'
   | 'MissionFocus'
+  | 'IncidentFocus'
+  | 'DroneView'
+  | 'InteriorWalkthrough'
   | 'GuidedTour';
+
+export interface HoverObjectMetadata {
+  readonly label: string;
+  readonly category: string;
+  readonly detail: string;
+}
 
 export interface LayerVisibility {
   readonly building: boolean;
