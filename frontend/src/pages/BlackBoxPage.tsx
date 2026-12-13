@@ -94,7 +94,7 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
         {/* Bookmarks */}
         <section
           aria-label="Timeline Bookmarks"
-          className="rounded border border-fv-border bg-fv-panel p-3 text-xs lg:col-span-4"
+          className="rounded-lg border border-fv-border bg-fv-panel p-3.5 text-xs shadow-fv-elevated lg:col-span-4"
         >
           <h2 className="font-semibold text-fv-text">Recorded Bookmarks</h2>
           <ul className="mt-2 space-y-1.5">
@@ -134,7 +134,7 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
         {/* Event Search, Filtering & Audit Table */}
         <section
           aria-label="Black Box Event Log"
-          className="space-y-3 rounded border border-fv-border bg-fv-panel p-3 text-xs lg:col-span-8"
+          className="space-y-3 rounded-lg border border-fv-border bg-fv-panel p-3.5 text-xs shadow-fv-elevated lg:col-span-8"
         >
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="blackbox-search" className="visually-hidden">

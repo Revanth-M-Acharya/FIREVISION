@@ -98,6 +98,7 @@ export default function AnalyticsPage({ snapshot, replayAdapter }: AnalyticsPage
                   }}
                 />
                 <Area
+                  isAnimationActive={false}
                   type="monotone"
                   dataKey="maxTempC"
                   name="Peak Temp (°C)"
@@ -106,6 +107,7 @@ export default function AnalyticsPage({ snapshot, replayAdapter }: AnalyticsPage
                   fillOpacity={0.22}
                 />
                 <Area
+                  isAnimationActive={false}
                   type="monotone"
                   dataKey="avgSurvivability"
                   name="Survivability (%)"
@@ -136,8 +138,8 @@ export default function AnalyticsPage({ snapshot, replayAdapter }: AnalyticsPage
                     fontSize: 12
                   }}
                 />
-                <Bar dataKey="scbaBar" name="SCBA (bar)" fill="#2563EB" />
-                <Bar dataKey="heartRate" name="HR (bpm)" fill="#D97706" />
+                <Bar isAnimationActive={false} dataKey="scbaBar" name="SCBA (bar)" fill="#2563EB" />
+                <Bar isAnimationActive={false} dataKey="heartRate" name="HR (bpm)" fill="#D97706" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -161,8 +163,18 @@ export default function AnalyticsPage({ snapshot, replayAdapter }: AnalyticsPage
                     fontSize: 12
                   }}
                 />
-                <Bar dataKey="actualMs" name="Observed (ms)" fill="#2E8B57" />
-                <Bar dataKey="budgetMs" name="Budget (ms)" fill="#525866" />
+                <Bar
+                  isAnimationActive={false}
+                  dataKey="actualMs"
+                  name="Observed (ms)"
+                  fill="#2E8B57"
+                />
+                <Bar
+                  isAnimationActive={false}
+                  dataKey="budgetMs"
+                  name="Budget (ms)"
+                  fill="#525866"
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -233,7 +245,12 @@ export default function AnalyticsPage({ snapshot, replayAdapter }: AnalyticsPage
                     fontSize: 12
                   }}
                 />
-                <Bar dataKey="confidencePct" name="Confidence (%)" fill="#B91C1C" />
+                <Bar
+                  isAnimationActive={false}
+                  dataKey="confidencePct"
+                  name="Confidence (%)"
+                  fill="#B91C1C"
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -169,17 +169,17 @@ export default function GuidePage({ snapshot }: { readonly snapshot: DigitalTwin
 
           <div className="rounded-lg border border-fv-border bg-fv-secondary/40 p-4 text-xs">
             <h3 className="font-semibold text-fv-text">System Data Flow Architecture</h3>
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+            <div className="mt-2.5 flex flex-wrap items-center gap-1 text-[10px]">
               {[
                 'Phase 5 Sim',
                 `Phase 2 BSM v${snapshot.versions.bsmVersion}`,
                 'Phase 3 Fusion/AI',
                 'Phase 4 Twin',
                 `Phase 6 Mission v${snapshot.versions.missionVersion}`,
-                'Phase 7 Command UI'
+                'Phase 7 UI'
               ].map((node, idx, arr) => (
-                <div key={node} className="flex items-center gap-1.5">
-                  <span className="rounded border border-fv-border bg-fv-bg px-2 py-1 font-mono text-fv-text">
+                <div key={node} className="flex items-center gap-1">
+                  <span className="whitespace-nowrap rounded border border-fv-border bg-fv-bg px-1.5 py-0.5 font-mono text-fv-text">
                     {node}
                   </span>
                   {idx < arr.length - 1 && <span className="text-amber-500">→</span>}

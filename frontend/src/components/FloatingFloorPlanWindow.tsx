@@ -39,7 +39,7 @@ export function FloatingFloorPlanWindow({
   onTogglePin,
   onClose
 }: FloatingFloorPlanWindowProps) {
-  const [pos, setPos] = useState({ x: 24, y: 72 });
+  const [pos, setPos] = useState({ x: 196, y: 112 });
   const [size, setSize] = useState({ width: 540, height: 410 });
   const [minimized, setMinimized] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);

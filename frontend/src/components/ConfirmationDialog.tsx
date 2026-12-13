@@ -70,7 +70,7 @@ export function ConfirmationDialog({
         e.preventDefault();
         onCancel();
       }}
-      className="w-full max-w-md rounded-md border border-fv-border bg-fv-panel p-5 text-fv-text backdrop:bg-black/75"
+      className="w-full max-w-md rounded-lg border border-fv-border bg-fv-panel p-5 text-fv-text shadow-fv-elevated backdrop:bg-black/80"
     >
       {recommendation && (
         <form onSubmit={submitHandler} className="space-y-4">

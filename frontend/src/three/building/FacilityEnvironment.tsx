@@ -211,7 +211,7 @@ export const FacilityEnvironment = memo(function FacilityEnvironment({
         </mesh>
       </group>
 
-      {/* Utility Poles & Transformer Pad */}
+      {/* Utility Poles, Ground Transformer Pad, Drainage Grates & Safety Bollards */}
       <group position={[fp.x + fp.widthM + 9.2, 0, fp.y + fp.heightM + 10]}>
         <mesh position={[0, 3.6, 0]} castShadow>
           <cylinderGeometry args={[0.14, 0.18, 7.2, 8]} />
@@ -221,7 +221,37 @@ export const FacilityEnvironment = memo(function FacilityEnvironment({
           <boxGeometry args={[2.2, 0.14, 0.14]} />
           <meshStandardMaterial color="#52525b" roughness={0.6} />
         </mesh>
+        <mesh position={[-2.2, 0.65, -2.5]} castShadow receiveShadow>
+          <boxGeometry args={[1.9, 1.3, 1.5]} />
+          <meshStandardMaterial color="#374151" roughness={0.55} metalness={0.45} />
+        </mesh>
       </group>
+
+      {/* Grass Verge Strips Framing Outer Campus Sidewalk */}
+      <mesh position={[cx, -0.21, fp.y - 4.2]} receiveShadow>
+        <boxGeometry args={[fp.widthM + 12, 0.08, 3.6]} />
+        <meshStandardMaterial color="#18291f" roughness={0.95} />
+      </mesh>
+
+      {/* Storm Drainage Grates along Curb Line */}
+      {[fp.x + 12, fp.x + fp.widthM * 0.5, fp.x + fp.widthM - 12].map((dx, idx) => (
+        <mesh key={`drain-${idx}`} position={[dx, -0.155, fp.y + fp.heightM + 4.1]}>
+          <boxGeometry args={[1.4, 0.02, 0.65]} />
+          <meshStandardMaterial color="#1f2937" roughness={0.5} metalness={0.85} />
+        </mesh>
+      ))}
+
+      {/* Entrance Security Bollards */}
+      {[-3.4, -1.8, 1.8, 3.4].map((off, idx) => (
+        <mesh
+          key={`bollard-${idx}`}
+          position={[cx + off, 0.35, fp.y + fp.heightM + 2.6]}
+          castShadow
+        >
+          <cylinderGeometry args={[0.1, 0.11, 0.85, 8]} />
+          <meshStandardMaterial color="#f59e0b" roughness={0.35} metalness={0.55} />
+        </mesh>
+      ))}
 
       {/* Perimeter Security Fence & Landscape Bushes */}
       {fenceSegments.map((seg, i) => (

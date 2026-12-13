@@ -1,4 +1,4 @@
-import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { Component, Suspense, useMemo, useRef, type ReactNode } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -50,17 +50,6 @@ function GlbInstance({
     });
     return clone;
   }, [gltf.scene]);
-
-  useEffect(() => {
-    return () => {
-      clonedScene.traverse((obj) => {
-        if ((obj as THREE.Mesh).isMesh) {
-          const mesh = obj as THREE.Mesh;
-          mesh.geometry = new THREE.BufferGeometry();
-        }
-      });
-    };
-  }, [clonedScene]);
 
   return (
     <primitive

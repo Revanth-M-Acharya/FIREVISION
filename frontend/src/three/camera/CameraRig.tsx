@@ -109,8 +109,8 @@ export function CameraRig({
       }
     }
     return {
-      pos: new THREE.Vector3(56, 30, 48),
-      target: new THREE.Vector3(24, 5, 16)
+      pos: new THREE.Vector3(64, 34, 54),
+      target: new THREE.Vector3(24, 3.5, 19)
     };
   }, [
     preset,
@@ -173,6 +173,11 @@ export function CameraRig({
         isTransitioningRef.current = false;
       }
     }
+
+    // Prevent camera from clipping below ground plane
+    if (camera.position.y < 1.2) {
+      camera.position.y = 1.2;
+    }
   });
 
   return (
@@ -180,7 +185,7 @@ export function CameraRig({
       {preset === 'Orthographic' ? (
         <OrthographicCamera makeDefault position={[58, 38, 48]} zoom={14} near={0.1} far={300} />
       ) : (
-        <PerspectiveCamera makeDefault position={[56, 30, 48]} fov={44} near={0.1} far={400} />
+        <PerspectiveCamera makeDefault position={[64, 34, 54]} fov={44} near={0.1} far={400} />
       )}
       <OrbitControls
         ref={controlsRef}

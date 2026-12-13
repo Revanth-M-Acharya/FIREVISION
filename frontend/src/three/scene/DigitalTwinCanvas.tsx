@@ -111,10 +111,10 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
               <fogExp2 attach="fog" args={['#07080a', 0.0042]} />
 
               {/* Calibrated emergency command studio + fire rim lighting */}
-              <ambientLight intensity={0.42} />
+              <ambientLight intensity={0.62} />
               <directionalLight
                 position={[44, 62, 36]}
-                intensity={1.35}
+                intensity={1.45}
                 color="#fff3e6"
                 castShadow
                 shadow-mapSize={[2048, 2048]}
@@ -124,14 +124,14 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                 shadow-camera-top={45}
                 shadow-camera-bottom={-45}
               />
-              <directionalLight position={[-32, 24, -24]} intensity={0.45} color="#b91c1c" />
-              <hemisphereLight args={['#c8d0dc', '#101216', 0.5]} />
+              <directionalLight position={[-32, 24, -24]} intensity={0.55} color="#b91c1c" />
+              <hemisphereLight args={['#d8e0ec', '#161a22', 0.78]} />
 
               {/* Procedural PBR studio reflections (zero external HDR fetch) */}
               <Environment resolution={256} frames={1}>
                 <Lightformer
                   form="rect"
-                  intensity={1.4}
+                  intensity={1.7}
                   color="#f5f5f5"
                   position={[24, 30, 16]}
                   rotation={[Math.PI / 2, 0, 0]}

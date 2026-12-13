@@ -57,7 +57,7 @@ export default function SettingsPage() {
 
       <form
         onSubmit={onSubmit}
-        className="space-y-4 rounded border border-fv-border bg-fv-panel p-5 text-xs"
+        className="space-y-4 rounded-lg border border-fv-border bg-fv-panel p-5 text-xs shadow-fv-elevated"
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
@@ -172,20 +172,20 @@ export default function SettingsPage() {
               });
               setSavedNotice(false);
             }}
-            className="min-h-[32px] rounded border border-fv-border bg-fv-secondary px-3 py-1.5 text-fv-text"
+            className="min-h-[32px] rounded border border-fv-border bg-fv-secondary px-3 py-1.5 text-fv-text transition-colors hover:bg-white/10 active:scale-[0.98]"
           >
             Reset Defaults
           </button>
           <button
             type="submit"
-            className="min-h-[32px] rounded bg-fv-primary px-4 py-1.5 font-semibold text-white"
+            className="min-h-[32px] rounded bg-fv-primary px-4 py-1.5 font-semibold text-white transition-colors hover:bg-red-700 active:scale-[0.98]"
           >
             Save Preferences
           </button>
         </div>
       </form>
 
-      <section className="rounded border border-fv-border bg-fv-panel p-4 text-xs">
+      <section className="rounded-lg border border-fv-border bg-fv-panel p-4 text-xs shadow-fv-elevated">
         <h2 className="font-semibold text-fv-text">Keyboard Shortcuts</h2>
         <dl className="mt-2 grid grid-cols-2 gap-2 font-mono text-[11px] sm:grid-cols-4">
           <div>

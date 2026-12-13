@@ -32,26 +32,26 @@ export function getSharedBuildingMaterials() {
 
   cachedMaterials = {
     floorDefault: new THREE.MeshStandardMaterial({
-      color: '#151820',
+      color: '#232834',
       map: gridTex,
       bumpMap: bumpTex,
       bumpScale: 0.02,
-      roughness: 0.84,
-      metalness: 0.16,
+      roughness: 0.78,
+      metalness: 0.18,
       transparent: true,
       opacity: 0.94
     }),
     floorSelected: new THREE.MeshStandardMaterial({
-      color: '#1f232c',
+      color: '#2d3444',
       map: gridTex,
       bumpMap: bumpTex,
       bumpScale: 0.02,
-      roughness: 0.65,
-      metalness: 0.24,
-      emissive: '#3f1111',
-      emissiveIntensity: 0.32,
+      roughness: 0.62,
+      metalness: 0.25,
+      emissive: '#451212',
+      emissiveIntensity: 0.3,
       transparent: true,
-      opacity: 0.97
+      opacity: 0.98
     }),
     wallDefault: new THREE.MeshStandardMaterial({
       color: '#2c323e',
