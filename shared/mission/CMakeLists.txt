@@ -12,6 +12,7 @@ add_library(firevision_mission STATIC
     src/replanning/dynamic_replanning_engine.cpp
     src/recommendations/recommendation_strategy.cpp
     src/recommendations/command_recommendation_engine.cpp
+    src/timeline/mission_timeline_recorder.cpp
 )
 
 target_include_directories(firevision_mission
