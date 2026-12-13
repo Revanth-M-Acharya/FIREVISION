@@ -43,8 +43,8 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <HardDrive className="h-4 w-4 text-fv-primary" aria-hidden="true" />
-          <h1 className="text-base font-semibold text-fv-text">
-            Emergency Black Box — Read-Only Incident Recorder & Replay
+          <h1 className="fv-page-title">
+            Emergency Black Box — Read-Only Incident Recorder &amp; Replay
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -53,11 +53,7 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
             label={`FNV-1a Checksums: ${integrity.verifiedFrames}/${integrity.totalFrames} Verified`}
           />
           <StatusBadge tone="warning" label="Replay Locked: Commands Disabled" />
-          <button
-            type="button"
-            onClick={handleExport}
-            className="inline-flex min-h-[30px] items-center gap-1.5 rounded bg-fv-primary px-3 py-1 text-xs font-medium text-white"
-          >
+          <button type="button" onClick={handleExport} className="fv-btn fv-btn-primary">
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Export Snapshot JSON
           </button>
@@ -66,24 +62,28 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
 
       {/* Integrity & Provenance Metadata */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
-        <div className="rounded border border-fv-border bg-fv-panel p-3 text-xs">
-          <span className="text-fv-muted">Incident ID</span>
-          <p className="mt-1 font-mono font-semibold text-fv-text">{snapshot.incidentId}</p>
+        <div className="fv-card p-3.5 text-xs">
+          <span className="fv-card-header block">Incident ID</span>
+          <p className="mt-1 font-mono font-semibold tabular-nums text-fv-text">
+            {snapshot.incidentId}
+          </p>
         </div>
-        <div className="rounded border border-fv-border bg-fv-panel p-3 text-xs">
-          <span className="text-fv-muted">Contract / BSM / Graph</span>
-          <p className="mt-1 font-mono font-semibold text-fv-text">
+        <div className="fv-card p-3.5 text-xs">
+          <span className="fv-card-header block">Contract / BSM / Graph</span>
+          <p className="mt-1 font-mono font-semibold tabular-nums text-fv-text">
             v{snapshot.versions.contractVersion} / BSM v{snapshot.versions.bsmVersion} / G v
             {snapshot.versions.graphVersion}
           </p>
         </div>
-        <div className="rounded border border-fv-border bg-fv-panel p-3 text-xs">
-          <span className="text-fv-muted">Current Frame Timestamp</span>
-          <p className="mt-1 font-mono text-fv-text">{formatUtcTimestamp(snapshot.timestampMs)}</p>
+        <div className="fv-card p-3.5 text-xs">
+          <span className="fv-card-header block">Current Frame Timestamp</span>
+          <p className="mt-1 font-mono tabular-nums text-fv-text">
+            {formatUtcTimestamp(snapshot.timestampMs)}
+          </p>
         </div>
-        <div className="rounded border border-fv-border bg-fv-panel p-3 text-xs">
-          <span className="text-fv-muted">FNV-1a Integrity Digest</span>
-          <p className="mt-1 flex items-center gap-1 font-mono text-fv-success">
+        <div className="fv-card p-3.5 text-xs">
+          <span className="fv-card-header block">FNV-1a Integrity Digest</span>
+          <p className="mt-1 flex items-center gap-1 font-mono tabular-nums text-fv-success">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             {snapshot.checksumFnv1a}
           </p>
@@ -92,11 +92,8 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Bookmarks */}
-        <section
-          aria-label="Timeline Bookmarks"
-          className="rounded-lg border border-fv-border bg-fv-panel p-3.5 text-xs shadow-fv-elevated lg:col-span-4"
-        >
-          <h2 className="font-semibold text-fv-text">Recorded Bookmarks</h2>
+        <section aria-label="Timeline Bookmarks" className="fv-card p-4 text-xs lg:col-span-4">
+          <h2 className="fv-card-header">Recorded Bookmarks</h2>
           <ul className="mt-2 space-y-1.5">
             {bookmarks.map((bm) => (
               <li
@@ -134,7 +131,7 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
         {/* Event Search, Filtering & Audit Table */}
         <section
           aria-label="Black Box Event Log"
-          className="space-y-3 rounded-lg border border-fv-border bg-fv-panel p-3.5 text-xs shadow-fv-elevated lg:col-span-8"
+          className="fv-card space-y-3 p-4 text-xs lg:col-span-8"
         >
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="blackbox-search" className="visually-hidden">
@@ -146,7 +143,7 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search summary, source, or category..."
-              className="min-w-[200px] flex-1 rounded border border-fv-border bg-fv-bg px-2.5 py-1.5 text-xs text-fv-text"
+              className="fv-input min-w-[200px] flex-1"
             />
             <label htmlFor="blackbox-category" className="visually-hidden">
               Filter by category
@@ -155,7 +152,7 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
               id="blackbox-category"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="rounded border border-fv-border bg-fv-secondary px-2.5 py-1.5 text-xs text-fv-text"
+              className="fv-input bg-fv-secondary"
             >
               <option value="All">All Categories</option>
               <option value="Sensor">Sensor</option>

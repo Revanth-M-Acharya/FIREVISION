@@ -91,23 +91,20 @@ export default function GuidePage({ snapshot }: { readonly snapshot: DigitalTwin
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="flex items-center gap-2 text-base font-semibold text-fv-text">
+        <h1 className="fv-page-title">
           <BookOpen className="h-4 w-4 text-fv-primary" aria-hidden="true" />
-          Interactive Operator & Architecture Guide
+          Interactive Operator &amp; Architecture Guide
         </h1>
         <StatusBadge tone="warning" label="Sample Walkthrough Uses Simulated Incident Data" />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <aside
-          aria-label="Guide topics"
-          className="space-y-3 rounded border border-fv-border bg-fv-panel p-3 lg:col-span-4"
-        >
+        <aside aria-label="Guide topics" className="fv-card space-y-3 p-4 lg:col-span-4">
           <div>
-            <label htmlFor="guide-search" className="block text-xs font-medium text-fv-muted">
+            <label htmlFor="guide-search" className="fv-card-header block">
               Search Documentation
             </label>
-            <div className="relative mt-1">
+            <div className="relative mt-1.5">
               <Search
                 className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-fv-muted"
                 aria-hidden="true"
@@ -118,7 +115,7 @@ export default function GuidePage({ snapshot }: { readonly snapshot: DigitalTwin
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Filter architecture, replay, BSM..."
-                className="w-full rounded border border-fv-border bg-fv-bg py-1.5 pl-8 pr-2 text-xs text-fv-text"
+                className="fv-input w-full pl-8 pr-2"
               />
             </div>
           </div>
@@ -132,7 +129,7 @@ export default function GuidePage({ snapshot }: { readonly snapshot: DigitalTwin
                     type="button"
                     onClick={() => setSelectedId(sec.id)}
                     aria-current={selected ? 'true' : undefined}
-                    className={`w-full rounded px-2.5 py-2 text-left text-xs ${
+                    className={`w-full rounded px-2.5 py-2 text-left text-xs transition-colors ${
                       selected
                         ? 'bg-fv-primary text-white'
                         : 'bg-fv-secondary/50 text-fv-text hover:bg-fv-secondary'
@@ -147,7 +144,7 @@ export default function GuidePage({ snapshot }: { readonly snapshot: DigitalTwin
           </ul>
         </aside>
 
-        <section className="space-y-4 rounded border border-fv-border bg-fv-panel p-5 lg:col-span-8">
+        <section className="fv-card space-y-4 p-5 lg:col-span-8">
           {active ? (
             <>
               <div>

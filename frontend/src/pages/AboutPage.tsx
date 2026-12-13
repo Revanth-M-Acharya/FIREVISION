@@ -6,15 +6,15 @@ export default function AboutPage({ snapshot }: { readonly snapshot: DigitalTwin
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="flex items-center gap-2 text-base font-semibold text-fv-text">
+        <h1 className="fv-page-title">
           <Info className="h-4 w-4 text-fv-primary" aria-hidden="true" />
           About FireVision Operator Platform
         </h1>
         <StatusBadge tone="primary" label="Phase 7 Enterprise Edition (Hybrid 3D Twin)" />
       </div>
 
-      <section className="space-y-3 rounded-lg border border-fv-border bg-fv-panel p-5 text-xs leading-relaxed shadow-fv-elevated">
-        <h2 className="text-sm font-semibold text-fv-text">
+      <section className="fv-card space-y-3 p-5 text-xs leading-relaxed">
+        <h2 className="fv-card-header">
           Safety-Critical Emergency Intelligence Platform for QNX SDP 8.0
         </h2>
         <p className="text-fv-muted">

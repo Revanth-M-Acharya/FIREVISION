@@ -69,7 +69,7 @@ export default function AnalyticsPage({ snapshot, replayAdapter }: AnalyticsPage
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <BarChart3 className="h-4 w-4 text-fv-primary" aria-hidden="true" />
-          <h1 className="text-base font-semibold text-fv-text">
+          <h1 className="fv-page-title">
             Operational Analytics — Responders, Survivability &amp; Decision Confidence
           </h1>
         </div>
@@ -80,9 +80,9 @@ export default function AnalyticsPage({ snapshot, replayAdapter }: AnalyticsPage
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Hazard & Victim Survivability Trend */}
-        <section className="rounded-lg border border-fv-border bg-fv-panel p-4 shadow-fv-elevated">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-fv-text">
-            Peak Temperature (°C) & Mean Victim Survivability (%) Over Incident Timeline
+        <section className="fv-card p-4">
+          <h2 className="fv-card-header">
+            Peak Temperature (°C) &amp; Mean Victim Survivability (%) Over Incident Timeline
           </h2>
           <div className="mt-3 h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -121,10 +121,8 @@ export default function AnalyticsPage({ snapshot, replayAdapter }: AnalyticsPage
         </section>
 
         {/* Responder SCBA & Biometrics */}
-        <section className="rounded-lg border border-fv-border bg-fv-panel p-4 shadow-fv-elevated">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-fv-text">
-            Responder SCBA Pressure (bar) & Heart Rate (bpm)
-          </h2>
+        <section className="fv-card p-4">
+          <h2 className="fv-card-header">Responder SCBA Pressure (bar) &amp; Heart Rate (bpm)</h2>
           <div className="mt-3 h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={responderData}>
@@ -146,10 +144,8 @@ export default function AnalyticsPage({ snapshot, replayAdapter }: AnalyticsPage
         </section>
 
         {/* Phase 6 Mission Engine Latency vs Budget */}
-        <section className="rounded-lg border border-fv-border bg-fv-panel p-4 shadow-fv-elevated">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-fv-text">
-            Mission Engine Latency (ms) vs Safety Budgets
-          </h2>
+        <section className="fv-card p-4">
+          <h2 className="fv-card-header">Mission Engine Latency (ms) vs Safety Budgets</h2>
           <div className="mt-3 h-52 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={performanceData}>
@@ -181,9 +177,9 @@ export default function AnalyticsPage({ snapshot, replayAdapter }: AnalyticsPage
         </section>
 
         {/* Semantic Accessible Summary Table */}
-        <section className="rounded-lg border border-fv-border bg-fv-panel p-4 shadow-fv-elevated">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-fv-text">
-            Mission Completion & Occupant Rescue Summary (Accessible Data Table)
+        <section className="fv-card p-4">
+          <h2 className="fv-card-header">
+            Mission Completion &amp; Occupant Rescue Summary (Accessible Data Table)
           </h2>
           <div
             className="table-wrapper mt-3 rounded border border-fv-border"
@@ -228,10 +224,8 @@ export default function AnalyticsPage({ snapshot, replayAdapter }: AnalyticsPage
         </section>
 
         {/* Recommendation Confidence Distribution */}
-        <section className="rounded-lg border border-fv-border bg-fv-panel p-4 shadow-fv-elevated">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-fv-text">
-            AI Decision Recommendation Confidence (%)
-          </h2>
+        <section className="fv-card p-4">
+          <h2 className="fv-card-header">AI Decision Recommendation Confidence (%)</h2>
           <div className="mt-3 h-48 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={confidenceData}>
@@ -257,10 +251,8 @@ export default function AnalyticsPage({ snapshot, replayAdapter }: AnalyticsPage
         </section>
 
         {/* Zone Hazard Heat Summary Matrix */}
-        <section className="rounded-lg border border-fv-border bg-fv-panel p-4 shadow-fv-elevated">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-fv-text">
-            Building Zone Hazard &amp; Isolation Posture
-          </h2>
+        <section className="fv-card p-4">
+          <h2 className="fv-card-header">Building Zone Hazard &amp; Isolation Posture</h2>
           <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {snapshot.building.zones.map((z) => {
               const heatPct = Math.round(z.hazardScore * 100);

@@ -48,17 +48,14 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="flex items-center gap-2 text-base font-semibold text-fv-text">
+        <h1 className="fv-page-title">
           <Settings className="h-4 w-4 text-fv-primary" aria-hidden="true" />
-          Operator Console Settings & Accessibility
+          Operator Console Settings &amp; Accessibility
         </h1>
         {savedNotice && <StatusBadge tone="success" label="Preferences Applied" />}
       </div>
 
-      <form
-        onSubmit={onSubmit}
-        className="space-y-4 rounded-lg border border-fv-border bg-fv-panel p-5 text-xs shadow-fv-elevated"
-      >
+      <form onSubmit={onSubmit} className="fv-card space-y-4 p-5 text-xs">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <label htmlFor="themeMode" className="block font-medium text-fv-text">
@@ -172,21 +169,21 @@ export default function SettingsPage() {
               });
               setSavedNotice(false);
             }}
-            className="min-h-[32px] rounded border border-fv-border bg-fv-secondary px-3 py-1.5 text-fv-text transition-colors hover:bg-white/10 active:scale-[0.98]"
+            className="fv-btn fv-btn-secondary min-h-[32px] px-3 py-1.5 active:scale-[0.98]"
           >
             Reset Defaults
           </button>
           <button
             type="submit"
-            className="min-h-[32px] rounded bg-fv-primary px-4 py-1.5 font-semibold text-white transition-colors hover:bg-red-700 active:scale-[0.98]"
+            className="fv-btn fv-btn-primary min-h-[32px] px-4 py-1.5 font-semibold active:scale-[0.98]"
           >
             Save Preferences
           </button>
         </div>
       </form>
 
-      <section className="rounded-lg border border-fv-border bg-fv-panel p-4 text-xs shadow-fv-elevated">
-        <h2 className="font-semibold text-fv-text">Keyboard Shortcuts</h2>
+      <section className="fv-card p-4 text-xs">
+        <h2 className="fv-card-header">Keyboard Shortcuts</h2>
         <dl className="mt-2 grid grid-cols-2 gap-2 font-mono text-[11px] sm:grid-cols-4">
           <div>
             <dt className="text-fv-muted">Play / Pause</dt>

@@ -51,10 +51,8 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
             type="button"
             onClick={toggleFloorPlanOpen}
             aria-pressed={floorPlanOpen}
-            className={`inline-flex min-h-[26px] items-center gap-1.5 rounded px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
-              floorPlanOpen
-                ? 'bg-fv-primary text-white'
-                : 'border border-fv-border bg-fv-secondary text-fv-text hover:bg-white/10'
+            className={`fv-btn min-h-[26px] text-[11px] ${
+              floorPlanOpen ? 'fv-btn-primary' : 'fv-btn-secondary'
             }`}
           >
             <Map className="h-3 w-3 text-amber-400" aria-hidden="true" />
@@ -98,12 +96,10 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
       <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
         <section
           aria-label="Building State Summary"
-          className="rounded-lg border border-fv-border bg-fv-panel px-4 py-3 text-xs shadow-fv-elevated md:col-span-4"
+          className="fv-card px-4 py-3 text-xs md:col-span-4"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-[11px] font-semibold uppercase tracking-widest text-fv-muted">
-              Facility Hazard Posture
-            </h2>
+            <h2 className="fv-card-header">Facility Hazard Posture</h2>
             <Flame className="h-3.5 w-3.5 text-red-500" aria-hidden="true" />
           </div>
           <div className="mt-2.5 grid grid-cols-4 gap-2 tabular-nums">
@@ -143,12 +139,10 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
 
         <section
           aria-label="Responder Crew Status"
-          className="rounded-lg border border-fv-border bg-fv-panel px-4 py-3 text-xs shadow-fv-elevated md:col-span-5"
+          className="fv-card px-4 py-3 text-xs md:col-span-5"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-[11px] font-semibold uppercase tracking-widest text-fv-muted">
-              Responder SCBA & State
-            </h2>
+            <h2 className="fv-card-header">Responder SCBA &amp; State</h2>
             <span className="font-mono text-[10px] tabular-nums text-fv-muted">
               {snapshot.firefighters.length} active units
             </span>
@@ -189,10 +183,10 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
 
         <section
           aria-label="Recent Incident Events"
-          className="rounded-lg border border-fv-border bg-fv-panel px-4 py-3 text-xs shadow-fv-elevated md:col-span-3"
+          className="fv-card px-4 py-3 text-xs md:col-span-3"
         >
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-fv-muted">
+            <h2 className="fv-card-header flex items-center gap-1.5">
               <Radio className="h-3 w-3 text-amber-400" aria-hidden="true" />
               Event Stream
             </h2>
