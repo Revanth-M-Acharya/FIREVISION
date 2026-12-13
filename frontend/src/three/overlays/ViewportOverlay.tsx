@@ -1,7 +1,9 @@
+import type { FactoryOperationalMetrics } from '../../simulation/BaselineFactoryLifeEngine';
 import type { DigitalTwinSnapshot, HoverObjectMetadata } from '../../types/snapshot';
 
 interface ViewportOverlayProps {
   readonly snapshot: DigitalTwinSnapshot;
+  readonly factoryMetrics?: FactoryOperationalMetrics;
   readonly developerMode: boolean;
   readonly fps: number;
   readonly animationPaused: boolean;
@@ -11,6 +13,7 @@ interface ViewportOverlayProps {
 
 export function ViewportOverlay({
   snapshot,
+  factoryMetrics,
   developerMode,
   fps,
   animationPaused,
@@ -62,6 +65,19 @@ export function ViewportOverlay({
         </div>
 
         <div className="flex items-center gap-2 rounded-md border border-white/[0.08] bg-[#0a0c10]/85 px-2.5 py-1.5 font-mono tabular-nums text-fv-muted backdrop-blur-md">
+          {factoryMetrics && (
+            <>
+              <span className="hidden text-emerald-300 xl:inline">
+                {factoryMetrics.productionUnitsCompleted} units • {factoryMetrics.powerDrawKw} kW
+              </span>
+              <span className="hidden text-white/20 xl:inline">•</span>
+              <span className="hidden 2xl:inline">
+                {factoryMetrics.activePersonnelCount} staff / {factoryMetrics.activeVehicleCount}{' '}
+                AGVs
+              </span>
+              <span className="hidden text-white/20 2xl:inline">•</span>
+            </>
+          )}
           <span>BSM v{snapshot.versions.bsmVersion}</span>
           <span className="text-white/20">•</span>
           <span>Tick {snapshot.tick}</span>

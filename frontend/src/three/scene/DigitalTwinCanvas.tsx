@@ -1,8 +1,9 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { useMemo, Suspense, useEffect, useRef, useState } from 'react';
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useFpsMonitor } from '../../hooks/useFpsMonitor';
+import { computeBaselineFactoryState } from '../../simulation/BaselineFactoryLifeEngine';
 import { useSettingsStore } from '../../state/useSettingsStore';
 import { useUiStore } from '../../state/useUiStore';
 import type { DigitalTwinSnapshot } from '../../types/snapshot';
@@ -15,6 +16,7 @@ import { ProceduralHeatMap } from '../effects/ProceduralHeatMap';
 import { ViewportOverlay } from '../overlays/ViewportOverlay';
 import { ProceduralHazards } from '../particles/ProceduralHazards';
 import { ProceduralFirefighters } from '../renderers/ProceduralFirefighters';
+import { ProceduralFactoryActors } from '../renderers/ProceduralFactoryActors';
 import { ProceduralOccupants } from '../renderers/ProceduralOccupants';
 import { ProceduralRoutes } from '../renderers/ProceduralRoutes';
 import { ProceduralSensors } from '../renderers/ProceduralSensors';
@@ -79,6 +81,10 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
 
   const fps = useFpsMonitor(developerMode);
   const animateEffects = !reducedMotion && !osReducedMotion && !effectsPaused;
+  const factoryState = useMemo(
+    () => computeBaselineFactoryState(snapshot.tick, snapshot.building),
+    [snapshot.tick, snapshot.building]
+  );
 
   return (
     <section
@@ -240,6 +246,12 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                     floorIsolationOnly={floorIsolationOnly}
                     animated={animateEffects}
                   />
+                  <ProceduralFactoryActors
+                    factoryState={factoryState}
+                    selectedFloorId={selectedFloorId}
+                    floorIsolationOnly={floorIsolationOnly}
+                    animated={animateEffects}
+                  />
                 </>
               )}
 
@@ -359,6 +371,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
         {!modelViewMode && (
           <ViewportOverlay
             snapshot={snapshot}
+            factoryMetrics={factoryState.metrics}
             developerMode={developerMode}
             fps={fps}
             animationPaused={!animateEffects}
