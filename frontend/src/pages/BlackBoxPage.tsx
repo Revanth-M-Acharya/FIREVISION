@@ -194,19 +194,33 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
                 </tr>
               </thead>
               <tbody className="divide-y divide-fv-border">
-                {filteredEvents.map((ev) => (
-                  <tr key={ev.sequence} className="hover:bg-fv-secondary/40">
-                    <td className="px-2.5 py-1.5 font-mono">{ev.tick}</td>
-                    <td className="px-2.5 py-1.5">{ev.category}</td>
-                    <td className="px-2.5 py-1.5 font-mono text-[11px] text-fv-muted">
-                      {ev.source}
-                    </td>
-                    <td className="px-2.5 py-1.5 text-fv-text">{ev.summary}</td>
-                    <td className="px-2.5 py-1.5 font-mono text-[11px] text-fv-muted">
-                      B{ev.bsmVersion}/G{ev.graphVersion}
-                    </td>
-                  </tr>
-                ))}
+                {filteredEvents.map((ev) => {
+                  const catTone =
+                    ev.category === 'Hazard'
+                      ? 'danger'
+                      : ev.category === 'Sensor'
+                        ? 'warning'
+                        : ev.category === 'Mission'
+                          ? 'primary'
+                          : ev.category === 'Responder'
+                            ? 'success'
+                            : 'muted';
+                  return (
+                    <tr key={ev.sequence} className="hover:bg-white/[0.03]">
+                      <td className="px-2.5 py-1.5 font-mono tabular-nums">{ev.tick}</td>
+                      <td className="px-2.5 py-1.5">
+                        <StatusBadge tone={catTone} label={ev.category} />
+                      </td>
+                      <td className="px-2.5 py-1.5 font-mono text-[11px] text-fv-muted">
+                        {ev.source}
+                      </td>
+                      <td className="px-2.5 py-1.5 text-fv-text">{ev.summary}</td>
+                      <td className="px-2.5 py-1.5 font-mono text-[11px] tabular-nums text-fv-muted">
+                        B{ev.bsmVersion}/G{ev.graphVersion}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

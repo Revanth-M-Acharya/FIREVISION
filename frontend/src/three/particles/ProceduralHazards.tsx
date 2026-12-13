@@ -1,5 +1,6 @@
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
 import { createFireShaderMaterial } from '../../materials/fireShader';
 import { createGasShaderMaterial } from '../../materials/gasShader';
 import { createSmokeShaderMaterial } from '../../materials/smokeShader';
@@ -89,6 +90,23 @@ export const ProceduralHazards = memo(function ProceduralHazards({
     [visibleGas]
   );
 
+  const lightRefs = useRef<Array<THREE.PointLight | null>>([]);
+  const emberRef = useRef<THREE.Points>(null);
+
+  const emberGeometry = useMemo(() => buildSeededParticleBuffer(90, 6.5, 2.8, 901), []);
+  const emberMaterial = useMemo(
+    () =>
+      new THREE.PointsMaterial({
+        color: '#fb923c',
+        size: 0.14,
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      }),
+    []
+  );
+
   useEffect(() => {
     return () => {
       for (const r of fireRenderers) {
@@ -103,19 +121,26 @@ export const ProceduralHazards = memo(function ProceduralHazards({
         r.geometry.dispose();
         r.material.dispose();
       }
+      emberGeometry.dispose();
+      emberMaterial.dispose();
     };
-  }, [fireRenderers, smokeRenderers, gasRenderers]);
+  }, [fireRenderers, smokeRenderers, gasRenderers, emberGeometry, emberMaterial]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     if (!animated) {
       return;
     }
     const t = clock.elapsedTime;
-    for (const r of fireRenderers) {
+    fireRenderers.forEach((r, idx) => {
       if (r.material.uniforms.uTime) {
         r.material.uniforms.uTime.value = t;
       }
-    }
+      const pl = lightRefs.current[idx];
+      if (pl) {
+        const flicker = 0.84 + 0.16 * Math.sin(t * 11.3 + idx * 1.9) * Math.cos(t * 5.7);
+        pl.intensity = 2.4 * r.fire.intensity * flicker;
+      }
+    });
     for (const r of smokeRenderers) {
       if (r.material.uniforms.uTime) {
         r.material.uniforms.uTime.value = t;
@@ -126,20 +151,32 @@ export const ProceduralHazards = memo(function ProceduralHazards({
         r.material.uniforms.uTime.value = t;
       }
     }
+    if (emberRef.current) {
+      emberRef.current.rotation.y += delta * 0.25;
+      emberRef.current.position.y = Math.sin(t * 0.9) * 0.28;
+    }
   });
 
   return (
     <group name="procedural-hazards">
-      {fireRenderers.map(({ fire, geometry, material }) => (
+      {fireRenderers.map(({ fire, geometry, material }, idx) => (
         <group
           key={`fire-${fire.id}`}
           position={[fire.position.x, fire.position.y, fire.position.z]}
         >
           <points geometry={geometry} material={material} />
+          <points
+            ref={idx === 0 ? emberRef : undefined}
+            geometry={emberGeometry}
+            material={emberMaterial}
+          />
           <pointLight
+            ref={(el) => {
+              lightRefs.current[idx] = el;
+            }}
             color="#ff6d1f"
             intensity={2.4 * fire.intensity}
-            distance={fire.radiusM * 5}
+            distance={fire.radiusM * 5.5}
           />
         </group>
       ))}

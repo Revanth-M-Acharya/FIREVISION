@@ -167,13 +167,43 @@ export default function GuidePage({ snapshot }: { readonly snapshot: DigitalTwin
             <p className="text-xs text-fv-muted">No documentation sections match your search.</p>
           )}
 
-          <div className="rounded border border-fv-border bg-fv-secondary/40 p-4 text-xs">
-            <h3 className="font-semibold text-fv-text">System Data Flow Reference</h3>
-            <p className="mt-1 font-mono text-[11px] text-fv-muted">
-              Phase 5 Simulation -&gt; Phase 2 BSM (v{snapshot.versions.bsmVersion}) -&gt; Phase 3
-              Fusion/AI -&gt; Phase 4 Digital Twin -&gt; Phase 6 Mission Engine (v
-              {snapshot.versions.missionVersion}) -&gt; Phase 7 Frontend (View Only)
-            </p>
+          <div className="rounded-lg border border-fv-border bg-fv-secondary/40 p-4 text-xs">
+            <h3 className="font-semibold text-fv-text">System Data Flow Architecture</h3>
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+              {[
+                'Phase 5 Sim',
+                `Phase 2 BSM v${snapshot.versions.bsmVersion}`,
+                'Phase 3 Fusion/AI',
+                'Phase 4 Twin',
+                `Phase 6 Mission v${snapshot.versions.missionVersion}`,
+                'Phase 7 Command UI'
+              ].map((node, idx, arr) => (
+                <div key={node} className="flex items-center gap-1.5">
+                  <span className="rounded border border-fv-border bg-fv-bg px-2 py-1 font-mono text-fv-text">
+                    {node}
+                  </span>
+                  {idx < arr.length - 1 && <span className="text-amber-500">→</span>}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-fv-border bg-fv-secondary/30 p-4 text-xs">
+            <h3 className="font-semibold text-fv-text">Operator Keyboard Shortcuts</h3>
+            <dl className="mt-2 grid grid-cols-2 gap-1.5 text-[11px] sm:grid-cols-3">
+              <dt className="font-mono text-amber-400">Space</dt>
+              <dd className="col-span-1 text-fv-muted sm:col-span-2">Play / Pause timeline</dd>
+              <dt className="font-mono text-amber-400">[ / ]</dt>
+              <dd className="col-span-1 text-fv-muted sm:col-span-2">
+                Step backward / forward tick
+              </dd>
+              <dt className="font-mono text-amber-400">R</dt>
+              <dd className="col-span-1 text-fv-muted sm:col-span-2">Reset 3D camera isometric</dd>
+              <dt className="font-mono text-amber-400">Alt + Up/Down</dt>
+              <dd className="col-span-1 text-fv-muted sm:col-span-2">
+                Cycle active floor isolation
+              </dd>
+            </dl>
           </div>
         </section>
       </div>

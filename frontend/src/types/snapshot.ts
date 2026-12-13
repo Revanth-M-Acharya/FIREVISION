@@ -391,7 +391,8 @@ export type CameraPreset =
   | 'FreeOrbit'
   | 'AutoFollow'
   | 'FloorIsolation'
-  | 'RoomFocus';
+  | 'RoomFocus'
+  | 'MissionFocus';
 
 export interface LayerVisibility {
   readonly building: boolean;

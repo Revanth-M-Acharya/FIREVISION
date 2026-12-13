@@ -56,6 +56,14 @@ describe('FireVision Pages, Accessibility & Safety Locks', () => {
     fireEvent.click(pinBtn);
     expect(screen.getByRole('button', { name: /Unpin 2D floor plan window/i })).toBeInTheDocument();
 
+    expect(screen.getByRole('button', { name: /Dock 2D floor plan left/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Print 2D floor plan/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Floor plan window opacity/i)).toBeInTheDocument();
+
+    const minBtn = screen.getByRole('button', { name: /Minimize 2D floor plan/i });
+    fireEvent.click(minBtn);
+    expect(screen.getByRole('button', { name: /Expand 2D floor plan/i })).toBeInTheDocument();
+
     const closeBtn = screen.getByRole('button', { name: /Close 2D floor plan window/i });
     fireEvent.click(closeBtn);
     expect(

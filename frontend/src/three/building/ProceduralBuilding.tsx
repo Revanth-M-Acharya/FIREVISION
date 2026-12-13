@@ -93,6 +93,26 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
             >
               <boxGeometry args={[floor.footprint.widthM, 0.22, floor.footprint.heightM]} />
             </mesh>
+            {/* Perimeter structural steel fascia trim */}
+            <mesh position={[0, 0.02, 0]} material={mats.columnMat}>
+              <boxGeometry
+                args={[floor.footprint.widthM + 0.14, 0.08, floor.footprint.heightM + 0.14]}
+              />
+            </mesh>
+            {/* Structural Concrete Columns along floor grid bays */}
+            {[-floor.footprint.widthM * 0.46, 0, floor.footprint.widthM * 0.46].map((colX) =>
+              [-floor.footprint.heightM * 0.45, floor.footprint.heightM * 0.45].map((colZ) => (
+                <mesh
+                  key={`col-${floor.id}-${colX}-${colZ}`}
+                  position={[colX, floor.heightM / 2 + 0.11, colZ]}
+                  material={mats.columnMat}
+                  castShadow
+                  receiveShadow
+                >
+                  <boxGeometry args={[0.42, floor.heightM, 0.42]} />
+                </mesh>
+              ))
+            )}
           </group>
         );
       })}
@@ -196,8 +216,21 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
                 key={`${stair.id}-${fl.id}`}
                 position={[stair.position.x, fl.elevationM, stair.position.y]}
               >
-                <mesh position={[0, fl.heightM / 2, 0]} material={mats.stairMat}>
+                <mesh position={[0, fl.heightM / 2, 0]} material={mats.stairMat} castShadow>
                   <boxGeometry args={[stair.widthM, fl.heightM, stair.widthM]} />
+                </mesh>
+                {/* Brushed Steel Handrails along Stair Perimeter */}
+                <mesh
+                  position={[stair.widthM / 2 + 0.06, fl.heightM * 0.68, 0]}
+                  material={mats.steelRailingMat}
+                >
+                  <boxGeometry args={[0.06, 0.06, stair.widthM]} />
+                </mesh>
+                <mesh
+                  position={[-stair.widthM / 2 - 0.06, fl.heightM * 0.68, 0]}
+                  material={mats.steelRailingMat}
+                >
+                  <boxGeometry args={[0.06, 0.06, stair.widthM]} />
                 </mesh>
               </group>
             );
@@ -225,19 +258,21 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
         </group>
       ))}
 
-      {/* Emergency Exits */}
+      {/* Emergency Exits + Illuminated Exit Headers */}
       {building.exits.map((ex) => {
         if (!visibleFloorSet.has(ex.floorId)) {
           return null;
         }
+        const mat = ex.blocked ? mats.exitBlockedMat : mats.exitSafeMat;
         return (
-          <mesh
-            key={ex.id}
-            position={[ex.position.x, ex.position.y + 1.2, ex.position.z]}
-            material={ex.blocked ? mats.exitBlockedMat : mats.exitSafeMat}
-          >
-            <boxGeometry args={[ex.widthM, 2.4, 0.35]} />
-          </mesh>
+          <group key={ex.id} position={[ex.position.x, ex.position.y, ex.position.z]}>
+            <mesh position={[0, 1.2, 0]} material={mat}>
+              <boxGeometry args={[ex.widthM, 2.4, 0.35]} />
+            </mesh>
+            <mesh position={[0, 2.65, 0]} material={mat}>
+              <boxGeometry args={[Math.min(1.6, ex.widthM), 0.28, 0.16]} />
+            </mesh>
+          </group>
         );
       })}
     </group>

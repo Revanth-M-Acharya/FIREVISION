@@ -55,13 +55,27 @@ export default function AnalyticsPage({ snapshot, replayAdapter }: AnalyticsPage
     [snapshot.metrics]
   );
 
+  const confidenceData = useMemo(
+    () =>
+      snapshot.recommendations.map((rec) => ({
+        title: `REC-${rec.id}`,
+        confidencePct: Math.round(rec.confidence * 100)
+      })),
+    [snapshot.recommendations]
+  );
+
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <BarChart3 className="h-4 w-4 text-fv-primary" aria-hidden="true" />
-        <h1 className="text-base font-semibold text-fv-text">
-          Operational Analytics — Responders, Survivability & Engine Latency
-        </h1>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <BarChart3 className="h-4 w-4 text-fv-primary" aria-hidden="true" />
+          <h1 className="text-base font-semibold text-fv-text">
+            Operational Analytics — Responders, Survivability &amp; Decision Confidence
+          </h1>
+        </div>
+        <span className="font-mono text-[11px] tabular-nums text-fv-muted">
+          Tick {snapshot.tick} • {snapshot.building.zones.length} Zones
+        </span>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -191,13 +205,67 @@ export default function AnalyticsPage({ snapshot, replayAdapter }: AnalyticsPage
                     </th>
                     <td className="px-2.5 py-1.5">{m.kind}</td>
                     <td className="px-2.5 py-1.5">{m.status}</td>
-                    <td className="px-2.5 py-1.5 font-mono">
+                    <td className="px-2.5 py-1.5 font-mono tabular-nums">
                       {Math.round(m.progressRatio * 100)}%
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          </div>
+        </section>
+
+        {/* Recommendation Confidence Distribution */}
+        <section className="rounded-lg border border-fv-border bg-fv-panel p-4 shadow-fv-elevated">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-fv-text">
+            AI Decision Recommendation Confidence (%)
+          </h2>
+          <div className="mt-3 h-48 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={confidenceData}>
+                <CartesianGrid stroke="#242933" strokeDasharray="3 3" />
+                <XAxis dataKey="title" stroke="#9CA3AF" fontSize={11} />
+                <YAxis domain={[0, 100]} stroke="#9CA3AF" fontSize={11} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#101216',
+                    borderColor: '#242933',
+                    fontSize: 12
+                  }}
+                />
+                <Bar dataKey="confidencePct" name="Confidence (%)" fill="#B91C1C" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+
+        {/* Zone Hazard Heat Summary Matrix */}
+        <section className="rounded-lg border border-fv-border bg-fv-panel p-4 shadow-fv-elevated">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-fv-text">
+            Building Zone Hazard &amp; Isolation Posture
+          </h2>
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {snapshot.building.zones.map((z) => {
+              const heatPct = Math.round(z.hazardScore * 100);
+              const tone =
+                heatPct >= 70
+                  ? 'border-red-700/60 bg-red-950/40 text-red-200'
+                  : heatPct >= 40
+                    ? 'border-amber-600/60 bg-amber-950/35 text-amber-200'
+                    : 'border-emerald-700/50 bg-emerald-950/30 text-emerald-200';
+              return (
+                <div key={z.id} className={`rounded border px-3 py-2 text-xs ${tone}`}>
+                  <div className="flex items-center justify-between">
+                    <span className="font-medium">{z.name}</span>
+                    <span className="font-mono tabular-nums">{heatPct}% hazard</span>
+                  </div>
+                  <div className="mt-1 flex items-center justify-between text-[10px] opacity-80">
+                    <span>{z.classification}</span>
+                    <span>{z.isolated ? 'Isolated' : 'Open'}</span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
       </div>

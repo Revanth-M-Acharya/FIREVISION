@@ -8,20 +8,36 @@ import {
   victimBucketColor
 } from '../utils/colorScale';
 
+export interface Floor2DLayers {
+  readonly heat: boolean;
+  readonly routes: boolean;
+  readonly sensors: boolean;
+  readonly responders: boolean;
+}
+
 interface TacticalFloor2DViewProps {
   readonly snapshot: DigitalTwinSnapshot;
   readonly selectedFloorId: number;
   readonly selectedRoomId: number | null;
   readonly selectedMissionId: number | null;
+  readonly layers2d?: Floor2DLayers;
   readonly onSelectFloor: (floorId: number) => void;
   readonly onSelectRoom: (roomId: number, floorId: number) => void;
 }
+
+const DEFAULT_2D_LAYERS: Floor2DLayers = {
+  heat: true,
+  routes: true,
+  sensors: true,
+  responders: true
+};
 
 export function TacticalFloor2DView({
   snapshot,
   selectedFloorId,
   selectedRoomId,
   selectedMissionId,
+  layers2d = DEFAULT_2D_LAYERS,
   onSelectFloor,
   onSelectRoom
 }: TacticalFloor2DViewProps) {
@@ -172,17 +188,18 @@ export function TacticalFloor2DView({
           />
 
           {/* Translucent Heat Maps preserving geometry below */}
-          {floorHeat.map((h) => (
-            <rect
-              key={`h-${h.id}`}
-              x={h.center.x - h.widthM / 2}
-              y={h.center.z - h.depthM / 2}
-              width={h.widthM}
-              height={h.depthM}
-              fill={h.normalizedHeat > 0.65 ? '#E53935' : '#FFB300'}
-              fillOpacity={0.18 + h.normalizedHeat * 0.28}
-            />
-          ))}
+          {layers2d.heat &&
+            floorHeat.map((h) => (
+              <rect
+                key={`h-${h.id}`}
+                x={h.center.x - h.widthM / 2}
+                y={h.center.z - h.depthM / 2}
+                width={h.widthM}
+                height={h.depthM}
+                fill={h.normalizedHeat > 0.65 ? '#E53935' : '#FFB300'}
+                fillOpacity={0.18 + h.normalizedHeat * 0.28}
+              />
+            ))}
 
           {/* Rooms */}
           {floorRooms.map((room) => {
@@ -219,20 +236,22 @@ export function TacticalFloor2DView({
           })}
 
           {/* Routes */}
-          {floorRoutes.map((route) => {
-            const pts = route.waypoints.map((p) => `${p.x},${p.z}`).join(' ');
-            const highlighted = selectedMissionId !== null && route.missionId === selectedMissionId;
-            return (
-              <polyline
-                key={`r-${route.id}`}
-                points={pts}
-                fill="none"
-                stroke={routeKindColor(route.kind)}
-                strokeWidth={highlighted ? 0.55 : 0.32}
-                strokeDasharray={route.kind === 'Blocked' ? '0.8 0.5' : undefined}
-              />
-            );
-          })}
+          {layers2d.routes &&
+            floorRoutes.map((route) => {
+              const pts = route.waypoints.map((p) => `${p.x},${p.z}`).join(' ');
+              const highlighted =
+                selectedMissionId !== null && route.missionId === selectedMissionId;
+              return (
+                <polyline
+                  key={`r-${route.id}`}
+                  points={pts}
+                  fill="none"
+                  stroke={routeKindColor(route.kind)}
+                  strokeWidth={highlighted ? 0.55 : 0.32}
+                  strokeDasharray={route.kind === 'Blocked' ? '0.8 0.5' : undefined}
+                />
+              );
+            })}
 
           {/* Exits */}
           {snapshot.building.exits
@@ -249,17 +268,18 @@ export function TacticalFloor2DView({
             ))}
 
           {/* Sensors */}
-          {floorSensors.map((s) => (
-            <circle
-              key={`s-${s.id}`}
-              cx={s.position.x}
-              cy={s.position.z}
-              r={0.55}
-              fill={sensorHealthColor(s.health)}
-              stroke="#0B0F14"
-              strokeWidth={0.15}
-            />
-          ))}
+          {layers2d.sensors &&
+            floorSensors.map((s) => (
+              <circle
+                key={`s-${s.id}`}
+                cx={s.position.x}
+                cy={s.position.z}
+                r={0.55}
+                fill={sensorHealthColor(s.health)}
+                stroke="#0B0F14"
+                strokeWidth={0.15}
+              />
+            ))}
 
           {/* Occupants */}
           {floorOccupants.map((o) => (
@@ -275,16 +295,17 @@ export function TacticalFloor2DView({
           ))}
 
           {/* Firefighters */}
-          {floorFirefighters.map((ff) => (
-            <g key={`ff-${ff.id}`} transform={`translate(${ff.position.x}, ${ff.position.z})`}>
-              <polygon
-                points="0,-1 0.9,0.7 -0.9,0.7"
-                fill={firefighterStateColor(ff.state)}
-                stroke="#ffffff"
-                strokeWidth={0.18}
-              />
-            </g>
-          ))}
+          {layers2d.responders &&
+            floorFirefighters.map((ff) => (
+              <g key={`ff-${ff.id}`} transform={`translate(${ff.position.x}, ${ff.position.z})`}>
+                <polygon
+                  points="0,-1 0.9,0.7 -0.9,0.7"
+                  fill={firefighterStateColor(ff.state)}
+                  stroke="#ffffff"
+                  strokeWidth={0.18}
+                />
+              </g>
+            ))}
         </svg>
       </div>
     </section>

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Map } from 'lucide-react';
+import { AlertTriangle, Flame, Map, Radio, Users } from 'lucide-react';
 import { FloatingFloorPlanWindow } from '../components/FloatingFloorPlanWindow';
 import { useUiStore } from '../state/useUiStore';
 import { DigitalTwinCanvas } from '../three/scene/DigitalTwinCanvas';
@@ -62,17 +62,17 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
       </div>
 
       {/* Primary Hero Workspace Grid: ~68% 3D Digital Twin + 32% Mission Control */}
-      <div className="grid min-h-[500px] flex-1 grid-cols-1 gap-2.5 xl:grid-cols-12">
-        <div className="min-h-[460px] xl:col-span-8">
+      <div className="grid min-h-[540px] flex-1 grid-cols-1 gap-2.5 xl:grid-cols-12">
+        <div className="min-h-[500px] xl:col-span-8">
           <DigitalTwinCanvas snapshot={snapshot} />
         </div>
 
-        <div className="min-h-[360px] xl:col-span-4">
+        <div className="min-h-[380px] xl:col-span-4">
           <MissionWorkspacePanel snapshot={snapshot} operatorRole="Incident Commander" />
         </div>
       </div>
 
-      {/* Draggable / Resizable / Pinnable Floating 2D Floor Layout */}
+      {/* Draggable / Resizable / Dockable / Pinnable Floating 2D Floor Layout */}
       <FloatingFloorPlanWindow
         open={floorPlanOpen}
         pinned={floorPlanPinned}
@@ -89,69 +89,113 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
         onClose={() => setFloorPlanOpen(false)}
       />
 
-      {/* Compact Lower Telemetry Bar */}
-      <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
+      {/* Asymmetric Command Status Telemetry Bar */}
+      <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
         <section
           aria-label="Building State Summary"
-          className="rounded-lg border border-fv-border bg-fv-panel px-3.5 py-2.5 text-xs"
+          className="rounded-lg border border-fv-border bg-fv-panel px-4 py-3 text-xs shadow-fv-elevated md:col-span-4"
         >
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-fv-muted">
-            Building & Hazard State
-          </h2>
-          <dl className="mt-1.5 grid grid-cols-2 gap-1 text-[11px] tabular-nums">
-            <dt className="text-fv-muted">Active Fires</dt>
-            <dd className="font-mono font-medium text-red-400">{snapshot.fires.length}</dd>
-            <dt className="text-fv-muted">Affected Floors</dt>
-            <dd className="font-mono text-fv-text">
-              {affectedFloors.size} / {snapshot.building.floors.length}
-            </dd>
-            <dt className="text-fv-muted">Sensor Faults</dt>
-            <dd className="font-mono text-amber-400">{conflictingSensors.length} nodes</dd>
-            <dt className="text-fv-muted">Victims Tracked</dt>
-            <dd className="font-mono text-fv-text">{snapshot.occupants.length}</dd>
-          </dl>
+          <div className="flex items-center justify-between">
+            <h2 className="text-[11px] font-semibold uppercase tracking-widest text-fv-muted">
+              Facility Hazard Posture
+            </h2>
+            <Flame className="h-3.5 w-3.5 text-red-500" aria-hidden="true" />
+          </div>
+          <div className="mt-2.5 grid grid-cols-4 gap-2 tabular-nums">
+            <div>
+              <div className="font-mono text-lg font-semibold leading-none text-red-400">
+                {snapshot.fires.length}
+              </div>
+              <div className="mt-1 text-[10px] uppercase tracking-wide text-fv-muted">Fires</div>
+            </div>
+            <div>
+              <div className="font-mono text-lg font-semibold leading-none text-fv-text">
+                {affectedFloors.size}
+                <span className="text-xs text-fv-muted">/{snapshot.building.floors.length}</span>
+              </div>
+              <div className="mt-1 text-[10px] uppercase tracking-wide text-fv-muted">Floors</div>
+            </div>
+            <div>
+              <div className="font-mono text-lg font-semibold leading-none text-amber-400">
+                {conflictingSensors.length}
+              </div>
+              <div className="mt-1 flex items-center gap-0.5 text-[10px] uppercase tracking-wide text-fv-muted">
+                <AlertTriangle className="h-2.5 w-2.5 text-amber-500" aria-hidden="true" />
+                Faults
+              </div>
+            </div>
+            <div>
+              <div className="font-mono text-lg font-semibold leading-none text-fv-text">
+                {snapshot.occupants.length}
+              </div>
+              <div className="mt-1 flex items-center gap-0.5 text-[10px] uppercase tracking-wide text-fv-muted">
+                <Users className="h-2.5 w-2.5 text-fv-muted" aria-hidden="true" />
+                Victims
+              </div>
+            </div>
+          </div>
         </section>
 
         <section
           aria-label="Responder Crew Status"
-          className="rounded-lg border border-fv-border bg-fv-panel px-3.5 py-2.5 text-xs"
+          className="rounded-lg border border-fv-border bg-fv-panel px-4 py-3 text-xs shadow-fv-elevated md:col-span-5"
         >
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-fv-muted">
-            Responder SCBA & State
-          </h2>
-          <ul className="mt-1.5 space-y-1 text-[11px] tabular-nums">
-            {snapshot.firefighters.map((ff) => (
-              <li key={ff.id} className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-mono text-fv-text">
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: firefighterStateColor(ff.state) }}
-                    aria-hidden="true"
-                  />
-                  {ff.callsign}
-                </span>
-                <span className="text-fv-muted">{ff.state}</span>
-                <span className="font-mono text-emerald-400">
-                  {ff.scbaPressureBar} bar / {formatDurationSeconds(ff.scbaRemainingS)}
-                </span>
-              </li>
-            ))}
+          <div className="flex items-center justify-between">
+            <h2 className="text-[11px] font-semibold uppercase tracking-widest text-fv-muted">
+              Responder SCBA & State
+            </h2>
+            <span className="font-mono text-[10px] tabular-nums text-fv-muted">
+              {snapshot.firefighters.length} active units
+            </span>
+          </div>
+          <ul className="mt-2 space-y-1.5 text-[11px] tabular-nums">
+            {snapshot.firefighters.map((ff) => {
+              const barPct = Math.max(
+                0,
+                Math.min(100, Math.round((ff.scbaPressureBar / 300) * 100))
+              );
+              const barColor =
+                barPct > 55 ? 'bg-emerald-500' : barPct > 30 ? 'bg-amber-500' : 'bg-red-500';
+              return (
+                <li key={ff.id} className="grid grid-cols-12 items-center gap-2">
+                  <span className="col-span-4 inline-flex items-center gap-1.5 font-mono text-fv-text">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: firefighterStateColor(ff.state) }}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{ff.callsign}</span>
+                  </span>
+                  <span className="col-span-2 truncate text-[10px] text-fv-muted">{ff.state}</span>
+                  <div
+                    className="col-span-3 h-1.5 overflow-hidden rounded-full bg-fv-bg"
+                    aria-label={`SCBA ${barPct}%`}
+                  >
+                    <div className={`h-full ${barColor}`} style={{ width: `${barPct}%` }} />
+                  </div>
+                  <span className="col-span-3 text-right font-mono text-[10px] text-fv-text">
+                    {ff.scbaPressureBar}b / {formatDurationSeconds(ff.scbaRemainingS)}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         </section>
 
         <section
           aria-label="Recent Incident Events"
-          className="rounded-lg border border-fv-border bg-fv-panel px-3.5 py-2.5 text-xs"
+          className="rounded-lg border border-fv-border bg-fv-panel px-4 py-3 text-xs shadow-fv-elevated md:col-span-3"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-fv-muted">
+            <h2 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-fv-muted">
+              <Radio className="h-3 w-3 text-amber-400" aria-hidden="true" />
               Event Stream
             </h2>
             <Link to="/blackbox" className="text-[11px] text-amber-400 hover:underline">
-              Inspect in Black Box →
+              Black Box →
             </Link>
           </div>
-          <ul className="mt-1.5 space-y-1 text-[11px]">
+          <ul className="mt-2 space-y-1.5 text-[11px]">
             {snapshot.timeline.slice(-3).map((ev) => (
               <li key={ev.sequence} className="truncate text-fv-muted">
                 <span className="font-mono text-fv-text">[T{ev.tick}]</span> {ev.summary}

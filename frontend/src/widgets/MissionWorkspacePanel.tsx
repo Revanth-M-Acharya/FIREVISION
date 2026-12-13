@@ -65,14 +65,47 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
         header: 'Kind',
         cell: (info) => <span className="font-mono text-[11px]">{info.getValue()}</span>
       }),
-      columnHelper.accessor('status', {
-        header: 'State',
-        cell: (info) => <span className="text-[11px] text-fv-muted">{info.getValue()}</span>
+      columnHelper.accessor('progressRatio', {
+        header: 'Progress',
+        cell: (info) => {
+          const pct = Math.round(info.getValue() * 100);
+          const r = 8;
+          const circ = 2 * Math.PI * r;
+          const offset = circ * (1 - info.getValue());
+          return (
+            <div className="flex items-center gap-1.5 font-mono text-[11px] tabular-nums">
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                <circle
+                  cx="10"
+                  cy="10"
+                  r={r}
+                  fill="none"
+                  stroke="rgba(255,255,255,0.1)"
+                  strokeWidth="2.2"
+                />
+                <circle
+                  cx="10"
+                  cy="10"
+                  r={r}
+                  fill="none"
+                  stroke="#B91C1C"
+                  strokeWidth="2.2"
+                  strokeDasharray={circ}
+                  strokeDashoffset={offset}
+                  transform="rotate(-90 10 10)"
+                />
+              </svg>
+              <span>{pct}%</span>
+            </div>
+          );
+        }
       }),
       columnHelper.accessor('assigneeCallsign', {
-        header: 'Crew',
+        header: 'Crew / ETA',
         cell: (info) => (
-          <span className="font-mono text-[11px]">{info.getValue() ?? 'Unassigned'}</span>
+          <span className="inline-flex items-center rounded border border-fv-border bg-fv-secondary px-1.5 py-0.5 font-mono text-[10px]">
+            {info.getValue() ?? 'Queue'}
+          </span>
         )
       })
     ],
@@ -194,14 +227,24 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
             </div>
 
             {selectedMission && (
-              <div className="rounded border border-fv-border bg-fv-secondary/50 p-2.5">
+              <div className="rounded-md border border-fv-border bg-fv-secondary/50 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-fv-text">{selectedMission.title}</span>
-                  <span className="font-mono text-[11px] tabular-nums text-fv-muted">
-                    {formatPercent(selectedMission.progressRatio)}
-                  </span>
+                  <StatusBadge
+                    tone="warning"
+                    label={`ETA ~${Math.max(15, Math.round((1 - selectedMission.progressRatio) * 140))}s`}
+                  />
                 </div>
                 <p className="mt-1 text-[11px] text-fv-muted">{selectedMission.reason}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] text-fv-muted">
+                  <span className="font-mono">Floor #{selectedMission.floorId}</span>
+                  <span>•</span>
+                  <span className="font-mono">Room #{selectedMission.roomId}</span>
+                  <span>•</span>
+                  <span className="font-mono text-emerald-400">
+                    Evidence ({selectedMission.evidence.length})
+                  </span>
+                </div>
               </div>
             )}
           </div>

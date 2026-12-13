@@ -14,12 +14,13 @@ export default defineConfig({
   build: {
     target: 'esnext',
     sourcemap: false,
-    chunkSizeWarningLimit: 900,
+    chunkSizeWarningLimit: 800,
     rollupOptions: {
       output: {
         manualChunks: {
           react_vendor: ['react', 'react-dom', 'react-router-dom'],
-          three_vendor: ['three', '@react-three/fiber', '@react-three/drei'],
+          three_core: ['three'],
+          r3f_vendor: ['@react-three/fiber', '@react-three/drei', 'three-stdlib'],
           charts_vendor: ['recharts', '@tanstack/react-table']
         }
       }

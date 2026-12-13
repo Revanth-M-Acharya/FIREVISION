@@ -6,6 +6,7 @@ import { useFpsMonitor } from '../../hooks/useFpsMonitor';
 import { useSettingsStore } from '../../state/useSettingsStore';
 import { useUiStore } from '../../state/useUiStore';
 import type { DigitalTwinSnapshot } from '../../types/snapshot';
+import { FacilityEnvironment } from '../building/FacilityEnvironment';
 import { ProceduralBuilding } from '../building/ProceduralBuilding';
 import { CameraRig } from '../camera/CameraRig';
 import { SceneControlsBar } from '../controls/SceneControlsBar';
@@ -159,16 +160,18 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                 building={snapshot.building}
                 selectedFloorId={selectedFloorId}
                 selectedRoomId={selectedRoomId}
+                selectedMissionId={selectedMissionId}
+                missions={snapshot.missions}
                 firefighters={snapshot.firefighters}
                 selectedFirefighterId={selectedFirefighterId}
                 resetNonce={cameraResetNonce}
               />
 
-              <gridHelper args={[140, 35, '#262b36', '#12151b']} position={[24, -0.26, 16]} />
+              <FacilityEnvironment building={snapshot.building} />
               <ContactShadows
-                position={[24, -0.24, 16]}
-                opacity={0.42}
-                scale={96}
+                position={[24, -0.17, 16]}
+                opacity={0.45}
+                scale={98}
                 blur={1.8}
                 far={14}
               />

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
+  Clock,
   Activity,
   BarChart3,
   BookOpen,
@@ -8,11 +9,14 @@ import {
   HardDrive,
   Info,
   Settings,
-  ShieldCheck
+  ShieldCheck,
+  Wind
 } from 'lucide-react';
 import { StatusBadge } from '../components/StatusBadge';
+import { useFpsMonitor } from '../hooks/useFpsMonitor';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import type { DigitalTwinSnapshot } from '../types/snapshot';
+import { formatUtcTimestamp } from '../utils/formatters';
 import { ReplayTimelineBar } from '../widgets/ReplayTimelineBar';
 
 interface CommandShellProps {
@@ -32,6 +36,7 @@ const NAV_ITEMS = [
 
 export function CommandShell({ snapshot, gatewayWarning, children }: CommandShellProps) {
   useKeyboardShortcuts(snapshot.building.floors.map((f) => f.id));
+  const fps = useFpsMonitor(true);
 
   const feedTone =
     snapshot.feedStatus === 'Nominal'
@@ -47,8 +52,8 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
       </a>
 
       {/* Persistent Top Status Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-fv-border bg-[#0b0c10] px-4 py-2 text-xs">
-        <div className="flex flex-wrap items-center gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-fv-border bg-[#0b0c10] px-4 py-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex items-center gap-2 font-semibold tracking-wide text-fv-text">
             <Flame className="h-4 w-4 text-fv-danger" aria-hidden="true" />
             <span className="tracking-wider">FIREVISION</span>
@@ -73,11 +78,27 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
 
         <div className="flex flex-wrap items-center gap-2">
           {gatewayWarning && <StatusBadge tone="warning" label={gatewayWarning} />}
+          <span
+            className="hidden items-center gap-1 rounded border border-fv-border bg-fv-panel px-2 py-0.5 font-mono text-[11px] tabular-nums text-fv-muted xl:inline-flex"
+            title="Simulated site meteorological reference"
+          >
+            <Wind className="h-3 w-3 text-fv-muted" aria-hidden="true" />
+            WNW 6 kt • 21°C (Sim)
+          </span>
+          <span className="hidden items-center gap-1.5 rounded border border-fv-border bg-fv-panel px-2 py-0.5 font-mono text-[11px] tabular-nums text-fv-muted lg:inline-flex">
+            <span className="text-emerald-400">{fps} FPS</span>
+            <span className="text-white/20">•</span>
+            <span>{snapshot.metrics.missionGenerationMs.toFixed(1)}ms</span>
+          </span>
           <StatusBadge
             tone={feedTone}
             label={`Feed: ${snapshot.feedStatus} (${snapshot.feedAgeMs}ms)`}
           />
           <StatusBadge tone="info" label={`Mode: ${snapshot.sourceMode}`} />
+          <span className="hidden items-center gap-1 font-mono text-[11px] tabular-nums text-fv-muted xl:inline-flex">
+            <Clock className="h-3 w-3" aria-hidden="true" />
+            {formatUtcTimestamp(snapshot.timestampMs)}
+          </span>
           <span className="inline-flex items-center gap-1.5 rounded border border-fv-border bg-fv-secondary/80 px-2.5 py-0.5 text-[11px] text-fv-text">
             <ShieldCheck className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
             Incident Commander

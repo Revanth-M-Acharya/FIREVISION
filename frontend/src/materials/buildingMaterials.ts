@@ -1,5 +1,8 @@
 import * as THREE from 'three';
-import { createProceduralFloorGridTexture } from '../assets/proceduralTextures';
+import {
+  createConcreteMicroBumpTexture,
+  createProceduralFloorGridTexture
+} from '../assets/proceduralTextures';
 
 let cachedMaterials: {
   readonly floorDefault: THREE.MeshStandardMaterial;
@@ -8,10 +11,12 @@ let cachedMaterials: {
   readonly roomHighlighted: THREE.MeshStandardMaterial;
   readonly corridorMat: THREE.MeshStandardMaterial;
   readonly stairMat: THREE.MeshStandardMaterial;
+  readonly steelRailingMat: THREE.MeshStandardMaterial;
+  readonly columnMat: THREE.MeshStandardMaterial;
   readonly elevatorMat: THREE.MeshStandardMaterial;
   readonly exitSafeMat: THREE.MeshStandardMaterial;
   readonly exitBlockedMat: THREE.MeshStandardMaterial;
-  readonly windowGlassMat: THREE.MeshStandardMaterial;
+  readonly windowGlassMat: THREE.MeshPhysicalMaterial;
   readonly windowBreachedMat: THREE.MeshStandardMaterial;
   readonly doorFireMat: THREE.MeshStandardMaterial;
   readonly doorOpenMat: THREE.MeshStandardMaterial;
@@ -23,94 +28,123 @@ export function getSharedBuildingMaterials() {
     return cachedMaterials;
   }
   const gridTex = createProceduralFloorGridTexture();
+  const bumpTex = createConcreteMicroBumpTexture();
+
   cachedMaterials = {
     floorDefault: new THREE.MeshStandardMaterial({
-      color: '#12151b',
+      color: '#151820',
       map: gridTex,
-      roughness: 0.86,
-      metalness: 0.14,
+      bumpMap: bumpTex,
+      bumpScale: 0.02,
+      roughness: 0.84,
+      metalness: 0.16,
       transparent: true,
-      opacity: 0.92
+      opacity: 0.94
     }),
     floorSelected: new THREE.MeshStandardMaterial({
-      color: '#1b1f27',
+      color: '#1f232c',
       map: gridTex,
-      roughness: 0.68,
-      metalness: 0.22,
-      emissive: '#3b0f0f',
-      emissiveIntensity: 0.35,
+      bumpMap: bumpTex,
+      bumpScale: 0.02,
+      roughness: 0.65,
+      metalness: 0.24,
+      emissive: '#3f1111',
+      emissiveIntensity: 0.32,
       transparent: true,
-      opacity: 0.96
+      opacity: 0.97
     }),
     wallDefault: new THREE.MeshStandardMaterial({
-      color: '#2d333f',
+      color: '#2c323e',
+      bumpMap: bumpTex,
+      bumpScale: 0.015,
       roughness: 0.72,
-      metalness: 0.18,
+      metalness: 0.2,
       transparent: true,
-      opacity: 0.45
+      opacity: 0.46
     }),
     roomHighlighted: new THREE.MeshStandardMaterial({
       color: '#D97706',
-      roughness: 0.5,
-      metalness: 0.25,
-      emissive: '#D97706',
-      emissiveIntensity: 0.32,
+      roughness: 0.48,
+      metalness: 0.28,
+      emissive: '#B45309',
+      emissiveIntensity: 0.34,
       transparent: true,
-      opacity: 0.36
+      opacity: 0.38
     }),
     corridorMat: new THREE.MeshStandardMaterial({
-      color: '#1b2029',
-      roughness: 0.9,
+      color: '#1c2028',
+      roughness: 0.88,
+      metalness: 0.12,
       transparent: true,
-      opacity: 0.8
+      opacity: 0.82
     }),
     stairMat: new THREE.MeshStandardMaterial({
-      color: '#525866',
-      roughness: 0.55,
-      metalness: 0.32
+      color: '#464d59',
+      bumpMap: bumpTex,
+      bumpScale: 0.018,
+      roughness: 0.62,
+      metalness: 0.35
+    }),
+    steelRailingMat: new THREE.MeshStandardMaterial({
+      color: '#94a3b8',
+      roughness: 0.28,
+      metalness: 0.86
+    }),
+    columnMat: new THREE.MeshStandardMaterial({
+      color: '#323946',
+      bumpMap: bumpTex,
+      bumpScale: 0.015,
+      roughness: 0.75,
+      metalness: 0.22
     }),
     elevatorMat: new THREE.MeshStandardMaterial({
       color: '#343b48',
-      roughness: 0.45,
-      metalness: 0.42,
+      roughness: 0.35,
+      metalness: 0.68,
       transparent: true,
-      opacity: 0.7
+      opacity: 0.72
     }),
     exitSafeMat: new THREE.MeshStandardMaterial({
       color: '#2E8B57',
       emissive: '#1e5f3b',
-      emissiveIntensity: 0.55
+      emissiveIntensity: 0.75,
+      roughness: 0.35
     }),
     exitBlockedMat: new THREE.MeshStandardMaterial({
       color: '#DC2626',
       emissive: '#991b1b',
-      emissiveIntensity: 0.75
+      emissiveIntensity: 0.85,
+      roughness: 0.35
     }),
-    windowGlassMat: new THREE.MeshStandardMaterial({
-      color: '#475569',
+    windowGlassMat: new THREE.MeshPhysicalMaterial({
+      color: '#64748b',
       transparent: true,
-      opacity: 0.28,
-      roughness: 0.15,
-      metalness: 0.45
+      opacity: 0.32,
+      roughness: 0.08,
+      metalness: 0.2,
+      reflectivity: 0.9,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.08
     }),
     windowBreachedMat: new THREE.MeshStandardMaterial({
-      color: '#FFB300',
-      emissive: '#E53935',
-      emissiveIntensity: 0.55,
+      color: '#F59E0B',
+      emissive: '#DC2626',
+      emissiveIntensity: 0.6,
       transparent: true,
-      opacity: 0.72
+      opacity: 0.74
     }),
     doorFireMat: new THREE.MeshStandardMaterial({
-      color: '#c62828',
-      roughness: 0.5
+      color: '#8f2424',
+      roughness: 0.55,
+      metalness: 0.25
     }),
     doorOpenMat: new THREE.MeshStandardMaterial({
-      color: '#43A047',
-      transparent: true,
-      opacity: 0.65
+      color: '#3d7055',
+      roughness: 0.6,
+      metalness: 0.15
     }),
     edgeOutlineMat: new THREE.LineBasicMaterial({
-      color: '#64748b',
+      color: '#475569',
       transparent: true,
       opacity: 0.55
     })
