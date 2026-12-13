@@ -6,6 +6,7 @@ import { useFpsMonitor } from '../../hooks/useFpsMonitor';
 import { computeBaselineFactoryState } from '../../simulation/BaselineFactoryLifeEngine';
 import { computeDynamicBuildingFireState } from '../../simulation/DynamicBuildingFireEngine';
 import { computeHumanBehaviorState } from '../../simulation/HumanBehaviorEngine';
+import { computeMultiAgentResponseState } from '../../simulation/MultiAgentResponseEngine';
 import { computeMultiStageDetectionState } from '../../simulation/MultiStageDetectionEngine';
 import { DynamicBuildingSystems } from '../effects/DynamicBuildingSystems';
 import { useSettingsStore } from '../../state/useSettingsStore';
@@ -21,6 +22,7 @@ import { ViewportOverlay } from '../overlays/ViewportOverlay';
 import { ProceduralHazards } from '../particles/ProceduralHazards';
 import { ProceduralFirefighters } from '../renderers/ProceduralFirefighters';
 import { ProceduralFactoryActors } from '../renderers/ProceduralFactoryActors';
+import { ProceduralMultiAgents } from '../renderers/ProceduralMultiAgents';
 import { ProceduralOccupants } from '../renderers/ProceduralOccupants';
 import { ProceduralRoutes } from '../renderers/ProceduralRoutes';
 import { ProceduralSensors } from '../renderers/ProceduralSensors';
@@ -95,6 +97,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
   );
   const detectionState = useMemo(() => computeMultiStageDetectionState(snapshot), [snapshot]);
   const dynamicBuilding = useMemo(() => computeDynamicBuildingFireState(snapshot), [snapshot]);
+  const multiAgent = useMemo(() => computeMultiAgentResponseState(snapshot), [snapshot]);
 
   return (
     <section
@@ -301,14 +304,22 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
               )}
 
               {layers.firefighters && (
-                <ProceduralFirefighters
-                  firefighters={snapshot.firefighters}
-                  selectedFloorId={selectedFloorId}
-                  selectedFirefighterId={selectedFirefighterId}
-                  floorIsolationOnly={floorIsolationOnly}
-                  animated={animateEffects}
-                  onSelectFirefighter={selectFirefighter}
-                />
+                <>
+                  <ProceduralFirefighters
+                    firefighters={multiAgent.coordinatedFirefighters}
+                    selectedFloorId={selectedFloorId}
+                    selectedFirefighterId={selectedFirefighterId}
+                    floorIsolationOnly={floorIsolationOnly}
+                    animated={animateEffects}
+                    onSelectFirefighter={selectFirefighter}
+                  />
+                  <ProceduralMultiAgents
+                    agents={multiAgent.supportAgents}
+                    selectedFloorId={selectedFloorId}
+                    floorIsolationOnly={floorIsolationOnly}
+                    animated={animateEffects}
+                  />
+                </>
               )}
 
               {layers.sensors && (
