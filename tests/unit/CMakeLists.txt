@@ -271,6 +271,10 @@ add_executable(phase6_2_victim_prioritization_test phase6_2_victim_prioritizatio
 target_link_libraries(phase6_2_victim_prioritization_test PRIVATE firevision_mission firevision_building_state_lib)
 add_test(NAME phase6_2_victim_prioritization_test COMMAND phase6_2_victim_prioritization_test)
 
+add_executable(phase6_3_firefighter_assignment_test phase6_3_firefighter_assignment_test.cpp)
+target_link_libraries(phase6_3_firefighter_assignment_test PRIVATE firevision_mission firevision_building_state_lib)
+add_test(NAME phase6_3_firefighter_assignment_test COMMAND phase6_3_firefighter_assignment_test)
+
 set(_fv_unit_test_targets
     phase0_foundation_test
     phase1_logger_test
@@ -330,6 +334,7 @@ set(_fv_unit_test_targets
     phase5_7_benchmark_and_verification_test
     phase6_1_mission_domain_test
     phase6_2_victim_prioritization_test
+    phase6_3_firefighter_assignment_test
 )
 
 set_tests_properties(${_fv_unit_test_targets} PROPERTIES WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
