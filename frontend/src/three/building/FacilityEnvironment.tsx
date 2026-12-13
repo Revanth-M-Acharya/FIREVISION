@@ -1,4 +1,5 @@
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
+import * as THREE from 'three';
 import {
   createAsphaltTexture,
   createConcreteMicroBumpTexture
@@ -27,13 +28,40 @@ export const FacilityEnvironment = memo(function FacilityEnvironment({
 
   const asphaltTex = useMemo(() => createAsphaltTexture(), []);
   const concreteBump = useMemo(() => createConcreteMicroBumpTexture(), []);
+  const laneRef = useRef<THREE.InstancedMesh>(null);
+  const laneGeo = useMemo(() => new THREE.BoxGeometry(3.2, 0.015, 0.22), []);
+  const laneMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: '#d97706',
+        roughness: 0.6,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1
+      }),
+    []
+  );
+
+  useEffect(() => {
+    const inst = laneRef.current;
+    if (!inst) return;
+    const dummy = new THREE.Object3D();
+    for (let idx = 0; idx < 30; idx += 1) {
+      dummy.position.set(fp.x - 28 + idx * 6.8, -0.172, fp.y + fp.heightM + 13.5);
+      dummy.updateMatrix();
+      inst.setMatrixAt(idx, dummy.matrix);
+    }
+    inst.instanceMatrix.needsUpdate = true;
+  }, [fp.x, fp.y, fp.heightM]);
 
   useEffect(() => {
     return () => {
       asphaltTex.dispose();
       concreteBump.dispose();
+      laneGeo.dispose();
+      laneMat.dispose();
     };
-  }, [asphaltTex, concreteBump]);
+  }, [asphaltTex, concreteBump, laneGeo, laneMat]);
 
   const hoverProps = (meta: HoverObjectMetadata) => ({
     onPointerOver: (e: { stopPropagation: () => void }) => {
@@ -120,22 +148,8 @@ export const FacilityEnvironment = memo(function FacilityEnvironment({
         <meshStandardMaterial map={asphaltTex} roughness={0.92} metalness={0.06} />
       </mesh>
 
-      {/* Road Dashed Markings */}
-      {Array.from({ length: 30 }).map((_, idx) => (
-        <mesh
-          key={`lane-${idx}`}
-          position={[fp.x - 28 + idx * 6.8, -0.172, fp.y + fp.heightM + 13.5]}
-        >
-          <boxGeometry args={[3.2, 0.015, 0.22]} />
-          <meshStandardMaterial
-            color="#d97706"
-            roughness={0.6}
-            polygonOffset
-            polygonOffsetFactor={-1}
-            polygonOffsetUnits={-1}
-          />
-        </mesh>
-      ))}
+      {/* Road Dashed Markings (Instanced single draw call) */}
+      <instancedMesh ref={laneRef} args={[laneGeo, laneMat, 30]} />
 
       {/* Fire Engine Staging Bay + EMS Ambulance Bay */}
       <mesh position={[fp.x + 24, -0.175, fp.y + fp.heightM + 8.5]} receiveShadow>

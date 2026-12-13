@@ -40,6 +40,8 @@ export function CameraRig({
   const { camera } = useThree();
   const isTransitioningRef = useRef(false);
   const userInteractingRef = useRef(false);
+  const scratchPos = useMemo(() => new THREE.Vector3(), []);
+  const scratchTarget = useMemo(() => new THREE.Vector3(), []);
 
   const groundFp = building.floors[0]?.footprint ?? { x: 0, y: 0, widthM: 140, heightM: 84 };
   const centerX = groundFp.x + groundFp.widthM / 2;
@@ -181,14 +183,14 @@ export function CameraRig({
 
     if (preset === 'DroneView') {
       const t = clock.elapsedTime * 0.14;
-      const dronePos = new THREE.Vector3(
+      scratchPos.set(
         centerX + Math.cos(t) * 112,
         58 + Math.sin(t * 0.6) * 8,
         centerZ + Math.sin(t) * 98
       );
-      const droneTarget = new THREE.Vector3(centerX, 6, centerZ);
-      camera.position.lerp(dronePos, alpha * 0.55);
-      controls.target.lerp(droneTarget, alpha * 0.8);
+      scratchTarget.set(centerX, 6, centerZ);
+      camera.position.lerp(scratchPos, alpha * 0.55);
+      controls.target.lerp(scratchTarget, alpha * 0.8);
       controls.update();
       return;
     }
@@ -202,14 +204,14 @@ export function CameraRig({
       const walkX = centerX + Math.sin(clock.elapsedTime * 0.14) * 40;
       // Unobstructed spine aisle at z = 36.2 between northern rooms (z=34) and stairwell/lift core (z=38.9)
       const spineZ = groundFp.y + 36.2;
-      const eyePos = new THREE.Vector3(walkX, floorY + 2.5, spineZ);
-      const lookTarget = new THREE.Vector3(
+      scratchPos.set(walkX, floorY + 2.5, spineZ);
+      scratchTarget.set(
         walkX + (Math.cos(clock.elapsedTime * 0.14) >= 0 ? 22 : -22),
         floorY + 2.0,
         spineZ
       );
-      camera.position.lerp(eyePos, alpha * 0.85);
-      controls.target.lerp(lookTarget, alpha * 0.9);
+      camera.position.lerp(scratchPos, alpha * 0.85);
+      controls.target.lerp(scratchTarget, alpha * 0.9);
       controls.update();
       return;
     }
@@ -220,13 +222,10 @@ export function CameraRig({
       const cy = primaryFire ? primaryFire.position.y * 0.5 + 5.5 : 7;
       const cz = primaryFire ? primaryFire.position.z * 0.4 + centerZ * 0.6 : centerZ;
       const t = clock.elapsedTime * 0.18;
-      const tourPos = new THREE.Vector3(
-        cx + Math.cos(t) * 64,
-        cy + 34 + Math.sin(t * 0.7) * 7,
-        cz + Math.sin(t) * 56
-      );
-      camera.position.lerp(tourPos, alpha * 0.6);
-      controls.target.lerp(new THREE.Vector3(cx, cy, cz), alpha * 0.8);
+      scratchPos.set(cx + Math.cos(t) * 64, cy + 34 + Math.sin(t * 0.7) * 7, cz + Math.sin(t) * 56);
+      scratchTarget.set(cx, cy, cz);
+      camera.position.lerp(scratchPos, alpha * 0.6);
+      controls.target.lerp(scratchTarget, alpha * 0.8);
       controls.update();
       return;
     }
