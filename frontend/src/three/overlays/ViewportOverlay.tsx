@@ -1,10 +1,12 @@
 import type { FactoryOperationalMetrics } from '../../simulation/BaselineFactoryLifeEngine';
+import type { HumanBehaviorSummary } from '../../simulation/HumanBehaviorEngine';
 import type { MultiStageDetectionState } from '../../simulation/MultiStageDetectionEngine';
 import type { DigitalTwinSnapshot, HoverObjectMetadata } from '../../types/snapshot';
 
 interface ViewportOverlayProps {
   readonly snapshot: DigitalTwinSnapshot;
   readonly factoryMetrics?: FactoryOperationalMetrics;
+  readonly humanSummary?: HumanBehaviorSummary;
   readonly detectionState?: MultiStageDetectionState;
   readonly developerMode: boolean;
   readonly fps: number;
@@ -16,6 +18,7 @@ interface ViewportOverlayProps {
 export function ViewportOverlay({
   snapshot,
   factoryMetrics,
+  humanSummary,
   detectionState,
   developerMode,
   fps,
@@ -91,8 +94,9 @@ export function ViewportOverlay({
               </span>
               <span className="hidden text-white/20 xl:inline">•</span>
               <span className="hidden 2xl:inline">
-                {factoryMetrics.activePersonnelCount} staff / {factoryMetrics.activeVehicleCount}{' '}
-                AGVs
+                {humanSummary?.alarmTriggered
+                  ? `Muster ${humanSummary.musterHeadcount}/${humanSummary.totalPersonnel}${humanSummary.eStopConfirmed ? ' • E-Stop' : ''}`
+                  : `${factoryMetrics.activePersonnelCount} staff / ${factoryMetrics.activeVehicleCount} AGVs`}
               </span>
               <span className="hidden text-white/20 2xl:inline">•</span>
             </>

@@ -4,6 +4,7 @@ import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useFpsMonitor } from '../../hooks/useFpsMonitor';
 import { computeBaselineFactoryState } from '../../simulation/BaselineFactoryLifeEngine';
+import { computeHumanBehaviorState } from '../../simulation/HumanBehaviorEngine';
 import { computeMultiStageDetectionState } from '../../simulation/MultiStageDetectionEngine';
 import { useSettingsStore } from '../../state/useSettingsStore';
 import { useUiStore } from '../../state/useUiStore';
@@ -85,6 +86,10 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
   const factoryState = useMemo(
     () => computeBaselineFactoryState(snapshot.tick, snapshot.building),
     [snapshot.tick, snapshot.building]
+  );
+  const humanBehavior = useMemo(
+    () => computeHumanBehaviorState(snapshot.tick, snapshot.building, factoryState),
+    [snapshot.tick, snapshot.building, factoryState]
   );
   const detectionState = useMemo(() => computeMultiStageDetectionState(snapshot), [snapshot]);
 
@@ -240,7 +245,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                     building={snapshot.building}
                     selectedFloorId={selectedFloorId}
                     floorIsolationOnly={floorIsolationOnly}
-                    animated={animateEffects}
+                    animated={animateEffects && !humanBehavior.summary.eStopConfirmed}
                   />
                   <StaticPropModels
                     building={snapshot.building}
@@ -249,7 +254,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                     animated={animateEffects}
                   />
                   <ProceduralFactoryActors
-                    factoryState={factoryState}
+                    factoryState={humanBehavior.factoryState}
                     selectedFloorId={selectedFloorId}
                     floorIsolationOnly={floorIsolationOnly}
                     animated={animateEffects}
@@ -374,7 +379,8 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
         {!modelViewMode && (
           <ViewportOverlay
             snapshot={snapshot}
-            factoryMetrics={factoryState.metrics}
+            factoryMetrics={humanBehavior.factoryState.metrics}
+            humanSummary={humanBehavior.summary}
             detectionState={detectionState}
             developerMode={developerMode}
             fps={fps}
