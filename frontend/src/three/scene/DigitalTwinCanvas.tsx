@@ -8,6 +8,7 @@ import { computeDynamicBuildingFireState } from '../../simulation/DynamicBuildin
 import { computeHumanBehaviorState } from '../../simulation/HumanBehaviorEngine';
 import { computeMultiAgentResponseState } from '../../simulation/MultiAgentResponseEngine';
 import { computeMultiStageDetectionState } from '../../simulation/MultiStageDetectionEngine';
+import { computeRescueOperationsState } from '../../simulation/RescueOperationsEngine';
 import { DynamicBuildingSystems } from '../effects/DynamicBuildingSystems';
 import { useSettingsStore } from '../../state/useSettingsStore';
 import { useUiStore } from '../../state/useUiStore';
@@ -98,6 +99,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
   const detectionState = useMemo(() => computeMultiStageDetectionState(snapshot), [snapshot]);
   const dynamicBuilding = useMemo(() => computeDynamicBuildingFireState(snapshot), [snapshot]);
   const multiAgent = useMemo(() => computeMultiAgentResponseState(snapshot), [snapshot]);
+  const rescueOps = useMemo(() => computeRescueOperationsState(snapshot), [snapshot]);
 
   return (
     <section
@@ -297,7 +299,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
 
               {layers.occupants && (
                 <ProceduralOccupants
-                  occupants={snapshot.occupants}
+                  occupants={rescueOps.effectiveOccupants}
                   selectedFloorId={selectedFloorId}
                   floorIsolationOnly={floorIsolationOnly}
                 />

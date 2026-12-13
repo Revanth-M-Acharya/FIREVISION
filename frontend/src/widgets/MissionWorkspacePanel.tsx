@@ -13,6 +13,7 @@ import { StatusBadge } from '../components/StatusBadge';
 import { computeAiDecisionTraces } from '../simulation/AiDecisionExplainEngine';
 import { computeCommunicationNetworkState } from '../simulation/CommunicationNetworkEngine';
 import { computeMultiStageDetectionState } from '../simulation/MultiStageDetectionEngine';
+import { computeRescueOperationsState } from '../simulation/RescueOperationsEngine';
 import { useUiStore } from '../state/useUiStore';
 import type { CommandRecommendation, DigitalTwinSnapshot, MissionItem } from '../types/snapshot';
 import { priorityBadgeTone } from '../utils/colorScale';
@@ -43,9 +44,14 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
     kind: 'Approved' | 'Held' | 'Dismissed';
   } | null>(null);
 
+  const rescueOps = useMemo(() => computeRescueOperationsState(snapshot), [snapshot]);
+
   const selectedMission = useMemo(
-    () => snapshot.missions.find((m) => m.id === selectedMissionId) ?? snapshot.missions[0] ?? null,
-    [snapshot.missions, selectedMissionId]
+    () =>
+      rescueOps.effectiveMissions.find((m) => m.id === selectedMissionId) ??
+      rescueOps.effectiveMissions[0] ??
+      null,
+    [rescueOps.effectiveMissions, selectedMissionId]
   );
 
   const detectionTimeline = useMemo(
@@ -131,7 +137,7 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
     []
   );
 
-  const data = useMemo(() => [...snapshot.missions], [snapshot.missions]);
+  const data = useMemo(() => [...rescueOps.effectiveMissions], [rescueOps.effectiveMissions]);
 
   const table = useReactTable({
     data,
@@ -352,7 +358,7 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
             <div className="rounded border border-fv-border bg-fv-secondary/40 p-3">
               <h4 className="flex items-center gap-1.5 font-semibold text-fv-text">
                 <GitBranch className="h-3.5 w-3.5 text-fv-warning" aria-hidden="true" />
-                Mission DAG Dependencies & Evidence
+                Mission DAG Dependencies &amp; Evidence
               </h4>
               <p className="mt-1 text-[11px] text-fv-muted">
                 Parent: {selectedMission.parentMissionId ?? 'Root'} • Children:{' '}
@@ -361,6 +367,22 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
               <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px] text-fv-muted">
                 {selectedMission.evidence.map((ev) => (
                   <li key={ev}>{ev}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="rounded border border-fv-border bg-fv-secondary/40 p-3">
+              <h4 className="fv-card-header">
+                Victim Rescue Lifecycle ({rescueOps.rescuedCount} Evacuated)
+              </h4>
+              <ul className="mt-2 space-y-1 text-[11px]">
+                {rescueOps.victimRecords.map((vr) => (
+                  <li key={vr.occupantId} className="flex items-center justify-between gap-2">
+                    <span className="truncate text-fv-text">{vr.label}</span>
+                    <span className="shrink-0 font-mono text-[10px] text-emerald-300">
+                      {vr.stage}
+                    </span>
+                  </li>
                 ))}
               </ul>
             </div>
