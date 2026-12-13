@@ -4,8 +4,10 @@ import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useFpsMonitor } from '../../hooks/useFpsMonitor';
 import { computeBaselineFactoryState } from '../../simulation/BaselineFactoryLifeEngine';
+import { computeDynamicBuildingFireState } from '../../simulation/DynamicBuildingFireEngine';
 import { computeHumanBehaviorState } from '../../simulation/HumanBehaviorEngine';
 import { computeMultiStageDetectionState } from '../../simulation/MultiStageDetectionEngine';
+import { DynamicBuildingSystems } from '../effects/DynamicBuildingSystems';
 import { useSettingsStore } from '../../state/useSettingsStore';
 import { useUiStore } from '../../state/useUiStore';
 import type { DigitalTwinSnapshot } from '../../types/snapshot';
@@ -92,6 +94,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
     [snapshot.tick, snapshot.building, factoryState]
   );
   const detectionState = useMemo(() => computeMultiStageDetectionState(snapshot), [snapshot]);
+  const dynamicBuilding = useMemo(() => computeDynamicBuildingFireState(snapshot), [snapshot]);
 
   return (
     <section
@@ -157,7 +160,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
               aria-label={`3D view of ${snapshot.building.name} at tick ${snapshot.tick}`}
             >
               <color attach="background" args={['#07080a']} />
-              <fogExp2 attach="fog" args={['#07080a', 0.0018]} />
+              <fogExp2 attach="fog" args={['#07080a', dynamicBuilding.fogDensity]} />
 
               {/* Calibrated emergency command studio + fire rim lighting */}
               <ambientLight intensity={0.72} />
@@ -259,6 +262,12 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                     floorIsolationOnly={floorIsolationOnly}
                     animated={animateEffects}
                   />
+                  <DynamicBuildingSystems
+                    state={dynamicBuilding}
+                    selectedFloorId={selectedFloorId}
+                    floorIsolationOnly={floorIsolationOnly}
+                    animated={animateEffects}
+                  />
                 </>
               )}
 
@@ -313,7 +322,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
 
               {layers.routes && (
                 <ProceduralRoutes
-                  routes={snapshot.routes}
+                  routes={dynamicBuilding.effectiveRoutes}
                   selectedMissionId={selectedMissionId}
                   selectedFloorId={selectedFloorId}
                   floorIsolationOnly={floorIsolationOnly}
@@ -382,6 +391,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
             factoryMetrics={humanBehavior.factoryState.metrics}
             humanSummary={humanBehavior.summary}
             detectionState={detectionState}
+            dynamicBuilding={dynamicBuilding}
             developerMode={developerMode}
             fps={fps}
             animationPaused={!animateEffects}

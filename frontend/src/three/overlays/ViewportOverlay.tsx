@@ -1,4 +1,5 @@
 import type { FactoryOperationalMetrics } from '../../simulation/BaselineFactoryLifeEngine';
+import type { DynamicBuildingFireState } from '../../simulation/DynamicBuildingFireEngine';
 import type { HumanBehaviorSummary } from '../../simulation/HumanBehaviorEngine';
 import type { MultiStageDetectionState } from '../../simulation/MultiStageDetectionEngine';
 import type { DigitalTwinSnapshot, HoverObjectMetadata } from '../../types/snapshot';
@@ -8,6 +9,7 @@ interface ViewportOverlayProps {
   readonly factoryMetrics?: FactoryOperationalMetrics;
   readonly humanSummary?: HumanBehaviorSummary;
   readonly detectionState?: MultiStageDetectionState;
+  readonly dynamicBuilding?: DynamicBuildingFireState;
   readonly developerMode: boolean;
   readonly fps: number;
   readonly animationPaused: boolean;
@@ -20,6 +22,7 @@ export function ViewportOverlay({
   factoryMetrics,
   humanSummary,
   detectionState,
+  dynamicBuilding,
   developerMode,
   fps,
   animationPaused,
@@ -97,6 +100,15 @@ export function ViewportOverlay({
                 {humanSummary?.alarmTriggered
                   ? `Muster ${humanSummary.musterHeadcount}/${humanSummary.totalPersonnel}${humanSummary.eStopConfirmed ? ' • E-Stop' : ''}`
                   : `${factoryMetrics.activePersonnelCount} staff / ${factoryMetrics.activeVehicleCount} AGVs`}
+              </span>
+              <span className="hidden text-white/20 2xl:inline">•</span>
+            </>
+          )}
+          {dynamicBuilding && (
+            <>
+              <span className="hidden text-sky-300 2xl:inline">
+                Vis {dynamicBuilding.visibilityM}m
+                {dynamicBuilding.sprinklersActive ? ' • Sprinklers' : ''}
               </span>
               <span className="hidden text-white/20 2xl:inline">•</span>
             </>
