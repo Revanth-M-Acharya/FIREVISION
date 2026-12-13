@@ -10,14 +10,13 @@ Thumbs.db
 !.env.example
 deploy/env/*.env
 deploy/secrets/*.secret
-!deploy/secrets/
-!deploy/secrets/*.example
 *.pem
 *.key
 *.p12
 *.crt
 *credentials*.json
 *secret*
+!deploy/secrets/
 !deploy/secrets/*.example
 
 # Build outputs (out-of-source builds only)
