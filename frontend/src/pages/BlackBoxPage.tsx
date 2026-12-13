@@ -94,38 +94,44 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
         {/* Bookmarks */}
         <section aria-label="Timeline Bookmarks" className="fv-card p-4 text-xs lg:col-span-4">
           <h2 className="fv-card-header">Recorded Bookmarks</h2>
-          <ul className="mt-2 space-y-1.5">
-            {bookmarks.map((bm) => (
-              <li
-                key={bm.id}
-                className={`flex items-center justify-between gap-2 rounded border px-2.5 py-1.5 ${
-                  bm.tick === currentTick
-                    ? 'border-fv-primary bg-fv-primary/15'
-                    : 'border-fv-border bg-fv-secondary/40'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setReplayMode(true);
-                    setCurrentTick(bm.tick);
-                  }}
-                  className="text-left"
+          {bookmarks.length === 0 ? (
+            <p className="mt-3 rounded border border-dashed border-fv-border bg-fv-secondary/20 px-3 py-4 text-center text-[11px] text-fv-muted">
+              No bookmarks recorded yet. Use the timeline Bookmark button to pin incident ticks.
+            </p>
+          ) : (
+            <ul className="mt-2 space-y-1.5">
+              {bookmarks.map((bm) => (
+                <li
+                  key={bm.id}
+                  className={`flex items-center justify-between gap-2 rounded border px-2.5 py-1.5 ${
+                    bm.tick === currentTick
+                      ? 'border-fv-primary bg-fv-primary/15'
+                      : 'border-fv-border bg-fv-secondary/40'
+                  }`}
                 >
-                  <span className="font-mono text-[11px] text-fv-primary">Tick {bm.tick}</span>
-                  <span className="block text-fv-text">{bm.label}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => removeBookmark(bm.id)}
-                  aria-label={`Remove bookmark ${bm.label}`}
-                  className="rounded px-1.5 py-0.5 text-[11px] text-fv-muted hover:text-fv-danger"
-                >
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setReplayMode(true);
+                      setCurrentTick(bm.tick);
+                    }}
+                    className="text-left"
+                  >
+                    <span className="font-mono text-[11px] text-fv-primary">Tick {bm.tick}</span>
+                    <span className="block text-fv-text">{bm.label}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => removeBookmark(bm.id)}
+                    aria-label={`Remove bookmark ${bm.label}`}
+                    className="rounded px-1.5 py-0.5 text-[11px] text-fv-muted hover:text-fv-danger"
+                  >
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         {/* Event Search, Filtering & Audit Table */}
@@ -191,33 +197,41 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
                 </tr>
               </thead>
               <tbody className="divide-y divide-fv-border">
-                {filteredEvents.map((ev) => {
-                  const catTone =
-                    ev.category === 'Hazard'
-                      ? 'danger'
-                      : ev.category === 'Sensor'
-                        ? 'warning'
-                        : ev.category === 'Mission'
-                          ? 'primary'
-                          : ev.category === 'Responder'
-                            ? 'success'
-                            : 'muted';
-                  return (
-                    <tr key={ev.sequence} className="hover:bg-white/[0.03]">
-                      <td className="px-2.5 py-1.5 font-mono tabular-nums">{ev.tick}</td>
-                      <td className="px-2.5 py-1.5">
-                        <StatusBadge tone={catTone} label={ev.category} />
-                      </td>
-                      <td className="px-2.5 py-1.5 font-mono text-[11px] text-fv-muted">
-                        {ev.source}
-                      </td>
-                      <td className="px-2.5 py-1.5 text-fv-text">{ev.summary}</td>
-                      <td className="px-2.5 py-1.5 font-mono text-[11px] tabular-nums text-fv-muted">
-                        B{ev.bsmVersion}/G{ev.graphVersion}
-                      </td>
-                    </tr>
-                  );
-                })}
+                {filteredEvents.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-3 py-6 text-center text-[11px] text-fv-muted">
+                      No Black Box audit events match the active search or category filter.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredEvents.map((ev) => {
+                    const catTone =
+                      ev.category === 'Hazard'
+                        ? 'danger'
+                        : ev.category === 'Sensor'
+                          ? 'warning'
+                          : ev.category === 'Mission'
+                            ? 'primary'
+                            : ev.category === 'Responder'
+                              ? 'success'
+                              : 'muted';
+                    return (
+                      <tr key={ev.sequence} className="hover:bg-white/[0.03]">
+                        <td className="px-2.5 py-1.5 font-mono tabular-nums">{ev.tick}</td>
+                        <td className="px-2.5 py-1.5">
+                          <StatusBadge tone={catTone} label={ev.category} />
+                        </td>
+                        <td className="px-2.5 py-1.5 font-mono text-[11px] text-fv-muted">
+                          {ev.source}
+                        </td>
+                        <td className="px-2.5 py-1.5 text-fv-text">{ev.summary}</td>
+                        <td className="px-2.5 py-1.5 font-mono text-[11px] tabular-nums text-fv-muted">
+                          B{ev.bsmVersion}/G{ev.graphVersion}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>

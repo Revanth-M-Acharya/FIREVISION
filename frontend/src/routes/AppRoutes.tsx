@@ -34,8 +34,14 @@ export function AppRoutes({ snapshot, replayAdapter }: AppRoutesProps) {
   return (
     <Suspense
       fallback={
-        <div role="status" className="p-6 text-xs text-fv-muted">
-          Loading workspace module…
+        <div role="status" aria-label="Loading workspace module" className="space-y-3 p-4">
+          <div className="h-5 w-64 animate-pulse rounded bg-fv-secondary" />
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div className="fv-card h-28 animate-pulse" />
+            <div className="fv-card h-28 animate-pulse" />
+            <div className="fv-card h-28 animate-pulse" />
+          </div>
+          <div className="fv-card h-64 animate-pulse" />
         </div>
       }
     >

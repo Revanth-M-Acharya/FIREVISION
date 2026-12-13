@@ -31,8 +31,9 @@ export function ReplayTimelineBar({ snapshot }: ReplayTimelineBarProps) {
         <button
           type="button"
           onClick={() => stepTick(-1, TOTAL_SCENARIO_TICKS - 1)}
+          disabled={currentTick <= 0}
           aria-label="Step backward one frame"
-          className="inline-flex min-h-[28px] items-center rounded border border-fv-border bg-fv-secondary px-2 py-1 text-fv-text hover:border-fv-primary"
+          className="fv-btn fv-btn-secondary px-2"
         >
           <SkipBack className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -40,7 +41,7 @@ export function ReplayTimelineBar({ snapshot }: ReplayTimelineBarProps) {
         <button
           type="button"
           onClick={() => setPlaying(!playing)}
-          className="inline-flex min-h-[28px] items-center gap-1 rounded bg-fv-primary px-2.5 py-1 font-medium text-white"
+          className="fv-btn fv-btn-primary px-2.5"
         >
           {playing ? (
             <>
@@ -58,8 +59,9 @@ export function ReplayTimelineBar({ snapshot }: ReplayTimelineBarProps) {
         <button
           type="button"
           onClick={() => stepTick(1, TOTAL_SCENARIO_TICKS - 1)}
+          disabled={currentTick >= TOTAL_SCENARIO_TICKS - 1}
           aria-label="Step forward one frame"
-          className="inline-flex min-h-[28px] items-center rounded border border-fv-border bg-fv-secondary px-2 py-1 text-fv-text hover:border-fv-primary"
+          className="fv-btn fv-btn-secondary px-2"
         >
           <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -67,7 +69,7 @@ export function ReplayTimelineBar({ snapshot }: ReplayTimelineBarProps) {
         <button
           type="button"
           onClick={() => addBookmark(currentTick, `Operator note @ tick ${currentTick}`)}
-          className="ml-1 inline-flex min-h-[28px] items-center gap-1 rounded border border-fv-border bg-fv-secondary px-2 py-1 text-fv-text hover:border-fv-primary"
+          className="fv-btn fv-btn-secondary ml-1 px-2"
         >
           <BookmarkPlus className="h-3.5 w-3.5" aria-hidden="true" />
           Bookmark
@@ -75,7 +77,10 @@ export function ReplayTimelineBar({ snapshot }: ReplayTimelineBarProps) {
       </div>
 
       <div className="flex min-w-[220px] flex-1 items-center gap-3">
-        <label htmlFor="timeline-scrubber" className="font-mono text-[11px] text-fv-muted">
+        <label
+          htmlFor="timeline-scrubber"
+          className="font-mono text-[11px] tabular-nums text-fv-muted"
+        >
           Tick {currentTick}/{TOTAL_SCENARIO_TICKS - 1}
         </label>
         <input
@@ -87,7 +92,7 @@ export function ReplayTimelineBar({ snapshot }: ReplayTimelineBarProps) {
           onChange={(e) => setCurrentTick(Number(e.target.value))}
           className="h-1.5 flex-1 cursor-pointer accent-fv-primary"
         />
-        <span className="hidden font-mono text-[11px] text-fv-muted md:inline">
+        <span className="hidden font-mono text-[11px] tabular-nums text-fv-muted md:inline">
           {formatUtcTimestamp(snapshot.timestampMs)}
         </span>
       </div>
