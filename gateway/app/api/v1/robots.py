@@ -5,10 +5,11 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query
 
 from app.api.v1._helpers import COMMON_ERROR_RESPONSES, ok_response
-from app.dependencies.container import get_request_id, get_twin_service
+from app.dependencies.container import get_request_id, get_stream_hub, get_twin_service
 from app.schemas.common import ApiResponse
 from app.schemas.domain import RobotState, RobotStateUpdateRequest
 from app.services.simulation_store import TwinStateService
+from app.services.ws_manager import StreamHubService
 
 robots_router = APIRouter(prefix="/robots", tags=["Robots"])
 
@@ -51,6 +52,13 @@ async def update_robot(
     robot_id: int,
     patch: RobotStateUpdateRequest,
     twin: TwinStateService = Depends(get_twin_service),
+    hub: StreamHubService = Depends(get_stream_hub),
     request_id: str = Depends(get_request_id),
 ) -> ApiResponse[RobotState]:
-    return ok_response(twin.update_robot(robot_id, patch), request_id)
+    updated = twin.update_robot(robot_id, patch)
+    await hub.publish_topic(
+        "robot",
+        [r.model_dump(mode="json") for r in twin.list_robots()],
+        tick=twin.latest_snapshot().tick,
+    )
+    return ok_response(updated, request_id)

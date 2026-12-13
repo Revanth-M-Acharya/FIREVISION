@@ -18,6 +18,7 @@ from app.api.v1.system import system_router
 from app.api.v1.telemetry import telemetry_router
 from app.api.v1.timeline import timeline_router
 from app.api.v1.victims import victims_router
+from app.api.v1.ws import stream_router
 from app.core.config import GatewaySettings
 
 
@@ -42,6 +43,7 @@ def build_root_router(settings: GatewaySettings) -> APIRouter:
         simulation_router,
         configuration_router,
         telemetry_router,
+        stream_router,
     ):
         v1.include_router(router)
 

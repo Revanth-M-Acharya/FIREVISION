@@ -12,6 +12,7 @@ from app.core.metadata import ProjectMetadata
 from app.services.base import ServiceRegistry
 from app.services.health_service import HealthService
 from app.services.simulation_store import TwinStateService
+from app.services.ws_manager import StreamHubService
 
 
 def get_settings(request: Request) -> GatewaySettings:
@@ -39,6 +40,11 @@ def get_twin_service(request: Request) -> TwinStateService:
     twin = cast(TwinStateService, request.app.state.twin_service)
     twin.record_request()
     return twin
+
+
+def get_stream_hub(request: Request) -> StreamHubService:
+    """Inject registered StreamHubService managing WebSocket sessions."""
+    return cast(StreamHubService, request.app.state.stream_hub)
 
 
 def get_request_id() -> str:

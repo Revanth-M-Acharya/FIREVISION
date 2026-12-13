@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 
 from app.api.v1._helpers import COMMON_ERROR_RESPONSES, ok_response
-from app.dependencies.container import get_request_id, get_twin_service
+from app.dependencies.container import get_request_id, get_stream_hub, get_twin_service
 from app.schemas.common import ApiResponse
 from app.schemas.domain import (
     SimulationControlStatus,
@@ -13,6 +13,7 @@ from app.schemas.domain import (
     SimulationStepRequest,
 )
 from app.services.simulation_store import TwinStateService
+from app.services.ws_manager import StreamHubService
 
 simulation_router = APIRouter(prefix="/simulation", tags=["Simulation"])
 
@@ -39,9 +40,12 @@ async def get_simulation_status(
 async def step_simulation(
     req: SimulationStepRequest,
     twin: TwinStateService = Depends(get_twin_service),
+    hub: StreamHubService = Depends(get_stream_hub),
     request_id: str = Depends(get_request_id),
 ) -> ApiResponse[SimulationControlStatus]:
-    return ok_response(twin.step_simulation(req.steps), request_id)
+    state = twin.step_simulation(req.steps)
+    await hub.broadcast_all_topics()
+    return ok_response(state, request_id)
 
 
 @simulation_router.post(
@@ -52,9 +56,12 @@ async def step_simulation(
 )
 async def reset_simulation(
     twin: TwinStateService = Depends(get_twin_service),
+    hub: StreamHubService = Depends(get_stream_hub),
     request_id: str = Depends(get_request_id),
 ) -> ApiResponse[SimulationControlStatus]:
-    return ok_response(twin.reset_simulation(), request_id)
+    state = twin.reset_simulation()
+    await hub.broadcast_all_topics()
+    return ok_response(state, request_id)
 
 
 @simulation_router.post(

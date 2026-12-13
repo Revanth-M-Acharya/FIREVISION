@@ -2,7 +2,7 @@
 
 **Owner:** Integration & Platform Engineering  
 **Stack:** Python 3.11+ · FastAPI 0.119 · Pydantic v2 · Uvicorn  
-**Phase Status:** Phase 9.2 — Versioned REST API Layer Complete
+**Phase Status:** Phase 9.3 — Real-Time WebSocket Streaming Complete
 
 ## Architectural Boundary
 
@@ -26,6 +26,7 @@ Per [06-overall-system-architecture.md](../DOCS/06-overall-system-architecture.m
 - **Facility:** `/api/v1/facility`, `/floors`, `/rooms`, `/zones`, `/staircases`, `/elevators`, `/exits`
 - **Snapshots & Replay:** `/api/v1/snapshot/latest`, `/api/v1/snapshots`, `/api/v1/snapshots/{tick}`, `/api/v1/replay`, `/api/v1/replay/control`, `/api/v1/replay/bookmarks`
 - **Domain Telemetry & Controls:** `/api/v1/sensors`, `/api/v1/fire`, `/api/v1/victims`, `/api/v1/robots`, `/api/v1/firefighters`, `/api/v1/camera`, `/api/v1/timeline`, `/api/v1/simulation`, `/api/v1/configuration`
+- **Real-Time Streaming:** `WS /api/v1/ws/stream`, `WS /api/v1/ws/topics/{topic}`, `GET /api/v1/stream/topics`, `GET /api/v1/stream/metrics`
 
 ## Running Locally
 

@@ -19,6 +19,14 @@ interface SettingsState extends SettingsValues {
   resetDefaults: () => void;
 }
 
+function readQueryGatewayUrl(): string {
+  if (typeof window === 'undefined') {
+    return '';
+  }
+  const param = new URLSearchParams(window.location.search).get('gateway');
+  return param ? param.trim() : '';
+}
+
 const DEFAULT_SETTINGS: SettingsValues = {
   themeMode: 'dark',
   reducedMotion: false,
@@ -27,7 +35,7 @@ const DEFAULT_SETTINGS: SettingsValues = {
   locale: 'en',
   defaultReplayRate: 1,
   developerMode: false,
-  gatewayUrl: ''
+  gatewayUrl: readQueryGatewayUrl()
 };
 
 export const useSettingsStore = create<SettingsState>((set) => ({

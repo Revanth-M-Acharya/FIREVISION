@@ -120,7 +120,7 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
             Site <strong className="font-medium text-fv-text">AMC-01</strong>
           </span>
 
-          <span className="hidden shrink-0 font-mono tabular-nums text-fv-muted xl:inline">
+          <span className="hidden shrink-0 font-mono tabular-nums text-fv-muted 2xl:inline">
             {snapshot.incidentId}
           </span>
         </div>

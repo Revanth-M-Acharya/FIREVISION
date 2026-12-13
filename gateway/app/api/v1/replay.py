@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, status
 
 from app.api.v1._helpers import COMMON_ERROR_RESPONSES, ok_response
-from app.dependencies.container import get_request_id, get_twin_service
+from app.dependencies.container import get_request_id, get_stream_hub, get_twin_service
 from app.schemas.common import ApiResponse
 from app.schemas.domain import (
     BlackBoxBookmark,
@@ -14,6 +14,7 @@ from app.schemas.domain import (
     ReplayState,
 )
 from app.services.simulation_store import TwinStateService
+from app.services.ws_manager import StreamHubService
 
 replay_router = APIRouter(prefix="/replay", tags=["Replay"])
 
@@ -40,9 +41,12 @@ async def get_replay_status(
 async def control_replay(
     req: ReplayControlRequest,
     twin: TwinStateService = Depends(get_twin_service),
+    hub: StreamHubService = Depends(get_stream_hub),
     request_id: str = Depends(get_request_id),
 ) -> ApiResponse[ReplayState]:
-    return ok_response(twin.apply_replay_control(req), request_id)
+    state = twin.apply_replay_control(req)
+    await hub.broadcast_all_topics()
+    return ok_response(state, request_id)
 
 
 @replay_router.get(
