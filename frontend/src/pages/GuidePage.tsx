@@ -42,7 +42,7 @@ const GUIDE_SECTIONS: readonly GuideSection[] = [
       'Multi-sensor confidence fusion, fire spread prediction, hazard scoring, and Digital Twin rendering state.',
     details: [
       'Detects degraded or conflicting sensors and propagates uncertainty into Hazard and Risk snapshots.',
-      'Three.js Digital Twin procedurally builds BoxGeometry, ExtrudeGeometry, ShapeGeometry, CapsuleGeometry, TubeGeometry, and custom GLSL shaders.'
+      'Three.js Digital Twin procedurally builds BoxGeometry, ExtrudeGeometry, ShapeGeometry, CapsuleGeometry, TubeGeometry, custom GLSL shaders, paired with static CC0 GLB equipment props.'
     ]
   },
   {

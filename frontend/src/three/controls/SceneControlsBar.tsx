@@ -1,4 +1,4 @@
-import { Layers, RotateCcw, Video } from 'lucide-react';
+import { Layers, Map, RotateCcw, Video } from 'lucide-react';
 import type { CameraPreset, FloorModel, LayerVisibility } from '../../types/snapshot';
 
 interface SceneControlsBarProps {
@@ -6,10 +6,12 @@ interface SceneControlsBarProps {
   readonly selectedFloorId: number;
   readonly cameraPreset: CameraPreset;
   readonly floorIsolationOnly: boolean;
+  readonly floorPlanOpen: boolean;
   readonly layers: LayerVisibility;
   readonly onSelectFloor: (floorId: number) => void;
   readonly onSetPreset: (preset: CameraPreset) => void;
   readonly onToggleIsolation: () => void;
+  readonly onToggleFloorPlan: () => void;
   readonly onResetCamera: () => void;
   readonly onToggleLayer: (layer: keyof LayerVisibility) => void;
 }
@@ -43,21 +45,21 @@ export function SceneControlsBar({
   selectedFloorId,
   cameraPreset,
   floorIsolationOnly,
+  floorPlanOpen,
   layers,
   onSelectFloor,
   onSetPreset,
   onToggleIsolation,
+  onToggleFloorPlan,
   onResetCamera,
   onToggleLayer
 }: SceneControlsBarProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fv-border bg-fv-panel px-3 py-2 text-xs">
-      <div
-        className="flex flex-wrap items-center gap-1.5"
-        role="group"
-        aria-label="Floor selection"
-      >
-        <span className="font-semibold uppercase tracking-wider text-fv-muted">Floor:</span>
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fv-border bg-[#0c0e12] px-3 py-1.5 text-xs">
+      <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Floor selection">
+        <span className="mr-1 text-[11px] font-medium uppercase tracking-wider text-fv-muted">
+          Floor
+        </span>
         {floors.map((f) => {
           const active = f.id === selectedFloorId;
           return (
@@ -66,10 +68,10 @@ export function SceneControlsBar({
               type="button"
               onClick={() => onSelectFloor(f.id)}
               aria-pressed={active}
-              className={`min-h-[28px] rounded px-2 py-1 font-mono text-xs transition-colors ${
+              className={`min-h-[26px] rounded px-2 py-0.5 font-mono text-xs tabular-nums transition-colors ${
                 active
-                  ? 'bg-fv-primary text-white'
-                  : 'border border-fv-border bg-fv-secondary text-fv-text hover:border-fv-primary'
+                  ? 'bg-fv-primary font-medium text-white shadow-sm'
+                  : 'bg-fv-secondary/80 text-fv-muted hover:bg-fv-secondary hover:text-fv-text'
               }`}
             >
               {f.label}
@@ -80,13 +82,26 @@ export function SceneControlsBar({
           type="button"
           onClick={onToggleIsolation}
           aria-pressed={floorIsolationOnly}
-          className={`min-h-[28px] rounded px-2 py-1 text-xs ${
+          className={`min-h-[26px] rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
             floorIsolationOnly
-              ? 'bg-fv-warning font-semibold text-black'
-              : 'border border-fv-border bg-fv-secondary text-fv-muted hover:text-fv-text'
+              ? 'bg-amber-600 text-black'
+              : 'bg-fv-secondary/80 text-fv-muted hover:bg-fv-secondary hover:text-fv-text'
           }`}
         >
           {floorIsolationOnly ? 'Isolated' : 'All Floors'}
+        </button>
+        <button
+          type="button"
+          onClick={onToggleFloorPlan}
+          aria-pressed={floorPlanOpen}
+          className={`inline-flex min-h-[26px] items-center gap-1.5 rounded px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+            floorPlanOpen
+              ? 'bg-fv-primary text-white'
+              : 'border border-fv-border bg-fv-secondary text-fv-text hover:bg-white/10'
+          }`}
+        >
+          <Map className="h-3 w-3 text-amber-400" aria-hidden="true" />
+          2D Floor Plan
         </button>
       </div>
 
@@ -99,7 +114,7 @@ export function SceneControlsBar({
           id="camera-preset-select"
           value={cameraPreset}
           onChange={(e) => onSetPreset(e.target.value as CameraPreset)}
-          className="min-h-[28px] rounded border border-fv-border bg-fv-secondary px-2 py-1 text-xs text-fv-text"
+          className="min-h-[26px] rounded border border-fv-border bg-fv-secondary px-2 py-0.5 text-[11px] text-fv-text"
         >
           {CAMERA_PRESETS.map((p) => (
             <option key={p} value={p}>
@@ -110,7 +125,7 @@ export function SceneControlsBar({
         <button
           type="button"
           onClick={onResetCamera}
-          className="inline-flex min-h-[28px] items-center gap-1 rounded border border-fv-border bg-fv-secondary px-2 py-1 text-xs text-fv-text hover:border-fv-primary"
+          className="inline-flex min-h-[26px] items-center gap-1 rounded border border-fv-border bg-fv-secondary px-2 py-0.5 text-[11px] text-fv-muted hover:text-fv-text"
         >
           <RotateCcw className="h-3 w-3" aria-hidden="true" />
           Reset
@@ -131,10 +146,10 @@ export function SceneControlsBar({
               type="button"
               onClick={() => onToggleLayer(item.key)}
               aria-pressed={active}
-              className={`min-h-[26px] rounded px-1.5 py-0.5 text-[11px] ${
+              className={`min-h-[24px] rounded px-1.5 py-0.5 text-[11px] transition-colors ${
                 active
-                  ? 'border border-fv-primary/60 bg-fv-primary/20 text-fv-text'
-                  : 'border border-fv-border bg-fv-bg text-fv-muted'
+                  ? 'bg-red-950/75 text-red-100 ring-1 ring-inset ring-red-700/50'
+                  : 'bg-fv-bg/70 text-fv-muted hover:text-fv-text'
               }`}
             >
               {item.label}

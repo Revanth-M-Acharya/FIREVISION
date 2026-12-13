@@ -47,12 +47,13 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
       </a>
 
       {/* Persistent Top Status Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-fv-border bg-fv-panel px-4 py-2 text-xs">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-fv-border bg-[#0b0c10] px-4 py-2 text-xs">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2 font-semibold tracking-wide text-fv-text">
             <Flame className="h-4 w-4 text-fv-danger" aria-hidden="true" />
-            <span>FIREVISION</span>
-            <span className="text-fv-muted">/ QNX SDP 8.0 Twin</span>
+            <span className="tracking-wider">FIREVISION</span>
+            <span className="text-white/20">|</span>
+            <span className="text-[11px] font-medium text-fv-muted">QNX SDP 8.0 Twin</span>
           </div>
 
           <StatusBadge
@@ -62,10 +63,12 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
           />
 
           <span className="hidden text-fv-muted md:inline">
-            Site: <strong className="text-fv-text">{snapshot.building.name}</strong>
+            Site <strong className="font-medium text-fv-text">{snapshot.building.name}</strong>
           </span>
 
-          <span className="hidden font-mono text-fv-muted lg:inline">{snapshot.incidentId}</span>
+          <span className="hidden font-mono tabular-nums text-fv-muted lg:inline">
+            {snapshot.incidentId}
+          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -74,9 +77,9 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
             tone={feedTone}
             label={`Feed: ${snapshot.feedStatus} (${snapshot.feedAgeMs}ms)`}
           />
-          <StatusBadge tone="primary" label={`Mode: ${snapshot.sourceMode}`} />
-          <span className="inline-flex items-center gap-1 rounded border border-fv-border bg-fv-secondary px-2 py-0.5 text-[11px] text-fv-text">
-            <ShieldCheck className="h-3.5 w-3.5 text-fv-primary" aria-hidden="true" />
+          <StatusBadge tone="info" label={`Mode: ${snapshot.sourceMode}`} />
+          <span className="inline-flex items-center gap-1.5 rounded border border-fv-border bg-fv-secondary/80 px-2.5 py-0.5 text-[11px] text-fv-text">
+            <ShieldCheck className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
             Incident Commander
           </span>
         </div>
@@ -86,7 +89,7 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <nav
           aria-label="Primary"
-          className="flex shrink-0 flex-row gap-1 overflow-x-auto border-b border-fv-border bg-fv-panel p-2 md:w-48 md:flex-col md:border-b-0 md:border-r"
+          className="flex shrink-0 flex-row gap-1 overflow-x-auto border-b border-fv-border bg-[#0b0c10] p-2 md:w-44 md:flex-col md:border-b-0 md:border-r"
         >
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink
@@ -94,10 +97,10 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
               to={to}
               end={to === '/'}
               className={({ isActive }) =>
-                `flex min-h-[36px] items-center gap-2.5 rounded px-3 py-2 text-xs font-medium transition-colors ${
+                `flex min-h-[34px] items-center gap-2.5 rounded px-3 py-1.5 text-xs font-medium transition-colors ${
                   isActive
-                    ? 'bg-fv-primary text-white'
-                    : 'text-fv-muted hover:bg-fv-secondary hover:text-fv-text'
+                    ? 'border-l-2 border-fv-primary bg-red-950/35 text-white'
+                    : 'text-fv-muted hover:bg-white/[0.04] hover:text-fv-text'
                 }`
               }
             >
@@ -110,7 +113,7 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-h-0 flex-1 overflow-y-auto p-3 focus:outline-none"
+          className="min-h-0 flex-1 overflow-y-auto p-2.5 focus:outline-none"
         >
           {children}
         </main>

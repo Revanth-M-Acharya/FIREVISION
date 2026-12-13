@@ -32,6 +32,8 @@ interface UiState {
   rightPanelTab: MissionPanelTab;
   bookmarks: readonly BlackBoxBookmark[];
   advisoryActions: Readonly<Record<number, OperatorAdvisoryAction>>;
+  floorPlanOpen: boolean;
+  floorPlanPinned: boolean;
 
   selectFloor: (floorId: number) => void;
   selectRoom: (roomId: number | null) => void;
@@ -47,6 +49,9 @@ interface UiState {
   stepTick: (delta: number, maxTick: number) => void;
   setPlaybackRate: (rate: number) => void;
   setRightPanelTab: (tab: MissionPanelTab) => void;
+  setFloorPlanOpen: (open: boolean) => void;
+  toggleFloorPlanOpen: () => void;
+  toggleFloorPlanPinned: () => void;
   addBookmark: (tick: number, label: string) => void;
   removeBookmark: (id: string) => void;
   recordAdvisoryDecision: (action: OperatorAdvisoryAction) => void;
@@ -84,6 +89,8 @@ export const useUiStore = create<UiState>((set) => ({
     { id: 'bm-1', tick: 12, label: 'E1-LEAD interior entry Stair-A', createdAtMs: 1765620012000 }
   ],
   advisoryActions: {},
+  floorPlanOpen: false,
+  floorPlanPinned: false,
 
   selectFloor: (floorId) => set({ selectedFloorId: floorId }),
   selectRoom: (roomId) => set({ selectedRoomId: roomId }),
@@ -121,6 +128,9 @@ export const useUiStore = create<UiState>((set) => ({
     })),
   setPlaybackRate: (rate) => set({ playbackRate: rate }),
   setRightPanelTab: (tab) => set({ rightPanelTab: tab }),
+  setFloorPlanOpen: (open) => set({ floorPlanOpen: open }),
+  toggleFloorPlanOpen: () => set((s) => ({ floorPlanOpen: !s.floorPlanOpen })),
+  toggleFloorPlanPinned: () => set((s) => ({ floorPlanPinned: !s.floorPlanPinned })),
   addBookmark: (tick, label) =>
     set((s) => ({
       bookmarks: [

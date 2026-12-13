@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import type { DigitalTwinSnapshot } from '../types/snapshot';
 import {
@@ -26,6 +26,10 @@ export function TacticalFloor2DView({
   onSelectRoom
 }: TacticalFloor2DViewProps) {
   const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(
+    null
+  );
 
   const activeFloor = useMemo(
     () =>
@@ -66,18 +70,22 @@ export function TacticalFloor2DView({
 
   const vw = Math.max(48, activeFloor.footprint.widthM) / zoom;
   const vh = Math.max(32, activeFloor.footprint.heightM) / zoom;
+  const vbX = -2 + pan.x;
+  const vbY = -2 + pan.y;
 
   return (
     <section
       aria-label="Synchronized 2D Tactical Floor Plan"
-      className="flex h-full min-h-[260px] flex-col overflow-hidden rounded border border-fv-border bg-fv-panel"
+      className="flex h-full min-h-[260px] flex-col overflow-hidden bg-fv-panel"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fv-border px-3 py-2 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fv-border px-3 py-1.5 text-xs">
         <div className="flex items-center gap-2">
           <h2 className="font-semibold text-fv-text">
-            2D Tactical Floor {activeFloor.label} ({activeFloor.kind})
+            Floor {activeFloor.label} ({activeFloor.kind})
           </h2>
-          <span className="font-mono text-[11px] text-fv-muted">{floorRooms.length} rooms</span>
+          <span className="font-mono text-[11px] tabular-nums text-fv-muted">
+            {floorRooms.length} rooms
+          </span>
         </div>
         <div className="flex items-center gap-1">
           {snapshot.building.floors.map((fl) => (
@@ -86,10 +94,10 @@ export function TacticalFloor2DView({
               type="button"
               onClick={() => onSelectFloor(fl.id)}
               aria-pressed={fl.id === activeFloor.id}
-              className={`min-h-[26px] rounded px-1.5 font-mono text-[11px] ${
+              className={`min-h-[24px] rounded px-1.5 font-mono text-[11px] tabular-nums transition-colors ${
                 fl.id === activeFloor.id
                   ? 'bg-fv-primary text-white'
-                  : 'border border-fv-border bg-fv-secondary text-fv-muted'
+                  : 'border border-fv-border bg-fv-secondary text-fv-muted hover:text-fv-text'
               }`}
             >
               {fl.label}
@@ -97,45 +105,69 @@ export function TacticalFloor2DView({
           ))}
           <button
             type="button"
-            onClick={() => setZoom((z) => Math.min(2.2, Number((z + 0.25).toFixed(2))))}
+            onClick={() => setZoom((z) => Math.min(3, Number((z + 0.25).toFixed(2))))}
             aria-label="Zoom in 2D floor view"
-            className="ml-1 inline-flex min-h-[26px] items-center rounded border border-fv-border bg-fv-secondary p-1 text-fv-text"
+            className="ml-1 inline-flex min-h-[24px] items-center rounded border border-fv-border bg-fv-secondary p-1 text-fv-text hover:bg-white/10"
           >
             <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
-            onClick={() => setZoom((z) => Math.max(0.8, Number((z - 0.25).toFixed(2))))}
+            onClick={() => setZoom((z) => Math.max(0.75, Number((z - 0.25).toFixed(2))))}
             aria-label="Zoom out 2D floor view"
-            className="inline-flex min-h-[26px] items-center rounded border border-fv-border bg-fv-secondary p-1 text-fv-text"
+            className="inline-flex min-h-[24px] items-center rounded border border-fv-border bg-fv-secondary p-1 text-fv-text hover:bg-white/10"
           >
             <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
-            onClick={() => setZoom(1)}
+            onClick={() => {
+              setZoom(1);
+              setPan({ x: 0, y: 0 });
+            }}
             aria-label="Reset 2D zoom"
-            className="inline-flex min-h-[26px] items-center rounded border border-fv-border bg-fv-secondary p-1 text-fv-text"
+            className="inline-flex min-h-[24px] items-center rounded border border-fv-border bg-fv-secondary p-1 text-fv-text hover:bg-white/10"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      <div className="flex-1 bg-[#0b1017] p-2">
+      <div
+        className="flex-1 cursor-grab bg-[#08090c] p-2 active:cursor-grabbing"
+        onWheel={(e) => {
+          const factor = e.deltaY < 0 ? 0.15 : -0.15;
+          setZoom((z) => Math.min(3, Math.max(0.75, Number((z + factor).toFixed(2)))));
+        }}
+        onPointerDown={(e) => {
+          dragRef.current = { startX: e.clientX, startY: e.clientY, origX: pan.x, origY: pan.y };
+        }}
+        onPointerMove={(e) => {
+          if (!dragRef.current) return;
+          const dx = ((e.clientX - dragRef.current.startX) * vw) / 360;
+          const dy = ((e.clientY - dragRef.current.startY) * vh) / 260;
+          setPan({ x: dragRef.current.origX - dx, y: dragRef.current.origY - dy });
+        }}
+        onPointerUp={() => {
+          dragRef.current = null;
+        }}
+        onPointerLeave={() => {
+          dragRef.current = null;
+        }}
+      >
         <svg
           role="img"
           aria-label={`Top-down tactical plan for floor ${activeFloor.label}`}
-          viewBox={`-2 -2 ${vw + 4} ${vh + 4}`}
-          className="h-full w-full"
+          viewBox={`${vbX} ${vbY} ${vw + 4} ${vh + 4}`}
+          className="h-full w-full select-none"
         >
           <rect
             x={activeFloor.footprint.x}
             y={activeFloor.footprint.y}
             width={activeFloor.footprint.widthM}
             height={activeFloor.footprint.heightM}
-            fill="#121822"
-            stroke="#2f3b4d"
+            fill="#101318"
+            stroke="#2a303c"
             strokeWidth={0.25}
           />
 
@@ -168,9 +200,9 @@ export function TacticalFloor2DView({
               >
                 <polygon
                   points={pts}
-                  fill={isSelected ? 'rgba(25,118,210,0.22)' : 'rgba(27,34,44,0.65)'}
-                  stroke={isSelected ? '#64b5f6' : '#55657b'}
-                  strokeWidth={isSelected ? 0.38 : 0.2}
+                  fill={isSelected ? 'rgba(217, 119, 6, 0.22)' : 'rgba(23, 26, 32, 0.78)'}
+                  stroke={isSelected ? '#f59e0b' : '#3a4250'}
+                  strokeWidth={isSelected ? 0.42 : 0.2}
                 />
                 <text
                   x={cx}

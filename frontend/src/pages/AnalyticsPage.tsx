@@ -66,20 +66,20 @@ export default function AnalyticsPage({ snapshot, replayAdapter }: AnalyticsPage
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Hazard & Victim Survivability Trend */}
-        <section className="rounded border border-fv-border bg-fv-panel p-4">
+        <section className="rounded-lg border border-fv-border bg-fv-panel p-4 shadow-fv-elevated">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-fv-text">
             Peak Temperature (°C) & Mean Victim Survivability (%) Over Incident Timeline
           </h2>
           <div className="mt-3 h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={hazardTrendData}>
-                <CartesianGrid stroke="#27313F" strokeDasharray="3 3" />
-                <XAxis dataKey="tick" stroke="#A9B2BD" fontSize={11} />
-                <YAxis stroke="#A9B2BD" fontSize={11} />
+                <CartesianGrid stroke="#242933" strokeDasharray="3 3" />
+                <XAxis dataKey="tick" stroke="#9CA3AF" fontSize={11} />
+                <YAxis stroke="#9CA3AF" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#12171F',
-                    borderColor: '#27313F',
+                    backgroundColor: '#101216',
+                    borderColor: '#242933',
                     fontSize: 12
                   }}
                 />
@@ -87,16 +87,16 @@ export default function AnalyticsPage({ snapshot, replayAdapter }: AnalyticsPage
                   type="monotone"
                   dataKey="maxTempC"
                   name="Peak Temp (°C)"
-                  stroke="#E53935"
-                  fill="#E53935"
+                  stroke="#DC2626"
+                  fill="#DC2626"
                   fillOpacity={0.22}
                 />
                 <Area
                   type="monotone"
                   dataKey="avgSurvivability"
                   name="Survivability (%)"
-                  stroke="#43A047"
-                  fill="#43A047"
+                  stroke="#2E8B57"
+                  fill="#2E8B57"
                   fillOpacity={0.22}
                 />
               </AreaChart>
@@ -105,57 +105,57 @@ export default function AnalyticsPage({ snapshot, replayAdapter }: AnalyticsPage
         </section>
 
         {/* Responder SCBA & Biometrics */}
-        <section className="rounded border border-fv-border bg-fv-panel p-4">
+        <section className="rounded-lg border border-fv-border bg-fv-panel p-4 shadow-fv-elevated">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-fv-text">
             Responder SCBA Pressure (bar) & Heart Rate (bpm)
           </h2>
           <div className="mt-3 h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={responderData}>
-                <CartesianGrid stroke="#27313F" strokeDasharray="3 3" />
-                <XAxis dataKey="callsign" stroke="#A9B2BD" fontSize={11} />
-                <YAxis stroke="#A9B2BD" fontSize={11} />
+                <CartesianGrid stroke="#242933" strokeDasharray="3 3" />
+                <XAxis dataKey="callsign" stroke="#9CA3AF" fontSize={11} />
+                <YAxis stroke="#9CA3AF" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#12171F',
-                    borderColor: '#27313F',
+                    backgroundColor: '#101216',
+                    borderColor: '#242933',
                     fontSize: 12
                   }}
                 />
-                <Bar dataKey="scbaBar" name="SCBA (bar)" fill="#1976D2" />
-                <Bar dataKey="heartRate" name="HR (bpm)" fill="#FFB300" />
+                <Bar dataKey="scbaBar" name="SCBA (bar)" fill="#2563EB" />
+                <Bar dataKey="heartRate" name="HR (bpm)" fill="#D97706" />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </section>
 
         {/* Phase 6 Mission Engine Latency vs Budget */}
-        <section className="rounded border border-fv-border bg-fv-panel p-4">
+        <section className="rounded-lg border border-fv-border bg-fv-panel p-4 shadow-fv-elevated">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-fv-text">
             Mission Engine Latency (ms) vs Safety Budgets
           </h2>
           <div className="mt-3 h-52 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={performanceData}>
-                <CartesianGrid stroke="#27313F" strokeDasharray="3 3" />
-                <XAxis dataKey="stage" stroke="#A9B2BD" fontSize={11} />
-                <YAxis stroke="#A9B2BD" fontSize={11} />
+                <CartesianGrid stroke="#242933" strokeDasharray="3 3" />
+                <XAxis dataKey="stage" stroke="#9CA3AF" fontSize={11} />
+                <YAxis stroke="#9CA3AF" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#12171F',
-                    borderColor: '#27313F',
+                    backgroundColor: '#101216',
+                    borderColor: '#242933',
                     fontSize: 12
                   }}
                 />
-                <Bar dataKey="actualMs" name="Observed (ms)" fill="#43A047" />
-                <Bar dataKey="budgetMs" name="Budget (ms)" fill="#64748b" />
+                <Bar dataKey="actualMs" name="Observed (ms)" fill="#2E8B57" />
+                <Bar dataKey="budgetMs" name="Budget (ms)" fill="#525866" />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </section>
 
         {/* Semantic Accessible Summary Table */}
-        <section className="rounded border border-fv-border bg-fv-panel p-4">
+        <section className="rounded-lg border border-fv-border bg-fv-panel p-4 shadow-fv-elevated">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-fv-text">
             Mission Completion & Occupant Rescue Summary (Accessible Data Table)
           </h2>

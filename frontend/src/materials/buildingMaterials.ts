@@ -25,72 +25,73 @@ export function getSharedBuildingMaterials() {
   const gridTex = createProceduralFloorGridTexture();
   cachedMaterials = {
     floorDefault: new THREE.MeshStandardMaterial({
-      color: '#1b222c',
+      color: '#12151b',
       map: gridTex,
-      roughness: 0.85,
-      metalness: 0.12,
+      roughness: 0.86,
+      metalness: 0.14,
       transparent: true,
-      opacity: 0.88
+      opacity: 0.92
     }),
     floorSelected: new THREE.MeshStandardMaterial({
-      color: '#22364d',
+      color: '#1b1f27',
       map: gridTex,
-      roughness: 0.7,
-      metalness: 0.18,
-      emissive: '#0c2340',
-      emissiveIntensity: 0.45,
-      transparent: true,
-      opacity: 0.94
-    }),
-    wallDefault: new THREE.MeshStandardMaterial({
-      color: '#344152',
-      roughness: 0.75,
-      metalness: 0.15,
-      transparent: true,
-      opacity: 0.42
-    }),
-    roomHighlighted: new THREE.MeshStandardMaterial({
-      color: '#1976D2',
-      roughness: 0.6,
-      metalness: 0.2,
-      emissive: '#1976D2',
+      roughness: 0.68,
+      metalness: 0.22,
+      emissive: '#3b0f0f',
       emissiveIntensity: 0.35,
       transparent: true,
-      opacity: 0.38
+      opacity: 0.96
+    }),
+    wallDefault: new THREE.MeshStandardMaterial({
+      color: '#2d333f',
+      roughness: 0.72,
+      metalness: 0.18,
+      transparent: true,
+      opacity: 0.45
+    }),
+    roomHighlighted: new THREE.MeshStandardMaterial({
+      color: '#D97706',
+      roughness: 0.5,
+      metalness: 0.25,
+      emissive: '#D97706',
+      emissiveIntensity: 0.32,
+      transparent: true,
+      opacity: 0.36
     }),
     corridorMat: new THREE.MeshStandardMaterial({
-      color: '#242f3d',
+      color: '#1b2029',
       roughness: 0.9,
       transparent: true,
-      opacity: 0.75
+      opacity: 0.8
     }),
     stairMat: new THREE.MeshStandardMaterial({
-      color: '#4f6278',
-      roughness: 0.6,
-      metalness: 0.25
+      color: '#525866',
+      roughness: 0.55,
+      metalness: 0.32
     }),
     elevatorMat: new THREE.MeshStandardMaterial({
-      color: '#3a4a5e',
-      roughness: 0.5,
-      metalness: 0.35,
+      color: '#343b48',
+      roughness: 0.45,
+      metalness: 0.42,
       transparent: true,
-      opacity: 0.65
+      opacity: 0.7
     }),
     exitSafeMat: new THREE.MeshStandardMaterial({
-      color: '#43A047',
-      emissive: '#2e7d32',
-      emissiveIntensity: 0.6
+      color: '#2E8B57',
+      emissive: '#1e5f3b',
+      emissiveIntensity: 0.55
     }),
     exitBlockedMat: new THREE.MeshStandardMaterial({
-      color: '#E53935',
-      emissive: '#b71c1c',
-      emissiveIntensity: 0.7
+      color: '#DC2626',
+      emissive: '#991b1b',
+      emissiveIntensity: 0.75
     }),
     windowGlassMat: new THREE.MeshStandardMaterial({
-      color: '#64b5f6',
+      color: '#475569',
       transparent: true,
-      opacity: 0.38,
-      roughness: 0.2
+      opacity: 0.28,
+      roughness: 0.15,
+      metalness: 0.45
     }),
     windowBreachedMat: new THREE.MeshStandardMaterial({
       color: '#FFB300',

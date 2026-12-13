@@ -1,5 +1,7 @@
 import { Suspense, useEffect, useState } from 'react';
+import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
+import * as THREE from 'three';
 import { useFpsMonitor } from '../../hooks/useFpsMonitor';
 import { useSettingsStore } from '../../state/useSettingsStore';
 import { useUiStore } from '../../state/useUiStore';
@@ -14,6 +16,7 @@ import { ProceduralFirefighters } from '../renderers/ProceduralFirefighters';
 import { ProceduralOccupants } from '../renderers/ProceduralOccupants';
 import { ProceduralRoutes } from '../renderers/ProceduralRoutes';
 import { ProceduralSensors } from '../renderers/ProceduralSensors';
+import { StaticPropModels } from '../renderers/StaticPropModels';
 
 function isWebGlAvailable(): boolean {
   try {
@@ -37,6 +40,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
   const selectedFirefighterId = useUiStore((s) => s.selectedFirefighterId);
   const cameraPreset = useUiStore((s) => s.cameraPreset);
   const floorIsolationOnly = useUiStore((s) => s.floorIsolationOnly);
+  const floorPlanOpen = useUiStore((s) => s.floorPlanOpen);
   const cameraResetNonce = useUiStore((s) => s.cameraResetNonce);
   const layers = useUiStore((s) => s.layers);
 
@@ -45,6 +49,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
   const selectFirefighter = useUiStore((s) => s.selectFirefighter);
   const setCameraPreset = useUiStore((s) => s.setCameraPreset);
   const setFloorIsolationOnly = useUiStore((s) => s.setFloorIsolationOnly);
+  const toggleFloorPlanOpen = useUiStore((s) => s.toggleFloorPlanOpen);
   const triggerCameraReset = useUiStore((s) => s.triggerCameraReset);
   const toggleLayer = useUiStore((s) => s.toggleLayer);
 
@@ -64,22 +69,24 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
   return (
     <section
       aria-label="3D Procedural Digital Twin Viewport"
-      className="flex h-full min-h-[360px] flex-col overflow-hidden rounded border border-fv-border bg-fv-panel"
+      className="flex h-full min-h-[460px] flex-col overflow-hidden rounded-lg border border-fv-border bg-fv-panel shadow-fv-elevated"
     >
       <SceneControlsBar
         floors={snapshot.building.floors}
         selectedFloorId={selectedFloorId}
         cameraPreset={cameraPreset}
         floorIsolationOnly={floorIsolationOnly}
+        floorPlanOpen={floorPlanOpen}
         layers={layers}
         onSelectFloor={selectFloor}
         onSetPreset={setCameraPreset}
         onToggleIsolation={() => setFloorIsolationOnly(!floorIsolationOnly)}
+        onToggleFloorPlan={toggleFloorPlanOpen}
         onResetCamera={triggerCameraReset}
         onToggleLayer={toggleLayer}
       />
 
-      <div className="relative flex-1 bg-[#080b10]">
+      <div className="relative flex-1 bg-[#07080a]">
         {hasWebGl ? (
           <Suspense
             fallback={
@@ -91,13 +98,61 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
             <Canvas
               shadows
               dpr={[1, 2]}
+              gl={{
+                antialias: true,
+                powerPreference: 'high-performance',
+                toneMapping: THREE.ACESFilmicToneMapping,
+                toneMappingExposure: 1.08
+              }}
               aria-label={`3D view of ${snapshot.building.name} at tick ${snapshot.tick}`}
             >
-              <color attach="background" args={['#080b10']} />
-              <fog attach="fog" args={['#080b10', 60, 175]} />
-              <ambientLight intensity={0.65} />
-              <directionalLight position={[40, 60, 35]} intensity={1.15} castShadow />
-              <hemisphereLight args={['#a9c4e8', '#151b24', 0.45]} />
+              <color attach="background" args={['#07080a']} />
+              <fogExp2 attach="fog" args={['#07080a', 0.0042]} />
+
+              {/* Calibrated emergency command studio + fire rim lighting */}
+              <ambientLight intensity={0.42} />
+              <directionalLight
+                position={[44, 62, 36]}
+                intensity={1.35}
+                color="#fff3e6"
+                castShadow
+                shadow-mapSize={[2048, 2048]}
+                shadow-bias={-0.0004}
+                shadow-camera-left={-45}
+                shadow-camera-right={45}
+                shadow-camera-top={45}
+                shadow-camera-bottom={-45}
+              />
+              <directionalLight position={[-32, 24, -24]} intensity={0.45} color="#b91c1c" />
+              <hemisphereLight args={['#c8d0dc', '#101216', 0.5]} />
+
+              {/* Procedural PBR studio reflections (zero external HDR fetch) */}
+              <Environment resolution={256} frames={1}>
+                <Lightformer
+                  form="rect"
+                  intensity={1.4}
+                  color="#f5f5f5"
+                  position={[24, 30, 16]}
+                  rotation={[Math.PI / 2, 0, 0]}
+                  scale={[50, 40, 1]}
+                />
+                <Lightformer
+                  form="rect"
+                  intensity={0.9}
+                  color="#ea580c"
+                  position={[-20, 14, 32]}
+                  rotation={[0, Math.PI / 4, 0]}
+                  scale={[20, 8, 1]}
+                />
+                <Lightformer
+                  form="rect"
+                  intensity={0.7}
+                  color="#94a3b8"
+                  position={[60, 18, -10]}
+                  rotation={[0, -Math.PI / 3, 0]}
+                  scale={[22, 10, 1]}
+                />
+              </Environment>
 
               <CameraRig
                 preset={cameraPreset}
@@ -109,21 +164,35 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                 resetNonce={cameraResetNonce}
               />
 
-              <gridHelper args={[120, 30, '#1f2937', '#131a22']} position={[24, -0.25, 16]} />
+              <gridHelper args={[140, 35, '#262b36', '#12151b']} position={[24, -0.26, 16]} />
+              <ContactShadows
+                position={[24, -0.24, 16]}
+                opacity={0.42}
+                scale={96}
+                blur={1.8}
+                far={14}
+              />
 
               {layers.building && (
-                <ProceduralBuilding
-                  building={snapshot.building}
-                  selectedFloorId={selectedFloorId}
-                  selectedRoomId={selectedRoomId}
-                  floorIsolationOnly={floorIsolationOnly}
-                  showZones={layers.zones}
-                  onSelectFloor={selectFloor}
-                  onSelectRoom={(roomId, floorId) => {
-                    selectFloor(floorId);
-                    selectRoom(roomId);
-                  }}
-                />
+                <>
+                  <ProceduralBuilding
+                    building={snapshot.building}
+                    selectedFloorId={selectedFloorId}
+                    selectedRoomId={selectedRoomId}
+                    floorIsolationOnly={floorIsolationOnly}
+                    showZones={layers.zones}
+                    onSelectFloor={selectFloor}
+                    onSelectRoom={(roomId, floorId) => {
+                      selectFloor(floorId);
+                      selectRoom(roomId);
+                    }}
+                  />
+                  <StaticPropModels
+                    building={snapshot.building}
+                    selectedFloorId={selectedFloorId}
+                    floorIsolationOnly={floorIsolationOnly}
+                  />
+                </>
               )}
 
               {layers.heatMap && (

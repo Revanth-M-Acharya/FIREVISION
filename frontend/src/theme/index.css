@@ -5,32 +5,45 @@
 :root,
 html.dark {
   color-scheme: dark;
-  --fv-bg: #0b0f14;
-  --fv-panel: #12171f;
-  --fv-secondary: #1b222c;
-  --fv-border: #27313f;
-  --fv-primary: #1976d2;
-  --fv-danger: #e53935;
-  --fv-warning: #ffb300;
-  --fv-success: #43a047;
-  --fv-text: #f5f5f5;
-  --fv-muted: #a9b2bd;
+  --fv-bg: #07080a;
+  --fv-panel: #101216;
+  --fv-secondary: #171a20;
+  --fv-border: rgba(255, 255, 255, 0.08);
+  --fv-primary: #b91c1c;
+  --fv-accent: #d97706;
+  --fv-info: #2563eb;
+  --fv-danger: #dc2626;
+  --fv-warning: #f59e0b;
+  --fv-success: #2e8b57;
+  --fv-text: #f3f4f6;
+  --fv-muted: #9ca3af;
   accent-color: var(--fv-primary);
 }
 
 html.high-contrast {
   color-scheme: dark;
   --fv-bg: #000000;
-  --fv-panel: #0a0d12;
-  --fv-secondary: #141a24;
-  --fv-border: #6b7b8f;
-  --fv-primary: #4da3ff;
-  --fv-danger: #ff5c5c;
-  --fv-warning: #ffd13b;
-  --fv-success: #5ce063;
+  --fv-panel: #0a0b0e;
+  --fv-secondary: #14171d;
+  --fv-border: #68707d;
+  --fv-primary: #ef4444;
+  --fv-accent: #fbbf24;
+  --fv-info: #60a5fa;
+  --fv-danger: #ff4d4f;
+  --fv-warning: #ffd43b;
+  --fv-success: #4ade80;
   --fv-text: #ffffff;
-  --fv-muted: #d0d7de;
+  --fv-muted: #d1d5db;
   accent-color: var(--fv-primary);
+}
+
+@media (forced-colors: active) {
+  :root,
+  html.dark,
+  html.high-contrast {
+    --fv-border: CanvasText;
+    --fv-primary: Highlight;
+  }
 }
 
 * {
@@ -41,12 +54,36 @@ body {
   margin: 0;
   background-color: var(--fv-bg);
   color: var(--fv-text);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
   font-family:
     Inter,
     'IBM Plex Sans',
     system-ui,
     -apple-system,
     sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
 }
 
 :where(a:any-link, button, input, select, textarea, summary, [tabindex]):focus-visible {

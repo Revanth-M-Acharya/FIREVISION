@@ -36,6 +36,33 @@ describe('FireVision Pages, Accessibility & Safety Locks', () => {
     expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
   });
 
+  it('opens, pins, and closes the floating 2D tactical floor plan window without hiding 3D view', async () => {
+    useUiStore.setState({ replayMode: false, floorPlanOpen: false, floorPlanPinned: false });
+    renderAtRoute('/');
+
+    expect(
+      screen.queryByRole('region', { name: 'Floating 2D Tactical Floor Plan Window' })
+    ).toBeNull();
+
+    const openBtn = await screen.findByRole('button', { name: /Open 2D Floor Layout/i });
+    fireEvent.click(openBtn);
+
+    const floatingWin = await screen.findByRole('region', {
+      name: 'Floating 2D Tactical Floor Plan Window'
+    });
+    expect(floatingWin).toBeInTheDocument();
+
+    const pinBtn = screen.getByRole('button', { name: /Pin 2D floor plan window/i });
+    fireEvent.click(pinBtn);
+    expect(screen.getByRole('button', { name: /Unpin 2D floor plan window/i })).toBeInTheDocument();
+
+    const closeBtn = screen.getByRole('button', { name: /Close 2D floor plan window/i });
+    fireEvent.click(closeBtn);
+    expect(
+      screen.queryByRole('region', { name: 'Floating 2D Tactical Floor Plan Window' })
+    ).toBeNull();
+  });
+
   it('enforces read-only replay lockout on advisory recommendation buttons', async () => {
     useUiStore.setState({ replayMode: true, rightPanelTab: 'advisories' });
     renderAtRoute('/');

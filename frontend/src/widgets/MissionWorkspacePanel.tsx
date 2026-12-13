@@ -93,13 +93,13 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
   return (
     <aside
       aria-label="Mission Workspace and Advisories"
-      className="flex h-full min-h-[360px] flex-col overflow-hidden rounded border border-fv-border bg-fv-panel"
+      className="flex h-full min-h-[360px] flex-col overflow-hidden rounded-lg border border-fv-border bg-fv-panel shadow-fv-elevated"
     >
-      <div className="flex items-center justify-between border-b border-fv-border px-3 py-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-fv-text">
+      <div className="flex items-center justify-between border-b border-fv-border bg-[#0c0e12] px-3.5 py-2">
+        <h2 className="text-[11px] font-semibold uppercase tracking-widest text-fv-text">
           Mission Workspace
         </h2>
-        <span className="font-mono text-[11px] text-fv-muted">
+        <span className="font-mono text-[11px] tabular-nums text-fv-muted">
           {snapshot.missions.length} active
         </span>
       </div>
@@ -107,7 +107,7 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
       <div
         role="tablist"
         aria-label="Mission sections"
-        className="grid grid-cols-4 border-b border-fv-border bg-fv-secondary text-[11px]"
+        className="grid grid-cols-4 border-b border-fv-border bg-[#0c0e12] text-[11px]"
       >
         {(
           [
@@ -178,7 +178,7 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
                           selectRoom(m.roomId);
                         }}
                         className={`cursor-pointer transition-colors ${
-                          selected ? 'bg-fv-primary/20' : 'hover:bg-fv-secondary/60'
+                          selected ? 'bg-red-950/30' : 'hover:bg-white/[0.03]'
                         }`}
                       >
                         {row.getVisibleCells().map((cell) => (
@@ -197,7 +197,7 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
               <div className="rounded border border-fv-border bg-fv-secondary/50 p-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-fv-text">{selectedMission.title}</span>
-                  <span className="font-mono text-[11px] text-fv-muted">
+                  <span className="font-mono text-[11px] tabular-nums text-fv-muted">
                     {formatPercent(selectedMission.progressRatio)}
                   </span>
                 </div>
@@ -238,7 +238,7 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
 
             <div className="rounded border border-fv-border bg-fv-secondary/40 p-3">
               <h4 className="flex items-center gap-1.5 font-semibold text-fv-text">
-                <Shield className="h-3.5 w-3.5 text-fv-primary" aria-hidden="true" />
+                <Shield className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
                 Crew Assignment & SCBA Margin
               </h4>
               {missionAssignment ? (

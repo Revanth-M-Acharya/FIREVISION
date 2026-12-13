@@ -10,21 +10,21 @@ export default function AboutPage({ snapshot }: { readonly snapshot: DigitalTwin
           <Info className="h-4 w-4 text-fv-primary" aria-hidden="true" />
           About FireVision Operator Platform
         </h1>
-        <StatusBadge tone="primary" label="Phase 7 Complete (Three.js Procedural Edition)" />
+        <StatusBadge tone="primary" label="Phase 7 Enterprise Edition (Hybrid 3D Twin)" />
       </div>
 
-      <section className="space-y-3 rounded border border-fv-border bg-fv-panel p-5 text-xs leading-relaxed">
+      <section className="space-y-3 rounded-lg border border-fv-border bg-fv-panel p-5 text-xs leading-relaxed shadow-fv-elevated">
         <h2 className="text-sm font-semibold text-fv-text">
           Safety-Critical Emergency Intelligence Platform for QNX SDP 8.0
         </h2>
         <p className="text-fv-muted">
           FireVision unifies QNX Neutrino real-time building state management, multi-sensor fusion,
-          predictive hazard modeling, an autonomous mission planning DAG, and a zero-asset
-          procedural Three.js Digital Twin frontend.
+          predictive hazard modeling, an autonomous mission planning DAG, and a hybrid procedural
+          Three.js + CC0 static GLB Digital Twin command interface.
         </p>
         <div className="rounded border border-fv-border bg-fv-secondary/50 p-3">
           <h3 className="flex items-center gap-1.5 font-semibold text-fv-text">
-            <Layers className="h-3.5 w-3.5 text-fv-warning" aria-hidden="true" />
+            <Layers className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
             Strict Architectural Contract
           </h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-fv-muted">
@@ -33,8 +33,8 @@ export default function AboutPage({ snapshot }: { readonly snapshot: DigitalTwin
               dependencies.
             </li>
             <li>
-              100% procedural Three.js building, responders, victims, sensors, routes, fire, smoke,
-              heat maps, and gas clouds.
+              Procedural Three.js architecture, dynamic fire/smoke/heat/gas, routes, victims, and
+              responders paired with verified CC0 static facility &amp; emergency staging GLB props.
             </li>
             <li>
               Active Snapshot Contract Version:{' '}

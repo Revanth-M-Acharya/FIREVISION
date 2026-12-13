@@ -1,14 +1,16 @@
 export const THEME_TOKENS = {
-  bg: '#0B0F14',
-  panel: '#12171F',
-  secondary: '#1B222C',
-  border: '#27313F',
-  primary: '#1976D2',
-  danger: '#E53935',
-  warning: '#FFB300',
-  success: '#43A047',
-  text: '#F5F5F5',
-  muted: '#A9B2BD'
+  bg: '#07080A',
+  panel: '#101216',
+  secondary: '#171A20',
+  border: '#242933',
+  primary: '#B91C1C',
+  accent: '#D97706',
+  info: '#2563EB',
+  danger: '#DC2626',
+  warning: '#F59E0B',
+  success: '#2E8B57',
+  text: '#F3F4F6',
+  muted: '#9CA3AF'
 } as const;
 
 export type ThemeMode = 'dark' | 'high-contrast';

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { TacticalFloor2DView } from '../components/TacticalFloor2DView';
+import { Map } from 'lucide-react';
+import { FloatingFloorPlanWindow } from '../components/FloatingFloorPlanWindow';
 import { useUiStore } from '../state/useUiStore';
 import { DigitalTwinCanvas } from '../three/scene/DigitalTwinCanvas';
 import type { DigitalTwinSnapshot } from '../types/snapshot';
@@ -16,8 +17,13 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
   const selectedFloorId = useUiStore((s) => s.selectedFloorId);
   const selectedRoomId = useUiStore((s) => s.selectedRoomId);
   const selectedMissionId = useUiStore((s) => s.selectedMissionId);
+  const floorPlanOpen = useUiStore((s) => s.floorPlanOpen);
+  const floorPlanPinned = useUiStore((s) => s.floorPlanPinned);
   const selectFloor = useUiStore((s) => s.selectFloor);
   const selectRoom = useUiStore((s) => s.selectRoom);
+  const setFloorPlanOpen = useUiStore((s) => s.setFloorPlanOpen);
+  const toggleFloorPlanOpen = useUiStore((s) => s.toggleFloorPlanOpen);
+  const toggleFloorPlanPinned = useUiStore((s) => s.toggleFloorPlanPinned);
 
   const conflictingSensors = snapshot.sensors.filter(
     (s) => s.health === 'Conflicting' || s.health === 'Degraded' || s.health === 'Offline'
@@ -26,75 +32,94 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
 
   return (
     <motion.div
-      initial={{ opacity: 0.92 }}
+      initial={{ opacity: 0.94 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.15 }}
-      className="flex h-full flex-col gap-3"
+      transition={{ duration: 0.14 }}
+      className="flex h-full flex-col gap-2.5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-sm font-semibold uppercase tracking-wider text-fv-text">
-          Command Center — Digital Twin & Tactical Mission Control
-        </h1>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+        <div className="flex items-center gap-3">
+          <h1 className="text-xs font-semibold uppercase tracking-widest text-fv-text">
+            Command Center — Digital Twin & Tactical Mission Control
+          </h1>
+          <button
+            type="button"
+            onClick={toggleFloorPlanOpen}
+            aria-pressed={floorPlanOpen}
+            className={`inline-flex min-h-[26px] items-center gap-1.5 rounded px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+              floorPlanOpen
+                ? 'bg-fv-primary text-white'
+                : 'border border-fv-border bg-fv-secondary text-fv-text hover:bg-white/10'
+            }`}
+          >
+            <Map className="h-3 w-3 text-amber-400" aria-hidden="true" />
+            {floorPlanOpen ? 'Hide 2D Floor Layout' : 'Open 2D Floor Layout'}
+          </button>
+        </div>
         <span className="font-mono text-[11px] text-fv-muted">
-          Hotkeys: [Space] Play/Pause • [ / ] Step • R Reset • Alt+Arrows Floor
+          [Space] Play/Pause • [ / ] Step • R Reset • Alt+Arrows Floor
         </span>
       </div>
 
-      {/* Primary Synchronized Workspace Grid */}
-      <div className="grid min-h-[460px] flex-1 grid-cols-1 gap-3 xl:grid-cols-12">
-        {/* Left/Center Visualization (3D Exploded Twin + 2D Synchronized Plan) */}
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 xl:col-span-8">
-          <div className="min-h-[360px] lg:col-span-7">
-            <DigitalTwinCanvas snapshot={snapshot} />
-          </div>
-          <div className="min-h-[300px] lg:col-span-5">
-            <TacticalFloor2DView
-              snapshot={snapshot}
-              selectedFloorId={selectedFloorId}
-              selectedRoomId={selectedRoomId}
-              selectedMissionId={selectedMissionId}
-              onSelectFloor={selectFloor}
-              onSelectRoom={(roomId, floorId) => {
-                selectFloor(floorId);
-                selectRoom(roomId);
-              }}
-            />
-          </div>
+      {/* Primary Hero Workspace Grid: ~68% 3D Digital Twin + 32% Mission Control */}
+      <div className="grid min-h-[500px] flex-1 grid-cols-1 gap-2.5 xl:grid-cols-12">
+        <div className="min-h-[460px] xl:col-span-8">
+          <DigitalTwinCanvas snapshot={snapshot} />
         </div>
 
-        {/* Right Mission Panel */}
         <div className="min-h-[360px] xl:col-span-4">
           <MissionWorkspacePanel snapshot={snapshot} operatorRole="Incident Commander" />
         </div>
       </div>
 
-      {/* Lower Support Strip: Building State, Crew Telemetry, and Live Event Feed */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+      {/* Draggable / Resizable / Pinnable Floating 2D Floor Layout */}
+      <FloatingFloorPlanWindow
+        open={floorPlanOpen}
+        pinned={floorPlanPinned}
+        snapshot={snapshot}
+        selectedFloorId={selectedFloorId}
+        selectedRoomId={selectedRoomId}
+        selectedMissionId={selectedMissionId}
+        onSelectFloor={selectFloor}
+        onSelectRoom={(roomId, floorId) => {
+          selectFloor(floorId);
+          selectRoom(roomId);
+        }}
+        onTogglePin={toggleFloorPlanPinned}
+        onClose={() => setFloorPlanOpen(false)}
+      />
+
+      {/* Compact Lower Telemetry Bar */}
+      <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
         <section
           aria-label="Building State Summary"
-          className="rounded border border-fv-border bg-fv-panel p-3 text-xs"
+          className="rounded-lg border border-fv-border bg-fv-panel px-3.5 py-2.5 text-xs"
         >
-          <h2 className="font-semibold text-fv-text">Building & Hazard State</h2>
-          <dl className="mt-2 grid grid-cols-2 gap-1 text-[11px]">
-            <dt className="text-fv-muted">Active Fires:</dt>
-            <dd className="font-mono text-fv-danger">{snapshot.fires.length}</dd>
-            <dt className="text-fv-muted">Affected Floors:</dt>
-            <dd className="font-mono">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-fv-muted">
+            Building & Hazard State
+          </h2>
+          <dl className="mt-1.5 grid grid-cols-2 gap-1 text-[11px] tabular-nums">
+            <dt className="text-fv-muted">Active Fires</dt>
+            <dd className="font-mono font-medium text-red-400">{snapshot.fires.length}</dd>
+            <dt className="text-fv-muted">Affected Floors</dt>
+            <dd className="font-mono text-fv-text">
               {affectedFloors.size} / {snapshot.building.floors.length}
             </dd>
-            <dt className="text-fv-muted">Degraded/Conflicting:</dt>
-            <dd className="font-mono text-fv-warning">{conflictingSensors.length} sensors</dd>
-            <dt className="text-fv-muted">Victims Tracked:</dt>
-            <dd className="font-mono">{snapshot.occupants.length}</dd>
+            <dt className="text-fv-muted">Sensor Faults</dt>
+            <dd className="font-mono text-amber-400">{conflictingSensors.length} nodes</dd>
+            <dt className="text-fv-muted">Victims Tracked</dt>
+            <dd className="font-mono text-fv-text">{snapshot.occupants.length}</dd>
           </dl>
         </section>
 
         <section
           aria-label="Responder Crew Status"
-          className="rounded border border-fv-border bg-fv-panel p-3 text-xs"
+          className="rounded-lg border border-fv-border bg-fv-panel px-3.5 py-2.5 text-xs"
         >
-          <h2 className="font-semibold text-fv-text">Responder SCBA & State</h2>
-          <ul className="mt-2 space-y-1 text-[11px]">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-fv-muted">
+            Responder SCBA & State
+          </h2>
+          <ul className="mt-1.5 space-y-1 text-[11px] tabular-nums">
             {snapshot.firefighters.map((ff) => (
               <li key={ff.id} className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 font-mono text-fv-text">
@@ -106,7 +131,7 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
                   {ff.callsign}
                 </span>
                 <span className="text-fv-muted">{ff.state}</span>
-                <span className="font-mono text-fv-success">
+                <span className="font-mono text-emerald-400">
                   {ff.scbaPressureBar} bar / {formatDurationSeconds(ff.scbaRemainingS)}
                 </span>
               </li>
@@ -116,15 +141,17 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
 
         <section
           aria-label="Recent Incident Events"
-          className="rounded border border-fv-border bg-fv-panel p-3 text-xs"
+          className="rounded-lg border border-fv-border bg-fv-panel px-3.5 py-2.5 text-xs"
         >
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-fv-text">Event Stream</h2>
-            <Link to="/blackbox" className="text-[11px] text-fv-primary hover:underline">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-fv-muted">
+              Event Stream
+            </h2>
+            <Link to="/blackbox" className="text-[11px] text-amber-400 hover:underline">
               Inspect in Black Box →
             </Link>
           </div>
-          <ul className="mt-2 space-y-1 text-[11px]">
+          <ul className="mt-1.5 space-y-1 text-[11px]">
             {snapshot.timeline.slice(-3).map((ev) => (
               <li key={ev.sequence} className="truncate text-fv-muted">
                 <span className="font-mono text-fv-text">[T{ev.tick}]</span> {ev.summary}

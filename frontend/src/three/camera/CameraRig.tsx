@@ -26,6 +26,7 @@ export function CameraRig({
 }: CameraRigProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const { camera } = useThree();
+  const isTransitioningRef = useRef(false);
 
   const desired = useMemo(() => {
     const floor = building.floors.find((f) => f.id === selectedFloorId) ?? building.floors[0];
@@ -80,26 +81,41 @@ export function CameraRig({
     }
     // Isometric / FreeOrbit default
     return {
-      pos: new THREE.Vector3(56, 32, 48),
+      pos: new THREE.Vector3(54, 30, 46),
       target: new THREE.Vector3(24, 5, 16)
     };
   }, [preset, building, selectedFloorId, selectedRoomId, firefighters, selectedFirefighterId]);
 
   useEffect(() => {
     if (preset === 'FreeOrbit') {
+      isTransitioningRef.current = false;
       return;
     }
-    camera.position.copy(desired.pos);
-    if (controlsRef.current) {
-      controlsRef.current.target.copy(desired.target);
-      controlsRef.current.update();
-    }
-  }, [preset, desired, resetNonce, camera]);
+    isTransitioningRef.current = true;
+  }, [preset, desired, resetNonce]);
 
-  useFrame(() => {
-    if (preset === 'AutoFollow' && controlsRef.current) {
-      controlsRef.current.target.lerp(desired.target, 0.12);
-      controlsRef.current.update();
+  useFrame((_, delta) => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+    const alpha = Math.min(1, delta * 5.2);
+
+    if (preset === 'AutoFollow') {
+      camera.position.lerp(desired.pos, alpha * 0.7);
+      controls.target.lerp(desired.target, alpha);
+      controls.update();
+      return;
+    }
+
+    if (isTransitioningRef.current && preset !== 'FreeOrbit') {
+      camera.position.lerp(desired.pos, alpha);
+      controls.target.lerp(desired.target, alpha);
+      controls.update();
+      if (
+        camera.position.distanceTo(desired.pos) < 0.08 &&
+        controls.target.distanceTo(desired.target) < 0.08
+      ) {
+        isTransitioningRef.current = false;
+      }
     }
   });
 

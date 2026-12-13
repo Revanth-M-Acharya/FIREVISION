@@ -69,7 +69,7 @@ export default function SettingsPage() {
               {...register('themeMode')}
               className="mt-1 w-full rounded border border-fv-border bg-fv-bg px-2.5 py-2 text-fv-text"
             >
-              <option value="dark">Matte SCADA Dark (#0B0F14)</option>
+              <option value="dark">Obsidian Command Dark (#07080A)</option>
               <option value="high-contrast">High Contrast (#000000 / AAA)</option>
             </select>
           </div>

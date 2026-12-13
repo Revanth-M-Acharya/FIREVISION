@@ -12,12 +12,17 @@ const config: Config = {
           secondary: 'var(--fv-secondary)',
           border: 'var(--fv-border)',
           primary: 'var(--fv-primary)',
+          accent: 'var(--fv-accent)',
+          info: 'var(--fv-info)',
           danger: 'var(--fv-danger)',
           warning: 'var(--fv-warning)',
           success: 'var(--fv-success)',
           text: 'var(--fv-text)',
           muted: 'var(--fv-muted)'
         }
+      },
+      boxShadow: {
+        'fv-elevated': '0 12px 36px -8px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.06)'
       },
       fontFamily: {
         sans: ['Inter', 'IBM Plex Sans', 'system-ui', '-apple-system', 'sans-serif'],

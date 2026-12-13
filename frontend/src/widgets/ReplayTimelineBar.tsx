@@ -25,7 +25,7 @@ export function ReplayTimelineBar({ snapshot }: ReplayTimelineBarProps) {
   return (
     <footer
       aria-label="Synchronized Incident Timeline and Replay Controls"
-      className="flex flex-wrap items-center justify-between gap-3 border-t border-fv-border bg-fv-panel px-4 py-2 text-xs"
+      className="flex flex-wrap items-center justify-between gap-3 border-t border-fv-border bg-[#0b0c10] px-4 py-1.5 text-xs"
     >
       <div className="flex items-center gap-1.5">
         <button
