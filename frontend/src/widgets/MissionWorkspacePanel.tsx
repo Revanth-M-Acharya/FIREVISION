@@ -10,6 +10,7 @@ import {
 import { Check, Clock, GitBranch, PauseCircle, Shield } from 'lucide-react';
 import { ConfirmationDialog } from '../components/ConfirmationDialog';
 import { StatusBadge } from '../components/StatusBadge';
+import { computeAiDecisionTraces } from '../simulation/AiDecisionExplainEngine';
 import { computeMultiStageDetectionState } from '../simulation/MultiStageDetectionEngine';
 import { useUiStore } from '../state/useUiStore';
 import type { CommandRecommendation, DigitalTwinSnapshot, MissionItem } from '../types/snapshot';
@@ -50,6 +51,8 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
     () => computeMultiStageDetectionState(snapshot).timelineEvents,
     [snapshot]
   );
+
+  const aiTraces = useMemo(() => computeAiDecisionTraces(snapshot), [snapshot]);
 
   const combinedTimeline = useMemo(
     () => [...detectionTimeline, ...snapshot.timeline].sort((a, b) => a.tick - b.tick),
@@ -418,6 +421,45 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
                   </div>
                 );
               })
+            )}
+
+            {aiTraces.length > 0 && (
+              <div className="space-y-2 border-t border-fv-border pt-2.5">
+                <h3 className="fv-card-header">AI Decision &amp; Replanning Trace</h3>
+                {aiTraces.map((trace) => (
+                  <div
+                    key={trace.id}
+                    className="rounded border border-fv-border bg-fv-bg/70 p-2.5 text-[11px]"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-fv-text">{trace.title}</span>
+                      <span className="font-mono text-[10px] text-emerald-400">
+                        {trace.confidencePct}% Conf • -{trace.timeSavingsS}s
+                      </span>
+                    </div>
+                    <p className="mt-1 text-fv-muted">{trace.triggerReason}</p>
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {trace.alternatives.map((alt) => (
+                        <span
+                          key={alt.label}
+                          className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${
+                            alt.selected
+                              ? 'border-emerald-700/60 bg-emerald-950/40 text-emerald-200'
+                              : 'border-fv-border bg-fv-secondary/40 text-fv-muted line-through'
+                          }`}
+                        >
+                          {alt.label} ({alt.riskPct}% risk, {alt.etaS}s)
+                        </span>
+                      ))}
+                    </div>
+                    <p className="mt-1.5 font-mono text-[10px] text-amber-300">
+                      Risk -{trace.riskReductionPct}% • Redirected:{' '}
+                      {trace.unitsRedirected.join(', ')}
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-fv-muted">Impact: {trace.impact}</p>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         )}
