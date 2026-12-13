@@ -158,21 +158,6 @@ export function CameraRig({
       isTransitioningRef.current = false;
       return;
     }
-    if (preset === 'InteriorWalkthrough') {
-      // Avoid clipping through outer masonry walls by positioning cleanly into the clear north spine aisle
-      const floor =
-        building.floors.find((f) => f.id === selectedFloorId) ??
-        building.floors[1] ??
-        building.floors[0];
-      const floorY = floor?.elevationM ?? 0;
-      const startX = Math.max(groundFp.x + 18, centerX - 24);
-      const aisleZ = groundFp.y + 36.2;
-      camera.position.set(startX, floorY + 2.5, aisleZ);
-      controlsRef.current?.target.set(startX + 20, floorY + 2.0, aisleZ);
-      controlsRef.current?.update();
-      isTransitioningRef.current = false;
-      return;
-    }
     isTransitioningRef.current = true;
   }, [
     preset,
@@ -180,12 +165,7 @@ export function CameraRig({
     selectedRoomId,
     selectedMissionId,
     selectedFirefighterId,
-    resetNonce,
-    building.floors,
-    camera,
-    centerX,
-    groundFp.x,
-    groundFp.y
+    resetNonce
   ]);
 
   useFrame(({ clock }, delta) => {

@@ -94,13 +94,13 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
         {/* Bookmarks */}
         <section aria-label="Timeline Bookmarks" className="fv-card p-4 text-xs lg:col-span-4">
           <h2 className="fv-card-header">Recorded Bookmarks</h2>
-          {bookmarks.length === 0 ? (
-            <p className="mt-3 rounded border border-dashed border-fv-border bg-fv-secondary/20 px-3 py-4 text-center text-[11px] text-fv-muted">
-              No bookmarks recorded yet. Use the timeline Bookmark button to pin incident ticks.
-            </p>
-          ) : (
-            <ul className="mt-2 space-y-1.5">
-              {bookmarks.map((bm) => (
+          <ul className="mt-2 space-y-1.5">
+            {bookmarks.length === 0 ? (
+              <li className="rounded border border-fv-border bg-fv-secondary/30 px-3 py-3 text-center text-fv-muted">
+                No bookmarks recorded yet. Use the timeline bar below to mark a frame.
+              </li>
+            ) : (
+              bookmarks.map((bm) => (
                 <li
                   key={bm.id}
                   className={`flex items-center justify-between gap-2 rounded border px-2.5 py-1.5 ${
@@ -129,9 +129,9 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
                     Remove
                   </button>
                 </li>
-              ))}
-            </ul>
-          )}
+              ))
+            )}
+          </ul>
         </section>
 
         {/* Event Search, Filtering & Audit Table */}
@@ -199,8 +199,8 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
               <tbody className="divide-y divide-fv-border">
                 {filteredEvents.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-3 py-6 text-center text-[11px] text-fv-muted">
-                      No Black Box audit events match the active search or category filter.
+                    <td colSpan={5} className="px-3 py-6 text-center text-xs text-fv-muted">
+                      No audit trail events match the current search or category filter.
                     </td>
                   </tr>
                 ) : (
@@ -216,7 +216,7 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
                               ? 'success'
                               : 'muted';
                     return (
-                      <tr key={ev.sequence} className="hover:bg-white/[0.03]">
+                      <tr key={ev.sequence} className="transition-colors hover:bg-white/[0.03]">
                         <td className="px-2.5 py-1.5 font-mono tabular-nums">{ev.tick}</td>
                         <td className="px-2.5 py-1.5">
                           <StatusBadge tone={catTone} label={ev.category} />

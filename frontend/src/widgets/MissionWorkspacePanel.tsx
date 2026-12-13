@@ -300,7 +300,7 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded bg-fv-bg">
                   <div
-                    className="h-full bg-fv-primary"
+                    className="h-full bg-fv-primary transition-[width] duration-300 ease-out"
                     style={{ width: formatPercent(selectedMission.progressRatio) }}
                   />
                 </div>
@@ -358,73 +358,84 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
                 Read-Only Replay Active: Advisory action submission is locked.
               </div>
             )}
-            {snapshot.recommendations.map((rec) => {
-              const logged = advisoryActions[rec.id];
-              const currentDecision = logged?.decision ?? rec.operatorDecision;
-              return (
-                <div
-                  key={rec.id}
-                  className="rounded border border-fv-border bg-fv-secondary/50 p-2.5"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="font-semibold text-fv-text">{rec.title}</span>
-                    <StatusBadge tone="muted" label="Advisory Only" />
-                  </div>
-                  <p className="mt-1 text-[11px] text-fv-muted">{rec.reason}</p>
-                  <p className="mt-1 font-mono text-[11px] text-fv-muted">
-                    Confidence: {formatPercent(rec.confidence)} • Status: {currentDecision}
-                  </p>
-                  {logged && (
-                    <p className="mt-1 text-[11px] text-emerald-300">
-                      Logged by {logged.operatorRole}: &ldquo;{logged.reason}&rdquo;
+            {snapshot.recommendations.length === 0 ? (
+              <div className="rounded border border-fv-border bg-fv-secondary/35 p-4 text-center text-xs text-fv-muted">
+                No pending advisory recommendations for the current tick.
+              </div>
+            ) : (
+              snapshot.recommendations.map((rec) => {
+                const logged = advisoryActions[rec.id];
+                const currentDecision = logged?.decision ?? rec.operatorDecision;
+                return (
+                  <div
+                    key={rec.id}
+                    className="rounded border border-fv-border bg-fv-secondary/50 p-2.5 transition-colors hover:border-white/15"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-semibold text-fv-text">{rec.title}</span>
+                      <StatusBadge tone="muted" label="Advisory Only" />
+                    </div>
+                    <p className="mt-1 text-[11px] text-fv-muted">{rec.reason}</p>
+                    <p className="mt-1 font-mono text-[11px] text-fv-muted">
+                      Confidence: {formatPercent(rec.confidence)} • Status: {currentDecision}
                     </p>
-                  )}
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    <button
-                      type="button"
-                      disabled={replayMode}
-                      onClick={() => setPendingRec({ rec, kind: 'Approved' })}
-                      className="inline-flex min-h-[28px] items-center gap-1 rounded bg-fv-success px-2 py-1 text-[11px] font-medium text-white disabled:cursor-not-allowed disabled:opacity-45"
-                    >
-                      <Check className="h-3 w-3" aria-hidden="true" />
-                      Approve
-                    </button>
-                    <button
-                      type="button"
-                      disabled={replayMode}
-                      onClick={() => setPendingRec({ rec, kind: 'Held' })}
-                      className="inline-flex min-h-[28px] items-center gap-1 rounded border border-fv-warning/70 bg-fv-warning/15 px-2 py-1 text-[11px] text-amber-200 disabled:cursor-not-allowed disabled:opacity-45"
-                    >
-                      <PauseCircle className="h-3 w-3" aria-hidden="true" />
-                      Hold
-                    </button>
+                    {logged && (
+                      <p className="mt-1 text-[11px] text-emerald-300">
+                        Logged by {logged.operatorRole}: &ldquo;{logged.reason}&rdquo;
+                      </p>
+                    )}
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        disabled={replayMode}
+                        onClick={() => setPendingRec({ rec, kind: 'Approved' })}
+                        className="inline-flex min-h-[28px] items-center gap-1 rounded bg-fv-success px-2 py-1 text-[11px] font-medium text-white transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
+                      >
+                        <Check className="h-3 w-3" aria-hidden="true" />
+                        Approve
+                      </button>
+                      <button
+                        type="button"
+                        disabled={replayMode}
+                        onClick={() => setPendingRec({ rec, kind: 'Held' })}
+                        className="inline-flex min-h-[28px] items-center gap-1 rounded border border-fv-warning/70 bg-fv-warning/15 px-2 py-1 text-[11px] text-amber-200 transition-all hover:bg-fv-warning/25 disabled:cursor-not-allowed disabled:opacity-45"
+                      >
+                        <PauseCircle className="h-3 w-3" aria-hidden="true" />
+                        Hold
+                      </button>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
         )}
 
-        {rightPanelTab === 'timeline' && (
-          <ul className="space-y-2">
-            {snapshot.timeline.map((ev) => (
-              <li
-                key={ev.sequence}
-                className="rounded border border-fv-border bg-fv-secondary/40 p-2 text-[11px]"
-              >
-                <div className="flex items-center justify-between text-fv-muted">
-                  <span className="inline-flex items-center gap-1 font-mono">
-                    <Clock className="h-3 w-3" aria-hidden="true" />
-                    Tick {ev.tick} • {ev.category}
-                  </span>
-                  <span>BSM v{ev.bsmVersion}</span>
-                </div>
-                <p className="mt-1 text-fv-text">{ev.summary}</p>
-                <p className="mt-0.5 text-fv-muted">Source: {ev.source}</p>
-              </li>
-            ))}
-          </ul>
-        )}
+        {rightPanelTab === 'timeline' &&
+          (snapshot.timeline.length === 0 ? (
+            <div className="rounded border border-fv-border bg-fv-secondary/35 p-4 text-center text-xs text-fv-muted">
+              No incident timeline events recorded yet.
+            </div>
+          ) : (
+            <ul className="space-y-2">
+              {snapshot.timeline.map((ev) => (
+                <li
+                  key={ev.sequence}
+                  className="rounded border border-fv-border bg-fv-secondary/40 p-2 text-[11px]"
+                >
+                  <div className="flex items-center justify-between text-fv-muted">
+                    <span className="inline-flex items-center gap-1 font-mono">
+                      <Clock className="h-3 w-3" aria-hidden="true" />
+                      Tick {ev.tick} • {ev.category}
+                    </span>
+                    <span>BSM v{ev.bsmVersion}</span>
+                  </div>
+                  <p className="mt-1 text-fv-text">{ev.summary}</p>
+                  <p className="mt-0.5 text-fv-muted">Source: {ev.source}</p>
+                </li>
+              ))}
+            </ul>
+          ))}
       </div>
 
       <ConfirmationDialog

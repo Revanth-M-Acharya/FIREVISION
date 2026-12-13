@@ -52,7 +52,11 @@ export default function SettingsPage() {
           <Settings className="h-4 w-4 text-fv-primary" aria-hidden="true" />
           Operator Console Settings &amp; Accessibility
         </h1>
-        {savedNotice && <StatusBadge tone="success" label="Preferences Applied" />}
+        {savedNotice && (
+          <div role="status" aria-live="polite">
+            <StatusBadge tone="success" label="Preferences Applied" />
+          </div>
+        )}
       </div>
 
       <form onSubmit={onSubmit} className="fv-card space-y-4 p-5 text-xs">
