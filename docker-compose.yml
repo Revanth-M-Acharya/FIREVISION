@@ -1,0 +1,137 @@
+name: firevision
+
+networks:
+  firevision_net:
+    driver: bridge
+
+volumes:
+  firevision_gateway_logs:
+  firevision_gateway_data:
+
+secrets:
+  gateway_runtime_secret:
+    file: ./deploy/secrets/gateway_secrets.example
+
+services:
+  # ==========================================================
+  # DEVELOPMENT PROFILE (`docker compose --profile dev up`)
+  # ==========================================================
+  gateway-dev:
+    profiles: ["dev"]
+    build:
+      context: ./gateway
+      target: runtime
+    env_file:
+      - ./deploy/env/development.env.example
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./gateway/app:/app/app:ro
+      - firevision_gateway_logs:/var/log/firevision
+      - firevision_gateway_data:/var/lib/firevision
+    command:
+      [
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--reload",
+        "--timeout-graceful-shutdown",
+        "10",
+      ]
+    stop_signal: SIGTERM
+    stop_grace_period: 12s
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 8s
+    networks:
+      - firevision_net
+
+  frontend-dev:
+    profiles: ["dev"]
+    build:
+      context: ./frontend
+      target: dev
+    depends_on:
+      gateway-dev:
+        condition: service_healthy
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/src:/app/src:ro
+      - ./frontend/public:/app/public:ro
+    stop_signal: SIGTERM
+    stop_grace_period: 10s
+    networks:
+      - firevision_net
+
+  # ==========================================================
+  # PRODUCTION PROFILE (`docker compose --profile prod up`)
+  # ==========================================================
+  gateway:
+    profiles: ["prod"]
+    build:
+      context: ./gateway
+      target: runtime
+    env_file:
+      - ./deploy/env/production.env.example
+    secrets:
+      - source: gateway_runtime_secret
+        target: firevision_gateway_secret
+    volumes:
+      - firevision_gateway_logs:/var/log/firevision
+      - firevision_gateway_data:/var/lib/firevision
+    expose:
+      - "8000"
+    restart: unless-stopped
+    stop_signal: SIGTERM
+    stop_grace_period: 15s
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    networks:
+      - firevision_net
+
+  reverse-proxy:
+    profiles: ["prod"]
+    build:
+      context: ./frontend
+      target: production
+    depends_on:
+      gateway:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    volumes:
+      - ./deploy/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+    stop_signal: SIGQUIT
+    stop_grace_period: 10s
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/nginx-health"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    networks:
+      - firevision_net
