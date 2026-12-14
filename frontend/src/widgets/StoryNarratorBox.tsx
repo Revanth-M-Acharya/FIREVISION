@@ -59,10 +59,13 @@ export function StoryNarratorBox() {
     }
     const dir = resolveVoiceDirection(ch.index);
     const isPresentation = directorMode === 'presentation';
-    const baseRate = isPresentation ? 1.18 : 1.45;
-    const pauseGapMs = Math.round(dir.pauseGapMs * (isPresentation ? 1.45 : 1.0));
+    const isLiveOps = directorMode === 'live';
+    const baseRate = isPresentation ? 1.18 : isLiveOps ? 1.6 : 1.45;
+    const pauseGapMs = isLiveOps ? 60 : Math.round(dir.pauseGapMs * (isPresentation ? 1.45 : 1.0));
+    const liveSentences =
+      isLiveOps && ch.index >= 4 && ch.index <= 8 ? [ch.leftOverlay.objective] : ch.voiceScript;
     void narrationEngine.speak({
-      sentences: ch.voiceScript,
+      sentences: liveSentences,
       rate: Math.min(1.85, Math.max(1.05, speed * baseRate * dir.rateMultiplier)),
       tone: dir.tone,
       pitch: dir.pitch,
@@ -87,6 +90,7 @@ export function StoryNarratorBox() {
     voiceEnabled,
     voiceMuted,
     ch.index,
+    ch.leftOverlay.objective,
     ch.voiceScript,
     voiceReplayNonce,
     speed,
@@ -105,14 +109,36 @@ export function StoryNarratorBox() {
   }, [voiceEnabled, voiceMuted, voicePaused]);
 
   useEffect(() => {
-    ambientAudioEngine.update(ch.index, playing && voiceEnabled, voiceSpeaking, voiceMuted);
+    ambientAudioEngine.update(
+      ch.index,
+      playing && voiceEnabled && directorMode !== 'live',
+      voiceSpeaking,
+      voiceMuted
+    );
     return () => {
       ambientAudioEngine.stop();
     };
-  }, [ch.index, playing, voiceEnabled, voiceSpeaking, voiceMuted]);
+  }, [ch.index, playing, voiceEnabled, voiceSpeaking, voiceMuted, directorMode]);
 
   if (!narratorVisible || !subtitlesVisible) {
     return null;
+  }
+
+  // Live Operation Mode: suppress documentary narration, surface critical alert strip only
+  if (directorMode === 'live') {
+    if (ch.index < 4 || ch.index > 8) {
+      return null;
+    }
+    return (
+      <div
+        role="status"
+        aria-label="Live Operational Alert"
+        className="mx-auto flex w-fit items-center gap-2 rounded border border-red-500/70 bg-red-950/80 px-3 py-1 font-mono text-[11px] font-semibold text-red-100 shadow-lg"
+      >
+        <span className="h-2 w-2 animate-pulse rounded-full bg-red-400" aria-hidden="true" />
+        <span>CRITICAL ALERT • {ch.title.toUpperCase()}</span>
+      </div>
+    );
   }
 
   const clockFrame = evaluateStoryClock(ch, chapterIndex, chapterProgress);

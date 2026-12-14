@@ -89,7 +89,17 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
             subtitlesVisible: true,
             worldCalloutsVisible: true
           }
-        : { directorMode, narratorVisible: s.narratorVisible }
+        : directorMode === 'live'
+          ? {
+              directorMode,
+              autoPlay: true,
+              voiceEnabled: false,
+              voicePaused: false,
+              narratorVisible: true,
+              subtitlesVisible: true,
+              worldCalloutsVisible: true
+            }
+          : { directorMode, narratorVisible: s.narratorVisible }
     ),
   setScenarioId: (scenarioId) =>
     set({
@@ -181,7 +191,12 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       return evaluateStoryClock(chapter, state.chapterIndex, state.chapterProgress).continuousTick;
     }
 
-    const effectiveSpeed = state.directorMode === 'presentation' ? state.speed * 0.78 : state.speed;
+    const effectiveSpeed =
+      state.directorMode === 'presentation'
+        ? state.speed * 0.78
+        : state.directorMode === 'live'
+          ? state.speed * 1.5
+          : state.speed;
     const { nextProgress: rawNextProgress, completed } = advanceStoryClockProgress(
       state.chapterProgress,
       deltaSeconds,

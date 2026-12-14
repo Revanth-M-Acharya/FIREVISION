@@ -238,4 +238,26 @@ describe('ScenarioDirector (Phase 9.7)', () => {
     store.getState().setVoiceEnabled(false);
     store.getState().restartScenario();
   });
+
+  it('activates Live Operation Mode with minimal alerts, muted documentary voice, and 1.5x updates (Phase 11.14)', () => {
+    const store = useScenarioDirectorStore;
+    store.getState().restartScenario();
+    store.getState().setSpeed(1);
+    store.getState().setDirectorMode('live');
+    expect(store.getState().directorMode).toBe('live');
+    expect(store.getState().voiceEnabled).toBe(false);
+
+    store.getState().setPlaying(true);
+    store.getState().advanceFrame(2.0);
+    const liveProgress = store.getState().chapterProgress;
+
+    store.getState().restartScenario();
+    store.getState().setDirectorMode('story');
+    store.getState().setPlaying(true);
+    store.getState().advanceFrame(2.0);
+    const storyProgress = store.getState().chapterProgress;
+
+    expect(liveProgress).toBeGreaterThan(storyProgress);
+    store.getState().restartScenario();
+  });
 });

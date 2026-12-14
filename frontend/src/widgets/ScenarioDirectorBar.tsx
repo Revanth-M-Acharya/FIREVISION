@@ -210,6 +210,27 @@ export function ScenarioDirectorBar() {
 
         <button
           type="button"
+          onClick={() => {
+            const nextMode = directorMode === 'live' ? 'story' : 'live';
+            setDirectorMode(nextMode);
+            if (nextMode === 'live') {
+              setCameraPreset('Isometric');
+              setPlaying(true);
+            }
+          }}
+          aria-pressed={directorMode === 'live'}
+          title="Live Operation Mode: minimal narration, critical alerts only, fast updates, zero cinematic pauses"
+          className={`fv-btn min-h-[26px] px-2 py-0.5 text-[10px] transition-all duration-150 active:scale-[0.97] ${
+            directorMode === 'live'
+              ? 'border-red-500/80 bg-red-700 text-white font-semibold'
+              : 'fv-btn-secondary'
+          }`}
+        >
+          Live Ops
+        </button>
+
+        <button
+          type="button"
           onClick={() => setAutoPlay(!autoPlay)}
           aria-pressed={autoPlay}
           title="Toggle automatic vs manual chapter progression"
