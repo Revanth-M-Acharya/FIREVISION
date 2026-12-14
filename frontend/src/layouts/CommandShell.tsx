@@ -31,6 +31,7 @@ interface CommandShellProps {
 
 const NAV_ITEMS = [
   { to: '/', label: 'Command Center', icon: Activity },
+  { to: '/tablet', label: 'Commander Tablet', icon: ShieldCheck },
   { to: '/blackbox', label: 'Black Box', icon: HardDrive },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/guide', label: 'Guide', icon: BookOpen },

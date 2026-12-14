@@ -1,29 +1,69 @@
+import { useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { MessageSquareText } from 'lucide-react';
+import { Cpu, MessageSquareText, Volume2, VolumeX } from 'lucide-react';
 import { getScenarioById } from '../director/ScenarioCatalog';
+import {
+  pauseNarration,
+  resumeNarration,
+  speakNarration,
+  stopNarration
+} from '../director/VoiceNarrationService';
 import { useScenarioDirectorStore } from '../state/useScenarioDirectorStore';
 
 export function StoryNarratorBox() {
   const scenarioId = useScenarioDirectorStore((s) => s.scenarioId);
   const chapterIndex = useScenarioDirectorStore((s) => s.chapterIndex);
+  const chapterProgress = useScenarioDirectorStore((s) => s.chapterProgress);
   const narratorVisible = useScenarioDirectorStore((s) => s.narratorVisible);
   const subtitlesVisible = useScenarioDirectorStore((s) => s.subtitlesVisible);
+  const voiceEnabled = useScenarioDirectorStore((s) => s.voiceEnabled);
+  const voicePaused = useScenarioDirectorStore((s) => s.voicePaused);
+  const voiceMuted = useScenarioDirectorStore((s) => s.voiceMuted);
+  const voiceReplayNonce = useScenarioDirectorStore((s) => s.voiceReplayNonce);
+  const speed = useScenarioDirectorStore((s) => s.speed);
   const awaitingManualContinue = useScenarioDirectorStore((s) => s.awaitingManualContinue);
   const nextChapter = useScenarioDirectorStore((s) => s.nextChapter);
+
+  const scenario = getScenarioById(scenarioId);
+  const ch = scenario.chapters[chapterIndex] ?? scenario.chapters[0]!;
+  const fullScript = ch.voiceScript.join(' ');
+
+  useEffect(() => {
+    if (!voiceEnabled || voiceMuted) {
+      stopNarration();
+      return;
+    }
+    speakNarration(fullScript, Math.min(1.35, Math.max(0.85, speed * 0.95)));
+    return () => {
+      stopNarration();
+    };
+  }, [voiceEnabled, voiceMuted, fullScript, voiceReplayNonce, speed]);
+
+  useEffect(() => {
+    if (!voiceEnabled || voiceMuted) return;
+    if (voicePaused) {
+      pauseNarration();
+    } else {
+      resumeNarration();
+    }
+  }, [voiceEnabled, voiceMuted, voicePaused]);
 
   if (!narratorVisible) {
     return null;
   }
 
-  const scenario = getScenarioById(scenarioId);
-  const ch = scenario.chapters[chapterIndex] ?? scenario.chapters[0]!;
+  const sentences = ch.voiceScript;
+  const activeSentenceIdx = Math.min(
+    sentences.length - 1,
+    Math.floor(chapterProgress * sentences.length)
+  );
 
   return (
     <motion.section
       key={ch.id}
-      initial={{ opacity: 0.7, y: 4 }}
+      initial={{ opacity: 0.72, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
+      transition={{ duration: 0.22 }}
       aria-label="Story Narrator Box"
       className="mx-auto w-full max-w-3xl rounded-lg border border-amber-600/50 bg-[#0b0d12]/95 px-4 py-2.5 text-xs shadow-fv-elevated backdrop-blur-sm"
     >
@@ -36,6 +76,11 @@ export function StoryNarratorBox() {
           <span className="text-[11px] font-semibold text-fv-text">— {ch.title}</span>
         </div>
         <div className="flex items-center gap-2">
+          {voiceEnabled && !voiceMuted ? (
+            <Volume2 className="h-3.5 w-3.5 text-emerald-400" aria-label="Voice Active" />
+          ) : (
+            <VolumeX className="h-3.5 w-3.5 text-fv-muted" aria-label="Voice Muted" />
+          )}
           <span className="font-mono text-[10px] text-emerald-300">
             Next Objective: {ch.leftOverlay.objective}
           </span>
@@ -51,16 +96,31 @@ export function StoryNarratorBox() {
         </div>
       </div>
 
-      <p className="mt-1.5 text-[12px] leading-relaxed text-fv-text">
-        {ch.rightOverlay.liveExplanation} {ch.rightOverlay.whyItHappened}{' '}
-        <span className="text-amber-200">{ch.rightOverlay.aiDecision}</span>
+      {/* Synchronized Sentence Highlighting */}
+      <p className="mt-1.5 text-[12px] leading-relaxed">
+        {sentences.map((sentence, idx) => (
+          <span
+            key={sentence}
+            className={`mr-1.5 transition-colors duration-300 ${
+              idx === activeSentenceIdx ? 'font-medium text-amber-100' : 'text-fv-muted'
+            }`}
+          >
+            {sentence}
+          </span>
+        ))}
       </p>
 
-      {subtitlesVisible && (
-        <p className="mt-1 font-mono text-[10px] text-fv-muted">
-          [CC] {ch.rightOverlay.systemResponded} • {ch.rightOverlay.safetyImpact}
-        </p>
-      )}
+      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 border-t border-fv-border/50 pt-1">
+        <span className="inline-flex items-center gap-1 font-mono text-[10px] text-sky-300">
+          <Cpu className="h-3 w-3" aria-hidden="true" />
+          Why QNX: {ch.qnxCapabilityHighlight}
+        </span>
+        {subtitlesVisible && (
+          <span className="font-mono text-[10px] text-fv-muted">
+            [CC] {ch.rightOverlay.safetyImpact}
+          </span>
+        )}
+      </div>
     </motion.section>
   );
 }

@@ -15,6 +15,8 @@ describe('ScenarioDirector (Phase 9.7)', () => {
       expect(scenario.chapters).toHaveLength(10);
       for (const ch of scenario.chapters) {
         expect(ch.voiceNarrationPlaceholder).toContain('[Placeholder]');
+        expect(ch.qnxCapabilityHighlight.length).toBeGreaterThan(10);
+        expect(ch.voiceScript.length).toBeGreaterThanOrEqual(3);
         expect(ch.cameraShots.opening.position).toHaveLength(3);
         expect(ch.cameraShots.main.position).toHaveLength(3);
         expect(ch.cameraShots.closeUp.position).toHaveLength(3);
@@ -47,8 +49,8 @@ describe('ScenarioDirector (Phase 9.7)', () => {
     store.getState().setSpeed(5);
     store.getState().setPlaying(true);
 
-    // Chapter 1 duration is 8s; at 5x, 2s exceeds 100% progress and pauses for Manual Continue
-    store.getState().advanceFrame(2.0);
+    // Chapter 1 duration is 12s; at 5x, 3.0s exceeds 100% progress and pauses for Manual Continue
+    store.getState().advanceFrame(3.0);
     expect(store.getState().awaitingManualContinue).toBe(true);
     expect(store.getState().playing).toBe(false);
 
@@ -68,6 +70,11 @@ describe('ScenarioDirector (Phase 9.7)', () => {
     expect(qnx.pipeline).toHaveLength(9);
     expect(qnx.missionState.sensorConfidencePct).toBeGreaterThanOrEqual(90);
     expect(qnx.activeDecision.decision).toContain('FD-12');
+    expect(qnx.activeDecision.evidence.length).toBeGreaterThanOrEqual(3);
+    expect(qnx.activeDecision.expectedResult.length).toBeGreaterThan(10);
+    expect(qnx.activeDecision.actualResult.length).toBeGreaterThan(10);
+    expect(qnx.scheduler.syncedServicesCount).toBe(18);
+    expect(qnx.partitions).toHaveLength(4);
     expect(qnx.activeDecision.reason.length).toBeGreaterThan(10);
     expect(qnx.resources).toHaveLength(11);
     expect(qnx.timeline).toHaveLength(10);

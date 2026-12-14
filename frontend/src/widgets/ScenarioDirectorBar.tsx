@@ -16,6 +16,8 @@ export function ScenarioDirectorBar() {
   const awaitingManualContinue = useScenarioDirectorStore((s) => s.awaitingManualContinue);
   const narratorVisible = useScenarioDirectorStore((s) => s.narratorVisible);
   const voiceEnabled = useScenarioDirectorStore((s) => s.voiceEnabled);
+  const voicePaused = useScenarioDirectorStore((s) => s.voicePaused);
+  const voiceMuted = useScenarioDirectorStore((s) => s.voiceMuted);
   const subtitlesVisible = useScenarioDirectorStore((s) => s.subtitlesVisible);
 
   const setScenarioId = useScenarioDirectorStore((s) => s.setScenarioId);
@@ -27,6 +29,9 @@ export function ScenarioDirectorBar() {
   const setSpeed = useScenarioDirectorStore((s) => s.setSpeed);
   const setNarratorVisible = useScenarioDirectorStore((s) => s.setNarratorVisible);
   const setVoiceEnabled = useScenarioDirectorStore((s) => s.setVoiceEnabled);
+  const setVoicePaused = useScenarioDirectorStore((s) => s.setVoicePaused);
+  const setVoiceMuted = useScenarioDirectorStore((s) => s.setVoiceMuted);
+  const triggerVoiceReplay = useScenarioDirectorStore((s) => s.triggerVoiceReplay);
   const setSubtitlesVisible = useScenarioDirectorStore((s) => s.setSubtitlesVisible);
 
   const setCurrentTick = useUiStore((s) => s.setCurrentTick);
@@ -217,15 +222,41 @@ export function ScenarioDirectorBar() {
         </button>
         <button
           type="button"
-          onClick={() => setVoiceEnabled(!voiceEnabled)}
-          aria-pressed={voiceEnabled}
+          onClick={() => {
+            if (!voiceEnabled) {
+              setVoiceEnabled(true);
+            } else {
+              setVoicePaused(!voicePaused);
+            }
+          }}
+          aria-pressed={voiceEnabled && !voicePaused}
           className={`fv-btn min-h-[26px] px-2 py-0.5 text-[10px] ${
-            voiceEnabled
+            voiceEnabled && !voicePaused
               ? 'border-emerald-700/60 bg-emerald-950/40 text-emerald-200'
               : 'fv-btn-secondary'
           }`}
         >
-          Voice
+          {!voiceEnabled ? 'Play Voice' : voicePaused ? 'Resume Voice' : 'Pause Voice'}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setVoiceEnabled(true);
+            triggerVoiceReplay();
+          }}
+          className="fv-btn fv-btn-secondary min-h-[26px] px-2 py-0.5 text-[10px]"
+        >
+          Replay Voice
+        </button>
+        <button
+          type="button"
+          onClick={() => setVoiceMuted(!voiceMuted)}
+          aria-pressed={voiceMuted}
+          className={`fv-btn min-h-[26px] px-2 py-0.5 text-[10px] ${
+            voiceMuted ? 'border-red-700/60 bg-red-950/40 text-red-200' : 'fv-btn-secondary'
+          }`}
+        >
+          {voiceMuted ? 'Muted' : 'Mute'}
         </button>
         <button
           type="button"

@@ -73,13 +73,34 @@ export interface QnxResourceItem {
 
 export interface QnxDecisionReason {
   readonly decision: string;
+  readonly evidence: readonly { readonly source: string; readonly confidencePct: number }[];
   readonly reason: string;
+  readonly expectedResult: string;
+  readonly actualResult: string;
   readonly confidencePct: number;
+}
+
+export interface QnxSchedulerInfo {
+  readonly currentRtTask: string;
+  readonly nextRtTask: string;
+  readonly executionQueue: readonly string[];
+  readonly ipcHealth: string;
+  readonly syncedServicesCount: number;
+}
+
+export interface QnxPartitionStatus {
+  readonly name: string;
+  readonly budgetPct: number;
+  readonly cpuUsedPct: number;
+  readonly memoryMb: number;
+  readonly health: 'Healthy' | 'Isolated';
 }
 
 export interface QnxOrchestrationState {
   readonly tick: number;
   readonly missionState: QnxMissionState;
+  readonly scheduler: QnxSchedulerInfo;
+  readonly partitions: readonly QnxPartitionStatus[];
   readonly incomingSensors: readonly QnxFusionSensor[];
   readonly pipeline: readonly QnxPipelineStage[];
   readonly activeDecision: QnxDecisionReason;
@@ -251,26 +272,98 @@ export function computeQnxOrchestrationState(snapshot: DigitalTwinSnapshot): Qnx
     tick >= 30
       ? {
           decision: 'Verify Zero Hotspots & Restore 480V Bus',
+          evidence: [
+            { source: 'RECON-BOT-01 IR', confidencePct: 99 },
+            { source: 'THM-201', confidencePct: 98 },
+            { source: 'SMK-201', confidencePct: 99 }
+          ],
           reason: 'RECON-BOT-01 thermal sweep confirmed Lab 201 cooled below 42°C.',
+          expectedResult: 'Safe restoration of production power & Black Box archival.',
+          actualResult: '480V bus restored; signed FNV-1a audit log archived.',
           confidencePct: 99
         }
       : tick >= 21
         ? {
             decision: 'Initiate Interior Suppression & Extract Occupant-01',
+            evidence: [
+              { source: 'IR-CAM-201', confidencePct: 99 },
+              { source: 'OCC-VIS-1', confidencePct: 97 },
+              { source: 'PRS-STAIR-B', confidencePct: 98 }
+            ],
             reason: 'Stair-B +35 Pa airlock verified; deluge + twin hoselines curb flashover.',
+            expectedResult: 'Knock down peak HRR and extract Occupant-01 safely.',
+            actualResult: 'HRR decaying 90%; Occupant-01 cleared to EMS.',
             confidencePct: 98
           }
         : tick >= 12
           ? {
               decision: 'Close Fire Door FD-12 & Isolate HVAC',
-              reason: 'Smoke prediction indicates corridor contamination within 42 seconds.',
-              confidencePct: 98
+              evidence: [
+                { source: 'Thermal Camera', confidencePct: 98 },
+                { source: 'Smoke', confidencePct: 96 },
+                { source: 'BMS', confidencePct: 100 }
+              ],
+              reason: 'Maintains compartment integrity before corridor contamination in 42s.',
+              expectedResult: 'Prevents smoke migration into main spine & Level 2.',
+              actualResult: 'Smoke successfully contained inside isolation zone.',
+              confidencePct: 99
             }
           : {
               decision: 'Classify Lithium Battery Fire & Activate Zone Isolation',
+              evidence: [
+                { source: 'IR-CAM-201', confidencePct: 99 },
+                { source: 'BMS-203', confidencePct: 100 },
+                { source: 'SMK-201', confidencePct: 97 }
+              ],
               reason: 'IR-CAM-201 + BMS-203 confirmed thermal runaway in Cell Rack B4.',
+              expectedResult: 'Halt 480V robotics and pre-arm Stair-B pressurization.',
+              actualResult: 'Zone-1 E-Stop armed; zero cascade to Server 202.',
               confidencePct: 99
             };
+
+  const scheduler: QnxSchedulerInfo = {
+    currentRtTask:
+      tick >= 34
+        ? 'RT-TASK-09: RecoveryVerify'
+        : tick >= 20
+          ? 'RT-TASK-07: SuppressionSync'
+          : tick >= 12
+            ? 'RT-TASK-05: DoorAndHvacLock'
+            : 'RT-TASK-02: SensorFusion250Hz',
+    nextRtTask:
+      tick >= 34
+        ? 'RT-TASK-10: AuditSeal'
+        : tick >= 20
+          ? 'RT-TASK-08: RescueHandoff'
+          : 'RT-TASK-06: EvacGraphA*',
+    executionQueue: [
+      'Q0: LifeSafety-Priority1 (0.4ms)',
+      'Q1: SensorFusion-2oo3 (0.6ms)',
+      'Q2: HvacDoor-IPC (0.5ms)',
+      'Q3: DigitalTwin-Sync (0.3ms)'
+    ],
+    ipcHealth: 'Zero Dropped Messages • 18 Services',
+    syncedServicesCount: 18
+  };
+
+  const partitions: QnxPartitionStatus[] = [
+    {
+      name: 'Life-Safety RT',
+      budgetPct: 45,
+      cpuUsedPct: fireActive ? 22 : 10,
+      memoryMb: 164,
+      health: 'Healthy'
+    },
+    {
+      name: 'Sensor-Fusion',
+      budgetPct: 25,
+      cpuUsedPct: fireActive ? 8 : 5,
+      memoryMb: 112,
+      health: tick >= 26 && tick < 33 ? 'Isolated' : 'Healthy'
+    },
+    { name: 'Comms-IPC', budgetPct: 15, cpuUsedPct: 3, memoryMb: 84, health: 'Healthy' },
+    { name: 'Factory-Aux', budgetPct: 15, cpuUsedPct: 1, memoryMb: 52, health: 'Healthy' }
+  ];
 
   const rawTimeline: readonly { timestamp: string; sec: number; label: string }[] = [
     { timestamp: '00:04', sec: 4, label: 'Smoke detected' },
@@ -332,6 +425,8 @@ export function computeQnxOrchestrationState(snapshot: DigitalTwinSnapshot): Qnx
   return {
     tick,
     missionState,
+    scheduler,
+    partitions,
     incomingSensors,
     pipeline,
     activeDecision,

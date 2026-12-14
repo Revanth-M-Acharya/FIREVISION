@@ -4,6 +4,7 @@ import type { ReplayAdapter } from '../services/ReplayAdapter';
 import type { DigitalTwinSnapshot } from '../types/snapshot';
 
 const DashboardPage = lazy(() => import('../pages/DashboardPage'));
+const CommanderTabletPage = lazy(() => import('../pages/CommanderTabletPage'));
 const GuidePage = lazy(() => import('../pages/GuidePage'));
 const BlackBoxPage = lazy(() => import('../pages/BlackBoxPage'));
 const AnalyticsPage = lazy(() => import('../pages/AnalyticsPage'));
@@ -12,6 +13,7 @@ const AboutPage = lazy(() => import('../pages/AboutPage'));
 
 const ROUTE_TITLES: Readonly<Record<string, string>> = {
   '/': 'Command Center | FireVision',
+  '/tablet': 'Commander Tablet | FireVision',
   '/blackbox': 'Black Box Replay | FireVision',
   '/analytics': 'Analytics | FireVision',
   '/guide': 'Operator Guide | FireVision',
@@ -49,6 +51,7 @@ export function AppRoutes({ snapshot, replayAdapter }: AppRoutesProps) {
     >
       <Routes>
         <Route path="/" element={<DashboardPage snapshot={snapshot} />} />
+        <Route path="/tablet" element={<CommanderTabletPage snapshot={snapshot} />} />
         <Route path="/guide" element={<GuidePage snapshot={snapshot} />} />
         <Route
           path="/blackbox"

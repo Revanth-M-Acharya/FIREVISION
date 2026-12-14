@@ -19,6 +19,9 @@ interface ScenarioDirectorState {
   readonly awaitingManualContinue: boolean;
   readonly narratorVisible: boolean;
   readonly voiceEnabled: boolean;
+  readonly voicePaused: boolean;
+  readonly voiceMuted: boolean;
+  readonly voiceReplayNonce: number;
   readonly subtitlesVisible: boolean;
   readonly worldCalloutsVisible: boolean;
 
@@ -33,6 +36,9 @@ interface ScenarioDirectorState {
   setSpeed: (speed: DirectorPlaybackSpeed) => void;
   setNarratorVisible: (visible: boolean) => void;
   setVoiceEnabled: (enabled: boolean) => void;
+  setVoicePaused: (paused: boolean) => void;
+  setVoiceMuted: (muted: boolean) => void;
+  triggerVoiceReplay: () => void;
   setSubtitlesVisible: (visible: boolean) => void;
   setWorldCalloutsVisible: (visible: boolean) => void;
   advanceFrame: (deltaSeconds: number) => number;
@@ -49,6 +55,9 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
   awaitingManualContinue: false,
   narratorVisible: true,
   voiceEnabled: false,
+  voicePaused: false,
+  voiceMuted: false,
+  voiceReplayNonce: 0,
   subtitlesVisible: true,
   worldCalloutsVisible: true,
 
@@ -102,7 +111,11 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
   setAutoPlay: (autoPlay) => set({ autoPlay }),
   setSpeed: (speed) => set({ speed }),
   setNarratorVisible: (narratorVisible) => set({ narratorVisible }),
-  setVoiceEnabled: (voiceEnabled) => set({ voiceEnabled }),
+  setVoiceEnabled: (voiceEnabled) => set({ voiceEnabled, voicePaused: false }),
+  setVoicePaused: (voicePaused) => set({ voicePaused }),
+  setVoiceMuted: (voiceMuted) => set({ voiceMuted }),
+  triggerVoiceReplay: () =>
+    set((s) => ({ voiceReplayNonce: s.voiceReplayNonce + 1, voicePaused: false })),
   setSubtitlesVisible: (subtitlesVisible) => set({ subtitlesVisible }),
   setWorldCalloutsVisible: (worldCalloutsVisible) => set({ worldCalloutsVisible }),
   advanceFrame: (deltaSeconds) => {

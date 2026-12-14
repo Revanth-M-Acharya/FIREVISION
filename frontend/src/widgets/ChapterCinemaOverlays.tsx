@@ -98,8 +98,16 @@ export function ChapterCinemaOverlays({ snapshot }: ChapterCinemaOverlaysProps) 
         <div>QNX Decisions: {qnx.timeline.filter((t) => t.reached).length} Executed</div>
         <div>Sensor Inputs: 10 Active Streams</div>
         <div>Robots / Firefighters: 2 / {snapshot.firefighters.length}</div>
-        <div>Estimated Damage: Contained to Origin</div>
-        <div>Lessons: {ch.rightOverlay.safetyImpact}</div>
+        <div className="col-span-2 border-t border-fv-border/60 pt-1 text-sky-300">
+          QNX Impact: {ch.qnxCapabilityHighlight}
+        </div>
+        <div className="col-span-2 text-emerald-300">
+          Lessons Learned: {ch.rightOverlay.safetyImpact}
+        </div>
+        <div className="col-span-2 text-amber-200">
+          Next Objective:{' '}
+          {ch.transitionTarget ? ch.leftOverlay.expectedResult : 'Mission Archived & Verified Safe'}
+        </div>
       </div>
     </div>
   );
