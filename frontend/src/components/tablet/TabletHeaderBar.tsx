@@ -1,3 +1,4 @@
+import { memo, useEffect, useState } from 'react';
 import { BatteryCharging, Radio, Shield, Wifi } from 'lucide-react';
 import { formatDurationSeconds, formatUtcTimestamp } from '../../utils/formatters';
 import type { TabletMissionStatus } from './tabletSyncSelectors';
@@ -10,17 +11,32 @@ interface TabletHeaderBarProps {
   readonly commanderName: string;
   readonly missionElapsedS: number;
   readonly timestampMs: number;
+  readonly chapterIndex?: number;
+  readonly totalChapters?: number;
 }
 
-export function TabletHeaderBar({
+export const TabletHeaderBar = memo(function TabletHeaderBar({
   scenarioTitle,
   missionStatus,
   feedStatus,
   activeFloorLabel,
   commanderName,
   missionElapsedS,
-  timestampMs
+  timestampMs,
+  chapterIndex = 0,
+  totalChapters = 10
 }: TabletHeaderBarProps) {
+  const [realTimeLabel, setRealTimeLabel] = useState(() =>
+    new Date().toLocaleTimeString([], { hour12: false })
+  );
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setRealTimeLabel(new Date().toLocaleTimeString([], { hour12: false }));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
   const modeColor =
     missionStatus === 'SUPPRESSION' ||
     missionStatus === 'CONTAINMENT' ||
@@ -61,18 +77,33 @@ export function TabletHeaderBar({
         </span>
       </div>
 
-      {/* Center / Right Operational Strip */}
-      <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] tabular-nums text-gray-300">
-        <span title="Mission Timer">
-          TIMER <strong className="text-white">{formatDurationSeconds(missionElapsedS)}</strong>
+      {/* Center / Right Synchronized Clocks & Industrial Status */}
+      <div className="flex flex-wrap items-center gap-2.5 font-mono text-[10px] tabular-nums text-gray-300">
+        <span title="Mission Elapsed Time">
+          MISSION <strong className="text-white">{formatDurationSeconds(missionElapsedS)}</strong>
         </span>
-        <span className="border-l border-[#2b313d] pl-2.5">
+        <span className="border-l border-[#2b313d] pl-2" title="Scenario Phase">
+          SCENARIO{' '}
+          <strong className="text-blue-300">
+            CH {String(chapterIndex + 1).padStart(2, '0')}/{totalChapters}
+          </strong>
+        </span>
+        <span
+          className="hidden border-l border-[#2b313d] pl-2 sm:inline"
+          title="Wall Clock Local Time"
+        >
+          REAL <strong className="text-gray-100">{realTimeLabel}</strong>
+        </span>
+        <span className="border-l border-[#2b313d] pl-2">
           FLOOR <strong className="text-amber-400">{activeFloorLabel}</strong>
         </span>
-        <span className="hidden border-l border-[#2b313d] pl-2.5 md:inline">
+        <span className="hidden border-l border-[#2b313d] pl-2 md:inline">
           CMD <strong className="text-white">{commanderName}</strong>
         </span>
-        <span className="hidden border-l border-[#2b313d] pl-2.5 xl:inline">
+        <span
+          className="hidden border-l border-[#2b313d] pl-2 xl:inline"
+          title="Snapshot Timestamp"
+        >
           {formatUtcTimestamp(timestampMs)}
         </span>
 
@@ -83,6 +114,7 @@ export function TabletHeaderBar({
               ? 'border-emerald-700/70 bg-emerald-950/60 text-emerald-300'
               : 'border-amber-700/70 bg-amber-950/60 text-amber-300'
           }`}
+          title="Telemetry Feed Synchronization"
         >
           <Radio className="h-3 w-3" aria-hidden="true" />
           {feedStatus}
@@ -106,4 +138,4 @@ export function TabletHeaderBar({
       </div>
     </header>
   );
-}
+});

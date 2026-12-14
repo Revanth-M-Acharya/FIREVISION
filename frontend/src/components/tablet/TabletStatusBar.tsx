@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { formatDurationSeconds } from '../../utils/formatters';
 import type { TabletEmergencyLevel } from './tabletSyncSelectors';
 
@@ -14,7 +15,7 @@ interface TabletStatusBarProps {
   readonly fps: number;
 }
 
-export function TabletStatusBar({
+export const TabletStatusBar = memo(function TabletStatusBar({
   missionElapsedS,
   tick,
   chapterIndex,
@@ -94,4 +95,4 @@ export function TabletStatusBar({
       </div>
     </footer>
   );
-}
+});

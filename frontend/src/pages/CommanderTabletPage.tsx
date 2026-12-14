@@ -1,6 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Columns2, Maximize2, Pause, Play, RotateCcw, ShieldAlert } from 'lucide-react';
+import {
+  Columns2,
+  Maximize2,
+  Pause,
+  Play,
+  RotateCcw,
+  ShieldAlert,
+  Volume2,
+  VolumeX
+} from 'lucide-react';
 import { buildTabletTacticalData } from '../components/tablet/buildTabletTacticalData';
 import { AfterActionReviewPanel } from '../components/tablet/aar/AfterActionReviewPanel';
 import { evaluateAfterActionReview } from '../components/tablet/aar/MissionReportEngine';
@@ -24,6 +33,8 @@ import { SituationOverviewPanel } from '../components/tablet/SituationOverviewPa
 import { type TabletCenterModule, TabletCommandDock } from '../components/tablet/TabletCommandDock';
 import { TabletHeaderBar } from '../components/tablet/TabletHeaderBar';
 import { TabletStatusBar } from '../components/tablet/TabletStatusBar';
+import { QnxBootOverlay } from '../components/tablet/QnxBootOverlay';
+import { playTabletUiCue } from '../components/tablet/tabletAudioCue';
 import {
   deriveEmergencyLevel,
   deriveMissionLogEntries,
@@ -49,7 +60,10 @@ import { computeScenarioElapsedSeconds } from '../director/StoryClock';
 import { useFpsMonitor } from '../hooks/useFpsMonitor';
 import { computeDynamicBuildingFireState } from '../simulation/DynamicBuildingFireEngine';
 import { computeQnxOrchestrationState } from '../simulation/QnxOrchestrationEngine';
-import { useCommanderDecisionStore } from '../state/useCommanderDecisionStore';
+import {
+  type IssueCommandInput,
+  useCommanderDecisionStore
+} from '../state/useCommanderDecisionStore';
 import { useScenarioDirectorStore } from '../state/useScenarioDirectorStore';
 import { useUiStore } from '../state/useUiStore';
 import { DigitalTwinCanvas } from '../three/scene/DigitalTwinCanvas';
@@ -108,6 +122,48 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
   const [tabletExpanded, setTabletExpanded] = useState(false);
   const [activeCenterModule, setActiveCenterModule] = useState<TabletCenterModule>('map');
   const [selectedResponderId, setSelectedResponderId] = useState<string | null>(null);
+  const [uiAudioEnabled, setUiAudioEnabled] = useState(false);
+
+  const handleSelectModule = useCallback(
+    (mod: TabletCenterModule) => {
+      playTabletUiCue('click', uiAudioEnabled);
+      setActiveCenterModule(mod);
+    },
+    [uiAudioEnabled]
+  );
+
+  const handleCommandWithCue = useCallback(
+    (cmdInput: IssueCommandInput) => {
+      playTabletUiCue('command', uiAudioEnabled);
+      issueCommand(cmdInput);
+    },
+    [issueCommand, uiAudioEnabled]
+  );
+
+  // Keyboard shortcuts Alt+1..9 for rapid tactical tab switching
+  useEffect(() => {
+    const shortcutModules: readonly TabletCenterModule[] = [
+      'decisions',
+      'teams',
+      'assignments',
+      'resources',
+      'medical',
+      'communications',
+      'map',
+      'advisor',
+      'objectives'
+    ];
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!e.altKey) return;
+      const idx = Number(e.key) - 1;
+      if (idx >= 0 && idx < shortcutModules.length) {
+        e.preventDefault();
+        handleSelectModule(shortcutModules[idx]!);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleSelectModule]);
 
   const scenario = getScenarioById(scenarioId);
   const chapter = scenario.chapters[chapterIndex] ?? scenario.chapters[0]!;
@@ -460,8 +516,9 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
       animate={{ opacity: 1 }}
       transition={{ duration: 0.16, ease: 'easeOut' }}
       aria-label="Commander Tablet Console"
-      className="flex h-full min-h-[620px] flex-col gap-2 text-xs text-gray-100"
+      className="relative flex h-full min-h-[620px] flex-col gap-2 text-xs text-gray-100"
     >
+      <QnxBootOverlay />
       {/* Synchronized Split-Screen Workspace */}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 lg:grid-cols-12">
         {/* LEFT PANE: Real-Time Synchronized Factory Digital Twin */}
@@ -542,27 +599,48 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             tabletExpanded ? 'lg:col-span-12' : 'lg:col-span-7'
           }`}
         >
-          {/* Tablet Hardware Top Bezel Strip with Split/Expand Toggle */}
+          {/* Tablet Hardware Top Bezel Strip with UI Audio & Split/Expand Toggle */}
           <div className="flex items-center justify-between border-b border-[#1f242e] bg-[#08090c] px-3 py-1 font-mono text-[9px] text-gray-400">
             <span>QNX SDP 8.0 FIELD COMMAND TERMINAL • UNIT #IC-01</span>
-            <button
-              type="button"
-              onClick={() => setTabletExpanded((v) => !v)}
-              aria-pressed={tabletExpanded}
-              className="inline-flex items-center gap-1 rounded-sm border border-[#2b313d] bg-[#14171f] px-1.5 py-0.5 text-[9px] text-gray-200 hover:border-blue-500"
-            >
-              {tabletExpanded ? (
-                <>
-                  <Columns2 className="h-2.5 w-2.5" aria-hidden="true" />
-                  Split Screen
-                </>
-              ) : (
-                <>
-                  <Maximize2 className="h-2.5 w-2.5" aria-hidden="true" />
-                  Expand Tablet
-                </>
-              )}
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setUiAudioEnabled((v) => !v)}
+                aria-pressed={uiAudioEnabled}
+                aria-label="Toggle Optional UI Sound Effects"
+                className="inline-flex items-center gap-1 rounded-sm border border-[#2b313d] bg-[#14171f] px-1.5 py-0.5 text-[9px] text-gray-200 hover:border-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
+              >
+                {uiAudioEnabled ? (
+                  <>
+                    <Volume2 className="h-2.5 w-2.5 text-emerald-400" aria-hidden="true" />
+                    UI Audio ON
+                  </>
+                ) : (
+                  <>
+                    <VolumeX className="h-2.5 w-2.5 text-gray-400" aria-hidden="true" />
+                    UI Audio OFF
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTabletExpanded((v) => !v)}
+                aria-pressed={tabletExpanded}
+                className="inline-flex items-center gap-1 rounded-sm border border-[#2b313d] bg-[#14171f] px-1.5 py-0.5 text-[9px] text-gray-200 hover:border-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
+              >
+                {tabletExpanded ? (
+                  <>
+                    <Columns2 className="h-2.5 w-2.5" aria-hidden="true" />
+                    Split Screen
+                  </>
+                ) : (
+                  <>
+                    <Maximize2 className="h-2.5 w-2.5" aria-hidden="true" />
+                    Expand Tablet
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
           {/* TOP HEADER */}
@@ -574,7 +652,81 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             commanderName="Revanth Acharya"
             missionElapsedS={missionElapsedS}
             timestampMs={snapshot.timestampMs}
+            chapterIndex={chapterIndex}
+            totalChapters={scenario.chapters.length}
           />
+
+          {/* Graceful Error & Synchronization State Strips */}
+          {snapshot.feedStatus !== 'Nominal' && (
+            <div
+              role="status"
+              aria-label="Feed Synchronization Notice"
+              className="border-b border-amber-700/70 bg-[#19130b] px-3 py-1 font-mono text-[9px] text-amber-200"
+            >
+              TELEMETRY STATUS: {snapshot.feedStatus.toUpperCase()} — Deterministic fallback state
+              active without interrupting command authority.
+            </div>
+          )}
+          {!playing && missionElapsedS > 0 && missionStatus !== 'MISSION COMPLETE' && (
+            <div
+              role="status"
+              aria-label="Mission Paused Notice"
+              className="border-b border-[#2b313d] bg-[#121620] px-3 py-1 font-mono text-[9px] text-blue-200"
+            >
+              MISSION PAUSED AT {formatDurationSeconds(missionElapsedS)} — Press Play to resume
+              synchronized StoryClock evolution.
+            </div>
+          )}
+          {missionStatus === 'MISSION COMPLETE' && (
+            <div
+              role="status"
+              aria-label="Mission Complete Notice"
+              className="flex items-center justify-between border-b border-emerald-700/70 bg-[#0d1813] px-3 py-1 font-mono text-[9px] text-emerald-200"
+            >
+              <span>
+                MISSION COMPLETE — Review score ({aarState.scoring.missionScore}/1000) in After
+                Action Review.
+              </span>
+              <button
+                type="button"
+                onClick={() => handleSelectModule('aar')}
+                className="rounded-sm border border-emerald-600 bg-emerald-950 px-2 py-0.5 font-bold text-emerald-200 hover:bg-emerald-900"
+              >
+                Open AAR
+              </button>
+            </div>
+          )}
+
+          {/* Subtle Inline Command Execution Status Bar (Zero Popups) */}
+          {issuedCommands.length > 0 && (
+            <div
+              role="status"
+              aria-label="Command Confirmation Pipeline"
+              className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1f2633] bg-[#0e131b] px-3 py-1 font-mono text-[9px] text-gray-300"
+            >
+              <span className="truncate">
+                CMD LINK:{' '}
+                <strong className="text-emerald-300">
+                  {issuedCommands[issuedCommands.length - 1]!.command}
+                </strong>{' '}
+                → {issuedCommands[issuedCommands.length - 1]!.team}
+              </span>
+              <div className="flex items-center gap-1">
+                {decisionState.confirmationPipeline.slice(0, 6).map((stage, idx) => (
+                  <span
+                    key={stage}
+                    className={`rounded-sm border px-1 py-0.5 text-[8px] ${
+                      idx <= decisionState.latestConfirmationIndex
+                        ? 'border-emerald-600/80 bg-emerald-950/60 text-emerald-200'
+                        : 'border-[#252c38] bg-[#0b0d12] text-gray-500'
+                    }`}
+                  >
+                    {stage}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Global Tactical Search */}
           <GlobalSearchBar
@@ -633,66 +785,74 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             </div>
 
             <div className="flex min-h-0 flex-col lg:col-span-6">
-              {activeCenterModule === 'decisions' ? (
-                <DecisionCommandPanel
-                  missionElapsedS={missionElapsedS}
-                  decisionState={decisionState}
-                  operations={operationsModel}
-                  snapshot={snapshot}
-                  issuedCommands={issuedCommands}
-                  facilitySystems={facilitySystems}
-                  onIssueCommand={issueCommand}
-                />
-              ) : activeCenterModule === 'teams' ? (
-                <TeamsManagementPanel
-                  responders={operationsModel.responders}
-                  selectedResponderId={selectedResponderId}
-                  missionElapsedS={missionElapsedS}
-                  teamAvailability={decisionState.teamAvailability}
-                  onSelectResponder={handleSelectResponder}
-                  onIssueCommand={issueCommand}
-                />
-              ) : activeCenterModule === 'assignments' ? (
-                <AssignmentsPanel assignments={operationsModel.assignments} />
-              ) : activeCenterModule === 'resources' ? (
-                <ResourcesPanel resources={operationsModel.resources} />
-              ) : activeCenterModule === 'medical' ? (
-                <MedicalOperationsPanel medical={operationsModel.medical} />
-              ) : activeCenterModule === 'communications' ? (
-                <CommunicationsPanel
-                  radioState={radioState}
-                  onAcknowledge={acknowledgeRadioTransmission}
-                  onMarkRead={markRadioTransmissionRead}
-                />
-              ) : activeCenterModule === 'advisor' ? (
-                <AdvisorPanel advisor={advisorState} />
-              ) : activeCenterModule === 'objectives' ? (
-                <ObjectivesPanel missionState={missionState} />
-              ) : activeCenterModule === 'analytics' ? (
-                <MissionAnalyticsPanel analytics={analyticsState} />
-              ) : activeCenterModule === 'aar' ? (
-                <AfterActionReviewPanel aar={aarState} commanderName="Revanth Acharya" />
-              ) : activeCenterModule === 'report' ? (
-                <MissionReportPreview report={aarState.report} />
-              ) : (
-                <TacticalBuildingMap
-                  snapshot={snapshot}
-                  activeFloor={tacticalData.activeFloor}
-                  entitiesOnFloor={tacticalData.entitiesOnFloor}
-                  selectedRoomId={selectedRoomId}
-                  resetNonce={resetNonce}
-                  missionElapsedS={missionElapsedS}
-                  selectedMapTeam={selectedMapTeam}
-                  teamAvailability={decisionState.teamAvailability}
-                  onSelectMapTeam={setSelectedMapTeam}
-                  onIssueCommand={issueCommand}
-                  onSelectRoom={(roomId, floorId) => {
-                    selectRoom(roomId);
-                    selectFloor(floorId);
-                  }}
-                  onSelectFirefighter={(ffId) => selectFirefighter(ffId)}
-                />
-              )}
+              <motion.div
+                key={activeCenterModule}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.16, ease: 'easeOut' }}
+                className="flex min-h-0 flex-1 flex-col"
+              >
+                {activeCenterModule === 'decisions' ? (
+                  <DecisionCommandPanel
+                    missionElapsedS={missionElapsedS}
+                    decisionState={decisionState}
+                    operations={operationsModel}
+                    snapshot={snapshot}
+                    issuedCommands={issuedCommands}
+                    facilitySystems={facilitySystems}
+                    onIssueCommand={handleCommandWithCue}
+                  />
+                ) : activeCenterModule === 'teams' ? (
+                  <TeamsManagementPanel
+                    responders={operationsModel.responders}
+                    selectedResponderId={selectedResponderId}
+                    missionElapsedS={missionElapsedS}
+                    teamAvailability={decisionState.teamAvailability}
+                    onSelectResponder={handleSelectResponder}
+                    onIssueCommand={handleCommandWithCue}
+                  />
+                ) : activeCenterModule === 'assignments' ? (
+                  <AssignmentsPanel assignments={operationsModel.assignments} />
+                ) : activeCenterModule === 'resources' ? (
+                  <ResourcesPanel resources={operationsModel.resources} />
+                ) : activeCenterModule === 'medical' ? (
+                  <MedicalOperationsPanel medical={operationsModel.medical} />
+                ) : activeCenterModule === 'communications' ? (
+                  <CommunicationsPanel
+                    radioState={radioState}
+                    onAcknowledge={acknowledgeRadioTransmission}
+                    onMarkRead={markRadioTransmissionRead}
+                  />
+                ) : activeCenterModule === 'advisor' ? (
+                  <AdvisorPanel advisor={advisorState} />
+                ) : activeCenterModule === 'objectives' ? (
+                  <ObjectivesPanel missionState={missionState} />
+                ) : activeCenterModule === 'analytics' ? (
+                  <MissionAnalyticsPanel analytics={analyticsState} />
+                ) : activeCenterModule === 'aar' ? (
+                  <AfterActionReviewPanel aar={aarState} commanderName="Revanth Acharya" />
+                ) : activeCenterModule === 'report' ? (
+                  <MissionReportPreview report={aarState.report} />
+                ) : (
+                  <TacticalBuildingMap
+                    snapshot={snapshot}
+                    activeFloor={tacticalData.activeFloor}
+                    entitiesOnFloor={tacticalData.entitiesOnFloor}
+                    selectedRoomId={selectedRoomId}
+                    resetNonce={resetNonce}
+                    missionElapsedS={missionElapsedS}
+                    selectedMapTeam={selectedMapTeam}
+                    teamAvailability={decisionState.teamAvailability}
+                    onSelectMapTeam={setSelectedMapTeam}
+                    onIssueCommand={handleCommandWithCue}
+                    onSelectRoom={(roomId, floorId) => {
+                      selectRoom(roomId);
+                      selectFloor(floorId);
+                    }}
+                    onSelectFirefighter={(ffId) => selectFirefighter(ffId)}
+                  />
+                )}
+              </motion.div>
             </div>
 
             <div className="lg:col-span-3 lg:flex lg:min-h-0 lg:flex-col">
@@ -719,7 +879,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             activeTeamsCount={operationsModel.telemetry.activeTeams}
             pendingDecisionsCount={decisionState.pendingCount}
             activeObjectivesCount={missionState.currentObjectives.length}
-            onSelectModule={setActiveCenterModule}
+            onSelectModule={handleSelectModule}
           />
 
           {/* PERSISTENT STATUS BAR */}

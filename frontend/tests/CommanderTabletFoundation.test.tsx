@@ -80,9 +80,7 @@ describe('Phase 12.1 — Commander Tablet UI Foundation', () => {
     expect(screen.getByLabelText('Mini Building Navigator')).toBeInTheDocument();
     expect(screen.getByLabelText('Interactive Tactical Building Map')).toBeInTheDocument();
     expect(screen.getByLabelText('Situation Overview')).toBeInTheDocument();
-    expect(
-      screen.getByLabelText('Commander Tablet Modules (Placeholder Dock)')
-    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Commander Tablet Navigation Dock')).toBeInTheDocument();
     expect(
       screen.getByRole('status', { name: 'Commander Tablet Synchronization Status Bar' })
     ).toBeInTheDocument();
@@ -180,5 +178,38 @@ describe('Phase 12.1 — Commander Tablet UI Foundation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reset Simulation' }));
     expect(useScenarioDirectorStore.getState().playing).toBe(false);
     expect(screen.getByText('PAUSED')).toBeInTheDocument();
+  });
+
+  it('supports Phase 12.10 QNX Boot sequence skip, UI audio toggle, degraded feed notice, and Alt+number keyboard navigation', () => {
+    window.sessionStorage.removeItem('firevision_qnx_tablet_booted');
+    useScenarioDirectorStore.getState().setScenarioId('battery-lab-fire');
+    useScenarioDirectorStore.getState().setPlaying(false);
+
+    const base = generateScenarioArchive(25)[14]!;
+    const degradedSnapshot = { ...base, feedStatus: 'Degraded' as const };
+
+    render(
+      <MemoryRouter>
+        <CommanderTabletPage snapshot={degradedSnapshot} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('status', { name: /QNX Terminal Boot Sequence/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Skip Boot/i }));
+    expect(
+      screen.queryByRole('status', { name: /QNX Terminal Boot Sequence/i })
+    ).not.toBeInTheDocument();
+
+    expect(
+      screen.getByRole('status', { name: /Feed Synchronization Notice/i })
+    ).toBeInTheDocument();
+
+    const audioBtn = screen.getByRole('button', { name: /Toggle Optional UI Sound Effects/i });
+    fireEvent.click(audioBtn);
+    expect(audioBtn).toHaveAttribute('aria-pressed', 'true');
+
+    // Alt+8 switches cleanly to Advisor module
+    fireEvent.keyDown(window, { key: '8', altKey: true });
+    expect(screen.getByRole('region', { name: /QNX Tactical Advisor/i })).toBeInTheDocument();
   });
 });

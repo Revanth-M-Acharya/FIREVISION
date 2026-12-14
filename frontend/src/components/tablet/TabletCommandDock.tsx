@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import {
   Award,
   BarChart3,
@@ -53,7 +54,7 @@ const DOCK_MODULES = [
   { id: 'settings', label: 'Settings', icon: Settings, enabled: false }
 ] as const;
 
-export function TabletCommandDock({
+export const TabletCommandDock = memo(function TabletCommandDock({
   activeModule = 'map',
   unreadRadioCount = 0,
   activeTeamsCount = 0,
@@ -63,7 +64,7 @@ export function TabletCommandDock({
 }: TabletCommandDockProps) {
   return (
     <nav
-      aria-label="Commander Tablet Modules (Placeholder Dock)"
+      aria-label="Commander Tablet Navigation Dock"
       className="border-t border-[#2b313d] bg-[#0e1015] px-2.5 py-2"
     >
       <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">
@@ -92,8 +93,8 @@ export function TabletCommandDock({
                   ? () => onSelectModule(mod.id as TabletCenterModule)
                   : undefined
               }
-              title={mod.enabled ? `Switch to ${mod.label} view` : `${mod.label} — Phase 12.6+`}
-              className={`relative flex flex-col items-center justify-center gap-1 rounded-sm border px-1.5 py-1.5 transition-colors ${
+              title={mod.enabled ? `Switch to ${mod.label} view` : `${mod.label} — System Reserved`}
+              className={`relative flex flex-col items-center justify-center gap-1 rounded-sm border px-1.5 py-1.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 ${
                 isActive
                   ? 'border-blue-500 bg-[#182235] text-white'
                   : mod.enabled
@@ -133,4 +134,4 @@ export function TabletCommandDock({
       </div>
     </nav>
   );
-}
+});

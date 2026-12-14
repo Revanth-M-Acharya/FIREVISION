@@ -45,7 +45,8 @@ The frozen 17-document design baseline lives in [`DOCS/`](DOCS/README.md):
 
 **Phase 2.9 Architecture & Engineering Guides:**
 
-- [Architecture Improvements Overview](DOCS/architecture/architecture-improvements.md)
+- [Phase 2.9 Architecture Improvements Overview](DOCS/architecture/architecture-improvements.md)
+- [Commander Tablet Console Architecture (Phases 12.1 – 12.10)](docs/architecture/commander-tablet-architecture.md)
 - [Dependency Graph & Layer Isolation](DOCS/architecture/dependency-graph.md)
 - [Building Import Pipeline](DOCS/architecture/import-pipeline.md)
 - [Event Bus & Backpressure](DOCS/architecture/event-bus.md)
