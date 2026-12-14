@@ -1186,10 +1186,10 @@
 - **Sound Cue:** Subtle Server Hum & Conveyor Cadence
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `Production nominal. QNX safety active.`
 - **Voice Script:**
-  1. Production is running normally inside Chemical Lab 202, where automated systems handle sensitive industrial chemicals.
-  2. Every storage tank, valve, and air sensor is monitored continuously by QNX without interrupting production.
-  3. The factory operates efficiently while safety remains active in the background.
-- **Judge Takeaway:** QNX protects critical operations without affecting productivity.
+  1. Inside Medical Bay 301, trained technicians maintain first-aid readiness and monitor workforce health while automated production lines run steadily across Astraforge AMC-01.
+  2. Behind every daily operation, QNX continuously supervises biometric telemetry, emergency call stations, and critical life-safety infrastructure without interrupting factory workflows.
+  3. Even while heavy machinery operates at full capacity, medical response channels remain isolated, responsive, and prepared for any sudden crisis.
+- **Judge Takeaway:** QNX safeguards people continuously without interrupting normal factory operations.
 
 ### Chapter 02: Heat Anomaly Detected (`medical-emergency-ch-02`)
 - **Scene Objective:** Isolate localized anomaly at Medical Bay 301
@@ -1200,10 +1200,10 @@
 - **Sound Cue:** Subtle Electrical Hum -> Soft Alert Chime
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `Heat spike confirmed. Priority elevated.`
 - **Voice Script:**
-  1. Inside Medical Bay 301, temperatures suddenly climb past normal limits.
-  2. Multiple sensors confirm this is no glitch — something is overheating fast.
-  3. QNX immediately raises alert priority so the building gains fourteen critical extra seconds.
-- **Judge Takeaway:** Early deterministic warning buys 14 extra seconds.
+  1. Inside Medical Bay 301, a worker suddenly collapses with signs of cardiac arrest and acute trauma during a routine equipment check.
+  2. A wearable biometric sensor, nearby staff, and an emergency call button trigger a high-priority medical alert within fractions of a second.
+  3. QNX immediately elevates the medical incident above routine factory tasks, ensuring life-critical response begins without losing precious seconds.
+- **Judge Takeaway:** Deterministic detection enables the fastest possible emergency response.
 
 ### Chapter 03: Smoke & Gas Detected (`medical-emergency-ch-03`)
 - **Scene Objective:** Cross-validate smoke, gas, and thermal signatures
@@ -1214,10 +1214,10 @@
 - **Sound Cue:** Ventilation Hiss + Three-Channel Confirm Chime
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `Smoke and gas verified at 99%.`
 - **Voice Script:**
-  1. Multiple gas sensors verify the leak while air quality begins to deteriorate.
-  2. QNX confirms the hazard using independent sensor data instead of relying on a single detector.
-  3. The system predicts how the toxic gas could spread through the facility.
-- **Judge Takeaway:** Sensor fusion prevents false alarms while accurately locating the hazard.
+  1. Rather than relying on a single trigger, QNX cross-checks wearable heart-rate telemetry, emergency button input, and live camera analytics together.
+  2. Biometric monitors and on-site staff confirmation verify the severe medical collapse while filtering out accidental button presses or false alerts.
+  3. Within moments, the platform confirms the exact nature and location of the emergency so medical teams can act with certainty.
+- **Judge Takeaway:** Sensor fusion provides reliable medical incident confirmation.
 
 ### Chapter 04: AI Confirms Fire & QNX Takeover (`medical-emergency-ch-04`)
 - **Scene Objective:** Activate facility alarm, E-Stop, and QNX deterministic dispatch
@@ -1228,10 +1228,10 @@
 - **Sound Cue:** Control Room Klaxon -> Fire Door Pneumatic Lock
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `QNX seals FD-12. HVAC shutdown active.`
 - **Voice Script:**
-  1. QNX immediately seals Chemical Lab 202 to stop the leak from spreading.
-  2. Ventilation is reconfigured to contain contaminated air inside the affected laboratory.
-  3. Nearby production equipment enters a safe shutdown while emergency systems remain fully operational.
-- **Judge Takeaway:** Critical containment actions execute simultaneously without delay.
+  1. Once the medical emergency is confirmed, QNX initiates a coordinated facility response across alarms, access doors, and control room displays.
+  2. The system highlights the nearest automated external defibrillator, unlocks priority corridor doors, and dispatches the internal medical response team.
+  3. Nearby equipment pauses safely where needed so responders can move freely through Medical Bay 301 under deterministic timing.
+- **Judge Takeaway:** Critical medical response begins automatically within deterministic timing.
 
 ### Chapter 05: Factory Evacuation (`medical-emergency-ch-05`)
 - **Scene Objective:** Evacuate all non-emergency personnel to Muster Zone A
@@ -1242,10 +1242,10 @@
 - **Sound Cue:** Footsteps + Crowd Egress Flow + Door Seals
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `Corridor blocked. Green exit paths active.`
 - **Voice Script:**
-  1. Employees are guided away from contaminated areas using safe evacuation routes.
-  2. QNX continuously updates exit paths as air quality changes throughout the building.
-  3. Everyone reaches the assembly area safely while the hazard remains isolated.
-- **Judge Takeaway:** Dynamic evacuation keeps personnel away from toxic exposure.
+  1. Non-essential workers near Medical Bay 301 are guided calmly away from the incident zone to keep hallways clear for medical crews.
+  2. QNX updates directional exit paths in real time while reserving the fastest unobstructed corridor exclusively for incoming emergency responders.
+  3. Active crowd management prevents bottlenecks around the patient while keeping every surrounding team safe and accounted for.
+- **Judge Takeaway:** Controlled evacuation protects both responders and surrounding personnel.
 
 ### Chapter 06: Fire Department Dispatched (`medical-emergency-ch-06`)
 - **Scene Objective:** Stage suppression apparatus, ALS ambulance, and traffic cordon
@@ -1256,10 +1256,10 @@
 - **Sound Cue:** Approaching Fire Engine + Distance-Scaled Siren
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `Fire and EMS staged. Ingress clear.`
 - **Voice Script:**
-  1. HazMat teams, firefighters, and emergency medical crews arrive with full situational awareness.
-  2. Responders already know the chemical involved, its hazards, and the safest entry route.
-  3. Valuable response time is saved before anyone enters the building.
-- **Judge Takeaway:** Emergency responders arrive informed instead of investigating from scratch.
+  1. The factory medical team, an advanced life-support ambulance, and external paramedics are dispatched simultaneously with complete live incident intelligence.
+  2. Before entering the building, responders already receive the patient's exact location, vital status, facility floor layout, and fastest access route.
+  3. Continuous live updates keep arriving crews informed at every turn, eliminating delays once they reach the factory gate.
+- **Judge Takeaway:** Responders arrive informed before reaching the patient.
 
 ### Chapter 07: Robot Reconnaissance (`medical-emergency-ch-07`)
 - **Scene Objective:** Maintain live thermal mapping despite GAS-201 sensor degradation
@@ -1270,10 +1270,10 @@
 - **Sound Cue:** Radio Telemetry Chirp + Robot Tread Servo
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `Fault isolated. Scout guides safe bypass.`
 - **Voice Script:**
-  1. Instead of sending people into the contaminated zone, a reconnaissance robot enters first.
-  2. It maps gas concentration, confirms the leak location, and checks surrounding equipment.
-  3. QNX provides responders with a live hazard map while keeping personnel out of danger.
-- **Judge Takeaway:** Robotic inspection reduces responder risk while improving situational awareness.
+  1. An autonomous delivery robot immediately navigates toward Medical Bay 301 carrying an automated external defibrillator and a full emergency trauma kit.
+  2. As it moves ahead of incoming paramedics, the robot clears pathway obstacles, streams live video, and delivers vital medical supplies.
+  3. QNX coordinates the robot's route in real time, placing life-saving equipment beside the patient minutes before the ambulance crew arrives.
+- **Judge Takeaway:** Autonomous assistance reduces response time while supporting human responders.
 
 ### Chapter 08: Fire Suppression (`medical-emergency-ch-08`)
 - **Scene Objective:** Contain fire origin and protect adjacent Server Facility 202
@@ -1284,10 +1284,10 @@
 - **Sound Cue:** Crackling Flame -> High-Pressure Pump & Steam Hiss
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `90% knockdown. Critical servers protected.`
 - **Voice Script:**
-  1. Automated valves close to isolate the damaged pipeline.
-  2. Exhaust systems safely remove contaminated air while filtration units begin purification.
-  3. Gas levels steadily decrease as the laboratory returns to a safe condition.
-- **Judge Takeaway:** QNX coordinates containment, ventilation, and purification in real time.
+  1. Trained medical responders begin immediate cardiopulmonary resuscitation, defibrillator deployment, oxygen support, and trauma stabilization beside the collapsed worker.
+  2. Continuous patient monitoring tracks heart rhythm and bleeding control while paramedics coordinate every step with the facility command room.
+  3. Throughout treatment, QNX supervises surrounding environmental and equipment safety so the medical team can focus entirely on saving the patient.
+- **Judge Takeaway:** Real-time coordination improves treatment effectiveness.
 
 ### Chapter 09: Victim Rescue (`medical-emergency-ch-09`)
 - **Scene Objective:** Complete victim extraction, ALS airway care, and hospital transfer
@@ -1298,10 +1298,10 @@
 - **Sound Cue:** SCBA Breathing Cadence + Stretcher Handover + EMS Ready
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `Victim rescued safely. Zero fatalities.`
 - **Voice Script:**
-  1. Workers exposed to the chemical receive immediate medical assessment.
-  2. Decontamination procedures begin before patients are transferred for further treatment.
-  3. The incident is resolved without any loss of life or secondary contamination.
-- **Judge Takeaway:** Coordinated medical response minimizes injuries and prevents contamination spread.
+  1. Once vital signs stabilize, paramedics carefully transfer the patient onto a stretcher and load them into the waiting ambulance.
+  2. Continuous monitoring continues inside the vehicle as QNX notifies the receiving hospital and transmits digital medical records ahead of arrival.
+  3. With the patient safely en route to advanced trauma care, the rest of the factory returns to controlled operations.
+- **Judge Takeaway:** Integrated emergency coordination ensures rapid transfer to advanced medical care.
 
 ### Chapter 10: Recovery & Production Restart (`medical-emergency-ch-10`)
 - **Scene Objective:** Verify zero hotspots, restore 480V power, and clear facility restart
@@ -1312,10 +1312,10 @@
 - **Sound Cue:** Roof Exhaust Spindown + Black Box Seal Tone
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `Zero hotspots. Audit trail sealed.`
 - **Voice Script:**
-  1. Air quality sensors confirm the laboratory is completely safe to re-enter.
-  2. QNX restores factory operations only after every safety requirement has been verified.
-  3. Every action is permanently recorded, providing a complete audit trail for future review.
-- **Judge Takeaway:** QNX restores operations only after safety has been fully verified and documented.
+  1. With the medical emergency resolved, facility supervisors complete full personnel accountability and review every response step inside Medical Bay 301.
+  2. Teams inspect medical kits, restock defibrillator stations, and validate surrounding equipment safety before QNX clears the area for normal work.
+  3. Every action, timestamp, and clinical handoff is stored in a tamper-proof audit log before routine production safely resumes.
+- **Judge Takeaway:** QNX restores operations only after safety, accountability, and documentation are fully completed.
 
 ---
 

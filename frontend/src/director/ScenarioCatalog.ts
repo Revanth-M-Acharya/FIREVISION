@@ -597,6 +597,59 @@ const SCENARIO_08_VOICE_SCRIPTS: readonly (readonly string[])[] = [
   ]
 ];
 
+const SCENARIO_09_VOICE_SCRIPTS: readonly (readonly string[])[] = [
+  [
+    'Inside Medical Bay 301, trained technicians maintain first-aid readiness and monitor workforce health while automated production lines run steadily across Astraforge AMC-01.',
+    'Behind every daily operation, QNX continuously supervises biometric telemetry, emergency call stations, and critical life-safety infrastructure without interrupting factory workflows.',
+    'Even while heavy machinery operates at full capacity, medical response channels remain isolated, responsive, and prepared for any sudden crisis.'
+  ],
+  [
+    'Inside Medical Bay 301, a worker suddenly collapses with signs of cardiac arrest and acute trauma during a routine equipment check.',
+    'A wearable biometric sensor, nearby staff, and an emergency call button trigger a high-priority medical alert within fractions of a second.',
+    'QNX immediately elevates the medical incident above routine factory tasks, ensuring life-critical response begins without losing precious seconds.'
+  ],
+  [
+    'Rather than relying on a single trigger, QNX cross-checks wearable heart-rate telemetry, emergency button input, and live camera analytics together.',
+    'Biometric monitors and on-site staff confirmation verify the severe medical collapse while filtering out accidental button presses or false alerts.',
+    'Within moments, the platform confirms the exact nature and location of the emergency so medical teams can act with certainty.'
+  ],
+  [
+    'Once the medical emergency is confirmed, QNX initiates a coordinated facility response across alarms, access doors, and control room displays.',
+    'The system highlights the nearest automated external defibrillator, unlocks priority corridor doors, and dispatches the internal medical response team.',
+    'Nearby equipment pauses safely where needed so responders can move freely through Medical Bay 301 under deterministic timing.'
+  ],
+  [
+    'Non-essential workers near Medical Bay 301 are guided calmly away from the incident zone to keep hallways clear for medical crews.',
+    'QNX updates directional exit paths in real time while reserving the fastest unobstructed corridor exclusively for incoming emergency responders.',
+    'Active crowd management prevents bottlenecks around the patient while keeping every surrounding team safe and accounted for.'
+  ],
+  [
+    'The factory medical team, an advanced life-support ambulance, and external paramedics are dispatched simultaneously with complete live incident intelligence.',
+    "Before entering the building, responders already receive the patient's exact location, vital status, facility floor layout, and fastest access route.",
+    'Continuous live updates keep arriving crews informed at every turn, eliminating delays once they reach the factory gate.'
+  ],
+  [
+    'An autonomous delivery robot immediately navigates toward Medical Bay 301 carrying an automated external defibrillator and a full emergency trauma kit.',
+    'As it moves ahead of incoming paramedics, the robot clears pathway obstacles, streams live video, and delivers vital medical supplies.',
+    "QNX coordinates the robot's route in real time, placing life-saving equipment beside the patient minutes before the ambulance crew arrives."
+  ],
+  [
+    'Trained medical responders begin immediate cardiopulmonary resuscitation, defibrillator deployment, oxygen support, and trauma stabilization beside the collapsed worker.',
+    'Continuous patient monitoring tracks heart rhythm and bleeding control while paramedics coordinate every step with the facility command room.',
+    'Throughout treatment, QNX supervises surrounding environmental and equipment safety so the medical team can focus entirely on saving the patient.'
+  ],
+  [
+    'Once vital signs stabilize, paramedics carefully transfer the patient onto a stretcher and load them into the waiting ambulance.',
+    'Continuous monitoring continues inside the vehicle as QNX notifies the receiving hospital and transmits digital medical records ahead of arrival.',
+    'With the patient safely en route to advanced trauma care, the rest of the factory returns to controlled operations.'
+  ],
+  [
+    'With the medical emergency resolved, facility supervisors complete full personnel accountability and review every response step inside Medical Bay 301.',
+    'Teams inspect medical kits, restock defibrillator stations, and validate surrounding equipment safety before QNX clears the area for normal work.',
+    'Every action, timestamp, and clinical handoff is stored in a tamper-proof audit log before routine production safely resumes.'
+  ]
+];
+
 const SCENARIO_VOICE_SCRIPT_OVERRIDES: Readonly<Record<string, readonly (readonly string[])[]>> = {
   'battery-lab-fire': SCENARIO_01_VOICE_SCRIPTS,
   'chemical-leak': SCENARIO_02_VOICE_SCRIPTS,
@@ -605,7 +658,8 @@ const SCENARIO_VOICE_SCRIPT_OVERRIDES: Readonly<Record<string, readonly (readonl
   'warehouse-fire': SCENARIO_05_VOICE_SCRIPTS,
   'robot-collision': SCENARIO_06_VOICE_SCRIPTS,
   explosion: SCENARIO_07_VOICE_SCRIPTS,
-  'gas-leak': SCENARIO_08_VOICE_SCRIPTS
+  'gas-leak': SCENARIO_08_VOICE_SCRIPTS,
+  'medical-emergency': SCENARIO_09_VOICE_SCRIPTS
 };
 
 function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapter[] {
