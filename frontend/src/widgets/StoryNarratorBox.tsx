@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Cpu, MessageSquareText, Volume2, VolumeX } from 'lucide-react';
 import { getScenarioById } from '../director/ScenarioCatalog';
 import { evaluateStoryClock, resolveSpokenSentenceIndex } from '../director/StoryClock';
 import {
@@ -10,6 +9,42 @@ import {
   stopNarration
 } from '../director/VoiceNarrationService';
 import { useScenarioDirectorStore } from '../state/useScenarioDirectorStore';
+
+const KEYWORD_PATTERN =
+  /\b(QNX|Smoke|Thermal|Fire|Lithium|Isolation|Isolated|Evacuation|Rerouted|Rescue|Rescued|Suppressed|Verified|Confirmed|Blocked|Safe|Hazard|Telemetry)\b/gi;
+
+/**
+ * Condenses a full spoken sentence into 1–2 concise Hollywood subtitle lines (~65% shorter)
+ * without altering the underlying Story Chapter voiceScript.
+ */
+function distillSubtitleLines(sentence: string, fallbackObjective: string): readonly string[] {
+  const cleaned = sentence
+    .replace(/\s*\([^)]*\)/g, '')
+    .replace(/^(Meanwhile|Additionally|Furthermore|At the same time),?\s+/i, '')
+    .trim();
+  const clauses = cleaned
+    .split(/(?:,|;|—|\band\b|\bwhile\b)\s+/i)
+    .map((c) => c.trim())
+    .filter((c) => c.length > 4);
+  if (clauses.length === 0) {
+    return [fallbackObjective];
+  }
+  const lines = clauses.slice(0, 2).map((c) => (/[.!?]$/.test(c) ? c : `${c}.`));
+  return lines;
+}
+
+function renderHighlightedLine(line: string) {
+  const parts = line.split(KEYWORD_PATTERN);
+  return parts.map((part, i) =>
+    KEYWORD_PATTERN.test(part) ? (
+      <span key={i} className="font-semibold text-amber-300">
+        {part}
+      </span>
+    ) : (
+      <span key={i}>{part}</span>
+    )
+  );
+}
 
 export function StoryNarratorBox() {
   const scenarioId = useScenarioDirectorStore((s) => s.scenarioId);
@@ -43,7 +78,7 @@ export function StoryNarratorBox() {
       setActiveVoiceSentenceIndex(null);
       return;
     }
-    speakSentenceSequence(ch.voiceScript, Math.min(1.35, Math.max(0.85, speed * 0.96)), {
+    speakSentenceSequence(ch.voiceScript, Math.min(1.85, Math.max(1.25, speed * 1.45)), {
       onStart: () => setVoiceSpeaking(true),
       onSentenceStart: (idx) => setActiveVoiceSentenceIndex(idx),
       onEnd: () => {
@@ -77,7 +112,7 @@ export function StoryNarratorBox() {
     }
   }, [voiceEnabled, voiceMuted, voicePaused]);
 
-  if (!narratorVisible) {
+  if (!narratorVisible || !subtitlesVisible) {
     return null;
   }
 
@@ -92,94 +127,41 @@ export function StoryNarratorBox() {
           clockFrame.captionSentenceIndex
         );
 
+  const activeSentence = sentences[activeSentenceIdx] ?? ch.leftOverlay.objective;
+  const subtitleLines = distillSubtitleLines(activeSentence, ch.leftOverlay.objective);
+
   return (
     <AnimatePresence mode="wait">
       <motion.section
-        key={ch.id}
+        key={`${ch.id}-${activeSentenceIdx}`}
         initial={{ opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -3 }}
-        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        exit={{ opacity: 0, y: -2 }}
+        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
         aria-label="Story Narrator Box"
-        className="fv-glass w-full border-amber-500/30 px-4 py-2.5 text-xs"
+        className="mx-auto w-full max-w-2xl px-4 py-1 text-center"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-1.5">
-          <div className="flex items-center gap-2">
-            <MessageSquareText className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
-            <span className="fv-type-telemetry text-[10px] font-semibold uppercase tracking-widest text-amber-300">
-              Chapter {String(ch.index).padStart(2, '0')} • {scenario.originZone}
-            </span>
-            <span className="text-[11px] font-semibold text-fv-text">— {ch.title}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            {voiceEnabled && !voiceMuted ? (
-              <span className="inline-flex items-center gap-1">
-                {voiceSpeaking && (
-                  <span
-                    className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"
-                    aria-hidden="true"
-                  />
-                )}
-                <Volume2 className="h-3.5 w-3.5 text-emerald-400" aria-label="Voice Active" />
-              </span>
-            ) : (
-              <VolumeX className="h-3.5 w-3.5 text-fv-muted" aria-label="Voice Muted" />
-            )}
-            <span className="fv-type-telemetry text-[10px] text-emerald-300">
-              Next Objective: {ch.leftOverlay.objective}
-            </span>
-            {awaitingManualContinue && (
-              <button
-                type="button"
-                onClick={nextChapter}
-                className="rounded bg-amber-600 px-2 py-0.5 text-[10px] font-semibold text-black transition-colors hover:bg-amber-500 active:scale-[0.97]"
-              >
-                Continue →
-              </button>
-            )}
-          </div>
+        <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-300/95 [text-shadow:0_2px_10px_rgba(0,0,0,0.95)]">
+          {scenario.originZone}
         </div>
-
-        {/* Netflix-style Documentary Captions: current highlighted, previous faded, future dimmed, zero reflow */}
-        <p className="mt-2 max-w-5xl text-pretty text-[13px] leading-[1.65] tracking-[0.01em]">
-          {sentences.map((sentence, idx) => {
-            const isCurrent = idx === activeSentenceIdx;
-            const isPrevious = idx < activeSentenceIdx;
-            return (
-              <motion.span
-                key={`${ch.id}-${idx}`}
-                initial={false}
-                animate={{ opacity: isCurrent ? 1 : isPrevious ? 0.36 : 0.6 }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className={`mr-1.5 inline transition-colors duration-300 ${
-                  isCurrent
-                    ? 'font-medium text-amber-50 drop-shadow-[0_0_8px_rgba(245,158,11,0.28)]'
-                    : 'text-fv-muted'
-                }`}
-              >
-                {sentence}
-              </motion.span>
-            );
-          })}
-        </p>
-
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-1.5">
-          <span className="fv-type-caption inline-flex items-center gap-1 text-sky-300">
-            <Cpu className="h-3 w-3" aria-hidden="true" />
-            Why QNX: {ch.qnxCapabilityHighlight}
-          </span>
-          {subtitlesVisible && (
-            <motion.span
-              key={`cc-${ch.id}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.85 }}
-              transition={{ duration: 0.25 }}
-              className="fv-type-footnote"
+        <div className="mt-0.5 space-y-0.5 text-[14px] font-medium leading-snug text-white [text-shadow:0_2px_12px_rgba(0,0,0,0.95),0_1px_3px_rgba(0,0,0,0.95)]">
+          {subtitleLines.slice(0, 2).map((line, i) => (
+            <p key={i} className="text-pretty">
+              {renderHighlightedLine(line)}
+            </p>
+          ))}
+        </div>
+        {awaitingManualContinue && (
+          <div className="mt-1.5">
+            <button
+              type="button"
+              onClick={nextChapter}
+              className="rounded bg-amber-500 px-3 py-0.5 text-[11px] font-semibold text-black shadow-lg transition-colors hover:bg-amber-400 active:scale-[0.97]"
             >
-              [CC] {ch.rightOverlay.safetyImpact}
-            </motion.span>
-          )}
-        </div>
+              Continue →
+            </button>
+          </div>
+        )}
       </motion.section>
     </AnimatePresence>
   );
