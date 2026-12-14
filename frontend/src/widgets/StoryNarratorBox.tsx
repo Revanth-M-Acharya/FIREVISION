@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { getScenarioById } from '../director/ScenarioCatalog';
 import { evaluateStoryClock, resolveSpokenSentenceIndex } from '../director/StoryClock';
@@ -33,6 +33,8 @@ export function StoryNarratorBox() {
   const voicePaused = useScenarioDirectorStore((s) => s.voicePaused);
   const voiceMuted = useScenarioDirectorStore((s) => s.voiceMuted);
   const playing = useScenarioDirectorStore((s) => s.playing);
+  const userPressedPlay = useScenarioDirectorStore((s) => s.userPressedPlay);
+  const voiceState = useScenarioDirectorStore((s) => s.voiceState);
   const voiceSpeaking = useScenarioDirectorStore((s) => s.voiceSpeaking);
   const activeVoiceSentenceIndex = useScenarioDirectorStore((s) => s.activeVoiceSentenceIndex);
   const voiceReplayNonce = useScenarioDirectorStore((s) => s.voiceReplayNonce);
@@ -41,6 +43,7 @@ export function StoryNarratorBox() {
   const awaitingManualContinue = useScenarioDirectorStore((s) => s.awaitingManualContinue);
   const nextChapter = useScenarioDirectorStore((s) => s.nextChapter);
   const setVoiceSpeaking = useScenarioDirectorStore((s) => s.setVoiceSpeaking);
+  const setVoiceState = useScenarioDirectorStore((s) => s.setVoiceState);
   const setActiveVoiceSentenceIndex = useScenarioDirectorStore(
     (s) => s.setActiveVoiceSentenceIndex
   );
@@ -48,15 +51,62 @@ export function StoryNarratorBox() {
   const scenario = getScenarioById(scenarioId);
   const ch = scenario.chapters[chapterIndex] ?? scenario.chapters[0]!;
   const [spokenCharIndex, setSpokenCharIndex] = useState<number | null>(null);
+  const activeUtteranceKeyRef = useRef<string | null>(null);
 
+  // Ensure TTS is cleanly cancelled on unmount
   useEffect(() => {
-    setSpokenCharIndex(null);
-    if (!voiceEnabled || voiceMuted) {
+    return () => {
+      activeUtteranceKeyRef.current = null;
+      narrationEngine.stop();
+    };
+  }, []);
+
+  // Strict Play-gated Voice State Machine: NEVER speak unless playing === true && userPressedPlay === true
+  useEffect(() => {
+    const utteranceKey = `${scenarioId}:${ch.index}:${voiceReplayNonce}:${directorMode}:${speed}`;
+    const canSpeak =
+      playing && userPressedPlay && voiceEnabled && !voiceMuted && !awaitingManualContinue;
+
+    if (!canSpeak) {
+      const isPausedOnCurrentUtterance =
+        voiceState === 'PAUSED' &&
+        userPressedPlay &&
+        voiceEnabled &&
+        !voiceMuted &&
+        !awaitingManualContinue &&
+        activeUtteranceKeyRef.current === utteranceKey;
+
+      if (isPausedOnCurrentUtterance) {
+        narrationEngine.pause();
+        return;
+      }
+
+      activeUtteranceKeyRef.current = null;
+      setSpokenCharIndex(null);
       narrationEngine.stop();
       setVoiceSpeaking(false);
       setActiveVoiceSentenceIndex(null);
+      void narrationEngine.warmUp().then(() => {
+        const current = useScenarioDirectorStore.getState();
+        if (!current.playing && !current.userPressedPlay && current.voiceState === 'IDLE') {
+          setVoiceState('READY');
+        }
+      });
       return;
     }
+
+    if (voicePaused) {
+      narrationEngine.pause();
+      return;
+    }
+
+    if (activeUtteranceKeyRef.current === utteranceKey) {
+      narrationEngine.resume();
+      return;
+    }
+
+    activeUtteranceKeyRef.current = utteranceKey;
+    setSpokenCharIndex(null);
     const dir = resolveVoiceDirection(ch.index);
     const isPresentation = directorMode === 'presentation';
     const isLiveOps = directorMode === 'live';
@@ -71,9 +121,13 @@ export function StoryNarratorBox() {
       pitch: dir.pitch,
       pauseGapMs,
       callbacks: {
-        onStart: () => setVoiceSpeaking(true),
+        onStart: () => {
+          setVoiceSpeaking(true);
+          setVoiceState('PLAYING');
+        },
         onSentenceStart: (idx) => setActiveVoiceSentenceIndex(idx),
         onEnd: () => {
+          activeUtteranceKeyRef.current = null;
           setVoiceSpeaking(false);
           setActiveVoiceSentenceIndex(null);
           setSpokenCharIndex(null);
@@ -81,14 +135,15 @@ export function StoryNarratorBox() {
         onBoundary: (charIdx) => setSpokenCharIndex(charIdx)
       }
     });
-    return () => {
-      narrationEngine.stop();
-      setVoiceSpeaking(false);
-      setActiveVoiceSentenceIndex(null);
-    };
   }, [
+    scenarioId,
+    playing,
+    userPressedPlay,
     voiceEnabled,
+    voicePaused,
     voiceMuted,
+    voiceState,
+    awaitingManualContinue,
     ch.index,
     ch.leftOverlay.objective,
     ch.voiceScript,
@@ -96,17 +151,9 @@ export function StoryNarratorBox() {
     speed,
     directorMode,
     setVoiceSpeaking,
+    setVoiceState,
     setActiveVoiceSentenceIndex
   ]);
-
-  useEffect(() => {
-    if (!voiceEnabled || voiceMuted) return;
-    if (voicePaused) {
-      narrationEngine.pause();
-    } else {
-      narrationEngine.resume();
-    }
-  }, [voiceEnabled, voiceMuted, voicePaused]);
 
   useEffect(() => {
     ambientAudioEngine.update(

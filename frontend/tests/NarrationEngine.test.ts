@@ -1,7 +1,11 @@
+import { act, render } from '@testing-library/react';
+import { createElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { computeAmbientMix } from '../src/director/audio/AmbientAudioEngine';
 import { SCENARIO_CATALOG } from '../src/director/ScenarioCatalog';
 import { buildMovieSubtitleLines } from '../src/director/SubtitleFormatter';
+import { useScenarioDirectorStore } from '../src/state/useScenarioDirectorStore';
+import { StoryNarratorBox } from '../src/widgets/StoryNarratorBox';
 import {
   narrationEngine,
   NarrationEngine,
@@ -138,5 +142,67 @@ describe('NarrationEngine (Phase 11.1)', () => {
     expect(ch6.siren).toBeGreaterThan(0);
     expect(ch8.waterSteam).toBeGreaterThan(0.5);
     expect(muted.masterGain).toBe(0);
+  });
+
+  it('never speaks on mount, scenario switch, voice enable, or chapter change until Play is pressed (Phase 11.4)', () => {
+    const speakSpy = vi.spyOn(narrationEngine, 'speak').mockResolvedValue('browser');
+    const pauseSpy = vi.spyOn(narrationEngine, 'pause').mockImplementation(() => undefined);
+    const resumeSpy = vi.spyOn(narrationEngine, 'resume').mockImplementation(() => undefined);
+    const stopSpy = vi.spyOn(narrationEngine, 'stop').mockImplementation(() => undefined);
+
+    const store = useScenarioDirectorStore;
+    act(() => {
+      store.getState().restartScenario();
+      store.getState().setVoiceEnabled(false);
+    });
+
+    const { unmount } = render(createElement(StoryNarratorBox));
+    expect(speakSpy).not.toHaveBeenCalled();
+
+    // Selecting scenario, enabling voice, switching to presentation mode, or changing chapter must NOT speak
+    act(() => {
+      store.getState().setScenarioId('chemical-leak');
+      store.getState().setVoiceEnabled(true);
+      store.getState().setDirectorMode('presentation');
+      store.getState().setChapterIndex(2);
+    });
+    expect(speakSpy).not.toHaveBeenCalled();
+    expect(store.getState().voiceState).toBe('WAITING_FOR_PLAY');
+
+    // Pressing Play starts StoryClock + narration together
+    act(() => {
+      store.getState().setPlaying(true);
+    });
+    expect(speakSpy).toHaveBeenCalledTimes(1);
+    expect(store.getState().userPressedPlay).toBe(true);
+    expect(store.getState().voiceState).toBe('PLAYING');
+
+    // Pausing Story pauses narration without calling stop
+    stopSpy.mockClear();
+    act(() => {
+      store.getState().setPlaying(false);
+    });
+    expect(pauseSpy).toHaveBeenCalledTimes(1);
+    expect(stopSpy).not.toHaveBeenCalled();
+    expect(store.getState().voiceState).toBe('PAUSED');
+
+    // Resuming Story resumes narration from the same utterance without re-speaking
+    act(() => {
+      store.getState().setPlaying(true);
+    });
+    expect(resumeSpy).toHaveBeenCalledTimes(1);
+    expect(speakSpy).toHaveBeenCalledTimes(1);
+
+    // Stopping/restarting or switching scenario cancels speech and returns to silent wait
+    act(() => {
+      store.getState().restartScenario();
+    });
+    expect(stopSpy).toHaveBeenCalled();
+    expect(store.getState().playing).toBe(false);
+    expect(store.getState().userPressedPlay).toBe(false);
+    expect(store.getState().voiceState).toBe('STOPPED');
+
+    unmount();
+    vi.restoreAllMocks();
   });
 });

@@ -12,6 +12,13 @@ import {
 
 export type DirectorPlaybackSpeed = 0.5 | 1 | 2 | 5;
 export type DirectorExperienceMode = 'story' | 'presentation' | 'live';
+export type VoicePlaybackState =
+  | 'IDLE'
+  | 'READY'
+  | 'WAITING_FOR_PLAY'
+  | 'PLAYING'
+  | 'PAUSED'
+  | 'STOPPED';
 
 interface ScenarioDirectorState {
   readonly enabled: boolean;
@@ -20,11 +27,13 @@ interface ScenarioDirectorState {
   readonly chapterIndex: number;
   readonly chapterProgress: number;
   readonly playing: boolean;
+  readonly userPressedPlay: boolean;
   readonly autoPlay: boolean;
   readonly speed: DirectorPlaybackSpeed;
   readonly awaitingManualContinue: boolean;
   readonly narratorVisible: boolean;
   readonly voiceEnabled: boolean;
+  readonly voiceState: VoicePlaybackState;
   readonly voicePaused: boolean;
   readonly voiceMuted: boolean;
   readonly voiceSpeaking: boolean;
@@ -40,11 +49,13 @@ interface ScenarioDirectorState {
   nextChapter: () => void;
   previousChapter: () => void;
   restartScenario: () => void;
+  stopStory: () => void;
   setPlaying: (playing: boolean) => void;
   setAutoPlay: (autoPlay: boolean) => void;
   setSpeed: (speed: DirectorPlaybackSpeed) => void;
   setNarratorVisible: (visible: boolean) => void;
   setVoiceEnabled: (enabled: boolean) => void;
+  setVoiceState: (voiceState: VoicePlaybackState) => void;
   setVoicePaused: (paused: boolean) => void;
   setVoiceMuted: (muted: boolean) => void;
   setVoiceSpeaking: (speaking: boolean) => void;
@@ -62,11 +73,13 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
   chapterIndex: 0,
   chapterProgress: 0,
   playing: false,
+  userPressedPlay: false,
   autoPlay: true,
   speed: 1,
   awaitingManualContinue: false,
   narratorVisible: true,
   voiceEnabled: false,
+  voiceState: 'IDLE',
   voicePaused: false,
   voiceMuted: false,
   voiceSpeaking: false,
@@ -83,6 +96,7 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
             directorMode,
             autoPlay: true,
             voiceEnabled: true,
+            voiceState: s.playing && s.userPressedPlay ? 'PLAYING' : 'WAITING_FOR_PLAY',
             voicePaused: false,
             voiceMuted: false,
             narratorVisible: true,
@@ -94,6 +108,7 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
               directorMode,
               autoPlay: true,
               voiceEnabled: false,
+              voiceState: 'WAITING_FOR_PLAY',
               voicePaused: false,
               narratorVisible: true,
               subtitlesVisible: true,
@@ -107,6 +122,10 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       chapterIndex: 0,
       chapterProgress: 0,
       playing: false,
+      userPressedPlay: false,
+      voicePaused: false,
+      voiceSpeaking: false,
+      voiceState: 'WAITING_FOR_PLAY',
       awaitingManualContinue: false,
       activeVoiceSentenceIndex: null
     }),
@@ -116,6 +135,11 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
     set({
       chapterIndex: clamped,
       chapterProgress: 0,
+      playing: false,
+      userPressedPlay: false,
+      voicePaused: false,
+      voiceSpeaking: false,
+      voiceState: 'WAITING_FOR_PLAY',
       awaitingManualContinue: false,
       activeVoiceSentenceIndex: null
     });
@@ -127,12 +151,21 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       set({
         chapterIndex: chapterIndex + 1,
         chapterProgress: 0,
+        playing: false,
+        userPressedPlay: false,
+        voicePaused: false,
+        voiceSpeaking: false,
+        voiceState: 'WAITING_FOR_PLAY',
         awaitingManualContinue: false,
         activeVoiceSentenceIndex: null
       });
     } else {
       set({
         playing: false,
+        userPressedPlay: false,
+        voicePaused: false,
+        voiceSpeaking: false,
+        voiceState: 'STOPPED',
         chapterProgress: 1,
         awaitingManualContinue: false,
         activeVoiceSentenceIndex: null
@@ -144,6 +177,11 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
     set({
       chapterIndex: Math.max(0, chapterIndex - 1),
       chapterProgress: 0,
+      playing: false,
+      userPressedPlay: false,
+      voicePaused: false,
+      voiceSpeaking: false,
+      voiceState: 'WAITING_FOR_PLAY',
       awaitingManualContinue: false,
       activeVoiceSentenceIndex: null
     });
@@ -153,32 +191,78 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       chapterIndex: 0,
       chapterProgress: 0,
       playing: false,
+      userPressedPlay: false,
+      voicePaused: false,
+      voiceSpeaking: false,
+      voiceState: 'STOPPED',
+      awaitingManualContinue: false,
+      activeVoiceSentenceIndex: null
+    }),
+  stopStory: () =>
+    set({
+      chapterIndex: 0,
+      chapterProgress: 0,
+      playing: false,
+      userPressedPlay: false,
+      voicePaused: false,
+      voiceSpeaking: false,
+      voiceState: 'READY',
       awaitingManualContinue: false,
       activeVoiceSentenceIndex: null
     }),
   setPlaying: (playing) =>
     set((s) => ({
       playing,
+      userPressedPlay: playing ? true : s.userPressedPlay,
       awaitingManualContinue: false,
-      voicePaused: s.voiceEnabled ? !playing : s.voicePaused
+      voicePaused: s.voiceEnabled && !s.voiceMuted ? !playing : false,
+      voiceState: playing
+        ? s.voiceEnabled && !s.voiceMuted
+          ? 'PLAYING'
+          : 'WAITING_FOR_PLAY'
+        : s.userPressedPlay && s.voiceEnabled && !s.voiceMuted
+          ? 'PAUSED'
+          : 'WAITING_FOR_PLAY'
     })),
   setAutoPlay: (autoPlay) => set({ autoPlay }),
   setSpeed: (speed) => set({ speed }),
   setNarratorVisible: (narratorVisible) => set({ narratorVisible }),
-  setVoiceEnabled: (voiceEnabled) => set({ voiceEnabled, voicePaused: false }),
+  setVoiceEnabled: (voiceEnabled) =>
+    set((s) => ({
+      voiceEnabled,
+      voicePaused: false,
+      voiceState: !voiceEnabled
+        ? 'STOPPED'
+        : s.playing && s.userPressedPlay && !s.voiceMuted
+          ? 'PLAYING'
+          : 'WAITING_FOR_PLAY'
+    })),
+  setVoiceState: (voiceState) => set({ voiceState }),
   setVoicePaused: (voicePaused) =>
     set((s) => ({
       voicePaused,
-      playing: s.voiceEnabled && !s.voiceMuted ? !voicePaused : s.playing
+      playing: s.voiceEnabled && !s.voiceMuted ? !voicePaused : s.playing,
+      userPressedPlay: s.voiceEnabled && !s.voiceMuted && !voicePaused ? true : s.userPressedPlay,
+      voiceState:
+        s.voiceEnabled && !s.voiceMuted ? (voicePaused ? 'PAUSED' : 'PLAYING') : s.voiceState
     })),
-  setVoiceMuted: (voiceMuted) => set({ voiceMuted }),
+  setVoiceMuted: (voiceMuted) =>
+    set((s) => ({
+      voiceMuted,
+      voiceState: voiceMuted
+        ? 'WAITING_FOR_PLAY'
+        : s.playing && s.userPressedPlay && s.voiceEnabled
+          ? 'PLAYING'
+          : 'WAITING_FOR_PLAY'
+    })),
   setVoiceSpeaking: (voiceSpeaking) => set({ voiceSpeaking }),
   setActiveVoiceSentenceIndex: (activeVoiceSentenceIndex) => set({ activeVoiceSentenceIndex }),
   triggerVoiceReplay: () =>
     set((s) => ({
       voiceReplayNonce: s.voiceReplayNonce + 1,
       voicePaused: false,
-      activeVoiceSentenceIndex: 0
+      activeVoiceSentenceIndex: s.playing && s.userPressedPlay ? 0 : null,
+      voiceState: s.playing && s.userPressedPlay && s.voiceEnabled ? 'PLAYING' : 'WAITING_FOR_PLAY'
     })),
   setSubtitlesVisible: (subtitlesVisible) => set({ subtitlesVisible }),
   setWorldCalloutsVisible: (worldCalloutsVisible) => set({ worldCalloutsVisible }),
@@ -237,6 +321,9 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       set({
         chapterProgress: 1,
         playing: false,
+        userPressedPlay: false,
+        voiceState:
+          state.chapterIndex < scenario.chapters.length - 1 ? 'WAITING_FOR_PLAY' : 'STOPPED',
         awaitingManualContinue: state.chapterIndex < scenario.chapters.length - 1,
         activeVoiceSentenceIndex: null
       });
