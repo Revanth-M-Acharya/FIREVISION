@@ -544,6 +544,59 @@ const SCENARIO_07_VOICE_SCRIPTS: readonly (readonly string[])[] = [
   ]
 ];
 
+const SCENARIO_08_VOICE_SCRIPTS: readonly (readonly string[])[] = [
+  [
+    'Inside Synthesis Lab 305, chemical synthesis and automated production systems operate at full capacity.',
+    'Behind every process, QNX continuously monitors gas lines, pressure valves, and air quality sensors without slowing production.',
+    'Even under heavy factory load, every life-safety system stays isolated and ready to respond instantly.'
+  ],
+  [
+    'A sudden pressure drop and rising gas concentration appear inside Synthesis Lab 305.',
+    'Multiple independent sensors detect the abnormal readings before a visible plume can form.',
+    'QNX immediately elevates task priority, gaining fourteen critical seconds of early warning.'
+  ],
+  [
+    'Gas sensors, air quality monitors, and pressure detectors confirm a toxic release is underway.',
+    'QNX cross-checks all three sensor feeds to reach ninety-nine percent confidence before declaring an emergency.',
+    'The system immediately predicts where the toxic plume will drift next across the facility.'
+  ],
+  [
+    'With the gas leak confirmed, multiple emergency systems request immediate control at the same instant.',
+    'Through deterministic scheduling, QNX guarantees life-critical tasks execute first without delay.',
+    'Isolation valves shut, fire doors seal, ventilation reconfigures, and nearby production stops safely.'
+  ],
+  [
+    'Workers are guided away from contaminated corridors as the toxic plume expands.',
+    'Green evacuation paths update dynamically in real time while a clean route is reserved for incoming responders.',
+    'Every employee reaches the outdoor muster zone safely without crossing hazardous air.'
+  ],
+  [
+    'HazMat teams, firefighters, paramedics, and police units arrive on scene with full situational awareness.',
+    'Before entering, responders already know the exact room, gas type, hazard zone, and trapped victim location.',
+    'Crews deploy immediately instead of losing critical minutes investigating.'
+  ],
+  [
+    'A scout robot enters the contaminated wing first to map the toxic plume, oxygen levels, and gas concentration.',
+    'When a corridor gas sensor degrades, QNX cleanly isolates the fault so the command view never fails.',
+    'The robot continues supplying live intelligence, keeping responders safely informed.'
+  ],
+  [
+    'Main isolation valves lock shut as exhaust fans establish negative pressure inside Synthesis Lab 305.',
+    'High-capacity filtration units scrub contaminated air while QNX continuously tracks gas concentration.',
+    'The toxic leak is fully contained while adjacent production areas remain safe and operational.'
+  ],
+  [
+    'Rescue teams enter through the clean pressurized route and locate the exposed technician immediately.',
+    'Paramedics begin immediate treatment outside before transferring the patient for hospital care.',
+    'Every worker is accounted for and rescued safely with zero fatalities.'
+  ],
+  [
+    'The scout robot verifies zero gas, safe oxygen levels, and a clean atmosphere throughout the laboratory.',
+    'QNX restores normal ventilation, resumes production safely, and seals an immutable audit log of every action.',
+    'When every second mattered, QNX transformed a toxic plume into a controlled recovery while protecting every life.'
+  ]
+];
+
 const SCENARIO_VOICE_SCRIPT_OVERRIDES: Readonly<Record<string, readonly (readonly string[])[]>> = {
   'battery-lab-fire': SCENARIO_01_VOICE_SCRIPTS,
   'chemical-leak': SCENARIO_02_VOICE_SCRIPTS,
@@ -551,7 +604,8 @@ const SCENARIO_VOICE_SCRIPT_OVERRIDES: Readonly<Record<string, readonly (readonl
   'server-room-fire': SCENARIO_04_VOICE_SCRIPTS,
   'warehouse-fire': SCENARIO_05_VOICE_SCRIPTS,
   'robot-collision': SCENARIO_06_VOICE_SCRIPTS,
-  explosion: SCENARIO_07_VOICE_SCRIPTS
+  explosion: SCENARIO_07_VOICE_SCRIPTS,
+  'gas-leak': SCENARIO_08_VOICE_SCRIPTS
 };
 
 function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapter[] {
