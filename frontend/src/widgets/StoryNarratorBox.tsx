@@ -111,14 +111,12 @@ export function StoryNarratorBox() {
       </p>
 
       <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 border-t border-fv-border/50 pt-1">
-        <span className="inline-flex items-center gap-1 font-mono text-[10px] text-sky-300">
+        <span className="fv-type-caption inline-flex items-center gap-1 text-sky-300">
           <Cpu className="h-3 w-3" aria-hidden="true" />
           Why QNX: {ch.qnxCapabilityHighlight}
         </span>
         {subtitlesVisible && (
-          <span className="font-mono text-[10px] text-fv-muted">
-            [CC] {ch.rightOverlay.safetyImpact}
-          </span>
+          <span className="fv-type-footnote">[CC] {ch.rightOverlay.safetyImpact}</span>
         )}
       </div>
     </motion.section>

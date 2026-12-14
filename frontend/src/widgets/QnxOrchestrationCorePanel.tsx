@@ -21,9 +21,7 @@ export function QnxOrchestrationCorePanel({ snapshot }: QnxOrchestrationCorePane
       <div className="flex items-center justify-between border-b border-fv-border pb-2">
         <div className="flex items-center gap-1.5">
           <Cpu className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-fv-text">
-            QNX ORCHESTRATION CORE
-          </h2>
+          <h2 className="fv-type-panel-title">QNX ORCHESTRATION CORE</h2>
         </div>
         <span className="rounded border border-emerald-700/60 bg-emerald-950/40 px-1.5 py-0.5 font-mono text-[9px] text-emerald-300">
           {qnx.missionState.currentMode}
@@ -33,7 +31,7 @@ export function QnxOrchestrationCorePanel({ snapshot }: QnxOrchestrationCorePane
       {/* Section 1: Mission State & Deterministic Scheduler (Momentics Live) */}
       <Panel variant="subcard" className="p-2.5">
         <div className="mb-1.5 flex items-center justify-between">
-          <span className="flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-fv-muted">
+          <span className="fv-type-section flex items-center gap-1">
             <ShieldCheck className="h-3 w-3 text-emerald-400" aria-hidden="true" />
             1. Mission State &amp; Deterministic Scheduler
           </span>
@@ -96,7 +94,7 @@ export function QnxOrchestrationCorePanel({ snapshot }: QnxOrchestrationCorePane
       {/* Section 2: Incoming Sensor Fusion */}
       <Panel variant="subcard" className="p-2.5">
         <div className="mb-1.5 flex items-center justify-between">
-          <span className="flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-fv-muted">
+          <span className="fv-type-section flex items-center gap-1">
             <Radio className="h-3 w-3 text-sky-400" aria-hidden="true" />
             2. Incoming Sensor Fusion (10 Channels)
           </span>
@@ -135,7 +133,7 @@ export function QnxOrchestrationCorePanel({ snapshot }: QnxOrchestrationCorePane
       {/* Section 3: Reasoning Graph + Live Decision Explanation */}
       <Panel variant="subcard" className="p-2.5">
         <div className="mb-1.5 flex items-center justify-between">
-          <span className="flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+          <span className="fv-type-section flex items-center gap-1 text-amber-300">
             <Zap className="h-3 w-3" aria-hidden="true" />
             3. Decision Pipeline &amp; Live Explanation
           </span>
@@ -191,7 +189,7 @@ export function QnxOrchestrationCorePanel({ snapshot }: QnxOrchestrationCorePane
       {/* Section 4: Adaptive Partitioning & Resource Ownership */}
       <Panel variant="subcard" className="p-2.5">
         <div className="mb-1.5 flex items-center justify-between">
-          <span className="flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-fv-muted">
+          <span className="fv-type-section flex items-center gap-1">
             <Layers className="h-3 w-3 text-amber-400" aria-hidden="true" />
             4. Adaptive Partitioning &amp; Resource Allocation
           </span>
@@ -233,7 +231,7 @@ export function QnxOrchestrationCorePanel({ snapshot }: QnxOrchestrationCorePane
 
       {/* Section 5: Chronological Decision Timeline */}
       <Panel variant="subcard" className="p-2.5">
-        <div className="mb-1 flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-fv-muted">
+        <div className="fv-type-section mb-1 flex items-center gap-1">
           <GitBranch className="h-3 w-3 text-emerald-400" aria-hidden="true" />
           5. Decision Timeline
         </div>

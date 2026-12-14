@@ -274,9 +274,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
       {/* Large Tactile Tablet Action Buttons */}
       <Panel ariaLabel="Commander Actions" className="p-3.5">
         <div className="mb-2 flex items-center justify-between text-[11px]">
-          <span className="font-mono uppercase tracking-wider text-fv-muted">
-            Tactical Command Actions
-          </span>
+          <span className="fv-type-section">Tactical Command Actions</span>
           <span className="inline-flex items-center gap-1.5 font-mono text-emerald-300">
             <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
             {lastCmdAck}
