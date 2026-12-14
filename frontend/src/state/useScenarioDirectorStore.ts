@@ -4,7 +4,7 @@ import {
   type ScenarioChapter,
   type ScenarioDefinition
 } from '../director/ScenarioCatalog';
-import { computeContinuousTickForChapter } from '../director/ScenarioDirectorEngine';
+import { advanceStoryClockProgress, evaluateStoryClock } from '../director/StoryClock';
 
 export type DirectorPlaybackSpeed = 0.5 | 1 | 2 | 5;
 
@@ -123,28 +123,32 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
     const scenario: ScenarioDefinition = getScenarioById(state.scenarioId);
     const chapter: ScenarioChapter = scenario.chapters[state.chapterIndex] ?? scenario.chapters[0]!;
     if (!state.playing || state.awaitingManualContinue) {
-      return computeContinuousTickForChapter(chapter, state.chapterProgress);
+      return evaluateStoryClock(chapter, state.chapterIndex, state.chapterProgress).continuousTick;
     }
 
-    const duration = Math.max(1, chapter.estimatedDurationS);
-    const nextProgress = state.chapterProgress + (deltaSeconds * state.speed) / duration;
+    const { nextProgress, completed } = advanceStoryClockProgress(
+      state.chapterProgress,
+      deltaSeconds,
+      state.speed,
+      chapter.estimatedDurationS
+    );
 
-    if (nextProgress >= 1) {
+    if (completed) {
       if (state.autoPlay && state.chapterIndex < scenario.chapters.length - 1) {
         const nextIdx = state.chapterIndex + 1;
         const nextCh = scenario.chapters[nextIdx]!;
         set({ chapterIndex: nextIdx, chapterProgress: 0, awaitingManualContinue: false });
-        return computeContinuousTickForChapter(nextCh, 0);
+        return evaluateStoryClock(nextCh, nextIdx, 0).continuousTick;
       }
       set({
         chapterProgress: 1,
         playing: false,
         awaitingManualContinue: state.chapterIndex < scenario.chapters.length - 1
       });
-      return computeContinuousTickForChapter(chapter, 1);
+      return evaluateStoryClock(chapter, state.chapterIndex, 1).continuousTick;
     }
 
     set({ chapterProgress: nextProgress });
-    return computeContinuousTickForChapter(chapter, nextProgress);
+    return evaluateStoryClock(chapter, state.chapterIndex, nextProgress).continuousTick;
   }
 }));

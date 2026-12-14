@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getScenarioById, SCENARIO_CATALOG } from '../src/director/ScenarioCatalog';
+import { evaluateStoryClock } from '../src/director/StoryClock';
 import {
   computeContinuousTickForChapter,
   evaluateChapterCameraSpline
@@ -79,5 +80,17 @@ describe('ScenarioDirector (Phase 9.7)', () => {
     expect(qnx.resources).toHaveLength(11);
     expect(qnx.timeline).toHaveLength(10);
     expect(qnx.missionState.determinismStatus).toContain('100%');
+  });
+
+  it('derives StoryClock phases, cameraProgress, and captionSentenceIndex deterministically', () => {
+    const ch = getScenarioById('battery-lab-fire').chapters[0]!;
+    const intro = evaluateStoryClock(ch, 0, 0.05);
+    const action = evaluateStoryClock(ch, 0, 0.5);
+    const summary = evaluateStoryClock(ch, 0, 0.95);
+    expect(intro.scenePhase).toBe('intro');
+    expect(action.scenePhase).toBe('action');
+    expect(summary.scenePhase).toBe('summary');
+    expect(action.captionSentenceIndex).toBe(1);
+    expect(summary.cameraProgress).toBeCloseTo(0.95, 4);
   });
 });

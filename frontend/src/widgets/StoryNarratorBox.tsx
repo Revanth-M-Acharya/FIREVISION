@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Cpu, MessageSquareText, Volume2, VolumeX } from 'lucide-react';
 import { getScenarioById } from '../director/ScenarioCatalog';
+import { evaluateStoryClock } from '../director/StoryClock';
 import {
   pauseNarration,
   resumeNarration,
@@ -52,11 +53,9 @@ export function StoryNarratorBox() {
     return null;
   }
 
+  const clockFrame = evaluateStoryClock(ch, chapterIndex, chapterProgress);
   const sentences = ch.voiceScript;
-  const activeSentenceIdx = Math.min(
-    sentences.length - 1,
-    Math.floor(chapterProgress * sentences.length)
-  );
+  const activeSentenceIdx = clockFrame.captionSentenceIndex;
 
   return (
     <motion.section

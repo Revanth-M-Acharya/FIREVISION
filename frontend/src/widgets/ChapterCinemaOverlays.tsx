@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { getScenarioById } from '../director/ScenarioCatalog';
+import { evaluateStoryClock } from '../director/StoryClock';
 import { computeQnxOrchestrationState } from '../simulation/QnxOrchestrationEngine';
 import { useScenarioDirectorStore } from '../state/useScenarioDirectorStore';
 import type { DigitalTwinSnapshot } from '../types/snapshot';
@@ -20,8 +21,9 @@ export function ChapterCinemaOverlays({ snapshot }: ChapterCinemaOverlaysProps) 
   const ch = scenario.chapters[chapterIndex] ?? scenario.chapters[0]!;
   const qnx = computeQnxOrchestrationState(snapshot);
 
-  const showIntro = playing && chapterProgress < 0.14;
-  const showEnding = awaitingManualContinue || (playing && chapterProgress >= 0.9);
+  const clockFrame = evaluateStoryClock(ch, chapterIndex, chapterProgress);
+  const showIntro = playing && clockFrame.scenePhase === 'intro';
+  const showEnding = awaitingManualContinue || (playing && clockFrame.scenePhase === 'summary');
 
   if (!showIntro && !showEnding) {
     return null;

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { getScenarioById } from '../../director/ScenarioCatalog';
 import { evaluateChapterCameraSpline } from '../../director/ScenarioDirectorEngine';
+import { evaluateStoryClock } from '../../director/StoryClock';
 import { useScenarioDirectorStore } from '../../state/useScenarioDirectorStore';
 import type {
   BuildingModel,
@@ -225,7 +226,8 @@ export function CameraRig({
       const dir = useScenarioDirectorStore.getState();
       const scenario = getScenarioById(dir.scenarioId);
       const chapter = scenario.chapters[dir.chapterIndex] ?? scenario.chapters[0]!;
-      const shot = evaluateChapterCameraSpline(chapter, dir.chapterProgress);
+      const clockFrame = evaluateStoryClock(chapter, dir.chapterIndex, dir.chapterProgress);
+      const shot = evaluateChapterCameraSpline(chapter, clockFrame.cameraProgress);
       scratchPos.set(shot.position[0], shot.position[1], shot.position[2]);
       scratchTarget.set(shot.target[0], shot.target[1], shot.target[2]);
       camera.position.lerp(scratchPos, alpha * 0.38);
