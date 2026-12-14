@@ -129,6 +129,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
   const selectMission = useUiStore((s) => s.selectMission);
   const selectFirefighter = useUiStore((s) => s.selectFirefighter);
   const setFloorIsolationOnly = useUiStore((s) => s.setFloorIsolationOnly);
+  const setCameraPreset = useUiStore((s) => s.setCameraPreset);
   const triggerCameraReset = useUiStore((s) => s.triggerCameraReset);
   const setCurrentTick = useUiStore((s) => s.setCurrentTick);
 
@@ -677,6 +678,75 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
     }
   };
 
+  const handleBootFlyInComplete = useCallback(() => {
+    setCameraPreset('GuidedTour');
+    if (chapter.focusFloorId !== null) {
+      selectFloor(chapter.focusFloorId);
+      setFloorIsolationOnly(true);
+    }
+  }, [chapter.focusFloorId, selectFloor, setCameraPreset, setFloorIsolationOnly]);
+
+  const bootMissionPackage = useMemo(
+    () => ({
+      missionName: scenario.title,
+      threatLevel: emergencyLevel,
+      incidentType: scenario.category,
+      weather: briefingModel.weatherLabel,
+      initialResponders: operationsModel.responders.length,
+      buildingOccupancy: snapshot.occupants.length,
+      durationEstimate: formatDurationSeconds(
+        scenario.chapters.reduce((sum, c) => sum + c.estimatedDurationS, 0)
+      ),
+      primaryObjectives: missionState.objectives
+        .filter((o) => o.category === 'Primary')
+        .slice(0, 3)
+        .map((o) => o.title),
+      secondaryObjectives: missionState.objectives
+        .filter((o) => o.category === 'Secondary' || o.category === 'Optional')
+        .slice(0, 2)
+        .map((o) => o.title)
+    }),
+    [
+      scenario,
+      emergencyLevel,
+      briefingModel.weatherLabel,
+      operationsModel.responders.length,
+      snapshot.occupants.length,
+      missionState.objectives
+    ]
+  );
+
+  const handleBootFlyInComplete = useCallback(() => {
+    setCameraPreset('GuidedTour');
+    if (chapter.focusFloorId !== null) {
+      selectFloor(chapter.focusFloorId);
+      setFloorIsolationOnly(true);
+    }
+  }, [chapter.focusFloorId, selectFloor, setCameraPreset, setFloorIsolationOnly]);
+
+  const bootMissionPackage = useMemo(
+    () => ({
+      missionName: scenario.title,
+      threatLevel: emergencyLevel,
+      incidentType: scenario.category,
+      weather: briefingModel.weatherLabel,
+      initialResponders: operationsModel.responders.length,
+      buildingOccupancy: snapshot.occupants.length,
+      durationEstimate: formatDurationSeconds(
+        scenario.chapters.reduce((sum, c) => sum + c.estimatedDurationS, 0)
+      ),
+      primaryObjectives: missionState.objectives
+        .filter((o) => o.category === 'Primary')
+        .slice(0, 3)
+        .map((o) => o.title),
+      secondaryObjectives: missionState.objectives
+        .filter((o) => o.category === 'Secondary' || o.category === 'Optional')
+        .slice(0, 2)
+        .map((o) => o.title)
+    }),
+    [scenario, emergencyLevel, briefingModel.weatherLabel, operationsModel.responders.length, snapshot.occupants.length, missionState.objectives]
+  );
+
   return (
     <motion.div
       initial={{ opacity: 0.94 }}
@@ -685,7 +755,12 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
       aria-label="Commander Tablet Console"
       className="relative flex h-full min-h-[620px] flex-col gap-2 text-xs text-gray-100"
     >
-      <QnxBootOverlay />
+      <QnxBootOverlay
+        audioEnabled={uiAudioEnabled}
+        commanderName="Revanth Acharya"
+        missionPackage={bootMissionPackage}
+        onComplete={handleBootFlyInComplete}
+      />
       {/* Synchronized Split-Screen Workspace */}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 lg:grid-cols-12">
         {/* LEFT PANE: Real-Time Synchronized Factory Digital Twin */}
