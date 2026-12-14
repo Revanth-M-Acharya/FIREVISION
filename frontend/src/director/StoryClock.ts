@@ -14,6 +14,58 @@ export interface StoryClockFrame {
   readonly isComplete: boolean;
 }
 
+export interface SentenceWindow {
+  readonly index: number;
+  readonly start: number;
+  readonly end: number;
+}
+
+/**
+ * Computes proportional progress windows [start, end] for each sentence in a chapter
+ * based on spoken length + inter-sentence breath weight.
+ */
+export function computeSentenceWindows(sentences: readonly string[]): readonly SentenceWindow[] {
+  if (sentences.length === 0) {
+    return [{ index: 0, start: 0, end: 1 }];
+  }
+  const weights = sentences.map((s) => Math.max(12, s.trim().length) + 16);
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  let cursor = 0;
+  return weights.map((w, index) => {
+    const start = cursor;
+    const end = index === weights.length - 1 ? 1 : Math.min(1, cursor + w / total);
+    cursor = end;
+    return { index, start, end };
+  });
+}
+
+/**
+ * Reconciles StoryClock progress with the active spoken TTS sentence so that
+ * camera, captions, and progress never outrun or lag behind live narration.
+ */
+export function reconcileProgressWithVoice(
+  currentProgress: number,
+  nextProgress: number,
+  sentences: readonly string[],
+  activeVoiceSentenceIndex: number | null,
+  voiceSpeaking: boolean
+): number {
+  if (!voiceSpeaking || activeVoiceSentenceIndex === null || sentences.length === 0) {
+    return nextProgress;
+  }
+  const windows = computeSentenceWindows(sentences);
+  const idx = Math.max(0, Math.min(windows.length - 1, activeVoiceSentenceIndex));
+  const win = windows[idx]!;
+  // If voice has moved to the next sentence early, smoothly catch up to its window start
+  if (nextProgress < win.start) {
+    const catchUp = currentProgress + (win.start - currentProgress) * 0.35;
+    return Math.min(win.start, Math.max(nextProgress, catchUp));
+  }
+  // Never outrun the end of the currently spoken sentence while TTS is still speaking it
+  const ceiling = idx === windows.length - 1 ? 0.985 : Math.max(win.start, win.end - 0.005);
+  return Math.min(nextProgress, ceiling);
+}
+
 /**
  * Single authoritative StoryClock deriving Voice, Camera, Caption,
  * Scene Phase, Continuous Tick, and Chapter Completion from one timeline.
@@ -28,11 +80,14 @@ export function evaluateStoryClock(
   const elapsedInChapterS = clamped * durationS;
   const continuousTick = chapter.tickStart + (chapter.tickEnd - chapter.tickStart) * clamped;
 
-  const sentenceCount = Math.max(1, chapter.voiceScript.length);
-  const captionSentenceIndex = Math.min(sentenceCount - 1, Math.floor(clamped * sentenceCount));
+  const windows = computeSentenceWindows(chapter.voiceScript);
+  const sentenceCount = Math.max(1, windows.length);
+  const matchedWin =
+    windows.find((w, idx) => clamped < w.end || idx === windows.length - 1) ?? windows[0]!;
+  const captionSentenceIndex = matchedWin.index;
 
   // Beat-locked camera progression: camera arrives with each spoken sentence and never outruns narration
-  const beatCeiling = (captionSentenceIndex + 0.85) / sentenceCount;
+  const beatCeiling = Math.min(matchedWin.end, (captionSentenceIndex + 0.85) / sentenceCount);
   const cameraProgress =
     clamped < 0.14 ? (clamped / 0.14) * 0.12 : Math.min(1, Math.min(clamped, beatCeiling));
 

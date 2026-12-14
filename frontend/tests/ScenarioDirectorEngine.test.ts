@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { getScenarioById, SCENARIO_CATALOG } from '../src/director/ScenarioCatalog';
-import { evaluateStoryClock, resolveSpokenSentenceIndex } from '../src/director/StoryClock';
+import {
+  evaluateStoryClock,
+  reconcileProgressWithVoice,
+  resolveSpokenSentenceIndex
+} from '../src/director/StoryClock';
+import {
+  formatTextForHumanSpeech,
+  selectBestHumanVoice
+} from '../src/director/VoiceNarrationService';
 import {
   computeContinuousTickForChapter,
   evaluateChapterCameraSpline
@@ -137,5 +145,37 @@ describe('ScenarioDirector (Phase 9.7)', () => {
     expect(resolveSpokenSentenceIndex(sentences, 4, 0)).toBe(0);
     expect(resolveSpokenSentenceIndex(sentences, 18, 0)).toBe(1);
     expect(resolveSpokenSentenceIndex(sentences, 42, 0)).toBe(2);
+  });
+
+  it('normalizes technical acronyms for natural speech and ranks human voices highest', () => {
+    const spoken = formatTextForHumanSpeech(
+      'QNX isolates HVAC and BMS in AMC-01 at 42°C within 2ms — verified.'
+    );
+    expect(spoken).toContain('Q-N-X');
+    expect(spoken).toContain('H-vac');
+    expect(spoken).toContain('B-M-S');
+    expect(spoken).toContain('A-M-C zero one');
+    expect(spoken).toContain('42 degrees Celsius');
+    expect(spoken).toContain('2 milliseconds');
+
+    const mockVoices = [
+      { name: 'Zarvox', lang: 'en-US', localService: true } as SpeechSynthesisVoice,
+      {
+        name: 'Microsoft Aria Online (Natural) - English (United States)',
+        lang: 'en-US',
+        localService: false
+      } as SpeechSynthesisVoice
+    ];
+    expect(selectBestHumanVoice(mockVoices)?.name).toContain('Aria');
+  });
+
+  it('reconciles StoryClock progress with active spoken sentence without drift', () => {
+    const sentences = ['Short one.', 'Much longer second sentence for timing.', 'Final beat.'];
+    // Slow narration still on sentence 0: hold before sentence 1 starts
+    const held = reconcileProgressWithVoice(0.24, 0.4, sentences, 0, true);
+    expect(held).toBeLessThan(0.4);
+    // Voice jumped ahead to sentence 2: catch up smoothly toward sentence 2 start
+    const caughtUp = reconcileProgressWithVoice(0.2, 0.22, sentences, 2, true);
+    expect(caughtUp).toBeGreaterThan(0.22);
   });
 });

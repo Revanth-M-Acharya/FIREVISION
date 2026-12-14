@@ -6,7 +6,7 @@ import { evaluateStoryClock, resolveSpokenSentenceIndex } from '../director/Stor
 import {
   pauseNarration,
   resumeNarration,
-  speakNarration,
+  speakSentenceSequence,
   stopNarration
 } from '../director/VoiceNarrationService';
 import { useScenarioDirectorStore } from '../state/useScenarioDirectorStore';
@@ -20,15 +20,19 @@ export function StoryNarratorBox() {
   const voiceEnabled = useScenarioDirectorStore((s) => s.voiceEnabled);
   const voicePaused = useScenarioDirectorStore((s) => s.voicePaused);
   const voiceMuted = useScenarioDirectorStore((s) => s.voiceMuted);
+  const voiceSpeaking = useScenarioDirectorStore((s) => s.voiceSpeaking);
+  const activeVoiceSentenceIndex = useScenarioDirectorStore((s) => s.activeVoiceSentenceIndex);
   const voiceReplayNonce = useScenarioDirectorStore((s) => s.voiceReplayNonce);
   const speed = useScenarioDirectorStore((s) => s.speed);
   const awaitingManualContinue = useScenarioDirectorStore((s) => s.awaitingManualContinue);
   const nextChapter = useScenarioDirectorStore((s) => s.nextChapter);
   const setVoiceSpeaking = useScenarioDirectorStore((s) => s.setVoiceSpeaking);
+  const setActiveVoiceSentenceIndex = useScenarioDirectorStore(
+    (s) => s.setActiveVoiceSentenceIndex
+  );
 
   const scenario = getScenarioById(scenarioId);
   const ch = scenario.chapters[chapterIndex] ?? scenario.chapters[0]!;
-  const fullScript = ch.voiceScript.join(' ');
   const [spokenCharIndex, setSpokenCharIndex] = useState<number | null>(null);
 
   useEffect(() => {
@@ -36,12 +40,15 @@ export function StoryNarratorBox() {
     if (!voiceEnabled || voiceMuted) {
       stopNarration();
       setVoiceSpeaking(false);
+      setActiveVoiceSentenceIndex(null);
       return;
     }
-    speakNarration(fullScript, Math.min(1.35, Math.max(0.85, speed * 0.95)), {
+    speakSentenceSequence(ch.voiceScript, Math.min(1.35, Math.max(0.85, speed * 0.96)), {
       onStart: () => setVoiceSpeaking(true),
+      onSentenceStart: (idx) => setActiveVoiceSentenceIndex(idx),
       onEnd: () => {
         setVoiceSpeaking(false);
+        setActiveVoiceSentenceIndex(null);
         setSpokenCharIndex(null);
       },
       onBoundary: (charIdx) => setSpokenCharIndex(charIdx)
@@ -49,8 +56,17 @@ export function StoryNarratorBox() {
     return () => {
       stopNarration();
       setVoiceSpeaking(false);
+      setActiveVoiceSentenceIndex(null);
     };
-  }, [voiceEnabled, voiceMuted, fullScript, voiceReplayNonce, speed, setVoiceSpeaking]);
+  }, [
+    voiceEnabled,
+    voiceMuted,
+    ch.voiceScript,
+    voiceReplayNonce,
+    speed,
+    setVoiceSpeaking,
+    setActiveVoiceSentenceIndex
+  ]);
 
   useEffect(() => {
     if (!voiceEnabled || voiceMuted) return;
@@ -67,11 +83,14 @@ export function StoryNarratorBox() {
 
   const clockFrame = evaluateStoryClock(ch, chapterIndex, chapterProgress);
   const sentences = ch.voiceScript;
-  const activeSentenceIdx = resolveSpokenSentenceIndex(
-    sentences,
-    voiceEnabled && !voiceMuted ? spokenCharIndex : null,
-    clockFrame.captionSentenceIndex
-  );
+  const activeSentenceIdx =
+    voiceEnabled && !voiceMuted && voiceSpeaking && activeVoiceSentenceIndex !== null
+      ? Math.max(0, Math.min(sentences.length - 1, activeVoiceSentenceIndex))
+      : resolveSpokenSentenceIndex(
+          sentences,
+          voiceEnabled && !voiceMuted ? spokenCharIndex : null,
+          clockFrame.captionSentenceIndex
+        );
 
   return (
     <motion.section

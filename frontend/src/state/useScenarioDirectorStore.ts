@@ -4,7 +4,11 @@ import {
   type ScenarioChapter,
   type ScenarioDefinition
 } from '../director/ScenarioCatalog';
-import { advanceStoryClockProgress, evaluateStoryClock } from '../director/StoryClock';
+import {
+  advanceStoryClockProgress,
+  evaluateStoryClock,
+  reconcileProgressWithVoice
+} from '../director/StoryClock';
 
 export type DirectorPlaybackSpeed = 0.5 | 1 | 2 | 5;
 
@@ -22,6 +26,7 @@ interface ScenarioDirectorState {
   readonly voicePaused: boolean;
   readonly voiceMuted: boolean;
   readonly voiceSpeaking: boolean;
+  readonly activeVoiceSentenceIndex: number | null;
   readonly voiceReplayNonce: number;
   readonly subtitlesVisible: boolean;
   readonly worldCalloutsVisible: boolean;
@@ -40,6 +45,7 @@ interface ScenarioDirectorState {
   setVoicePaused: (paused: boolean) => void;
   setVoiceMuted: (muted: boolean) => void;
   setVoiceSpeaking: (speaking: boolean) => void;
+  setActiveVoiceSentenceIndex: (sentenceIndex: number | null) => void;
   triggerVoiceReplay: () => void;
   setSubtitlesVisible: (visible: boolean) => void;
   setWorldCalloutsVisible: (visible: boolean) => void;
@@ -60,6 +66,7 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
   voicePaused: false,
   voiceMuted: false,
   voiceSpeaking: false,
+  activeVoiceSentenceIndex: null,
   voiceReplayNonce: 0,
   subtitlesVisible: true,
   worldCalloutsVisible: true,
@@ -71,7 +78,8 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       chapterIndex: 0,
       chapterProgress: 0,
       playing: false,
-      awaitingManualContinue: false
+      awaitingManualContinue: false,
+      activeVoiceSentenceIndex: null
     }),
   setChapterIndex: (index) => {
     const scenario = getScenarioById(get().scenarioId);
@@ -79,7 +87,8 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
     set({
       chapterIndex: clamped,
       chapterProgress: 0,
-      awaitingManualContinue: false
+      awaitingManualContinue: false,
+      activeVoiceSentenceIndex: null
     });
   },
   nextChapter: () => {
@@ -89,10 +98,16 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       set({
         chapterIndex: chapterIndex + 1,
         chapterProgress: 0,
-        awaitingManualContinue: false
+        awaitingManualContinue: false,
+        activeVoiceSentenceIndex: null
       });
     } else {
-      set({ playing: false, chapterProgress: 1, awaitingManualContinue: false });
+      set({
+        playing: false,
+        chapterProgress: 1,
+        awaitingManualContinue: false,
+        activeVoiceSentenceIndex: null
+      });
     }
   },
   previousChapter: () => {
@@ -100,7 +115,8 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
     set({
       chapterIndex: Math.max(0, chapterIndex - 1),
       chapterProgress: 0,
-      awaitingManualContinue: false
+      awaitingManualContinue: false,
+      activeVoiceSentenceIndex: null
     });
   },
   restartScenario: () =>
@@ -108,7 +124,8 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       chapterIndex: 0,
       chapterProgress: 0,
       playing: false,
-      awaitingManualContinue: false
+      awaitingManualContinue: false,
+      activeVoiceSentenceIndex: null
     }),
   setPlaying: (playing) =>
     set((s) => ({
@@ -127,8 +144,13 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
     })),
   setVoiceMuted: (voiceMuted) => set({ voiceMuted }),
   setVoiceSpeaking: (voiceSpeaking) => set({ voiceSpeaking }),
+  setActiveVoiceSentenceIndex: (activeVoiceSentenceIndex) => set({ activeVoiceSentenceIndex }),
   triggerVoiceReplay: () =>
-    set((s) => ({ voiceReplayNonce: s.voiceReplayNonce + 1, voicePaused: false })),
+    set((s) => ({
+      voiceReplayNonce: s.voiceReplayNonce + 1,
+      voicePaused: false,
+      activeVoiceSentenceIndex: 0
+    })),
   setSubtitlesVisible: (subtitlesVisible) => set({ subtitlesVisible }),
   setWorldCalloutsVisible: (worldCalloutsVisible) => set({ worldCalloutsVisible }),
   advanceFrame: (deltaSeconds) => {
@@ -140,12 +162,23 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       return evaluateStoryClock(chapter, state.chapterIndex, state.chapterProgress).continuousTick;
     }
 
-    const { nextProgress, completed } = advanceStoryClockProgress(
+    const { nextProgress: rawNextProgress, completed } = advanceStoryClockProgress(
       state.chapterProgress,
       deltaSeconds,
       state.speed,
       chapter.estimatedDurationS
     );
+
+    const nextProgress =
+      state.voiceEnabled && !state.voiceMuted
+        ? reconcileProgressWithVoice(
+            state.chapterProgress,
+            rawNextProgress,
+            chapter.voiceScript,
+            state.activeVoiceSentenceIndex,
+            state.voiceSpeaking
+          )
+        : rawNextProgress;
 
     const waitingForVoice =
       completed && state.voiceEnabled && !state.voiceMuted && state.voiceSpeaking;
@@ -158,13 +191,19 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       if (state.autoPlay && state.chapterIndex < scenario.chapters.length - 1) {
         const nextIdx = state.chapterIndex + 1;
         const nextCh = scenario.chapters[nextIdx]!;
-        set({ chapterIndex: nextIdx, chapterProgress: 0, awaitingManualContinue: false });
+        set({
+          chapterIndex: nextIdx,
+          chapterProgress: 0,
+          awaitingManualContinue: false,
+          activeVoiceSentenceIndex: null
+        });
         return evaluateStoryClock(nextCh, nextIdx, 0).continuousTick;
       }
       set({
         chapterProgress: 1,
         playing: false,
-        awaitingManualContinue: state.chapterIndex < scenario.chapters.length - 1
+        awaitingManualContinue: state.chapterIndex < scenario.chapters.length - 1,
+        activeVoiceSentenceIndex: null
       });
       return evaluateStoryClock(chapter, state.chapterIndex, 1).continuousTick;
     }
