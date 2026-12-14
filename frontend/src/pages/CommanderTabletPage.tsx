@@ -10,6 +10,8 @@ import {
   Volume2,
   VolumeX
 } from 'lucide-react';
+import { AudioDirector } from '../audio/AudioDirector';
+import { useAudioSettingsStore } from '../audio/AudioSettingsStore';
 import { buildTabletTacticalData } from '../components/tablet/buildTabletTacticalData';
 import { AfterActionReviewPanel } from '../components/tablet/aar/AfterActionReviewPanel';
 import { evaluateAfterActionReview } from '../components/tablet/aar/MissionReportEngine';
@@ -137,7 +139,8 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
   const [tabletExpanded, setTabletExpanded] = useState(false);
   const [activeCenterModule, setActiveCenterModule] = useState<TabletCenterModule>('map');
   const [selectedResponderId, setSelectedResponderId] = useState<string | null>(null);
-  const [uiAudioEnabled, setUiAudioEnabled] = useState(false);
+  const uiAudioEnabled = useAudioSettingsStore((s) => s.audioEnabled);
+  const setUiAudioEnabled = useAudioSettingsStore((s) => s.setAudioEnabled);
 
   const guidedModeEnabled = useGuidedGameplayStore((s) => s.guidedModeEnabled);
   const briefingAcknowledged = useGuidedGameplayStore((s) => s.briefingAcknowledged);
@@ -716,36 +719,47 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
     ]
   );
 
-  const handleBootFlyInComplete = useCallback(() => {
-    setCameraPreset('GuidedTour');
-    if (chapter.focusFloorId !== null) {
-      selectFloor(chapter.focusFloorId);
-      setFloorIsolationOnly(true);
-    }
-  }, [chapter.focusFloorId, selectFloor, setCameraPreset, setFloorIsolationOnly]);
+  // Phase 13.3 Synchronized AudioDirector Orchestration (zero independent audio loops)
+  const audioStage =
+    missionStatus === 'MISSION COMPLETE'
+      ? 'MISSION_COMPLETE'
+      : isGuidedCheckpointPause
+        ? 'CHECKPOINT_PAUSE'
+        : acceptedBanner
+          ? 'COMMAND_ACCEPTED'
+          : !briefingAcknowledged && !playing && missionElapsedS === 0
+            ? 'BRIEFING'
+            : 'RUNNING';
 
-  const bootMissionPackage = useMemo(
-    () => ({
-      missionName: scenario.title,
-      threatLevel: emergencyLevel,
-      incidentType: scenario.category,
-      weather: briefingModel.weatherLabel,
-      initialResponders: operationsModel.responders.length,
-      buildingOccupancy: snapshot.occupants.length,
-      durationEstimate: formatDurationSeconds(
-        scenario.chapters.reduce((sum, c) => sum + c.estimatedDurationS, 0)
-      ),
-      primaryObjectives: missionState.objectives
-        .filter((o) => o.category === 'Primary')
-        .slice(0, 3)
-        .map((o) => o.title),
-      secondaryObjectives: missionState.objectives
-        .filter((o) => o.category === 'Secondary' || o.category === 'Optional')
-        .slice(0, 2)
-        .map((o) => o.title)
-    }),
-    [scenario, emergencyLevel, briefingModel.weatherLabel, operationsModel.responders.length, snapshot.occupants.length, missionState.objectives]
-  );
+  useEffect(() => {
+    AudioDirector.syncFrame({
+      scenarioId: scenario.id,
+      chapterIndex,
+      missionElapsedS,
+      stage: audioStage,
+      inAarView: activeCenterModule === 'aar' || activeCenterModule === 'report',
+      snapshot: synchronizedSnapshot,
+      buildingAnalysis: advisorState.buildingAnalysis,
+      facilitySystems,
+      activeTransmission: radioState.activeTransmission
+    });
+  }, [
+    scenario.id,
+    chapterIndex,
+    missionElapsedS,
+    audioStage,
+    activeCenterModule,
+    synchronizedSnapshot,
+    advisorState.buildingAnalysis,
+    facilitySystems,
+    radioState.activeTransmission
+  ]);
+
+  useEffect(() => {
+    return () => {
+      AudioDirector.disposeAll();
+    };
+  }, []);
 
   return (
     <motion.div
@@ -875,7 +889,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
               </button>
               <button
                 type="button"
-                onClick={() => setUiAudioEnabled((v) => !v)}
+                onClick={() => setUiAudioEnabled(!uiAudioEnabled)}
                 aria-pressed={uiAudioEnabled}
                 aria-label="Toggle Optional UI Sound Effects"
                 className="inline-flex items-center gap-1 rounded-sm border border-[#2b313d] bg-[#14171f] px-1.5 py-0.5 text-[9px] text-gray-200 hover:border-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
