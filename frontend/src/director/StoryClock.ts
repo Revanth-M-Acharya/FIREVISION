@@ -31,8 +31,10 @@ export function evaluateStoryClock(
   const sentenceCount = Math.max(1, chapter.voiceScript.length);
   const captionSentenceIndex = Math.min(sentenceCount - 1, Math.floor(clamped * sentenceCount));
 
-  // Camera stays slightly behind or paced with narration during intro/action
-  const cameraProgress = clamped <= 0.1 ? clamped * 0.6 : Math.min(1, clamped);
+  // Beat-locked camera progression: camera arrives with each spoken sentence and never outruns narration
+  const beatCeiling = (captionSentenceIndex + 0.85) / sentenceCount;
+  const cameraProgress =
+    clamped < 0.14 ? (clamped / 0.14) * 0.12 : Math.min(1, Math.min(clamped, beatCeiling));
 
   const scenePhase: StoryScenePhase =
     clamped < 0.14 ? 'intro' : clamped >= 0.9 ? 'summary' : 'action';

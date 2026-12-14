@@ -94,6 +94,15 @@ describe('ScenarioDirector (Phase 9.7)', () => {
     expect(summary.cameraProgress).toBeCloseTo(0.95, 4);
   });
 
+  it('ensures StoryClock cameraProgress never outruns active narration sentence', () => {
+    const ch = getScenarioById('battery-lab-fire').chapters[0]!;
+    const count = ch.voiceScript.length;
+    for (const p of [0.05, 0.25, 0.5, 0.75]) {
+      const frame = evaluateStoryClock(ch, 0, p);
+      expect(frame.cameraProgress).toBeLessThanOrEqual((frame.captionSentenceIndex + 1) / count);
+    }
+  });
+
   it('holds chapter completion while voiceSpeaking is active and pauses when voicePaused is true', () => {
     const store = useScenarioDirectorStore;
     store.getState().restartScenario();
