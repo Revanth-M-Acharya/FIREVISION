@@ -164,10 +164,10 @@
 - **Sound Cue:** Subtle Server Hum & Conveyor Cadence
 - **Subtitle (2-line max):** `CHEMICAL LAB 202` / `Production nominal. QNX safety active.`
 - **Voice Script:**
-  1. Inside Astraforge AMC-01, robots, forklifts, and crew move in steady rhythm.
-  2. Behind the scenes, QNX watches every sensor and power line without ever slowing down.
-  3. Even under full production load, life-safety checks stay isolated and protected.
-- **Judge Takeaway:** QNX keeps safety checks isolated from heavy factory load.
+  1. Production is running normally inside Chemical Lab 202, where automated systems handle sensitive industrial chemicals.
+  2. Every storage tank, valve, and air sensor is monitored continuously by QNX without interrupting production.
+  3. The factory operates efficiently while safety remains active in the background.
+- **Judge Takeaway:** QNX protects critical operations without affecting productivity.
 
 ### Chapter 02: Heat Anomaly Detected (`chemical-leak-ch-02`)
 - **Scene Objective:** Isolate localized anomaly at Chemical Lab 202
@@ -178,10 +178,10 @@
 - **Sound Cue:** Subtle Electrical Hum -> Soft Alert Chime
 - **Subtitle (2-line max):** `CHEMICAL LAB 202` / `Heat spike confirmed. Priority elevated.`
 - **Voice Script:**
-  1. Inside Chemical Lab 202, temperatures suddenly climb past normal limits.
-  2. Multiple sensors confirm this is no glitch — something is overheating fast.
-  3. QNX immediately raises alert priority so the building gains fourteen critical extra seconds.
-- **Judge Takeaway:** Early deterministic warning buys 14 extra seconds.
+  1. A pressure drop is detected inside one chemical transfer pipeline.
+  2. Gas sensors confirm a hazardous chemical is escaping into the laboratory.
+  3. Within milliseconds, QNX classifies the event and raises a high-priority containment alert.
+- **Judge Takeaway:** Deterministic detection identifies the leak before people are exposed.
 
 ### Chapter 03: Smoke & Gas Detected (`chemical-leak-ch-03`)
 - **Scene Objective:** Cross-validate smoke, gas, and thermal signatures
@@ -192,10 +192,10 @@
 - **Sound Cue:** Ventilation Hiss + Three-Channel Confirm Chime
 - **Subtitle (2-line max):** `CHEMICAL LAB 202` / `Smoke and gas verified at 99%.`
 - **Voice Script:**
-  1. Within moments, optical smoke detectors and gas sensors trip together.
-  2. Instead of sounding a blind panic alarm, QNX cross-checks three feeds and hits ninety-nine percent certainty.
-  3. It predicts where smoke will travel next and prepares to lock the danger inside one room.
-- **Judge Takeaway:** Three-sensor voting prevents costly false alarms.
+  1. Multiple gas sensors verify the leak while air quality begins to deteriorate.
+  2. QNX confirms the hazard using independent sensor data instead of relying on a single detector.
+  3. The system predicts how the toxic gas could spread through the facility.
+- **Judge Takeaway:** Sensor fusion prevents false alarms while accurately locating the hazard.
 
 ### Chapter 04: AI Confirms Fire & QNX Takeover (`chemical-leak-ch-04`)
 - **Scene Objective:** Activate facility alarm, E-Stop, and QNX deterministic dispatch
@@ -206,10 +206,10 @@
 - **Sound Cue:** Control Room Klaxon -> Fire Door Pneumatic Lock
 - **Subtitle (2-line max):** `CHEMICAL LAB 202` / `QNX seals FD-12. HVAC shutdown active.`
 - **Voice Script:**
-  1. The emergency is confirmed, and several building systems demand the processor at the exact same instant.
-  2. QNX immediately reorganizes execution so every life-critical task runs without delay.
-  3. Fire Door FD-12 seals shut, airflow stops, robots halt safely, and clean rescue stairs pressurize.
-- **Judge Takeaway:** When tasks collide, QNX guarantees life-critical execution first.
+  1. QNX immediately seals Chemical Lab 202 to stop the leak from spreading.
+  2. Ventilation is reconfigured to contain contaminated air inside the affected laboratory.
+  3. Nearby production equipment enters a safe shutdown while emergency systems remain fully operational.
+- **Judge Takeaway:** Critical containment actions execute simultaneously without delay.
 
 ### Chapter 05: Factory Evacuation (`chemical-leak-ch-05`)
 - **Scene Objective:** Evacuate all non-emergency personnel to Muster Zone A
@@ -220,10 +220,10 @@
 - **Sound Cue:** Footsteps + Crowd Egress Flow + Door Seals
 - **Subtitle (2-line max):** `CHEMICAL LAB 202` / `Corridor blocked. Green exit paths active.`
 - **Voice Script:**
-  1. Workers need a clear path out before smoke reaches the main hallways.
-  2. Because Corridor B is blocked, QNX lights safe green paths toward Stair-A and saves Stair-B for firefighters.
-  3. All ten workers reach the outside assembly zone safely without congestion.
-- **Judge Takeaway:** Dynamic rerouting separates escaping staff from firefighters.
+  1. Employees are guided away from contaminated areas using safe evacuation routes.
+  2. QNX continuously updates exit paths as air quality changes throughout the building.
+  3. Everyone reaches the assembly area safely while the hazard remains isolated.
+- **Judge Takeaway:** Dynamic evacuation keeps personnel away from toxic exposure.
 
 ### Chapter 06: Fire Department Dispatched (`chemical-leak-ch-06`)
 - **Scene Objective:** Stage suppression apparatus, ALS ambulance, and traffic cordon
@@ -234,10 +234,10 @@
 - **Sound Cue:** Approaching Fire Engine + Distance-Scaled Siren
 - **Subtitle (2-line max):** `CHEMICAL LAB 202` / `Fire and EMS staged. Ingress clear.`
 - **Voice Script:**
-  1. Fire engines, paramedics, and police arrive on the south apron within moments.
-  2. Before stepping inside, commanders see the exact fire room, hazard class, and trapped worker.
-  3. Police clear the gate lane so responders move in fast with zero guesswork.
-- **Judge Takeaway:** Responders arrive knowing exact room, hazard, and victim spot.
+  1. HazMat teams, firefighters, and emergency medical crews arrive with full situational awareness.
+  2. Responders already know the chemical involved, its hazards, and the safest entry route.
+  3. Valuable response time is saved before anyone enters the building.
+- **Judge Takeaway:** Emergency responders arrive informed instead of investigating from scratch.
 
 ### Chapter 07: Robot Reconnaissance (`chemical-leak-ch-07`)
 - **Scene Objective:** Maintain live thermal mapping despite GAS-201 sensor degradation
@@ -248,10 +248,10 @@
 - **Sound Cue:** Radio Telemetry Chirp + Robot Tread Servo
 - **Subtitle (2-line max):** `CHEMICAL LAB 202` / `Fault isolated. Scout guides safe bypass.`
 - **Voice Script:**
-  1. Rising heat knocks out a corridor gas sensor — a fault that could blind an ordinary system.
-  2. QNX isolates that failed sensor cleanly while our scout robot streams live thermal vision ahead.
-  3. QNX guides crews through the clean stairwell bypass, saving thirty-eight precious seconds.
-- **Judge Takeaway:** Isolated sensor failure never crashes the command system.
+  1. Instead of sending people into the contaminated zone, a reconnaissance robot enters first.
+  2. It maps gas concentration, confirms the leak location, and checks surrounding equipment.
+  3. QNX provides responders with a live hazard map while keeping personnel out of danger.
+- **Judge Takeaway:** Robotic inspection reduces responder risk while improving situational awareness.
 
 ### Chapter 08: Fire Suppression (`chemical-leak-ch-08`)
 - **Scene Objective:** Contain fire origin and protect adjacent Server Facility 202
@@ -262,10 +262,10 @@
 - **Sound Cue:** Crackling Flame -> High-Pressure Pump & Steam Hiss
 - **Subtitle (2-line max):** `CHEMICAL LAB 202` / `90% knockdown. Critical servers protected.`
 - **Voice Script:**
-  1. Twin hose teams and sprinklers hit the fire together while QNX watches every air tank and heat zone.
-  2. Live tracking keeps the rescue airlock clear and protects nearby critical servers.
-  3. Heat drops rapidly as ninety percent of the blaze comes under control.
-- **Judge Takeaway:** QNX coordinates crews, water, and airlock pressure under peak load.
+  1. Automated valves close to isolate the damaged pipeline.
+  2. Exhaust systems safely remove contaminated air while filtration units begin purification.
+  3. Gas levels steadily decrease as the laboratory returns to a safe condition.
+- **Judge Takeaway:** QNX coordinates containment, ventilation, and purification in real time.
 
 ### Chapter 09: Victim Rescue (`chemical-leak-ch-09`)
 - **Scene Objective:** Complete victim extraction, ALS airway care, and hospital transfer
@@ -276,10 +276,10 @@
 - **Sound Cue:** SCBA Breathing Cadence + Stretcher Handover + EMS Ready
 - **Subtitle (2-line max):** `CHEMICAL LAB 202` / `Victim rescued safely. Zero fatalities.`
 - **Voice Script:**
-  1. With flames beaten back, Rescue Alpha enters through the clean pressurized stairwell.
-  2. QNX guides the team straight to the trapped technician and hands off care to waiting paramedics.
-  3. Survivability recovers to ninety-two percent with zero fatalities.
-- **Judge Takeaway:** Priority scheduling guarantees Priority-1 rescue never waits.
+  1. Workers exposed to the chemical receive immediate medical assessment.
+  2. Decontamination procedures begin before patients are transferred for further treatment.
+  3. The incident is resolved without any loss of life or secondary contamination.
+- **Judge Takeaway:** Coordinated medical response minimizes injuries and prevents contamination spread.
 
 ### Chapter 10: Recovery & Production Restart (`chemical-leak-ch-10`)
 - **Scene Objective:** Verify zero hotspots, restore 480V power, and clear facility restart
@@ -290,10 +290,10 @@
 - **Sound Cue:** Roof Exhaust Spindown + Black Box Seal Tone
 - **Subtitle (2-line max):** `CHEMICAL LAB 202` / `Zero hotspots. Audit trail sealed.`
 - **Voice Script:**
-  1. Our scout robot confirms every hotspot is cool while roof exhaust clears the remaining smoke.
-  2. QNX restores safe facility power and seals an unforgeable digital log of every decision.
-  3. When every second counted, QNX did not just watch the crisis — it protected every life.
-- **Judge Takeaway:** From anomaly to signed audit log, QNX protected every life.
+  1. Air quality sensors confirm the laboratory is completely safe to re-enter.
+  2. QNX restores factory operations only after every safety requirement has been verified.
+  3. Every action is permanently recorded, providing a complete audit trail for future review.
+- **Judge Takeaway:** QNX restores operations only after safety has been fully verified and documented.
 
 ---
 
@@ -310,10 +310,10 @@
 - **Sound Cue:** Subtle Server Hum & Conveyor Cadence
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `Production nominal. QNX safety active.`
 - **Voice Script:**
-  1. Inside Astraforge AMC-01, robots, forklifts, and crew move in steady rhythm.
-  2. Behind the scenes, QNX watches every sensor and power line without ever slowing down.
-  3. Even under full production load, life-safety checks stay isolated and protected.
-- **Judge Takeaway:** QNX keeps safety checks isolated from heavy factory load.
+  1. Production is running normally inside Chemical Lab 202, where automated systems handle sensitive industrial chemicals.
+  2. Every storage tank, valve, and air sensor is monitored continuously by QNX without interrupting production.
+  3. The factory operates efficiently while safety remains active in the background.
+- **Judge Takeaway:** QNX protects critical operations without affecting productivity.
 
 ### Chapter 02: Heat Anomaly Detected (`electrical-fire-ch-02`)
 - **Scene Objective:** Isolate localized anomaly at Electrical Room 111
@@ -338,10 +338,10 @@
 - **Sound Cue:** Ventilation Hiss + Three-Channel Confirm Chime
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `Smoke and gas verified at 99%.`
 - **Voice Script:**
-  1. Within moments, optical smoke detectors and gas sensors trip together.
-  2. Instead of sounding a blind panic alarm, QNX cross-checks three feeds and hits ninety-nine percent certainty.
-  3. It predicts where smoke will travel next and prepares to lock the danger inside one room.
-- **Judge Takeaway:** Three-sensor voting prevents costly false alarms.
+  1. Multiple gas sensors verify the leak while air quality begins to deteriorate.
+  2. QNX confirms the hazard using independent sensor data instead of relying on a single detector.
+  3. The system predicts how the toxic gas could spread through the facility.
+- **Judge Takeaway:** Sensor fusion prevents false alarms while accurately locating the hazard.
 
 ### Chapter 04: AI Confirms Fire & QNX Takeover (`electrical-fire-ch-04`)
 - **Scene Objective:** Activate facility alarm, E-Stop, and QNX deterministic dispatch
@@ -352,10 +352,10 @@
 - **Sound Cue:** Control Room Klaxon -> Fire Door Pneumatic Lock
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `QNX seals FD-12. HVAC shutdown active.`
 - **Voice Script:**
-  1. The emergency is confirmed, and several building systems demand the processor at the exact same instant.
-  2. QNX immediately reorganizes execution so every life-critical task runs without delay.
-  3. Fire Door FD-12 seals shut, airflow stops, robots halt safely, and clean rescue stairs pressurize.
-- **Judge Takeaway:** When tasks collide, QNX guarantees life-critical execution first.
+  1. QNX immediately seals Chemical Lab 202 to stop the leak from spreading.
+  2. Ventilation is reconfigured to contain contaminated air inside the affected laboratory.
+  3. Nearby production equipment enters a safe shutdown while emergency systems remain fully operational.
+- **Judge Takeaway:** Critical containment actions execute simultaneously without delay.
 
 ### Chapter 05: Factory Evacuation (`electrical-fire-ch-05`)
 - **Scene Objective:** Evacuate all non-emergency personnel to Muster Zone A
@@ -366,10 +366,10 @@
 - **Sound Cue:** Footsteps + Crowd Egress Flow + Door Seals
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `Corridor blocked. Green exit paths active.`
 - **Voice Script:**
-  1. Workers need a clear path out before smoke reaches the main hallways.
-  2. Because Corridor B is blocked, QNX lights safe green paths toward Stair-A and saves Stair-B for firefighters.
-  3. All ten workers reach the outside assembly zone safely without congestion.
-- **Judge Takeaway:** Dynamic rerouting separates escaping staff from firefighters.
+  1. Employees are guided away from contaminated areas using safe evacuation routes.
+  2. QNX continuously updates exit paths as air quality changes throughout the building.
+  3. Everyone reaches the assembly area safely while the hazard remains isolated.
+- **Judge Takeaway:** Dynamic evacuation keeps personnel away from toxic exposure.
 
 ### Chapter 06: Fire Department Dispatched (`electrical-fire-ch-06`)
 - **Scene Objective:** Stage suppression apparatus, ALS ambulance, and traffic cordon
@@ -380,10 +380,10 @@
 - **Sound Cue:** Approaching Fire Engine + Distance-Scaled Siren
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `Fire and EMS staged. Ingress clear.`
 - **Voice Script:**
-  1. Fire engines, paramedics, and police arrive on the south apron within moments.
-  2. Before stepping inside, commanders see the exact fire room, hazard class, and trapped worker.
-  3. Police clear the gate lane so responders move in fast with zero guesswork.
-- **Judge Takeaway:** Responders arrive knowing exact room, hazard, and victim spot.
+  1. HazMat teams, firefighters, and emergency medical crews arrive with full situational awareness.
+  2. Responders already know the chemical involved, its hazards, and the safest entry route.
+  3. Valuable response time is saved before anyone enters the building.
+- **Judge Takeaway:** Emergency responders arrive informed instead of investigating from scratch.
 
 ### Chapter 07: Robot Reconnaissance (`electrical-fire-ch-07`)
 - **Scene Objective:** Maintain live thermal mapping despite GAS-201 sensor degradation
@@ -394,10 +394,10 @@
 - **Sound Cue:** Radio Telemetry Chirp + Robot Tread Servo
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `Fault isolated. Scout guides safe bypass.`
 - **Voice Script:**
-  1. Rising heat knocks out a corridor gas sensor — a fault that could blind an ordinary system.
-  2. QNX isolates that failed sensor cleanly while our scout robot streams live thermal vision ahead.
-  3. QNX guides crews through the clean stairwell bypass, saving thirty-eight precious seconds.
-- **Judge Takeaway:** Isolated sensor failure never crashes the command system.
+  1. Instead of sending people into the contaminated zone, a reconnaissance robot enters first.
+  2. It maps gas concentration, confirms the leak location, and checks surrounding equipment.
+  3. QNX provides responders with a live hazard map while keeping personnel out of danger.
+- **Judge Takeaway:** Robotic inspection reduces responder risk while improving situational awareness.
 
 ### Chapter 08: Fire Suppression (`electrical-fire-ch-08`)
 - **Scene Objective:** Contain fire origin and protect adjacent Server Facility 202
@@ -408,10 +408,10 @@
 - **Sound Cue:** Crackling Flame -> High-Pressure Pump & Steam Hiss
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `90% knockdown. Critical servers protected.`
 - **Voice Script:**
-  1. Twin hose teams and sprinklers hit the fire together while QNX watches every air tank and heat zone.
-  2. Live tracking keeps the rescue airlock clear and protects nearby critical servers.
-  3. Heat drops rapidly as ninety percent of the blaze comes under control.
-- **Judge Takeaway:** QNX coordinates crews, water, and airlock pressure under peak load.
+  1. Automated valves close to isolate the damaged pipeline.
+  2. Exhaust systems safely remove contaminated air while filtration units begin purification.
+  3. Gas levels steadily decrease as the laboratory returns to a safe condition.
+- **Judge Takeaway:** QNX coordinates containment, ventilation, and purification in real time.
 
 ### Chapter 09: Victim Rescue (`electrical-fire-ch-09`)
 - **Scene Objective:** Complete victim extraction, ALS airway care, and hospital transfer
@@ -422,10 +422,10 @@
 - **Sound Cue:** SCBA Breathing Cadence + Stretcher Handover + EMS Ready
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `Victim rescued safely. Zero fatalities.`
 - **Voice Script:**
-  1. With flames beaten back, Rescue Alpha enters through the clean pressurized stairwell.
-  2. QNX guides the team straight to the trapped technician and hands off care to waiting paramedics.
-  3. Survivability recovers to ninety-two percent with zero fatalities.
-- **Judge Takeaway:** Priority scheduling guarantees Priority-1 rescue never waits.
+  1. Workers exposed to the chemical receive immediate medical assessment.
+  2. Decontamination procedures begin before patients are transferred for further treatment.
+  3. The incident is resolved without any loss of life or secondary contamination.
+- **Judge Takeaway:** Coordinated medical response minimizes injuries and prevents contamination spread.
 
 ### Chapter 10: Recovery & Production Restart (`electrical-fire-ch-10`)
 - **Scene Objective:** Verify zero hotspots, restore 480V power, and clear facility restart
@@ -436,10 +436,10 @@
 - **Sound Cue:** Roof Exhaust Spindown + Black Box Seal Tone
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `Zero hotspots. Audit trail sealed.`
 - **Voice Script:**
-  1. Our scout robot confirms every hotspot is cool while roof exhaust clears the remaining smoke.
-  2. QNX restores safe facility power and seals an unforgeable digital log of every decision.
-  3. When every second counted, QNX did not just watch the crisis — it protected every life.
-- **Judge Takeaway:** From anomaly to signed audit log, QNX protected every life.
+  1. Air quality sensors confirm the laboratory is completely safe to re-enter.
+  2. QNX restores factory operations only after every safety requirement has been verified.
+  3. Every action is permanently recorded, providing a complete audit trail for future review.
+- **Judge Takeaway:** QNX restores operations only after safety has been fully verified and documented.
 
 ---
 
@@ -456,10 +456,10 @@
 - **Sound Cue:** Subtle Server Hum & Conveyor Cadence
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `Production nominal. QNX safety active.`
 - **Voice Script:**
-  1. Inside Astraforge AMC-01, robots, forklifts, and crew move in steady rhythm.
-  2. Behind the scenes, QNX watches every sensor and power line without ever slowing down.
-  3. Even under full production load, life-safety checks stay isolated and protected.
-- **Judge Takeaway:** QNX keeps safety checks isolated from heavy factory load.
+  1. Production is running normally inside Chemical Lab 202, where automated systems handle sensitive industrial chemicals.
+  2. Every storage tank, valve, and air sensor is monitored continuously by QNX without interrupting production.
+  3. The factory operates efficiently while safety remains active in the background.
+- **Judge Takeaway:** QNX protects critical operations without affecting productivity.
 
 ### Chapter 02: Heat Anomaly Detected (`server-room-fire-ch-02`)
 - **Scene Objective:** Isolate localized anomaly at Server Facility 202
@@ -484,10 +484,10 @@
 - **Sound Cue:** Ventilation Hiss + Three-Channel Confirm Chime
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `Smoke and gas verified at 99%.`
 - **Voice Script:**
-  1. Within moments, optical smoke detectors and gas sensors trip together.
-  2. Instead of sounding a blind panic alarm, QNX cross-checks three feeds and hits ninety-nine percent certainty.
-  3. It predicts where smoke will travel next and prepares to lock the danger inside one room.
-- **Judge Takeaway:** Three-sensor voting prevents costly false alarms.
+  1. Multiple gas sensors verify the leak while air quality begins to deteriorate.
+  2. QNX confirms the hazard using independent sensor data instead of relying on a single detector.
+  3. The system predicts how the toxic gas could spread through the facility.
+- **Judge Takeaway:** Sensor fusion prevents false alarms while accurately locating the hazard.
 
 ### Chapter 04: AI Confirms Fire & QNX Takeover (`server-room-fire-ch-04`)
 - **Scene Objective:** Activate facility alarm, E-Stop, and QNX deterministic dispatch
@@ -498,10 +498,10 @@
 - **Sound Cue:** Control Room Klaxon -> Fire Door Pneumatic Lock
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `QNX seals FD-12. HVAC shutdown active.`
 - **Voice Script:**
-  1. The emergency is confirmed, and several building systems demand the processor at the exact same instant.
-  2. QNX immediately reorganizes execution so every life-critical task runs without delay.
-  3. Fire Door FD-12 seals shut, airflow stops, robots halt safely, and clean rescue stairs pressurize.
-- **Judge Takeaway:** When tasks collide, QNX guarantees life-critical execution first.
+  1. QNX immediately seals Chemical Lab 202 to stop the leak from spreading.
+  2. Ventilation is reconfigured to contain contaminated air inside the affected laboratory.
+  3. Nearby production equipment enters a safe shutdown while emergency systems remain fully operational.
+- **Judge Takeaway:** Critical containment actions execute simultaneously without delay.
 
 ### Chapter 05: Factory Evacuation (`server-room-fire-ch-05`)
 - **Scene Objective:** Evacuate all non-emergency personnel to Muster Zone A
@@ -512,10 +512,10 @@
 - **Sound Cue:** Footsteps + Crowd Egress Flow + Door Seals
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `Corridor blocked. Green exit paths active.`
 - **Voice Script:**
-  1. Workers need a clear path out before smoke reaches the main hallways.
-  2. Because Corridor B is blocked, QNX lights safe green paths toward Stair-A and saves Stair-B for firefighters.
-  3. All ten workers reach the outside assembly zone safely without congestion.
-- **Judge Takeaway:** Dynamic rerouting separates escaping staff from firefighters.
+  1. Employees are guided away from contaminated areas using safe evacuation routes.
+  2. QNX continuously updates exit paths as air quality changes throughout the building.
+  3. Everyone reaches the assembly area safely while the hazard remains isolated.
+- **Judge Takeaway:** Dynamic evacuation keeps personnel away from toxic exposure.
 
 ### Chapter 06: Fire Department Dispatched (`server-room-fire-ch-06`)
 - **Scene Objective:** Stage suppression apparatus, ALS ambulance, and traffic cordon
@@ -526,10 +526,10 @@
 - **Sound Cue:** Approaching Fire Engine + Distance-Scaled Siren
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `Fire and EMS staged. Ingress clear.`
 - **Voice Script:**
-  1. Fire engines, paramedics, and police arrive on the south apron within moments.
-  2. Before stepping inside, commanders see the exact fire room, hazard class, and trapped worker.
-  3. Police clear the gate lane so responders move in fast with zero guesswork.
-- **Judge Takeaway:** Responders arrive knowing exact room, hazard, and victim spot.
+  1. HazMat teams, firefighters, and emergency medical crews arrive with full situational awareness.
+  2. Responders already know the chemical involved, its hazards, and the safest entry route.
+  3. Valuable response time is saved before anyone enters the building.
+- **Judge Takeaway:** Emergency responders arrive informed instead of investigating from scratch.
 
 ### Chapter 07: Robot Reconnaissance (`server-room-fire-ch-07`)
 - **Scene Objective:** Maintain live thermal mapping despite GAS-201 sensor degradation
@@ -540,10 +540,10 @@
 - **Sound Cue:** Radio Telemetry Chirp + Robot Tread Servo
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `Fault isolated. Scout guides safe bypass.`
 - **Voice Script:**
-  1. Rising heat knocks out a corridor gas sensor — a fault that could blind an ordinary system.
-  2. QNX isolates that failed sensor cleanly while our scout robot streams live thermal vision ahead.
-  3. QNX guides crews through the clean stairwell bypass, saving thirty-eight precious seconds.
-- **Judge Takeaway:** Isolated sensor failure never crashes the command system.
+  1. Instead of sending people into the contaminated zone, a reconnaissance robot enters first.
+  2. It maps gas concentration, confirms the leak location, and checks surrounding equipment.
+  3. QNX provides responders with a live hazard map while keeping personnel out of danger.
+- **Judge Takeaway:** Robotic inspection reduces responder risk while improving situational awareness.
 
 ### Chapter 08: Fire Suppression (`server-room-fire-ch-08`)
 - **Scene Objective:** Contain fire origin and protect adjacent Server Facility 202
@@ -554,10 +554,10 @@
 - **Sound Cue:** Crackling Flame -> High-Pressure Pump & Steam Hiss
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `90% knockdown. Critical servers protected.`
 - **Voice Script:**
-  1. Twin hose teams and sprinklers hit the fire together while QNX watches every air tank and heat zone.
-  2. Live tracking keeps the rescue airlock clear and protects nearby critical servers.
-  3. Heat drops rapidly as ninety percent of the blaze comes under control.
-- **Judge Takeaway:** QNX coordinates crews, water, and airlock pressure under peak load.
+  1. Automated valves close to isolate the damaged pipeline.
+  2. Exhaust systems safely remove contaminated air while filtration units begin purification.
+  3. Gas levels steadily decrease as the laboratory returns to a safe condition.
+- **Judge Takeaway:** QNX coordinates containment, ventilation, and purification in real time.
 
 ### Chapter 09: Victim Rescue (`server-room-fire-ch-09`)
 - **Scene Objective:** Complete victim extraction, ALS airway care, and hospital transfer
@@ -568,10 +568,10 @@
 - **Sound Cue:** SCBA Breathing Cadence + Stretcher Handover + EMS Ready
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `Victim rescued safely. Zero fatalities.`
 - **Voice Script:**
-  1. With flames beaten back, Rescue Alpha enters through the clean pressurized stairwell.
-  2. QNX guides the team straight to the trapped technician and hands off care to waiting paramedics.
-  3. Survivability recovers to ninety-two percent with zero fatalities.
-- **Judge Takeaway:** Priority scheduling guarantees Priority-1 rescue never waits.
+  1. Workers exposed to the chemical receive immediate medical assessment.
+  2. Decontamination procedures begin before patients are transferred for further treatment.
+  3. The incident is resolved without any loss of life or secondary contamination.
+- **Judge Takeaway:** Coordinated medical response minimizes injuries and prevents contamination spread.
 
 ### Chapter 10: Recovery & Production Restart (`server-room-fire-ch-10`)
 - **Scene Objective:** Verify zero hotspots, restore 480V power, and clear facility restart
@@ -582,10 +582,10 @@
 - **Sound Cue:** Roof Exhaust Spindown + Black Box Seal Tone
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `Zero hotspots. Audit trail sealed.`
 - **Voice Script:**
-  1. Our scout robot confirms every hotspot is cool while roof exhaust clears the remaining smoke.
-  2. QNX restores safe facility power and seals an unforgeable digital log of every decision.
-  3. When every second counted, QNX did not just watch the crisis — it protected every life.
-- **Judge Takeaway:** From anomaly to signed audit log, QNX protected every life.
+  1. Air quality sensors confirm the laboratory is completely safe to re-enter.
+  2. QNX restores factory operations only after every safety requirement has been verified.
+  3. Every action is permanently recorded, providing a complete audit trail for future review.
+- **Judge Takeaway:** QNX restores operations only after safety has been fully verified and documented.
 
 ---
 
@@ -602,10 +602,10 @@
 - **Sound Cue:** Subtle Server Hum & Conveyor Cadence
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `Production nominal. QNX safety active.`
 - **Voice Script:**
-  1. Inside Astraforge AMC-01, robots, forklifts, and crew move in steady rhythm.
-  2. Behind the scenes, QNX watches every sensor and power line without ever slowing down.
-  3. Even under full production load, life-safety checks stay isolated and protected.
-- **Judge Takeaway:** QNX keeps safety checks isolated from heavy factory load.
+  1. Production is running normally inside Chemical Lab 202, where automated systems handle sensitive industrial chemicals.
+  2. Every storage tank, valve, and air sensor is monitored continuously by QNX without interrupting production.
+  3. The factory operates efficiently while safety remains active in the background.
+- **Judge Takeaway:** QNX protects critical operations without affecting productivity.
 
 ### Chapter 02: Heat Anomaly Detected (`warehouse-fire-ch-02`)
 - **Scene Objective:** Isolate localized anomaly at Warehouse & Receiving
@@ -630,10 +630,10 @@
 - **Sound Cue:** Ventilation Hiss + Three-Channel Confirm Chime
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `Smoke and gas verified at 99%.`
 - **Voice Script:**
-  1. Within moments, optical smoke detectors and gas sensors trip together.
-  2. Instead of sounding a blind panic alarm, QNX cross-checks three feeds and hits ninety-nine percent certainty.
-  3. It predicts where smoke will travel next and prepares to lock the danger inside one room.
-- **Judge Takeaway:** Three-sensor voting prevents costly false alarms.
+  1. Multiple gas sensors verify the leak while air quality begins to deteriorate.
+  2. QNX confirms the hazard using independent sensor data instead of relying on a single detector.
+  3. The system predicts how the toxic gas could spread through the facility.
+- **Judge Takeaway:** Sensor fusion prevents false alarms while accurately locating the hazard.
 
 ### Chapter 04: AI Confirms Fire & QNX Takeover (`warehouse-fire-ch-04`)
 - **Scene Objective:** Activate facility alarm, E-Stop, and QNX deterministic dispatch
@@ -644,10 +644,10 @@
 - **Sound Cue:** Control Room Klaxon -> Fire Door Pneumatic Lock
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `QNX seals FD-12. HVAC shutdown active.`
 - **Voice Script:**
-  1. The emergency is confirmed, and several building systems demand the processor at the exact same instant.
-  2. QNX immediately reorganizes execution so every life-critical task runs without delay.
-  3. Fire Door FD-12 seals shut, airflow stops, robots halt safely, and clean rescue stairs pressurize.
-- **Judge Takeaway:** When tasks collide, QNX guarantees life-critical execution first.
+  1. QNX immediately seals Chemical Lab 202 to stop the leak from spreading.
+  2. Ventilation is reconfigured to contain contaminated air inside the affected laboratory.
+  3. Nearby production equipment enters a safe shutdown while emergency systems remain fully operational.
+- **Judge Takeaway:** Critical containment actions execute simultaneously without delay.
 
 ### Chapter 05: Factory Evacuation (`warehouse-fire-ch-05`)
 - **Scene Objective:** Evacuate all non-emergency personnel to Muster Zone A
@@ -658,10 +658,10 @@
 - **Sound Cue:** Footsteps + Crowd Egress Flow + Door Seals
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `Corridor blocked. Green exit paths active.`
 - **Voice Script:**
-  1. Workers need a clear path out before smoke reaches the main hallways.
-  2. Because Corridor B is blocked, QNX lights safe green paths toward Stair-A and saves Stair-B for firefighters.
-  3. All ten workers reach the outside assembly zone safely without congestion.
-- **Judge Takeaway:** Dynamic rerouting separates escaping staff from firefighters.
+  1. Employees are guided away from contaminated areas using safe evacuation routes.
+  2. QNX continuously updates exit paths as air quality changes throughout the building.
+  3. Everyone reaches the assembly area safely while the hazard remains isolated.
+- **Judge Takeaway:** Dynamic evacuation keeps personnel away from toxic exposure.
 
 ### Chapter 06: Fire Department Dispatched (`warehouse-fire-ch-06`)
 - **Scene Objective:** Stage suppression apparatus, ALS ambulance, and traffic cordon
@@ -672,10 +672,10 @@
 - **Sound Cue:** Approaching Fire Engine + Distance-Scaled Siren
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `Fire and EMS staged. Ingress clear.`
 - **Voice Script:**
-  1. Fire engines, paramedics, and police arrive on the south apron within moments.
-  2. Before stepping inside, commanders see the exact fire room, hazard class, and trapped worker.
-  3. Police clear the gate lane so responders move in fast with zero guesswork.
-- **Judge Takeaway:** Responders arrive knowing exact room, hazard, and victim spot.
+  1. HazMat teams, firefighters, and emergency medical crews arrive with full situational awareness.
+  2. Responders already know the chemical involved, its hazards, and the safest entry route.
+  3. Valuable response time is saved before anyone enters the building.
+- **Judge Takeaway:** Emergency responders arrive informed instead of investigating from scratch.
 
 ### Chapter 07: Robot Reconnaissance (`warehouse-fire-ch-07`)
 - **Scene Objective:** Maintain live thermal mapping despite GAS-201 sensor degradation
@@ -686,10 +686,10 @@
 - **Sound Cue:** Radio Telemetry Chirp + Robot Tread Servo
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `Fault isolated. Scout guides safe bypass.`
 - **Voice Script:**
-  1. Rising heat knocks out a corridor gas sensor — a fault that could blind an ordinary system.
-  2. QNX isolates that failed sensor cleanly while our scout robot streams live thermal vision ahead.
-  3. QNX guides crews through the clean stairwell bypass, saving thirty-eight precious seconds.
-- **Judge Takeaway:** Isolated sensor failure never crashes the command system.
+  1. Instead of sending people into the contaminated zone, a reconnaissance robot enters first.
+  2. It maps gas concentration, confirms the leak location, and checks surrounding equipment.
+  3. QNX provides responders with a live hazard map while keeping personnel out of danger.
+- **Judge Takeaway:** Robotic inspection reduces responder risk while improving situational awareness.
 
 ### Chapter 08: Fire Suppression (`warehouse-fire-ch-08`)
 - **Scene Objective:** Contain fire origin and protect adjacent Server Facility 202
@@ -700,10 +700,10 @@
 - **Sound Cue:** Crackling Flame -> High-Pressure Pump & Steam Hiss
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `90% knockdown. Critical servers protected.`
 - **Voice Script:**
-  1. Twin hose teams and sprinklers hit the fire together while QNX watches every air tank and heat zone.
-  2. Live tracking keeps the rescue airlock clear and protects nearby critical servers.
-  3. Heat drops rapidly as ninety percent of the blaze comes under control.
-- **Judge Takeaway:** QNX coordinates crews, water, and airlock pressure under peak load.
+  1. Automated valves close to isolate the damaged pipeline.
+  2. Exhaust systems safely remove contaminated air while filtration units begin purification.
+  3. Gas levels steadily decrease as the laboratory returns to a safe condition.
+- **Judge Takeaway:** QNX coordinates containment, ventilation, and purification in real time.
 
 ### Chapter 09: Victim Rescue (`warehouse-fire-ch-09`)
 - **Scene Objective:** Complete victim extraction, ALS airway care, and hospital transfer
@@ -714,10 +714,10 @@
 - **Sound Cue:** SCBA Breathing Cadence + Stretcher Handover + EMS Ready
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `Victim rescued safely. Zero fatalities.`
 - **Voice Script:**
-  1. With flames beaten back, Rescue Alpha enters through the clean pressurized stairwell.
-  2. QNX guides the team straight to the trapped technician and hands off care to waiting paramedics.
-  3. Survivability recovers to ninety-two percent with zero fatalities.
-- **Judge Takeaway:** Priority scheduling guarantees Priority-1 rescue never waits.
+  1. Workers exposed to the chemical receive immediate medical assessment.
+  2. Decontamination procedures begin before patients are transferred for further treatment.
+  3. The incident is resolved without any loss of life or secondary contamination.
+- **Judge Takeaway:** Coordinated medical response minimizes injuries and prevents contamination spread.
 
 ### Chapter 10: Recovery & Production Restart (`warehouse-fire-ch-10`)
 - **Scene Objective:** Verify zero hotspots, restore 480V power, and clear facility restart
@@ -728,10 +728,10 @@
 - **Sound Cue:** Roof Exhaust Spindown + Black Box Seal Tone
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `Zero hotspots. Audit trail sealed.`
 - **Voice Script:**
-  1. Our scout robot confirms every hotspot is cool while roof exhaust clears the remaining smoke.
-  2. QNX restores safe facility power and seals an unforgeable digital log of every decision.
-  3. When every second counted, QNX did not just watch the crisis — it protected every life.
-- **Judge Takeaway:** From anomaly to signed audit log, QNX protected every life.
+  1. Air quality sensors confirm the laboratory is completely safe to re-enter.
+  2. QNX restores factory operations only after every safety requirement has been verified.
+  3. Every action is permanently recorded, providing a complete audit trail for future review.
+- **Judge Takeaway:** QNX restores operations only after safety has been fully verified and documented.
 
 ---
 
@@ -748,10 +748,10 @@
 - **Sound Cue:** Subtle Server Hum & Conveyor Cadence
 - **Subtitle (2-line max):** `ROBOTICS CELL LINE A` / `Production nominal. QNX safety active.`
 - **Voice Script:**
-  1. Inside Astraforge AMC-01, robots, forklifts, and crew move in steady rhythm.
-  2. Behind the scenes, QNX watches every sensor and power line without ever slowing down.
-  3. Even under full production load, life-safety checks stay isolated and protected.
-- **Judge Takeaway:** QNX keeps safety checks isolated from heavy factory load.
+  1. Production is running normally inside Chemical Lab 202, where automated systems handle sensitive industrial chemicals.
+  2. Every storage tank, valve, and air sensor is monitored continuously by QNX without interrupting production.
+  3. The factory operates efficiently while safety remains active in the background.
+- **Judge Takeaway:** QNX protects critical operations without affecting productivity.
 
 ### Chapter 02: Heat Anomaly Detected (`robot-collision-ch-02`)
 - **Scene Objective:** Isolate localized anomaly at Robotics Cell Line A
@@ -776,10 +776,10 @@
 - **Sound Cue:** Ventilation Hiss + Three-Channel Confirm Chime
 - **Subtitle (2-line max):** `ROBOTICS CELL LINE A` / `Smoke and gas verified at 99%.`
 - **Voice Script:**
-  1. Within moments, optical smoke detectors and gas sensors trip together.
-  2. Instead of sounding a blind panic alarm, QNX cross-checks three feeds and hits ninety-nine percent certainty.
-  3. It predicts where smoke will travel next and prepares to lock the danger inside one room.
-- **Judge Takeaway:** Three-sensor voting prevents costly false alarms.
+  1. Multiple gas sensors verify the leak while air quality begins to deteriorate.
+  2. QNX confirms the hazard using independent sensor data instead of relying on a single detector.
+  3. The system predicts how the toxic gas could spread through the facility.
+- **Judge Takeaway:** Sensor fusion prevents false alarms while accurately locating the hazard.
 
 ### Chapter 04: AI Confirms Fire & QNX Takeover (`robot-collision-ch-04`)
 - **Scene Objective:** Activate facility alarm, E-Stop, and QNX deterministic dispatch
@@ -790,10 +790,10 @@
 - **Sound Cue:** Control Room Klaxon -> Fire Door Pneumatic Lock
 - **Subtitle (2-line max):** `ROBOTICS CELL LINE A` / `QNX seals FD-12. HVAC shutdown active.`
 - **Voice Script:**
-  1. The emergency is confirmed, and several building systems demand the processor at the exact same instant.
-  2. QNX immediately reorganizes execution so every life-critical task runs without delay.
-  3. Fire Door FD-12 seals shut, airflow stops, robots halt safely, and clean rescue stairs pressurize.
-- **Judge Takeaway:** When tasks collide, QNX guarantees life-critical execution first.
+  1. QNX immediately seals Chemical Lab 202 to stop the leak from spreading.
+  2. Ventilation is reconfigured to contain contaminated air inside the affected laboratory.
+  3. Nearby production equipment enters a safe shutdown while emergency systems remain fully operational.
+- **Judge Takeaway:** Critical containment actions execute simultaneously without delay.
 
 ### Chapter 05: Factory Evacuation (`robot-collision-ch-05`)
 - **Scene Objective:** Evacuate all non-emergency personnel to Muster Zone A
@@ -804,10 +804,10 @@
 - **Sound Cue:** Footsteps + Crowd Egress Flow + Door Seals
 - **Subtitle (2-line max):** `ROBOTICS CELL LINE A` / `Corridor blocked. Green exit paths active.`
 - **Voice Script:**
-  1. Workers need a clear path out before smoke reaches the main hallways.
-  2. Because Corridor B is blocked, QNX lights safe green paths toward Stair-A and saves Stair-B for firefighters.
-  3. All ten workers reach the outside assembly zone safely without congestion.
-- **Judge Takeaway:** Dynamic rerouting separates escaping staff from firefighters.
+  1. Employees are guided away from contaminated areas using safe evacuation routes.
+  2. QNX continuously updates exit paths as air quality changes throughout the building.
+  3. Everyone reaches the assembly area safely while the hazard remains isolated.
+- **Judge Takeaway:** Dynamic evacuation keeps personnel away from toxic exposure.
 
 ### Chapter 06: Fire Department Dispatched (`robot-collision-ch-06`)
 - **Scene Objective:** Stage suppression apparatus, ALS ambulance, and traffic cordon
@@ -818,10 +818,10 @@
 - **Sound Cue:** Approaching Fire Engine + Distance-Scaled Siren
 - **Subtitle (2-line max):** `ROBOTICS CELL LINE A` / `Fire and EMS staged. Ingress clear.`
 - **Voice Script:**
-  1. Fire engines, paramedics, and police arrive on the south apron within moments.
-  2. Before stepping inside, commanders see the exact fire room, hazard class, and trapped worker.
-  3. Police clear the gate lane so responders move in fast with zero guesswork.
-- **Judge Takeaway:** Responders arrive knowing exact room, hazard, and victim spot.
+  1. HazMat teams, firefighters, and emergency medical crews arrive with full situational awareness.
+  2. Responders already know the chemical involved, its hazards, and the safest entry route.
+  3. Valuable response time is saved before anyone enters the building.
+- **Judge Takeaway:** Emergency responders arrive informed instead of investigating from scratch.
 
 ### Chapter 07: Robot Reconnaissance (`robot-collision-ch-07`)
 - **Scene Objective:** Maintain live thermal mapping despite GAS-201 sensor degradation
@@ -832,10 +832,10 @@
 - **Sound Cue:** Radio Telemetry Chirp + Robot Tread Servo
 - **Subtitle (2-line max):** `ROBOTICS CELL LINE A` / `Fault isolated. Scout guides safe bypass.`
 - **Voice Script:**
-  1. Rising heat knocks out a corridor gas sensor — a fault that could blind an ordinary system.
-  2. QNX isolates that failed sensor cleanly while our scout robot streams live thermal vision ahead.
-  3. QNX guides crews through the clean stairwell bypass, saving thirty-eight precious seconds.
-- **Judge Takeaway:** Isolated sensor failure never crashes the command system.
+  1. Instead of sending people into the contaminated zone, a reconnaissance robot enters first.
+  2. It maps gas concentration, confirms the leak location, and checks surrounding equipment.
+  3. QNX provides responders with a live hazard map while keeping personnel out of danger.
+- **Judge Takeaway:** Robotic inspection reduces responder risk while improving situational awareness.
 
 ### Chapter 08: Fire Suppression (`robot-collision-ch-08`)
 - **Scene Objective:** Contain fire origin and protect adjacent Server Facility 202
@@ -846,10 +846,10 @@
 - **Sound Cue:** Crackling Flame -> High-Pressure Pump & Steam Hiss
 - **Subtitle (2-line max):** `ROBOTICS CELL LINE A` / `90% knockdown. Critical servers protected.`
 - **Voice Script:**
-  1. Twin hose teams and sprinklers hit the fire together while QNX watches every air tank and heat zone.
-  2. Live tracking keeps the rescue airlock clear and protects nearby critical servers.
-  3. Heat drops rapidly as ninety percent of the blaze comes under control.
-- **Judge Takeaway:** QNX coordinates crews, water, and airlock pressure under peak load.
+  1. Automated valves close to isolate the damaged pipeline.
+  2. Exhaust systems safely remove contaminated air while filtration units begin purification.
+  3. Gas levels steadily decrease as the laboratory returns to a safe condition.
+- **Judge Takeaway:** QNX coordinates containment, ventilation, and purification in real time.
 
 ### Chapter 09: Victim Rescue (`robot-collision-ch-09`)
 - **Scene Objective:** Complete victim extraction, ALS airway care, and hospital transfer
@@ -860,10 +860,10 @@
 - **Sound Cue:** SCBA Breathing Cadence + Stretcher Handover + EMS Ready
 - **Subtitle (2-line max):** `ROBOTICS CELL LINE A` / `Victim rescued safely. Zero fatalities.`
 - **Voice Script:**
-  1. With flames beaten back, Rescue Alpha enters through the clean pressurized stairwell.
-  2. QNX guides the team straight to the trapped technician and hands off care to waiting paramedics.
-  3. Survivability recovers to ninety-two percent with zero fatalities.
-- **Judge Takeaway:** Priority scheduling guarantees Priority-1 rescue never waits.
+  1. Workers exposed to the chemical receive immediate medical assessment.
+  2. Decontamination procedures begin before patients are transferred for further treatment.
+  3. The incident is resolved without any loss of life or secondary contamination.
+- **Judge Takeaway:** Coordinated medical response minimizes injuries and prevents contamination spread.
 
 ### Chapter 10: Recovery & Production Restart (`robot-collision-ch-10`)
 - **Scene Objective:** Verify zero hotspots, restore 480V power, and clear facility restart
@@ -874,10 +874,10 @@
 - **Sound Cue:** Roof Exhaust Spindown + Black Box Seal Tone
 - **Subtitle (2-line max):** `ROBOTICS CELL LINE A` / `Zero hotspots. Audit trail sealed.`
 - **Voice Script:**
-  1. Our scout robot confirms every hotspot is cool while roof exhaust clears the remaining smoke.
-  2. QNX restores safe facility power and seals an unforgeable digital log of every decision.
-  3. When every second counted, QNX did not just watch the crisis — it protected every life.
-- **Judge Takeaway:** From anomaly to signed audit log, QNX protected every life.
+  1. Air quality sensors confirm the laboratory is completely safe to re-enter.
+  2. QNX restores factory operations only after every safety requirement has been verified.
+  3. Every action is permanently recorded, providing a complete audit trail for future review.
+- **Judge Takeaway:** QNX restores operations only after safety has been fully verified and documented.
 
 ---
 
@@ -894,10 +894,10 @@
 - **Sound Cue:** Subtle Server Hum & Conveyor Cadence
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `Production nominal. QNX safety active.`
 - **Voice Script:**
-  1. Inside Astraforge AMC-01, robots, forklifts, and crew move in steady rhythm.
-  2. Behind the scenes, QNX watches every sensor and power line without ever slowing down.
-  3. Even under full production load, life-safety checks stay isolated and protected.
-- **Judge Takeaway:** QNX keeps safety checks isolated from heavy factory load.
+  1. Production is running normally inside Chemical Lab 202, where automated systems handle sensitive industrial chemicals.
+  2. Every storage tank, valve, and air sensor is monitored continuously by QNX without interrupting production.
+  3. The factory operates efficiently while safety remains active in the background.
+- **Judge Takeaway:** QNX protects critical operations without affecting productivity.
 
 ### Chapter 02: Heat Anomaly Detected (`explosion-ch-02`)
 - **Scene Objective:** Isolate localized anomaly at Thermal Testing Bay 201
@@ -922,10 +922,10 @@
 - **Sound Cue:** Ventilation Hiss + Three-Channel Confirm Chime
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `Smoke and gas verified at 99%.`
 - **Voice Script:**
-  1. Within moments, optical smoke detectors and gas sensors trip together.
-  2. Instead of sounding a blind panic alarm, QNX cross-checks three feeds and hits ninety-nine percent certainty.
-  3. It predicts where smoke will travel next and prepares to lock the danger inside one room.
-- **Judge Takeaway:** Three-sensor voting prevents costly false alarms.
+  1. Multiple gas sensors verify the leak while air quality begins to deteriorate.
+  2. QNX confirms the hazard using independent sensor data instead of relying on a single detector.
+  3. The system predicts how the toxic gas could spread through the facility.
+- **Judge Takeaway:** Sensor fusion prevents false alarms while accurately locating the hazard.
 
 ### Chapter 04: AI Confirms Fire & QNX Takeover (`explosion-ch-04`)
 - **Scene Objective:** Activate facility alarm, E-Stop, and QNX deterministic dispatch
@@ -936,10 +936,10 @@
 - **Sound Cue:** Control Room Klaxon -> Fire Door Pneumatic Lock
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `QNX seals FD-12. HVAC shutdown active.`
 - **Voice Script:**
-  1. The emergency is confirmed, and several building systems demand the processor at the exact same instant.
-  2. QNX immediately reorganizes execution so every life-critical task runs without delay.
-  3. Fire Door FD-12 seals shut, airflow stops, robots halt safely, and clean rescue stairs pressurize.
-- **Judge Takeaway:** When tasks collide, QNX guarantees life-critical execution first.
+  1. QNX immediately seals Chemical Lab 202 to stop the leak from spreading.
+  2. Ventilation is reconfigured to contain contaminated air inside the affected laboratory.
+  3. Nearby production equipment enters a safe shutdown while emergency systems remain fully operational.
+- **Judge Takeaway:** Critical containment actions execute simultaneously without delay.
 
 ### Chapter 05: Factory Evacuation (`explosion-ch-05`)
 - **Scene Objective:** Evacuate all non-emergency personnel to Muster Zone A
@@ -950,10 +950,10 @@
 - **Sound Cue:** Footsteps + Crowd Egress Flow + Door Seals
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `Corridor blocked. Green exit paths active.`
 - **Voice Script:**
-  1. Workers need a clear path out before smoke reaches the main hallways.
-  2. Because Corridor B is blocked, QNX lights safe green paths toward Stair-A and saves Stair-B for firefighters.
-  3. All ten workers reach the outside assembly zone safely without congestion.
-- **Judge Takeaway:** Dynamic rerouting separates escaping staff from firefighters.
+  1. Employees are guided away from contaminated areas using safe evacuation routes.
+  2. QNX continuously updates exit paths as air quality changes throughout the building.
+  3. Everyone reaches the assembly area safely while the hazard remains isolated.
+- **Judge Takeaway:** Dynamic evacuation keeps personnel away from toxic exposure.
 
 ### Chapter 06: Fire Department Dispatched (`explosion-ch-06`)
 - **Scene Objective:** Stage suppression apparatus, ALS ambulance, and traffic cordon
@@ -964,10 +964,10 @@
 - **Sound Cue:** Approaching Fire Engine + Distance-Scaled Siren
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `Fire and EMS staged. Ingress clear.`
 - **Voice Script:**
-  1. Fire engines, paramedics, and police arrive on the south apron within moments.
-  2. Before stepping inside, commanders see the exact fire room, hazard class, and trapped worker.
-  3. Police clear the gate lane so responders move in fast with zero guesswork.
-- **Judge Takeaway:** Responders arrive knowing exact room, hazard, and victim spot.
+  1. HazMat teams, firefighters, and emergency medical crews arrive with full situational awareness.
+  2. Responders already know the chemical involved, its hazards, and the safest entry route.
+  3. Valuable response time is saved before anyone enters the building.
+- **Judge Takeaway:** Emergency responders arrive informed instead of investigating from scratch.
 
 ### Chapter 07: Robot Reconnaissance (`explosion-ch-07`)
 - **Scene Objective:** Maintain live thermal mapping despite GAS-201 sensor degradation
@@ -978,10 +978,10 @@
 - **Sound Cue:** Radio Telemetry Chirp + Robot Tread Servo
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `Fault isolated. Scout guides safe bypass.`
 - **Voice Script:**
-  1. Rising heat knocks out a corridor gas sensor — a fault that could blind an ordinary system.
-  2. QNX isolates that failed sensor cleanly while our scout robot streams live thermal vision ahead.
-  3. QNX guides crews through the clean stairwell bypass, saving thirty-eight precious seconds.
-- **Judge Takeaway:** Isolated sensor failure never crashes the command system.
+  1. Instead of sending people into the contaminated zone, a reconnaissance robot enters first.
+  2. It maps gas concentration, confirms the leak location, and checks surrounding equipment.
+  3. QNX provides responders with a live hazard map while keeping personnel out of danger.
+- **Judge Takeaway:** Robotic inspection reduces responder risk while improving situational awareness.
 
 ### Chapter 08: Fire Suppression (`explosion-ch-08`)
 - **Scene Objective:** Contain fire origin and protect adjacent Server Facility 202
@@ -992,10 +992,10 @@
 - **Sound Cue:** Crackling Flame -> High-Pressure Pump & Steam Hiss
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `90% knockdown. Critical servers protected.`
 - **Voice Script:**
-  1. Twin hose teams and sprinklers hit the fire together while QNX watches every air tank and heat zone.
-  2. Live tracking keeps the rescue airlock clear and protects nearby critical servers.
-  3. Heat drops rapidly as ninety percent of the blaze comes under control.
-- **Judge Takeaway:** QNX coordinates crews, water, and airlock pressure under peak load.
+  1. Automated valves close to isolate the damaged pipeline.
+  2. Exhaust systems safely remove contaminated air while filtration units begin purification.
+  3. Gas levels steadily decrease as the laboratory returns to a safe condition.
+- **Judge Takeaway:** QNX coordinates containment, ventilation, and purification in real time.
 
 ### Chapter 09: Victim Rescue (`explosion-ch-09`)
 - **Scene Objective:** Complete victim extraction, ALS airway care, and hospital transfer
@@ -1006,10 +1006,10 @@
 - **Sound Cue:** SCBA Breathing Cadence + Stretcher Handover + EMS Ready
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `Victim rescued safely. Zero fatalities.`
 - **Voice Script:**
-  1. With flames beaten back, Rescue Alpha enters through the clean pressurized stairwell.
-  2. QNX guides the team straight to the trapped technician and hands off care to waiting paramedics.
-  3. Survivability recovers to ninety-two percent with zero fatalities.
-- **Judge Takeaway:** Priority scheduling guarantees Priority-1 rescue never waits.
+  1. Workers exposed to the chemical receive immediate medical assessment.
+  2. Decontamination procedures begin before patients are transferred for further treatment.
+  3. The incident is resolved without any loss of life or secondary contamination.
+- **Judge Takeaway:** Coordinated medical response minimizes injuries and prevents contamination spread.
 
 ### Chapter 10: Recovery & Production Restart (`explosion-ch-10`)
 - **Scene Objective:** Verify zero hotspots, restore 480V power, and clear facility restart
@@ -1020,10 +1020,10 @@
 - **Sound Cue:** Roof Exhaust Spindown + Black Box Seal Tone
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `Zero hotspots. Audit trail sealed.`
 - **Voice Script:**
-  1. Our scout robot confirms every hotspot is cool while roof exhaust clears the remaining smoke.
-  2. QNX restores safe facility power and seals an unforgeable digital log of every decision.
-  3. When every second counted, QNX did not just watch the crisis — it protected every life.
-- **Judge Takeaway:** From anomaly to signed audit log, QNX protected every life.
+  1. Air quality sensors confirm the laboratory is completely safe to re-enter.
+  2. QNX restores factory operations only after every safety requirement has been verified.
+  3. Every action is permanently recorded, providing a complete audit trail for future review.
+- **Judge Takeaway:** QNX restores operations only after safety has been fully verified and documented.
 
 ---
 
@@ -1040,10 +1040,10 @@
 - **Sound Cue:** Subtle Server Hum & Conveyor Cadence
 - **Subtitle (2-line max):** `SYNTHESIS LAB 305` / `Production nominal. QNX safety active.`
 - **Voice Script:**
-  1. Inside Astraforge AMC-01, robots, forklifts, and crew move in steady rhythm.
-  2. Behind the scenes, QNX watches every sensor and power line without ever slowing down.
-  3. Even under full production load, life-safety checks stay isolated and protected.
-- **Judge Takeaway:** QNX keeps safety checks isolated from heavy factory load.
+  1. Production is running normally inside Chemical Lab 202, where automated systems handle sensitive industrial chemicals.
+  2. Every storage tank, valve, and air sensor is monitored continuously by QNX without interrupting production.
+  3. The factory operates efficiently while safety remains active in the background.
+- **Judge Takeaway:** QNX protects critical operations without affecting productivity.
 
 ### Chapter 02: Heat Anomaly Detected (`gas-leak-ch-02`)
 - **Scene Objective:** Isolate localized anomaly at Synthesis Lab 305
@@ -1068,10 +1068,10 @@
 - **Sound Cue:** Ventilation Hiss + Three-Channel Confirm Chime
 - **Subtitle (2-line max):** `SYNTHESIS LAB 305` / `Smoke and gas verified at 99%.`
 - **Voice Script:**
-  1. Within moments, optical smoke detectors and gas sensors trip together.
-  2. Instead of sounding a blind panic alarm, QNX cross-checks three feeds and hits ninety-nine percent certainty.
-  3. It predicts where smoke will travel next and prepares to lock the danger inside one room.
-- **Judge Takeaway:** Three-sensor voting prevents costly false alarms.
+  1. Multiple gas sensors verify the leak while air quality begins to deteriorate.
+  2. QNX confirms the hazard using independent sensor data instead of relying on a single detector.
+  3. The system predicts how the toxic gas could spread through the facility.
+- **Judge Takeaway:** Sensor fusion prevents false alarms while accurately locating the hazard.
 
 ### Chapter 04: AI Confirms Fire & QNX Takeover (`gas-leak-ch-04`)
 - **Scene Objective:** Activate facility alarm, E-Stop, and QNX deterministic dispatch
@@ -1082,10 +1082,10 @@
 - **Sound Cue:** Control Room Klaxon -> Fire Door Pneumatic Lock
 - **Subtitle (2-line max):** `SYNTHESIS LAB 305` / `QNX seals FD-12. HVAC shutdown active.`
 - **Voice Script:**
-  1. The emergency is confirmed, and several building systems demand the processor at the exact same instant.
-  2. QNX immediately reorganizes execution so every life-critical task runs without delay.
-  3. Fire Door FD-12 seals shut, airflow stops, robots halt safely, and clean rescue stairs pressurize.
-- **Judge Takeaway:** When tasks collide, QNX guarantees life-critical execution first.
+  1. QNX immediately seals Chemical Lab 202 to stop the leak from spreading.
+  2. Ventilation is reconfigured to contain contaminated air inside the affected laboratory.
+  3. Nearby production equipment enters a safe shutdown while emergency systems remain fully operational.
+- **Judge Takeaway:** Critical containment actions execute simultaneously without delay.
 
 ### Chapter 05: Factory Evacuation (`gas-leak-ch-05`)
 - **Scene Objective:** Evacuate all non-emergency personnel to Muster Zone A
@@ -1096,10 +1096,10 @@
 - **Sound Cue:** Footsteps + Crowd Egress Flow + Door Seals
 - **Subtitle (2-line max):** `SYNTHESIS LAB 305` / `Corridor blocked. Green exit paths active.`
 - **Voice Script:**
-  1. Workers need a clear path out before smoke reaches the main hallways.
-  2. Because Corridor B is blocked, QNX lights safe green paths toward Stair-A and saves Stair-B for firefighters.
-  3. All ten workers reach the outside assembly zone safely without congestion.
-- **Judge Takeaway:** Dynamic rerouting separates escaping staff from firefighters.
+  1. Employees are guided away from contaminated areas using safe evacuation routes.
+  2. QNX continuously updates exit paths as air quality changes throughout the building.
+  3. Everyone reaches the assembly area safely while the hazard remains isolated.
+- **Judge Takeaway:** Dynamic evacuation keeps personnel away from toxic exposure.
 
 ### Chapter 06: Fire Department Dispatched (`gas-leak-ch-06`)
 - **Scene Objective:** Stage suppression apparatus, ALS ambulance, and traffic cordon
@@ -1110,10 +1110,10 @@
 - **Sound Cue:** Approaching Fire Engine + Distance-Scaled Siren
 - **Subtitle (2-line max):** `SYNTHESIS LAB 305` / `Fire and EMS staged. Ingress clear.`
 - **Voice Script:**
-  1. Fire engines, paramedics, and police arrive on the south apron within moments.
-  2. Before stepping inside, commanders see the exact fire room, hazard class, and trapped worker.
-  3. Police clear the gate lane so responders move in fast with zero guesswork.
-- **Judge Takeaway:** Responders arrive knowing exact room, hazard, and victim spot.
+  1. HazMat teams, firefighters, and emergency medical crews arrive with full situational awareness.
+  2. Responders already know the chemical involved, its hazards, and the safest entry route.
+  3. Valuable response time is saved before anyone enters the building.
+- **Judge Takeaway:** Emergency responders arrive informed instead of investigating from scratch.
 
 ### Chapter 07: Robot Reconnaissance (`gas-leak-ch-07`)
 - **Scene Objective:** Maintain live thermal mapping despite GAS-201 sensor degradation
@@ -1124,10 +1124,10 @@
 - **Sound Cue:** Radio Telemetry Chirp + Robot Tread Servo
 - **Subtitle (2-line max):** `SYNTHESIS LAB 305` / `Fault isolated. Scout guides safe bypass.`
 - **Voice Script:**
-  1. Rising heat knocks out a corridor gas sensor — a fault that could blind an ordinary system.
-  2. QNX isolates that failed sensor cleanly while our scout robot streams live thermal vision ahead.
-  3. QNX guides crews through the clean stairwell bypass, saving thirty-eight precious seconds.
-- **Judge Takeaway:** Isolated sensor failure never crashes the command system.
+  1. Instead of sending people into the contaminated zone, a reconnaissance robot enters first.
+  2. It maps gas concentration, confirms the leak location, and checks surrounding equipment.
+  3. QNX provides responders with a live hazard map while keeping personnel out of danger.
+- **Judge Takeaway:** Robotic inspection reduces responder risk while improving situational awareness.
 
 ### Chapter 08: Fire Suppression (`gas-leak-ch-08`)
 - **Scene Objective:** Contain fire origin and protect adjacent Server Facility 202
@@ -1138,10 +1138,10 @@
 - **Sound Cue:** Crackling Flame -> High-Pressure Pump & Steam Hiss
 - **Subtitle (2-line max):** `SYNTHESIS LAB 305` / `90% knockdown. Critical servers protected.`
 - **Voice Script:**
-  1. Twin hose teams and sprinklers hit the fire together while QNX watches every air tank and heat zone.
-  2. Live tracking keeps the rescue airlock clear and protects nearby critical servers.
-  3. Heat drops rapidly as ninety percent of the blaze comes under control.
-- **Judge Takeaway:** QNX coordinates crews, water, and airlock pressure under peak load.
+  1. Automated valves close to isolate the damaged pipeline.
+  2. Exhaust systems safely remove contaminated air while filtration units begin purification.
+  3. Gas levels steadily decrease as the laboratory returns to a safe condition.
+- **Judge Takeaway:** QNX coordinates containment, ventilation, and purification in real time.
 
 ### Chapter 09: Victim Rescue (`gas-leak-ch-09`)
 - **Scene Objective:** Complete victim extraction, ALS airway care, and hospital transfer
@@ -1152,10 +1152,10 @@
 - **Sound Cue:** SCBA Breathing Cadence + Stretcher Handover + EMS Ready
 - **Subtitle (2-line max):** `SYNTHESIS LAB 305` / `Victim rescued safely. Zero fatalities.`
 - **Voice Script:**
-  1. With flames beaten back, Rescue Alpha enters through the clean pressurized stairwell.
-  2. QNX guides the team straight to the trapped technician and hands off care to waiting paramedics.
-  3. Survivability recovers to ninety-two percent with zero fatalities.
-- **Judge Takeaway:** Priority scheduling guarantees Priority-1 rescue never waits.
+  1. Workers exposed to the chemical receive immediate medical assessment.
+  2. Decontamination procedures begin before patients are transferred for further treatment.
+  3. The incident is resolved without any loss of life or secondary contamination.
+- **Judge Takeaway:** Coordinated medical response minimizes injuries and prevents contamination spread.
 
 ### Chapter 10: Recovery & Production Restart (`gas-leak-ch-10`)
 - **Scene Objective:** Verify zero hotspots, restore 480V power, and clear facility restart
@@ -1166,10 +1166,10 @@
 - **Sound Cue:** Roof Exhaust Spindown + Black Box Seal Tone
 - **Subtitle (2-line max):** `SYNTHESIS LAB 305` / `Zero hotspots. Audit trail sealed.`
 - **Voice Script:**
-  1. Our scout robot confirms every hotspot is cool while roof exhaust clears the remaining smoke.
-  2. QNX restores safe facility power and seals an unforgeable digital log of every decision.
-  3. When every second counted, QNX did not just watch the crisis — it protected every life.
-- **Judge Takeaway:** From anomaly to signed audit log, QNX protected every life.
+  1. Air quality sensors confirm the laboratory is completely safe to re-enter.
+  2. QNX restores factory operations only after every safety requirement has been verified.
+  3. Every action is permanently recorded, providing a complete audit trail for future review.
+- **Judge Takeaway:** QNX restores operations only after safety has been fully verified and documented.
 
 ---
 
@@ -1186,10 +1186,10 @@
 - **Sound Cue:** Subtle Server Hum & Conveyor Cadence
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `Production nominal. QNX safety active.`
 - **Voice Script:**
-  1. Inside Astraforge AMC-01, robots, forklifts, and crew move in steady rhythm.
-  2. Behind the scenes, QNX watches every sensor and power line without ever slowing down.
-  3. Even under full production load, life-safety checks stay isolated and protected.
-- **Judge Takeaway:** QNX keeps safety checks isolated from heavy factory load.
+  1. Production is running normally inside Chemical Lab 202, where automated systems handle sensitive industrial chemicals.
+  2. Every storage tank, valve, and air sensor is monitored continuously by QNX without interrupting production.
+  3. The factory operates efficiently while safety remains active in the background.
+- **Judge Takeaway:** QNX protects critical operations without affecting productivity.
 
 ### Chapter 02: Heat Anomaly Detected (`medical-emergency-ch-02`)
 - **Scene Objective:** Isolate localized anomaly at Medical Bay 301
@@ -1214,10 +1214,10 @@
 - **Sound Cue:** Ventilation Hiss + Three-Channel Confirm Chime
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `Smoke and gas verified at 99%.`
 - **Voice Script:**
-  1. Within moments, optical smoke detectors and gas sensors trip together.
-  2. Instead of sounding a blind panic alarm, QNX cross-checks three feeds and hits ninety-nine percent certainty.
-  3. It predicts where smoke will travel next and prepares to lock the danger inside one room.
-- **Judge Takeaway:** Three-sensor voting prevents costly false alarms.
+  1. Multiple gas sensors verify the leak while air quality begins to deteriorate.
+  2. QNX confirms the hazard using independent sensor data instead of relying on a single detector.
+  3. The system predicts how the toxic gas could spread through the facility.
+- **Judge Takeaway:** Sensor fusion prevents false alarms while accurately locating the hazard.
 
 ### Chapter 04: AI Confirms Fire & QNX Takeover (`medical-emergency-ch-04`)
 - **Scene Objective:** Activate facility alarm, E-Stop, and QNX deterministic dispatch
@@ -1228,10 +1228,10 @@
 - **Sound Cue:** Control Room Klaxon -> Fire Door Pneumatic Lock
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `QNX seals FD-12. HVAC shutdown active.`
 - **Voice Script:**
-  1. The emergency is confirmed, and several building systems demand the processor at the exact same instant.
-  2. QNX immediately reorganizes execution so every life-critical task runs without delay.
-  3. Fire Door FD-12 seals shut, airflow stops, robots halt safely, and clean rescue stairs pressurize.
-- **Judge Takeaway:** When tasks collide, QNX guarantees life-critical execution first.
+  1. QNX immediately seals Chemical Lab 202 to stop the leak from spreading.
+  2. Ventilation is reconfigured to contain contaminated air inside the affected laboratory.
+  3. Nearby production equipment enters a safe shutdown while emergency systems remain fully operational.
+- **Judge Takeaway:** Critical containment actions execute simultaneously without delay.
 
 ### Chapter 05: Factory Evacuation (`medical-emergency-ch-05`)
 - **Scene Objective:** Evacuate all non-emergency personnel to Muster Zone A
@@ -1242,10 +1242,10 @@
 - **Sound Cue:** Footsteps + Crowd Egress Flow + Door Seals
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `Corridor blocked. Green exit paths active.`
 - **Voice Script:**
-  1. Workers need a clear path out before smoke reaches the main hallways.
-  2. Because Corridor B is blocked, QNX lights safe green paths toward Stair-A and saves Stair-B for firefighters.
-  3. All ten workers reach the outside assembly zone safely without congestion.
-- **Judge Takeaway:** Dynamic rerouting separates escaping staff from firefighters.
+  1. Employees are guided away from contaminated areas using safe evacuation routes.
+  2. QNX continuously updates exit paths as air quality changes throughout the building.
+  3. Everyone reaches the assembly area safely while the hazard remains isolated.
+- **Judge Takeaway:** Dynamic evacuation keeps personnel away from toxic exposure.
 
 ### Chapter 06: Fire Department Dispatched (`medical-emergency-ch-06`)
 - **Scene Objective:** Stage suppression apparatus, ALS ambulance, and traffic cordon
@@ -1256,10 +1256,10 @@
 - **Sound Cue:** Approaching Fire Engine + Distance-Scaled Siren
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `Fire and EMS staged. Ingress clear.`
 - **Voice Script:**
-  1. Fire engines, paramedics, and police arrive on the south apron within moments.
-  2. Before stepping inside, commanders see the exact fire room, hazard class, and trapped worker.
-  3. Police clear the gate lane so responders move in fast with zero guesswork.
-- **Judge Takeaway:** Responders arrive knowing exact room, hazard, and victim spot.
+  1. HazMat teams, firefighters, and emergency medical crews arrive with full situational awareness.
+  2. Responders already know the chemical involved, its hazards, and the safest entry route.
+  3. Valuable response time is saved before anyone enters the building.
+- **Judge Takeaway:** Emergency responders arrive informed instead of investigating from scratch.
 
 ### Chapter 07: Robot Reconnaissance (`medical-emergency-ch-07`)
 - **Scene Objective:** Maintain live thermal mapping despite GAS-201 sensor degradation
@@ -1270,10 +1270,10 @@
 - **Sound Cue:** Radio Telemetry Chirp + Robot Tread Servo
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `Fault isolated. Scout guides safe bypass.`
 - **Voice Script:**
-  1. Rising heat knocks out a corridor gas sensor — a fault that could blind an ordinary system.
-  2. QNX isolates that failed sensor cleanly while our scout robot streams live thermal vision ahead.
-  3. QNX guides crews through the clean stairwell bypass, saving thirty-eight precious seconds.
-- **Judge Takeaway:** Isolated sensor failure never crashes the command system.
+  1. Instead of sending people into the contaminated zone, a reconnaissance robot enters first.
+  2. It maps gas concentration, confirms the leak location, and checks surrounding equipment.
+  3. QNX provides responders with a live hazard map while keeping personnel out of danger.
+- **Judge Takeaway:** Robotic inspection reduces responder risk while improving situational awareness.
 
 ### Chapter 08: Fire Suppression (`medical-emergency-ch-08`)
 - **Scene Objective:** Contain fire origin and protect adjacent Server Facility 202
@@ -1284,10 +1284,10 @@
 - **Sound Cue:** Crackling Flame -> High-Pressure Pump & Steam Hiss
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `90% knockdown. Critical servers protected.`
 - **Voice Script:**
-  1. Twin hose teams and sprinklers hit the fire together while QNX watches every air tank and heat zone.
-  2. Live tracking keeps the rescue airlock clear and protects nearby critical servers.
-  3. Heat drops rapidly as ninety percent of the blaze comes under control.
-- **Judge Takeaway:** QNX coordinates crews, water, and airlock pressure under peak load.
+  1. Automated valves close to isolate the damaged pipeline.
+  2. Exhaust systems safely remove contaminated air while filtration units begin purification.
+  3. Gas levels steadily decrease as the laboratory returns to a safe condition.
+- **Judge Takeaway:** QNX coordinates containment, ventilation, and purification in real time.
 
 ### Chapter 09: Victim Rescue (`medical-emergency-ch-09`)
 - **Scene Objective:** Complete victim extraction, ALS airway care, and hospital transfer
@@ -1298,10 +1298,10 @@
 - **Sound Cue:** SCBA Breathing Cadence + Stretcher Handover + EMS Ready
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `Victim rescued safely. Zero fatalities.`
 - **Voice Script:**
-  1. With flames beaten back, Rescue Alpha enters through the clean pressurized stairwell.
-  2. QNX guides the team straight to the trapped technician and hands off care to waiting paramedics.
-  3. Survivability recovers to ninety-two percent with zero fatalities.
-- **Judge Takeaway:** Priority scheduling guarantees Priority-1 rescue never waits.
+  1. Workers exposed to the chemical receive immediate medical assessment.
+  2. Decontamination procedures begin before patients are transferred for further treatment.
+  3. The incident is resolved without any loss of life or secondary contamination.
+- **Judge Takeaway:** Coordinated medical response minimizes injuries and prevents contamination spread.
 
 ### Chapter 10: Recovery & Production Restart (`medical-emergency-ch-10`)
 - **Scene Objective:** Verify zero hotspots, restore 480V power, and clear facility restart
@@ -1312,10 +1312,10 @@
 - **Sound Cue:** Roof Exhaust Spindown + Black Box Seal Tone
 - **Subtitle (2-line max):** `MEDICAL BAY 301` / `Zero hotspots. Audit trail sealed.`
 - **Voice Script:**
-  1. Our scout robot confirms every hotspot is cool while roof exhaust clears the remaining smoke.
-  2. QNX restores safe facility power and seals an unforgeable digital log of every decision.
-  3. When every second counted, QNX did not just watch the crisis — it protected every life.
-- **Judge Takeaway:** From anomaly to signed audit log, QNX protected every life.
+  1. Air quality sensors confirm the laboratory is completely safe to re-enter.
+  2. QNX restores factory operations only after every safety requirement has been verified.
+  3. Every action is permanently recorded, providing a complete audit trail for future review.
+- **Judge Takeaway:** QNX restores operations only after safety has been fully verified and documented.
 
 ---
 
@@ -1332,10 +1332,10 @@
 - **Sound Cue:** Subtle Server Hum & Conveyor Cadence
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `Production nominal. QNX safety active.`
 - **Voice Script:**
-  1. Inside Astraforge AMC-01, robots, forklifts, and crew move in steady rhythm.
-  2. Behind the scenes, QNX watches every sensor and power line without ever slowing down.
-  3. Even under full production load, life-safety checks stay isolated and protected.
-- **Judge Takeaway:** QNX keeps safety checks isolated from heavy factory load.
+  1. Production is running normally inside Chemical Lab 202, where automated systems handle sensitive industrial chemicals.
+  2. Every storage tank, valve, and air sensor is monitored continuously by QNX without interrupting production.
+  3. The factory operates efficiently while safety remains active in the background.
+- **Judge Takeaway:** QNX protects critical operations without affecting productivity.
 
 ### Chapter 02: Heat Anomaly Detected (`flood-ch-02`)
 - **Scene Objective:** Isolate localized anomaly at Pump & Coolant Plant 108
@@ -1360,10 +1360,10 @@
 - **Sound Cue:** Ventilation Hiss + Three-Channel Confirm Chime
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `Smoke and gas verified at 99%.`
 - **Voice Script:**
-  1. Within moments, optical smoke detectors and gas sensors trip together.
-  2. Instead of sounding a blind panic alarm, QNX cross-checks three feeds and hits ninety-nine percent certainty.
-  3. It predicts where smoke will travel next and prepares to lock the danger inside one room.
-- **Judge Takeaway:** Three-sensor voting prevents costly false alarms.
+  1. Multiple gas sensors verify the leak while air quality begins to deteriorate.
+  2. QNX confirms the hazard using independent sensor data instead of relying on a single detector.
+  3. The system predicts how the toxic gas could spread through the facility.
+- **Judge Takeaway:** Sensor fusion prevents false alarms while accurately locating the hazard.
 
 ### Chapter 04: AI Confirms Fire & QNX Takeover (`flood-ch-04`)
 - **Scene Objective:** Activate facility alarm, E-Stop, and QNX deterministic dispatch
@@ -1374,10 +1374,10 @@
 - **Sound Cue:** Control Room Klaxon -> Fire Door Pneumatic Lock
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `QNX seals FD-12. HVAC shutdown active.`
 - **Voice Script:**
-  1. The emergency is confirmed, and several building systems demand the processor at the exact same instant.
-  2. QNX immediately reorganizes execution so every life-critical task runs without delay.
-  3. Fire Door FD-12 seals shut, airflow stops, robots halt safely, and clean rescue stairs pressurize.
-- **Judge Takeaway:** When tasks collide, QNX guarantees life-critical execution first.
+  1. QNX immediately seals Chemical Lab 202 to stop the leak from spreading.
+  2. Ventilation is reconfigured to contain contaminated air inside the affected laboratory.
+  3. Nearby production equipment enters a safe shutdown while emergency systems remain fully operational.
+- **Judge Takeaway:** Critical containment actions execute simultaneously without delay.
 
 ### Chapter 05: Factory Evacuation (`flood-ch-05`)
 - **Scene Objective:** Evacuate all non-emergency personnel to Muster Zone A
@@ -1388,10 +1388,10 @@
 - **Sound Cue:** Footsteps + Crowd Egress Flow + Door Seals
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `Corridor blocked. Green exit paths active.`
 - **Voice Script:**
-  1. Workers need a clear path out before smoke reaches the main hallways.
-  2. Because Corridor B is blocked, QNX lights safe green paths toward Stair-A and saves Stair-B for firefighters.
-  3. All ten workers reach the outside assembly zone safely without congestion.
-- **Judge Takeaway:** Dynamic rerouting separates escaping staff from firefighters.
+  1. Employees are guided away from contaminated areas using safe evacuation routes.
+  2. QNX continuously updates exit paths as air quality changes throughout the building.
+  3. Everyone reaches the assembly area safely while the hazard remains isolated.
+- **Judge Takeaway:** Dynamic evacuation keeps personnel away from toxic exposure.
 
 ### Chapter 06: Fire Department Dispatched (`flood-ch-06`)
 - **Scene Objective:** Stage suppression apparatus, ALS ambulance, and traffic cordon
@@ -1402,10 +1402,10 @@
 - **Sound Cue:** Approaching Fire Engine + Distance-Scaled Siren
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `Fire and EMS staged. Ingress clear.`
 - **Voice Script:**
-  1. Fire engines, paramedics, and police arrive on the south apron within moments.
-  2. Before stepping inside, commanders see the exact fire room, hazard class, and trapped worker.
-  3. Police clear the gate lane so responders move in fast with zero guesswork.
-- **Judge Takeaway:** Responders arrive knowing exact room, hazard, and victim spot.
+  1. HazMat teams, firefighters, and emergency medical crews arrive with full situational awareness.
+  2. Responders already know the chemical involved, its hazards, and the safest entry route.
+  3. Valuable response time is saved before anyone enters the building.
+- **Judge Takeaway:** Emergency responders arrive informed instead of investigating from scratch.
 
 ### Chapter 07: Robot Reconnaissance (`flood-ch-07`)
 - **Scene Objective:** Maintain live thermal mapping despite GAS-201 sensor degradation
@@ -1416,10 +1416,10 @@
 - **Sound Cue:** Radio Telemetry Chirp + Robot Tread Servo
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `Fault isolated. Scout guides safe bypass.`
 - **Voice Script:**
-  1. Rising heat knocks out a corridor gas sensor — a fault that could blind an ordinary system.
-  2. QNX isolates that failed sensor cleanly while our scout robot streams live thermal vision ahead.
-  3. QNX guides crews through the clean stairwell bypass, saving thirty-eight precious seconds.
-- **Judge Takeaway:** Isolated sensor failure never crashes the command system.
+  1. Instead of sending people into the contaminated zone, a reconnaissance robot enters first.
+  2. It maps gas concentration, confirms the leak location, and checks surrounding equipment.
+  3. QNX provides responders with a live hazard map while keeping personnel out of danger.
+- **Judge Takeaway:** Robotic inspection reduces responder risk while improving situational awareness.
 
 ### Chapter 08: Fire Suppression (`flood-ch-08`)
 - **Scene Objective:** Contain fire origin and protect adjacent Server Facility 202
@@ -1430,10 +1430,10 @@
 - **Sound Cue:** Crackling Flame -> High-Pressure Pump & Steam Hiss
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `90% knockdown. Critical servers protected.`
 - **Voice Script:**
-  1. Twin hose teams and sprinklers hit the fire together while QNX watches every air tank and heat zone.
-  2. Live tracking keeps the rescue airlock clear and protects nearby critical servers.
-  3. Heat drops rapidly as ninety percent of the blaze comes under control.
-- **Judge Takeaway:** QNX coordinates crews, water, and airlock pressure under peak load.
+  1. Automated valves close to isolate the damaged pipeline.
+  2. Exhaust systems safely remove contaminated air while filtration units begin purification.
+  3. Gas levels steadily decrease as the laboratory returns to a safe condition.
+- **Judge Takeaway:** QNX coordinates containment, ventilation, and purification in real time.
 
 ### Chapter 09: Victim Rescue (`flood-ch-09`)
 - **Scene Objective:** Complete victim extraction, ALS airway care, and hospital transfer
@@ -1444,10 +1444,10 @@
 - **Sound Cue:** SCBA Breathing Cadence + Stretcher Handover + EMS Ready
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `Victim rescued safely. Zero fatalities.`
 - **Voice Script:**
-  1. With flames beaten back, Rescue Alpha enters through the clean pressurized stairwell.
-  2. QNX guides the team straight to the trapped technician and hands off care to waiting paramedics.
-  3. Survivability recovers to ninety-two percent with zero fatalities.
-- **Judge Takeaway:** Priority scheduling guarantees Priority-1 rescue never waits.
+  1. Workers exposed to the chemical receive immediate medical assessment.
+  2. Decontamination procedures begin before patients are transferred for further treatment.
+  3. The incident is resolved without any loss of life or secondary contamination.
+- **Judge Takeaway:** Coordinated medical response minimizes injuries and prevents contamination spread.
 
 ### Chapter 10: Recovery & Production Restart (`flood-ch-10`)
 - **Scene Objective:** Verify zero hotspots, restore 480V power, and clear facility restart
@@ -1458,9 +1458,9 @@
 - **Sound Cue:** Roof Exhaust Spindown + Black Box Seal Tone
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `Zero hotspots. Audit trail sealed.`
 - **Voice Script:**
-  1. Our scout robot confirms every hotspot is cool while roof exhaust clears the remaining smoke.
-  2. QNX restores safe facility power and seals an unforgeable digital log of every decision.
-  3. When every second counted, QNX did not just watch the crisis — it protected every life.
-- **Judge Takeaway:** From anomaly to signed audit log, QNX protected every life.
+  1. Air quality sensors confirm the laboratory is completely safe to re-enter.
+  2. QNX restores factory operations only after every safety requirement has been verified.
+  3. Every action is permanently recorded, providing a complete audit trail for future review.
+- **Judge Takeaway:** QNX restores operations only after safety has been fully verified and documented.
 
 ---

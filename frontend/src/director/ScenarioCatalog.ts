@@ -226,6 +226,64 @@ const SCENARIO_01_VOICE_SCRIPTS: readonly (readonly string[])[] = [
   ]
 ];
 
+const SCENARIO_02_VOICE_SCRIPTS: readonly (readonly string[])[] = [
+  [
+    'Production is running normally inside Chemical Lab 202, where automated systems handle sensitive industrial chemicals.',
+    'Every storage tank, valve, and air sensor is monitored continuously by QNX without interrupting production.',
+    'The factory operates efficiently while safety remains active in the background.'
+  ],
+  [
+    'A pressure drop is detected inside one chemical transfer pipeline.',
+    'Gas sensors confirm a hazardous chemical is escaping into the laboratory.',
+    'Within milliseconds, QNX classifies the event and raises a high-priority containment alert.'
+  ],
+  [
+    'Multiple gas sensors verify the leak while air quality begins to deteriorate.',
+    'QNX confirms the hazard using independent sensor data instead of relying on a single detector.',
+    'The system predicts how the toxic gas could spread through the facility.'
+  ],
+  [
+    'QNX immediately seals Chemical Lab 202 to stop the leak from spreading.',
+    'Ventilation is reconfigured to contain contaminated air inside the affected laboratory.',
+    'Nearby production equipment enters a safe shutdown while emergency systems remain fully operational.'
+  ],
+  [
+    'Employees are guided away from contaminated areas using safe evacuation routes.',
+    'QNX continuously updates exit paths as air quality changes throughout the building.',
+    'Everyone reaches the assembly area safely while the hazard remains isolated.'
+  ],
+  [
+    'HazMat teams, firefighters, and emergency medical crews arrive with full situational awareness.',
+    'Responders already know the chemical involved, its hazards, and the safest entry route.',
+    'Valuable response time is saved before anyone enters the building.'
+  ],
+  [
+    'Instead of sending people into the contaminated zone, a reconnaissance robot enters first.',
+    'It maps gas concentration, confirms the leak location, and checks surrounding equipment.',
+    'QNX provides responders with a live hazard map while keeping personnel out of danger.'
+  ],
+  [
+    'Automated valves close to isolate the damaged pipeline.',
+    'Exhaust systems safely remove contaminated air while filtration units begin purification.',
+    'Gas levels steadily decrease as the laboratory returns to a safe condition.'
+  ],
+  [
+    'Workers exposed to the chemical receive immediate medical assessment.',
+    'Decontamination procedures begin before patients are transferred for further treatment.',
+    'The incident is resolved without any loss of life or secondary contamination.'
+  ],
+  [
+    'Air quality sensors confirm the laboratory is completely safe to re-enter.',
+    'QNX restores factory operations only after every safety requirement has been verified.',
+    'Every action is permanently recorded, providing a complete audit trail for future review.'
+  ]
+];
+
+const SCENARIO_VOICE_SCRIPT_OVERRIDES: Readonly<Record<string, readonly (readonly string[])[]>> = {
+  'battery-lab-fire': SCENARIO_01_VOICE_SCRIPTS,
+  'chemical-leak': SCENARIO_02_VOICE_SCRIPTS
+};
+
 function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapter[] {
   const [fx, fy, fz] = tpl.focusCoord;
   const chapters: ScenarioChapter[] = [
@@ -717,10 +775,11 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       transitionTarget: null
     }
   ];
-  if (tpl.id === 'battery-lab-fire') {
+  const voiceOverride = SCENARIO_VOICE_SCRIPT_OVERRIDES[tpl.id];
+  if (voiceOverride) {
     return chapters.map((ch, idx) => ({
       ...ch,
-      voiceScript: SCENARIO_01_VOICE_SCRIPTS[idx] ?? ch.voiceScript
+      voiceScript: voiceOverride[idx] ?? ch.voiceScript
     }));
   }
   return chapters;
