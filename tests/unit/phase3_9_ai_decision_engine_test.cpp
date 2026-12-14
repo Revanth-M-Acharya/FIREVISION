@@ -291,7 +291,10 @@ int main() {
                     BuildingHazardSnapshot hs;
                     hs.building_id = m.identity.id;
                     hs.assessed_at = time::Timestamp{
-                        9000000000ULL + static_cast<std::uint64_t>(t * 100 + i) * 1000000ULL,
+                        static_cast<std::uint64_t>(9000000000ULL) +
+                            (static_cast<std::uint64_t>(t) * static_cast<std::uint64_t>(100U) +
+                             static_cast<std::uint64_t>(i)) *
+                                static_cast<std::uint64_t>(1000000U),
                         time::ClockDomain::Steady};
                     RoomHazardAssessment ra;
                     ra.building_id = m.identity.id;
