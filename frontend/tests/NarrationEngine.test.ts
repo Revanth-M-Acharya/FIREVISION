@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { computeAmbientMix } from '../src/director/audio/AmbientAudioEngine';
 import { SCENARIO_CATALOG } from '../src/director/ScenarioCatalog';
 import { buildMovieSubtitleLines } from '../src/director/SubtitleFormatter';
 import {
@@ -123,5 +124,19 @@ describe('NarrationEngine (Phase 11.1)', () => {
     expect(resolveVoiceDirection(10).pauseGapMs).toBeGreaterThan(
       resolveVoiceDirection(4).pauseGapMs
     );
+  });
+
+  it('computes chapter ambience below narration and ducks gain during speech (Phase 11.7)', () => {
+    const ch1Idle = computeAmbientMix(1, false, false);
+    const ch1Speaking = computeAmbientMix(1, true, false);
+    const ch6 = computeAmbientMix(6, false, false);
+    const ch8 = computeAmbientMix(8, false, false);
+    const muted = computeAmbientMix(8, true, true);
+
+    expect(ch1Idle.serverHum).toBeGreaterThan(0.5);
+    expect(ch1Speaking.masterGain).toBeLessThan(ch1Idle.masterGain);
+    expect(ch6.siren).toBeGreaterThan(0);
+    expect(ch8.waterSteam).toBeGreaterThan(0.5);
+    expect(muted.masterGain).toBe(0);
   });
 });

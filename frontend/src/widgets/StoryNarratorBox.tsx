@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { getScenarioById } from '../director/ScenarioCatalog';
 import { evaluateStoryClock, resolveSpokenSentenceIndex } from '../director/StoryClock';
 import { buildMovieSubtitleLines } from '../director/SubtitleFormatter';
+import { ambientAudioEngine } from '../director/audio/AmbientAudioEngine';
 import { narrationEngine, resolveVoiceDirection } from '../director/narration';
 import { useScenarioDirectorStore } from '../state/useScenarioDirectorStore';
 
@@ -31,6 +32,7 @@ export function StoryNarratorBox() {
   const voiceEnabled = useScenarioDirectorStore((s) => s.voiceEnabled);
   const voicePaused = useScenarioDirectorStore((s) => s.voicePaused);
   const voiceMuted = useScenarioDirectorStore((s) => s.voiceMuted);
+  const playing = useScenarioDirectorStore((s) => s.playing);
   const voiceSpeaking = useScenarioDirectorStore((s) => s.voiceSpeaking);
   const activeVoiceSentenceIndex = useScenarioDirectorStore((s) => s.activeVoiceSentenceIndex);
   const voiceReplayNonce = useScenarioDirectorStore((s) => s.voiceReplayNonce);
@@ -96,6 +98,13 @@ export function StoryNarratorBox() {
       narrationEngine.resume();
     }
   }, [voiceEnabled, voiceMuted, voicePaused]);
+
+  useEffect(() => {
+    ambientAudioEngine.update(ch.index, playing && voiceEnabled, voiceSpeaking, voiceMuted);
+    return () => {
+      ambientAudioEngine.stop();
+    };
+  }, [ch.index, playing, voiceEnabled, voiceSpeaking, voiceMuted]);
 
   if (!narratorVisible || !subtitlesVisible) {
     return null;
