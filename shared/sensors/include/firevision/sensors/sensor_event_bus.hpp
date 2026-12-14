@@ -11,6 +11,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <thread>
 #include <vector>
@@ -160,7 +161,7 @@ private:
 
     [[nodiscard]] time::Timestamp current_timestamp() const noexcept;
     [[nodiscard]] bool evict_locked(events::EventPriority incoming_priority) noexcept;
-    [[nodiscard]] bool pop_next_locked(SensorEvent& out_event) noexcept;
+    [[nodiscard]] std::optional<SensorEvent> try_pop_next_locked() noexcept;
     void insert_queue_locked(SensorEvent event);
     void record_journal_locked(const SensorEvent& event);
     void push_dead_letter_locked(SensorEvent event);
