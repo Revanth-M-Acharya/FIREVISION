@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import {
   Activity,
   BarChart3,
@@ -41,6 +41,8 @@ const NAV_ITEMS = [
 
 export function CommandShell({ snapshot, gatewayWarning, children }: CommandShellProps) {
   useKeyboardShortcuts(snapshot.building.floors.map((f) => f.id));
+  const { pathname } = useLocation();
+  const isDashboard = pathname === '/';
   const fps = useFpsMonitor(true);
   const modelViewMode = useUiStore((s) => s.modelViewMode);
   const toggleModelViewMode = useUiStore((s) => s.toggleModelViewMode);
@@ -221,8 +223,8 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
         </main>
       </div>
 
-      {/* Persistent Bottom Replay Timeline */}
-      <ReplayTimelineBar snapshot={snapshot} />
+      {/* Persistent Bottom Replay Timeline (hidden on Dashboard to keep Story Bar as single transport) */}
+      {!isDashboard && <ReplayTimelineBar snapshot={snapshot} />}
     </div>
   );
 }
