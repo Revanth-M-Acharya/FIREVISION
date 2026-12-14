@@ -11,7 +11,10 @@ export function Panel({ children, variant = 'card', className = '', ariaLabel }:
   const baseClass =
     variant === 'glass' ? 'fv-glass' : variant === 'subcard' ? 'fv-subcard' : 'fv-card';
   return (
-    <section aria-label={ariaLabel} className={`${baseClass} ${className}`}>
+    <section
+      aria-label={ariaLabel}
+      className={`${baseClass} transition-colors duration-200 ${className}`}
+    >
       {children}
     </section>
   );
@@ -27,7 +30,7 @@ interface PanelHeaderProps {
 export function PanelHeader({ title, icon, right, className = '' }: PanelHeaderProps) {
   return (
     <div
-      className={`flex items-center justify-between gap-2 border-b border-fv-border pb-2 ${className}`}
+      className={`flex items-center justify-between gap-2 border-b border-white/[0.06] pb-2 ${className}`}
     >
       <div className="flex min-w-0 items-center gap-1.5">
         {icon}
@@ -46,7 +49,7 @@ interface PanelFooterProps {
 export function PanelFooter({ children, className = '' }: PanelFooterProps) {
   return (
     <div
-      className={`mt-2 flex items-center justify-between gap-2 border-t border-fv-border pt-2 text-[10px] text-fv-muted ${className}`}
+      className={`mt-2 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2 text-[10px] text-fv-muted ${className}`}
     >
       {children}
     </div>

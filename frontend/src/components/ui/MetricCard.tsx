@@ -29,12 +29,14 @@ export function MetricCard({
   className = ''
 }: MetricCardProps) {
   return (
-    <div className={`fv-subcard px-2.5 py-2 tabular-nums ${className}`}>
+    <div
+      className={`fv-subcard px-2.5 py-2 tabular-nums transition-colors duration-150 hover:border-white/[0.12] ${className}`}
+    >
       <div className="flex items-center justify-between gap-1 text-[10px] uppercase tracking-wider text-fv-muted">
         <span className="truncate">{label}</span>
         {icon}
       </div>
-      <div className={`mt-1 font-mono text-base font-semibold leading-none ${TONE_CLASS[tone]}`}>
+      <div className={`fv-type-metric mt-1 ${TONE_CLASS[tone]}`}>
         {value}
         {unit ? <span className="ml-0.5 text-[11px] font-normal text-fv-muted">{unit}</span> : null}
       </div>

@@ -70,7 +70,7 @@ export function ConfirmationDialog({
         e.preventDefault();
         onCancel();
       }}
-      className="w-full max-w-md rounded-lg border border-fv-border bg-fv-panel p-5 text-fv-text shadow-fv-elevated backdrop:bg-black/80"
+      className="w-full max-w-md rounded-lg border border-white/[0.1] bg-fv-panel p-5 text-fv-text shadow-fv-elevated backdrop:bg-black/80 backdrop:backdrop-blur-sm"
     >
       {recommendation && (
         <form onSubmit={submitHandler} className="space-y-4">
@@ -81,7 +81,7 @@ export function ConfirmationDialog({
             Advisory-only safety record: this logs operator intent and never automatically actuates
             hardware or overrides QNX services.
           </p>
-          <div className="rounded border border-fv-border bg-fv-secondary p-3 text-xs">
+          <div className="fv-subcard p-3 text-xs">
             <p className="font-semibold text-fv-text">{recommendation.title}</p>
             <p className="mt-1 text-fv-muted">{recommendation.reason}</p>
           </div>
@@ -97,7 +97,7 @@ export function ConfirmationDialog({
               id="advisory-reason-input"
               rows={3}
               {...register('reason')}
-              className="mt-1 w-full rounded border border-fv-border bg-fv-bg p-2 text-xs text-fv-text"
+              className="fv-input mt-1 w-full"
               placeholder="e.g., Confirmed smoke migration via thermal channel; sector team notified."
             />
             {errors.reason && (
