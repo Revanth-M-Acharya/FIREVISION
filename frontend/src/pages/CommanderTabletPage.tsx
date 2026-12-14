@@ -4,6 +4,8 @@ import { Columns2, Maximize2, Pause, Play, RotateCcw, ShieldAlert } from 'lucide
 import { buildTabletTacticalData } from '../components/tablet/buildTabletTacticalData';
 import { AdvisorPanel } from '../components/tablet/advisor/AdvisorPanel';
 import { evaluateQnxAdvisorState } from '../components/tablet/advisor/QnxAdvisorEngine';
+import { evaluateCommanderConsequences } from '../components/tablet/analytics/ConsequenceEngine';
+import { MissionAnalyticsPanel } from '../components/tablet/analytics/MissionAnalyticsPanel';
 import { evaluateCommanderDecisionEngine } from '../components/tablet/decisions/CommanderDecisionEngine';
 import { DecisionCommandPanel } from '../components/tablet/decisions/DecisionCommandPanel';
 import { GlobalSearchBar, type GlobalSearchMatch } from '../components/tablet/GlobalSearchBar';
@@ -348,6 +350,37 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
     ]
   );
 
+  // Phase 12.8 Multi-Outcome Consequence & Mission Analytics Engine
+  const analyticsState = useMemo(
+    () =>
+      evaluateCommanderConsequences({
+        scenario,
+        missionElapsedS,
+        snapshot,
+        operations: operationsModel,
+        decisionState,
+        issuedCommands,
+        loggedExpiredCheckpoints,
+        facilitySystems,
+        radioDelivered: radioState.delivered,
+        advisorState,
+        missionState
+      }),
+    [
+      scenario,
+      missionElapsedS,
+      snapshot,
+      operationsModel,
+      decisionState,
+      issuedCommands,
+      loggedExpiredCheckpoints,
+      facilitySystems,
+      radioState.delivered,
+      advisorState,
+      missionState
+    ]
+  );
+
   const resetAllSynchronizedState = (nextScenarioId?: string) => {
     if (nextScenarioId !== undefined) {
       setScenarioId(nextScenarioId);
@@ -598,6 +631,8 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
                 <AdvisorPanel advisor={advisorState} />
               ) : activeCenterModule === 'objectives' ? (
                 <ObjectivesPanel missionState={missionState} />
+              ) : activeCenterModule === 'analytics' ? (
+                <MissionAnalyticsPanel analytics={analyticsState} />
               ) : (
                 <TacticalBuildingMap
                   snapshot={snapshot}
