@@ -42,18 +42,96 @@ int main() {
         geom.building_name = "HQ-Tower";
         geom.map_revision = 1U;
         geom.bsm_version = 1U;
-        geom.floors = {
-            {1U, 0U, 0.0, 3.2, "GroundFloor", {{0, 0}, {20, 0}, {20, 20}, {0, 20}}},
-            {2U, 1U, 3.2, 3.2, "SecondFloor", {{0, 0}, {20, 0}, {20, 20}, {0, 20}}}};
-        geom.rooms = {
-            {101U, 1U, "Lobby", 3.0, {{1, 1}, {9, 1}, {9, 9}, {1, 9}}, EpistemicVisualStatus::Known},
-            {201U, 2U, "ServerRoom", 3.0, {{1, 1}, {9, 1}, {9, 9}, {1, 9}},
-             EpistemicVisualStatus::Stale}};
-        geom.doors = {{301U, 1U, {5.0, 9.0}, 1.2, true, false, false, "LobbyDoor"}};
-        geom.windows = {{401U, 1U, {1.0, 5.0}, 1.5, 1.0, true}};
-        geom.staircases = {{501U, {1U, 2U}, {15.0, 15.0}, 1.6, true, false, "StairA"}};
-        geom.elevators = {{601U, {1U, 2U}, {15.0, 5.0}, 2.0, 2.0, true, false, "Elev1"}};
-        geom.escape_routes = {{701U, 1U, {{5, 5, 0.2}, {5, 18, 0.2}}, "Egress1"}};
+        geom.floors.reserve(2U);
+        {
+            BuildingFloorSpec f1{};
+            f1.floor_id = 1U;
+            f1.floor_index = 0U;
+            f1.elevation_m = 0.0;
+            f1.floor_height_m = 3.2;
+            f1.label = "GroundFloor";
+            f1.footprint.push_back({0.0, 0.0});
+            f1.footprint.push_back({20.0, 0.0});
+            f1.footprint.push_back({20.0, 20.0});
+            f1.footprint.push_back({0.0, 20.0});
+            geom.floors.push_back(std::move(f1));
+
+            BuildingFloorSpec f2{};
+            f2.floor_id = 2U;
+            f2.floor_index = 1U;
+            f2.elevation_m = 3.2;
+            f2.floor_height_m = 3.2;
+            f2.label = "SecondFloor";
+            f2.footprint.push_back({0.0, 0.0});
+            f2.footprint.push_back({20.0, 0.0});
+            f2.footprint.push_back({20.0, 20.0});
+            f2.footprint.push_back({0.0, 20.0});
+            geom.floors.push_back(std::move(f2));
+        }
+
+        geom.rooms.reserve(2U);
+        {
+            BuildingRoomSpec r1{};
+            r1.room_id = 101U;
+            r1.floor_id = 1U;
+            r1.label = "Lobby";
+            r1.ceiling_height_m = 3.0;
+            r1.boundary.push_back({1.0, 1.0});
+            r1.boundary.push_back({9.0, 1.0});
+            r1.boundary.push_back({9.0, 9.0});
+            r1.boundary.push_back({1.0, 9.0});
+            r1.epistemic = EpistemicVisualStatus::Known;
+            geom.rooms.push_back(std::move(r1));
+
+            BuildingRoomSpec r2{};
+            r2.room_id = 201U;
+            r2.floor_id = 2U;
+            r2.label = "ServerRoom";
+            r2.ceiling_height_m = 3.0;
+            r2.boundary.push_back({1.0, 1.0});
+            r2.boundary.push_back({9.0, 1.0});
+            r2.boundary.push_back({9.0, 9.0});
+            r2.boundary.push_back({1.0, 9.0});
+            r2.epistemic = EpistemicVisualStatus::Stale;
+            geom.rooms.push_back(std::move(r2));
+        }
+
+        geom.doors.push_back({301U, 1U, {5.0, 9.0}, 1.2, true, false, false, "LobbyDoor"});
+        geom.windows.push_back({401U, 1U, {1.0, 5.0}, 1.5, 1.0, true});
+        {
+            BuildingStairSpec st{};
+            st.stair_id = 501U;
+            st.floor_ids.push_back(1U);
+            st.floor_ids.push_back(2U);
+            st.position = {15.0, 15.0};
+            st.width_m = 1.6;
+            st.enclosed = true;
+            st.blocked = false;
+            st.label = "StairA";
+            geom.staircases.push_back(std::move(st));
+        }
+        {
+            BuildingElevatorSpec el{};
+            el.elevator_id = 601U;
+            el.floor_ids.push_back(1U);
+            el.floor_ids.push_back(2U);
+            el.position = {15.0, 5.0};
+            el.width_m = 2.0;
+            el.depth_m = 2.0;
+            el.fire_service_capable = true;
+            el.faulted = false;
+            el.label = "Elev1";
+            geom.elevators.push_back(std::move(el));
+        }
+        {
+            BuildingEscapeRouteSpec er{};
+            er.route_id = 701U;
+            er.floor_id = 1U;
+            er.points.push_back({5.0, 5.0, 0.2});
+            er.points.push_back({5.0, 18.0, 0.2});
+            er.label = "Egress1";
+            geom.escape_routes.push_back(std::move(er));
+        }
 
         renderer.load_building(geom);
         const auto iso = renderer.render_frame();
