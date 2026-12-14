@@ -194,7 +194,8 @@ export const WorldEventCallouts = memo(function WorldEventCallouts({
               <div className="h-1.5 w-1.5 rotate-45 border-b border-r border-amber-400 bg-amber-400" />
             </div>
           ) : (
-            <div className="pointer-events-none whitespace-nowrap rounded border border-white/20 bg-[#0b0d12]/75 px-1.5 py-0.5 font-mono text-[9px] text-fv-muted backdrop-blur-sm">
+            <div className="fv-glass pointer-events-none inline-flex items-center gap-1.5 whitespace-nowrap px-2 py-0.5 font-mono text-[9px] text-fv-text">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
               {c.headline}
             </div>
           )}

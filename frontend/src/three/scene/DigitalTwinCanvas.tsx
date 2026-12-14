@@ -167,12 +167,15 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                 antialias: true,
                 powerPreference: 'high-performance',
                 toneMapping: THREE.ACESFilmicToneMapping,
-                toneMappingExposure: 1.08
+                toneMappingExposure: 1.14
               }}
               aria-label={`3D view of ${snapshot.building.name} at tick ${snapshot.tick}`}
             >
               <color attach="background" args={['#07080a']} />
-              <fogExp2 attach="fog" args={['#07080a', dynamicBuilding.fogDensity]} />
+              <fogExp2
+                attach="fog"
+                args={['#07080a', Math.min(0.0042, dynamicBuilding.fogDensity)]}
+              />
 
               {/* Calibrated emergency command studio + fire rim lighting */}
               <ambientLight intensity={0.72} />
@@ -190,6 +193,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                 shadow-camera-bottom={-130}
               />
               <directionalLight position={[-32, 32, -24]} intensity={0.62} color="#b91c1c" />
+              <directionalLight position={[150, 48, 120]} intensity={0.38} color="#38bdf8" />
               <hemisphereLight args={['#d8e0ec', '#161a22', 0.92]} />
 
               {/* Procedural PBR studio reflections (zero external HDR fetch) */}

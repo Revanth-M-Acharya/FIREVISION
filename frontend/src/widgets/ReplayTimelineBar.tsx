@@ -25,14 +25,14 @@ export function ReplayTimelineBar({ snapshot }: ReplayTimelineBarProps) {
   return (
     <footer
       aria-label="Synchronized Incident Timeline and Replay Controls"
-      className="flex flex-wrap items-center justify-between gap-3 border-t border-fv-border bg-[#0b0c10] px-4 py-1.5 text-xs"
+      className="flex flex-wrap items-center justify-between gap-3 border-t border-fv-border bg-[#0b0c10]/95 px-4 py-1.5 text-xs backdrop-blur-md"
     >
       <div className="flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => stepTick(-1, TOTAL_SCENARIO_TICKS - 1)}
           aria-label="Step backward one frame"
-          className="inline-flex min-h-[28px] items-center rounded border border-fv-border bg-fv-secondary px-2 py-1 text-fv-text hover:border-fv-primary"
+          className="fv-btn fv-btn-secondary px-2 py-1"
         >
           <SkipBack className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -40,7 +40,7 @@ export function ReplayTimelineBar({ snapshot }: ReplayTimelineBarProps) {
         <button
           type="button"
           onClick={() => setPlaying(!playing)}
-          className="inline-flex min-h-[28px] items-center gap-1 rounded bg-fv-primary px-2.5 py-1 font-medium text-white"
+          className="fv-btn fv-btn-primary px-2.5 py-1"
         >
           {playing ? (
             <>
@@ -59,7 +59,7 @@ export function ReplayTimelineBar({ snapshot }: ReplayTimelineBarProps) {
           type="button"
           onClick={() => stepTick(1, TOTAL_SCENARIO_TICKS - 1)}
           aria-label="Step forward one frame"
-          className="inline-flex min-h-[28px] items-center rounded border border-fv-border bg-fv-secondary px-2 py-1 text-fv-text hover:border-fv-primary"
+          className="fv-btn fv-btn-secondary px-2 py-1"
         >
           <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -67,7 +67,7 @@ export function ReplayTimelineBar({ snapshot }: ReplayTimelineBarProps) {
         <button
           type="button"
           onClick={() => addBookmark(currentTick, `Operator note @ tick ${currentTick}`)}
-          className="ml-1 inline-flex min-h-[28px] items-center gap-1 rounded border border-fv-border bg-fv-secondary px-2 py-1 text-fv-text hover:border-fv-primary"
+          className="fv-btn fv-btn-secondary ml-1 px-2 py-1"
         >
           <BookmarkPlus className="h-3.5 w-3.5" aria-hidden="true" />
           Bookmark

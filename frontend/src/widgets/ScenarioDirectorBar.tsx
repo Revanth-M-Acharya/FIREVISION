@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight, Film, Pause, Play, RotateCcw } from 'lucide-react';
+import { ProgressBar } from '../components/ui';
 import { getScenarioById, SCENARIO_CATALOG } from '../director/ScenarioCatalog';
 import {
   type DirectorPlaybackSpeed,
@@ -53,7 +54,7 @@ export function ScenarioDirectorBar() {
   return (
     <section
       aria-label="Scenario Director Controls"
-      className="fv-card flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 text-[11px]"
+      className="fv-glass flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2 text-[11px]"
     >
       {/* Left: Scenario Library + Play/Pause/Prev/Next/Restart */}
       <div className="flex flex-wrap items-center gap-1.5">
@@ -166,12 +167,12 @@ export function ScenarioDirectorBar() {
               {Math.round(chapterProgress * 100)}%
             </span>
           </div>
-          <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-fv-bg">
-            <div
-              className="h-full bg-fv-primary transition-[width] duration-75"
-              style={{ width: `${Math.min(100, Math.max(0, chapterProgress * 100)).toFixed(1)}%` }}
-            />
-          </div>
+          <ProgressBar
+            valuePct={chapterProgress * 100}
+            tone="accent"
+            ariaLabel="Chapter playback progress"
+            className="mt-1"
+          />
         </div>
         <span className="hidden truncate font-mono text-[10px] text-fv-muted xl:inline">
           {nextCh ? `Next: Ch${nextCh.index}` : 'End'}

@@ -9,7 +9,7 @@ import {
 } from '@tanstack/react-table';
 import { Check, Clock, GitBranch, PauseCircle, Shield } from 'lucide-react';
 import { ConfirmationDialog } from '../components/ConfirmationDialog';
-import { StatusBadge } from '../components/StatusBadge';
+import { DataTableShell, ProgressBar, StatusBadge } from '../components/ui';
 import { computeAiDecisionTraces } from '../simulation/AiDecisionExplainEngine';
 import { computeCommunicationNetworkState } from '../simulation/CommunicationNetworkEngine';
 import { computeMultiStageDetectionState } from '../simulation/MultiStageDetectionEngine';
@@ -39,6 +39,7 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
   const recordAdvisoryDecision = useUiStore((s) => s.recordAdvisoryDecision);
 
   const [sorting, setSorting] = useState<SortingState>([]);
+  const [detailsExpanded, setDetailsExpanded] = useState(false);
   const [pendingRec, setPendingRec] = useState<{
     rec: CommandRecommendation;
     kind: 'Approved' | 'Held' | 'Dismissed';
@@ -158,7 +159,7 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
   return (
     <aside
       aria-label="Mission Workspace and Advisories"
-      className="flex h-full min-h-[360px] flex-col overflow-hidden rounded-lg border border-fv-border bg-fv-panel shadow-fv-elevated"
+      className="fv-card flex h-full min-h-[360px] flex-col overflow-hidden"
     >
       <div className="flex items-center justify-between border-b border-fv-border bg-[#0c0e12] px-3.5 py-2">
         <h2 className="text-[11px] font-semibold uppercase tracking-widest text-fv-text">
@@ -226,13 +227,8 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
       <div className="flex-1 overflow-y-auto p-3 text-xs">
         {rightPanelTab === 'queue' && (
           <div className="space-y-2">
-            <div
-              className="table-wrapper rounded border border-fv-border"
-              tabIndex={0}
-              role="region"
-              aria-label="Mission queue table"
-            >
-              <table className="w-full border-collapse text-left">
+            <DataTableShell ariaLabel="Mission queue table">
+              <table className="fv-table">
                 <caption className="visually-hidden">Prioritized Mission Queue</caption>
                 <thead className="bg-fv-secondary text-[11px] text-fv-muted">
                   {table.getHeaderGroups().map((hg) => (
@@ -277,16 +273,26 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
                   })}
                 </tbody>
               </table>
-            </div>
+            </DataTableShell>
 
             {selectedMission && (
-              <div className="rounded-md border border-fv-border bg-fv-secondary/50 p-3">
+              <div className="fv-subcard p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-fv-text">{selectedMission.title}</span>
-                  <StatusBadge
-                    tone="warning"
-                    label={`ETA ~${Math.max(15, Math.round((1 - selectedMission.progressRatio) * 140))}s`}
-                  />
+                  <div className="flex items-center gap-1.5">
+                    <StatusBadge
+                      tone="warning"
+                      label={`ETA ~${Math.max(15, Math.round((1 - selectedMission.progressRatio) * 140))}s`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setDetailsExpanded((v) => !v)}
+                      aria-expanded={detailsExpanded}
+                      className="rounded border border-fv-border px-1.5 py-0.5 font-mono text-[10px] text-fv-muted hover:text-fv-text"
+                    >
+                      {detailsExpanded ? 'Hide' : 'Expand'}
+                    </button>
+                  </div>
                 </div>
                 <p className="mt-1 text-[11px] text-fv-muted">{selectedMission.reason}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] text-fv-muted">
@@ -298,6 +304,20 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
                     Evidence ({selectedMission.evidence.length})
                   </span>
                 </div>
+                {detailsExpanded && (
+                  <div className="mt-2 space-y-1.5 border-t border-fv-border pt-2 text-[10px]">
+                    <div className="flex justify-between font-mono text-fv-muted">
+                      <span>
+                        Mission #{selectedMission.id} • {selectedMission.kind}
+                      </span>
+                      <span>{formatPercent(selectedMission.progressRatio)} complete</span>
+                    </div>
+                    <ProgressBar
+                      valuePct={Math.round(selectedMission.progressRatio * 100)}
+                      tone="accent"
+                    />
+                  </div>
+                )}
               </div>
             )}
           </div>

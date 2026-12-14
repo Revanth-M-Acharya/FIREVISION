@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Cpu, GitBranch, Layers, Radio, ShieldCheck, Zap } from 'lucide-react';
+import { Panel, TimelineRow } from '../components/ui';
 import { computeQnxOrchestrationState } from '../simulation/QnxOrchestrationEngine';
 import type { DigitalTwinSnapshot } from '../types/snapshot';
 
@@ -30,7 +31,7 @@ export function QnxOrchestrationCorePanel({ snapshot }: QnxOrchestrationCorePane
       </div>
 
       {/* Section 1: Mission State & Deterministic Scheduler (Momentics Live) */}
-      <div className="rounded border border-fv-border/80 bg-[#0b0d12] p-2">
+      <Panel variant="subcard" className="p-2.5">
         <div className="mb-1.5 flex items-center justify-between">
           <span className="flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-fv-muted">
             <ShieldCheck className="h-3 w-3 text-emerald-400" aria-hidden="true" />
@@ -48,7 +49,7 @@ export function QnxOrchestrationCorePanel({ snapshot }: QnxOrchestrationCorePane
             {qnx.missionState.threatLevel}
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-[10px] tabular-nums">
+        <div className="grid grid-cols-1 gap-x-3 gap-y-1 font-mono text-[10px] tabular-nums xl:grid-cols-2">
           <div className="flex justify-between">
             <span className="text-fv-muted">Cycle:</span>
             <span>#{qnx.missionState.decisionCycle}</span>
@@ -90,10 +91,10 @@ export function QnxOrchestrationCorePanel({ snapshot }: QnxOrchestrationCorePane
             <span className="text-emerald-300">{qnx.scheduler.ipcHealth}</span>
           </div>
         </div>
-      </div>
+      </Panel>
 
       {/* Section 2: Incoming Sensor Fusion */}
-      <div className="rounded border border-fv-border/80 bg-[#0b0d12] p-2">
+      <Panel variant="subcard" className="p-2.5">
         <div className="mb-1.5 flex items-center justify-between">
           <span className="flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-fv-muted">
             <Radio className="h-3 w-3 text-sky-400" aria-hidden="true" />
@@ -129,10 +130,10 @@ export function QnxOrchestrationCorePanel({ snapshot }: QnxOrchestrationCorePane
             </div>
           ))}
         </div>
-      </div>
+      </Panel>
 
       {/* Section 3: Reasoning Graph + Live Decision Explanation */}
-      <div className="rounded border border-fv-border/80 bg-[#0b0d12] p-2">
+      <Panel variant="subcard" className="p-2.5">
         <div className="mb-1.5 flex items-center justify-between">
           <span className="flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
             <Zap className="h-3 w-3" aria-hidden="true" />
@@ -185,10 +186,10 @@ export function QnxOrchestrationCorePanel({ snapshot }: QnxOrchestrationCorePane
             <span className="font-semibold">Actual:</span> {qnx.activeDecision.actualResult}
           </p>
         </div>
-      </div>
+      </Panel>
 
       {/* Section 4: Adaptive Partitioning & Resource Ownership */}
-      <div className="rounded border border-fv-border/80 bg-[#0b0d12] p-2">
+      <Panel variant="subcard" className="p-2.5">
         <div className="mb-1.5 flex items-center justify-between">
           <span className="flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-fv-muted">
             <Layers className="h-3 w-3 text-amber-400" aria-hidden="true" />
@@ -228,30 +229,26 @@ export function QnxOrchestrationCorePanel({ snapshot }: QnxOrchestrationCorePane
             </div>
           ))}
         </div>
-      </div>
+      </Panel>
 
       {/* Section 5: Chronological Decision Timeline */}
-      <div className="rounded border border-fv-border/80 bg-[#0b0d12] p-2">
+      <Panel variant="subcard" className="p-2.5">
         <div className="mb-1 flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-fv-muted">
           <GitBranch className="h-3 w-3 text-emerald-400" aria-hidden="true" />
           5. Decision Timeline
         </div>
         <div className="max-h-24 space-y-0.5 overflow-y-auto pr-1">
           {qnx.timeline.map((item) => (
-            <div
+            <TimelineRow
               key={item.timestamp}
-              className={`flex items-baseline gap-2 text-[9.5px] transition-opacity duration-300 ${
-                item.reached ? 'opacity-100' : 'opacity-35'
-              }`}
-            >
-              <span className="font-mono tabular-nums text-amber-300">{item.timestamp}</span>
-              <span className={item.reached ? 'font-semibold text-fv-text' : 'text-fv-muted'}>
-                {item.label}
-              </span>
-            </div>
+              timestamp={item.timestamp}
+              label={item.label}
+              reached={item.reached}
+              className="text-[9.5px]"
+            />
           ))}
         </div>
-      </div>
+      </Panel>
     </section>
   );
 }

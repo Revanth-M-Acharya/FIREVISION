@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { AlertTriangle, Flame, Map, Radio, ShieldAlert, Users } from 'lucide-react';
 import { FloatingFloorPlanWindow } from '../components/FloatingFloorPlanWindow';
-import { StatusBadge } from '../components/StatusBadge';
+import { MetricCard, PanelHeader, ProgressBar, StatusBadge } from '../components/ui';
 import { getScenarioById } from '../director/ScenarioCatalog';
 import { computeCommandCenterActivationState } from '../simulation/CommandCenterActivationEngine';
 import { useScenarioDirectorStore } from '../state/useScenarioDirectorStore';
@@ -60,7 +60,7 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
       initial={{ opacity: 0.94 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.14 }}
-      className="flex h-full flex-col gap-2.5"
+      className="flex min-h-full flex-col gap-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
         <div className="flex items-center gap-3">
@@ -129,9 +129,9 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
         </div>
       </section>
 
-      {/* Primary Hero Workspace Grid: ~68% 3D Digital Twin + 32% Mission Control */}
-      <div className="grid min-h-[540px] flex-1 grid-cols-1 gap-2.5 xl:grid-cols-12">
-        <div className="flex min-h-[500px] flex-col gap-2 xl:col-span-8">
+      {/* Primary Hero Workspace Grid: Digital Twin + Story vs Right Mission/QNX/Events */}
+      <div className="grid min-h-[540px] grid-cols-1 gap-3 lg:grid-cols-12">
+        <div className="flex min-h-[500px] min-w-0 flex-col gap-2.5 lg:col-span-7 xl:col-span-8">
           {/* Left Panel: Chapter Objective, Reason, Expected Result, Responsible System, AI Confidence */}
           <section
             aria-label="Scenario Chapter Briefing"
@@ -193,20 +193,20 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
         </div>
 
         {/* Dedicated Right Column: 3 Separate Cards (Mission Workspace -> QNX Orchestration Core -> Event Stream) */}
-        <div className="flex min-h-[380px] flex-col gap-2.5 xl:col-span-4">
+        <div className="flex min-h-[380px] min-w-0 flex-col gap-3 lg:col-span-5 xl:col-span-4">
           <MissionWorkspacePanel snapshot={snapshot} operatorRole="Incident Commander" />
           <QnxOrchestrationCorePanel snapshot={snapshot} />
-          <section aria-label="Recent Incident Events" className="fv-card px-4 py-3 text-xs">
-            <div className="flex items-center justify-between">
-              <h2 className="fv-card-header flex items-center gap-1.5">
-                <Radio className="h-3 w-3 text-amber-400" aria-hidden="true" />
-                Event Stream
-              </h2>
-              <Link to="/blackbox" className="text-[11px] text-amber-400 hover:underline">
-                Black Box →
-              </Link>
-            </div>
-            <ul className="mt-2 space-y-1.5 text-[11px]">
+          <section aria-label="Recent Incident Events" className="fv-card p-3.5 text-xs">
+            <PanelHeader
+              title="Event Stream"
+              icon={<Radio className="h-3 w-3 text-amber-400" aria-hidden="true" />}
+              right={
+                <Link to="/blackbox" className="text-[11px] text-amber-400 hover:underline">
+                  Black Box →
+                </Link>
+              }
+            />
+            <ul className="mt-2.5 space-y-1.5 text-[11px]">
               {activation.liveComms.slice(-4).map((ev) => (
                 <li key={ev.id} className="truncate text-fv-muted">
                   <span className="font-mono text-fv-text">
@@ -238,47 +238,33 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
       />
 
       {/* Asymmetric Command Status Telemetry Bar */}
-      <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
         <section
           aria-label="Building State Summary"
-          className="fv-card px-4 py-3 text-xs md:col-span-5"
+          className="fv-card p-3.5 text-xs md:col-span-5"
         >
-          <div className="flex items-center justify-between">
-            <h2 className="fv-card-header">Facility Hazard Posture</h2>
-            <Flame className="h-3.5 w-3.5 text-red-500" aria-hidden="true" />
-          </div>
-          <div className="mt-2.5 grid grid-cols-4 gap-2 tabular-nums">
-            <div>
-              <div className="font-mono text-lg font-semibold leading-none text-red-400">
-                {snapshot.fires.length}
-              </div>
-              <div className="mt-1 text-[10px] uppercase tracking-wide text-fv-muted">Fires</div>
-            </div>
-            <div>
-              <div className="font-mono text-lg font-semibold leading-none text-fv-text">
-                {affectedFloors.size}
-                <span className="text-xs text-fv-muted">/{snapshot.building.floors.length}</span>
-              </div>
-              <div className="mt-1 text-[10px] uppercase tracking-wide text-fv-muted">Floors</div>
-            </div>
-            <div>
-              <div className="font-mono text-lg font-semibold leading-none text-amber-400">
-                {conflictingSensors.length}
-              </div>
-              <div className="mt-1 flex items-center gap-0.5 text-[10px] uppercase tracking-wide text-fv-muted">
-                <AlertTriangle className="h-2.5 w-2.5 text-amber-500" aria-hidden="true" />
-                Faults
-              </div>
-            </div>
-            <div>
-              <div className="font-mono text-lg font-semibold leading-none text-fv-text">
-                {snapshot.occupants.length}
-              </div>
-              <div className="mt-1 flex items-center gap-0.5 text-[10px] uppercase tracking-wide text-fv-muted">
-                <Users className="h-2.5 w-2.5 text-fv-muted" aria-hidden="true" />
-                Victims
-              </div>
-            </div>
+          <PanelHeader
+            title="Facility Hazard Posture"
+            right={<Flame className="h-3.5 w-3.5 text-red-500" aria-hidden="true" />}
+          />
+          <div className="mt-2.5 grid grid-cols-4 gap-2">
+            <MetricCard label="Fires" value={snapshot.fires.length} tone="danger" />
+            <MetricCard
+              label="Floors"
+              value={affectedFloors.size}
+              unit={`/${snapshot.building.floors.length}`}
+            />
+            <MetricCard
+              label="Faults"
+              value={conflictingSensors.length}
+              tone="warning"
+              icon={<AlertTriangle className="h-2.5 w-2.5 text-amber-500" aria-hidden="true" />}
+            />
+            <MetricCard
+              label="Victims"
+              value={snapshot.occupants.length}
+              icon={<Users className="h-2.5 w-2.5 text-fv-muted" aria-hidden="true" />}
+            />
           </div>
         </section>
 
@@ -298,8 +284,7 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
                 0,
                 Math.min(100, Math.round((ff.scbaPressureBar / 300) * 100))
               );
-              const barColor =
-                barPct > 55 ? 'bg-emerald-500' : barPct > 30 ? 'bg-amber-500' : 'bg-red-500';
+              const barTone = barPct > 55 ? 'success' : barPct > 30 ? 'warning' : 'danger';
               return (
                 <li key={ff.id} className="grid grid-cols-12 items-center gap-2">
                   <span className="col-span-4 inline-flex items-center gap-1.5 font-mono text-fv-text">
@@ -311,12 +296,12 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
                     <span className="truncate">{ff.callsign}</span>
                   </span>
                   <span className="col-span-2 truncate text-[10px] text-fv-muted">{ff.state}</span>
-                  <div
-                    className="col-span-3 h-1.5 overflow-hidden rounded-full bg-fv-bg"
-                    aria-label={`SCBA ${barPct}%`}
-                  >
-                    <div className={`h-full ${barColor}`} style={{ width: `${barPct}%` }} />
-                  </div>
+                  <ProgressBar
+                    valuePct={barPct}
+                    tone={barTone}
+                    ariaLabel={`SCBA ${barPct}%`}
+                    className="col-span-3"
+                  />
                   <span className="col-span-3 text-right font-mono text-[10px] text-fv-text">
                     {ff.scbaPressureBar}b / {formatDurationSeconds(ff.scbaRemainingS)}
                   </span>

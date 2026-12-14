@@ -10,6 +10,7 @@ const config: Config = {
           bg: 'var(--fv-bg)',
           panel: 'var(--fv-panel)',
           secondary: 'var(--fv-secondary)',
+          surface: 'var(--fv-surface)',
           border: 'var(--fv-border)',
           primary: 'var(--fv-primary)',
           accent: 'var(--fv-accent)',

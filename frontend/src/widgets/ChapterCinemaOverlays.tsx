@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { getScenarioById } from '../director/ScenarioCatalog';
 import { computeQnxOrchestrationState } from '../simulation/QnxOrchestrationEngine';
 import { useScenarioDirectorStore } from '../state/useScenarioDirectorStore';
@@ -28,11 +29,19 @@ export function ChapterCinemaOverlays({ snapshot }: ChapterCinemaOverlaysProps) 
 
   if (showIntro) {
     return (
-      <div
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.25 }}
         aria-label="Chapter Introduction Card"
-        className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#06080c]/70 backdrop-blur-[2px]"
+        className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#06080c]/75 backdrop-blur-sm"
       >
-        <div className="w-full max-w-md rounded-lg border border-amber-500/60 bg-[#0b0d13]/95 p-5 text-center shadow-2xl">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.97 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.25 }}
+          className="fv-glass w-full max-w-md border-amber-500/45 p-5 text-center"
+        >
           <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-400">
             CHAPTER {String(ch.index).padStart(2, '0')}
           </div>
@@ -61,15 +70,18 @@ export function ChapterCinemaOverlays({ snapshot }: ChapterCinemaOverlaysProps) 
             <span className="font-semibold text-fv-text">Mission Objective: </span>
             {ch.leftOverlay.objective}
           </p>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     );
   }
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0, y: -6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22 }}
       aria-label="Chapter Mission Summary Card"
-      className="pointer-events-auto absolute inset-x-4 top-14 z-20 mx-auto max-w-lg rounded-lg border border-emerald-600/60 bg-[#0b0d13]/95 p-4 text-xs shadow-2xl backdrop-blur-md"
+      className="fv-glass pointer-events-auto absolute inset-x-4 top-14 z-20 mx-auto max-w-lg border-emerald-500/45 p-4 text-xs"
     >
       <div className="flex items-center justify-between border-b border-fv-border pb-2">
         <div>
@@ -109,6 +121,6 @@ export function ChapterCinemaOverlays({ snapshot }: ChapterCinemaOverlaysProps) 
           {ch.transitionTarget ? ch.leftOverlay.expectedResult : 'Mission Archived & Verified Safe'}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

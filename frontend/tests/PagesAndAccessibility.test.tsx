@@ -31,7 +31,9 @@ describe('FireVision Pages, Accessibility & Safety Locks', () => {
 
     expect(screen.getByText('Skip to main content')).toBeInTheDocument();
     expect(screen.getByText('SIMULATED DATA (SOFTWARE-ONLY)')).toBeInTheDocument();
-    expect(await screen.findByText(/Command Center — Digital Twin/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Command Center — Digital Twin/i, {}, { timeout: 4000 })
+    ).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
   });

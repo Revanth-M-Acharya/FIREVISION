@@ -99,7 +99,7 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
       </a>
 
       {/* Persistent Top Status Bar */}
-      <header className="flex items-center justify-between gap-2 overflow-hidden border-b border-fv-border bg-[#0b0c10] px-4 py-2 text-xs">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-fv-border bg-[#0b0c10] px-4 py-2 text-xs">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex shrink-0 items-center gap-2 font-semibold tracking-wide text-fv-text">
             <Flame className="h-4 w-4 text-fv-danger" aria-hidden="true" />
@@ -135,7 +135,7 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
             <Wind className="h-3 w-3 text-fv-muted" aria-hidden="true" />
             WNW 6 kt • 21°C (Sim)
           </span>
-          <span className="hidden items-center gap-1.5 rounded border border-fv-border bg-fv-panel px-2 py-0.5 font-mono text-[11px] tabular-nums text-fv-muted lg:inline-flex">
+          <span className="hidden items-center gap-1.5 rounded border border-fv-border bg-fv-panel px-2 py-0.5 font-mono text-[11px] tabular-nums text-fv-muted xl:inline-flex">
             <span className="text-emerald-400">{fps} FPS</span>
             <span className="text-white/20">•</span>
             <span>{snapshot.metrics.missionGenerationMs.toFixed(1)}ms</span>
@@ -147,7 +147,7 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
           <StatusBadge
             tone="info"
             label={`Mode: ${snapshot.sourceMode}`}
-            className="hidden sm:inline-flex"
+            className="hidden xl:inline-flex"
           />
           <button
             type="button"
@@ -188,7 +188,7 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
       </header>
 
       {/* Center Workspace Frame: Left Nav + Main */}
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col md:flex-row">
         <nav
           aria-label="Primary"
           className="flex shrink-0 flex-row gap-1 overflow-x-auto border-b border-fv-border bg-[#0b0c10] p-2 md:w-44 md:flex-col md:border-b-0 md:border-r"
@@ -215,7 +215,7 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-h-0 flex-1 overflow-y-auto p-2.5 focus:outline-none"
+          className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-3 focus:outline-none"
         >
           {children}
         </main>

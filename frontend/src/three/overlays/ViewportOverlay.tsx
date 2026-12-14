@@ -39,7 +39,7 @@ export function ViewportOverlay({
         <div
           role="status"
           aria-live="polite"
-          className="pointer-events-none absolute left-3 top-3 z-20 max-w-xs rounded-md border border-white/15 bg-[#0a0c10]/90 px-3 py-2 text-xs shadow-fv-elevated backdrop-blur-md transition-opacity duration-150"
+          className="fv-glass pointer-events-none absolute left-3 top-3 z-20 max-w-xs px-3 py-2 text-xs transition-opacity duration-150"
         >
           <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-400">
             {hoveredObject.category}
@@ -52,7 +52,7 @@ export function ViewportOverlay({
       )}
 
       <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap items-end justify-between gap-2 text-[11px]">
-        <div className="pointer-events-auto flex flex-wrap items-center gap-2.5 rounded-md border border-white/[0.08] bg-[#0a0c10]/85 px-2.5 py-1.5 text-fv-muted backdrop-blur-md">
+        <div className="fv-glass pointer-events-auto flex flex-wrap items-center gap-2.5 px-2.5 py-1.5 text-fv-muted">
           <span className="font-semibold text-fv-text">Legend</span>
           <span className="inline-flex items-center gap-1">
             <span className="h-2 w-2 rounded-full bg-[#2E8B57]" aria-hidden="true" /> Safe

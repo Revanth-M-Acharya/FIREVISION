@@ -1,6 +1,16 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Map, Radio, ShieldAlert, Users } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { AlertTriangle, CheckCircle2, Map, Pin, Radio, ShieldAlert, Users } from 'lucide-react';
 import { FloatingFloorPlanWindow } from '../components/FloatingFloorPlanWindow';
+import { TacticalFloor2DView } from '../components/TacticalFloor2DView';
+import {
+  CommandButton,
+  MetricCard,
+  Panel,
+  PanelHeader,
+  ProgressBar,
+  TimelineRow
+} from '../components/ui';
 import { getScenarioById } from '../director/ScenarioCatalog';
 import { computeCommandCenterActivationState } from '../simulation/CommandCenterActivationEngine';
 import { computeQnxOrchestrationState } from '../simulation/QnxOrchestrationEngine';
@@ -22,6 +32,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
   const selectRoom = useUiStore((s) => s.selectRoom);
 
   const [floorModalOpen, setFloorModalOpen] = useState(false);
+  const [floorPinned, setFloorPinned] = useState(true);
   const [lastCmdAck, setLastCmdAck] = useState<string>('Standing by for Commander input');
 
   const qnx = useMemo(() => computeQnxOrchestrationState(snapshot), [snapshot]);
@@ -49,53 +60,32 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
   const topMission = snapshot.missions[0];
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0.92, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.16, ease: 'easeOut' }}
       aria-label="Commander Tablet Console"
       className="mx-auto flex max-w-6xl flex-col gap-3 text-xs text-fv-text"
     >
       {/* Top Status Strip */}
-      <section className="fv-card grid grid-cols-2 gap-3 p-3.5 sm:grid-cols-5">
-        <div>
-          <div className="font-mono text-[10px] uppercase tracking-wider text-fv-muted">
-            Mission Status
-          </div>
-          <div className="mt-0.5 font-mono text-sm font-bold text-emerald-300">
-            {qnx.missionState.currentMode}
-          </div>
-        </div>
-        <div>
-          <div className="font-mono text-[10px] uppercase tracking-wider text-fv-muted">
-            Threat Level
-          </div>
-          <div className="mt-0.5 font-mono text-sm font-bold text-red-400">
-            {qnx.missionState.threatLevel}
-          </div>
-        </div>
-        <div>
-          <div className="font-mono text-[10px] uppercase tracking-wider text-fv-muted">
-            People Remaining
-          </div>
-          <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-amber-300">
-            {peopleRemaining} ({trappedCount} Trapped)
-          </div>
-        </div>
-        <div>
-          <div className="font-mono text-[10px] uppercase tracking-wider text-fv-muted">
-            Responder Status
-          </div>
-          <div className="mt-0.5 font-mono text-sm font-bold text-fv-text">
-            {snapshot.firefighters.length} Active Crews
-          </div>
-        </div>
-        <div className="col-span-2 sm:col-span-1">
-          <div className="font-mono text-[10px] uppercase tracking-wider text-fv-muted">
+      <Panel className="grid grid-cols-2 gap-2.5 p-3 sm:grid-cols-5">
+        <MetricCard label="Mission Status" value={qnx.missionState.currentMode} tone="success" />
+        <MetricCard label="Threat Level" value={qnx.missionState.threatLevel} tone="danger" />
+        <MetricCard
+          label="People Remaining"
+          value={`${peopleRemaining} (${trappedCount} Trapped)`}
+          tone="accent"
+        />
+        <MetricCard label="Responder Status" value={`${snapshot.firefighters.length} Active`} />
+        <div className="fv-subcard col-span-2 px-2.5 py-2 sm:col-span-1">
+          <div className="text-[10px] uppercase tracking-wider text-fv-muted">
             Current Objective
           </div>
-          <div className="mt-0.5 line-clamp-2 text-[11px] font-semibold text-fv-text">
+          <div className="mt-1 line-clamp-2 text-[11px] font-semibold text-fv-text">
             {chapter.leftOverlay.objective}
           </div>
         </div>
-      </section>
+      </Panel>
 
       {/* Live Building Green / Yellow / Red + QNX Recommendation */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
@@ -162,22 +152,32 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
           </div>
         </section>
 
-        <section className="fv-card p-3.5">
-          <h2 className="fv-card-header">Current Crew Locations</h2>
-          <ul className="mt-2 space-y-1.5 font-mono text-[11px]">
-            {snapshot.firefighters.map((ff) => (
-              <li
-                key={ff.id}
-                className="flex items-center justify-between rounded bg-[#0b0d12] px-2 py-1"
-              >
-                <span className="font-semibold text-fv-text">{ff.callsign}</span>
-                <span className="text-fv-muted">
-                  Floor {ff.floorId} • {ff.state}
-                </span>
-              </li>
-            ))}
+        <Panel className="p-3.5">
+          <PanelHeader title="Pinned Team Locations & SCBA" className="mb-2" />
+          <ul className="space-y-2 font-mono text-[11px]">
+            {snapshot.firefighters.map((ff) => {
+              const scbaPct = Math.max(
+                0,
+                Math.min(100, Math.round((ff.scbaPressureBar / 300) * 100))
+              );
+              return (
+                <li key={ff.id} className="fv-subcard space-y-1 px-2.5 py-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-fv-text">{ff.callsign}</span>
+                    <span className="text-[10px] text-fv-muted">
+                      Floor {ff.floorId} • {ff.state}
+                    </span>
+                  </div>
+                  <ProgressBar
+                    valuePct={scbaPct}
+                    tone={scbaPct > 55 ? 'success' : scbaPct > 30 ? 'warning' : 'danger'}
+                    ariaLabel={`${ff.callsign} SCBA ${scbaPct}%`}
+                  />
+                </li>
+              );
+            })}
           </ul>
-        </section>
+        </Panel>
 
         <section className="fv-card p-3.5">
           <div className="flex items-center justify-between">
@@ -204,6 +204,39 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
         </section>
       </div>
 
+      {/* Pinned Tactical Floor Layout */}
+      <Panel ariaLabel="Pinned Floor Layout" className="p-3.5">
+        <PanelHeader
+          title={`Pinned Floor Layout — Floor ${selectedFloorId}`}
+          icon={<Pin className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />}
+          right={
+            <button
+              type="button"
+              onClick={() => setFloorPinned((v) => !v)}
+              className="rounded border border-fv-border px-2 py-0.5 font-mono text-[10px] text-fv-muted hover:text-fv-text"
+            >
+              {floorPinned ? 'Collapse' : 'Pin Floor'}
+            </button>
+          }
+          className="mb-2.5"
+        />
+        {floorPinned && (
+          <div className="h-[240px] overflow-hidden rounded border border-fv-border bg-[#07090d]">
+            <TacticalFloor2DView
+              snapshot={snapshot}
+              selectedFloorId={selectedFloorId}
+              selectedRoomId={selectedRoomId}
+              selectedMissionId={selectedMissionId}
+              onSelectFloor={selectFloor}
+              onSelectRoom={(roomId, floorId) => {
+                selectFloor(floorId);
+                selectRoom(roomId);
+              }}
+            />
+          </div>
+        )}
+      </Panel>
+
       {/* Next Action, Comms, Timeline */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <section className="fv-card p-3.5">
@@ -223,24 +256,23 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
           </ul>
         </section>
 
-        <section className="fv-card p-3.5">
-          <h2 className="fv-card-header">Emergency Timeline</h2>
-          <div className="mt-2 grid grid-cols-2 gap-1.5 font-mono text-[10px]">
+        <Panel className="p-3.5">
+          <PanelHeader title="Emergency Timeline" className="mb-2" />
+          <div className="grid grid-cols-2 gap-1.5">
             {qnx.timeline.map((t) => (
-              <div
+              <TimelineRow
                 key={t.timestamp}
-                className={`flex items-center gap-1.5 ${t.reached ? 'text-fv-text' : 'text-fv-muted opacity-40'}`}
-              >
-                <span className="text-amber-300">{t.timestamp}</span>
-                <span className="truncate">{t.label}</span>
-              </div>
+                timestamp={t.timestamp}
+                label={t.label}
+                reached={t.reached}
+              />
             ))}
           </div>
-        </section>
+        </Panel>
       </div>
 
       {/* Large Tactile Tablet Action Buttons */}
-      <section aria-label="Commander Actions" className="fv-card p-3.5">
+      <Panel ariaLabel="Commander Actions" className="p-3.5">
         <div className="mb-2 flex items-center justify-between text-[11px]">
           <span className="font-mono uppercase tracking-wider text-fv-muted">
             Tactical Command Actions
@@ -251,47 +283,43 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
           </span>
         </div>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-          <button
-            type="button"
+          <CommandButton
+            tone="success"
             onClick={() => setLastCmdAck(`Acknowledged QNX advisory at tick ${snapshot.tick}`)}
-            className="min-h-[48px] rounded-md border border-emerald-600/70 bg-emerald-950/50 px-3 py-2 font-mono text-xs font-bold tracking-wider text-emerald-200 hover:bg-emerald-900/60"
           >
             ACKNOWLEDGE
-          </button>
-          <button
-            type="button"
+          </CommandButton>
+          <CommandButton
+            tone="warning"
             onClick={() => setLastCmdAck(`Authorized QNX execution plan at tick ${snapshot.tick}`)}
-            className="min-h-[48px] rounded-md border border-amber-500/80 bg-amber-600 px-3 py-2 font-mono text-xs font-bold tracking-wider text-black hover:bg-amber-500"
           >
             AUTHORIZE
-          </button>
-          <button
-            type="button"
+          </CommandButton>
+          <CommandButton
+            tone="danger"
+            icon={<AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />}
             onClick={() =>
               setLastCmdAck(`Manual Commander Override logged at tick ${snapshot.tick}`)
             }
-            className="min-h-[48px] rounded-md border border-red-600/70 bg-red-950/60 px-3 py-2 font-mono text-xs font-bold tracking-wider text-red-200 hover:bg-red-900/60"
           >
-            <AlertTriangle className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />
             OVERRIDE
-          </button>
-          <button
-            type="button"
-            onClick={() => setLastCmdAck(`Telemetry refresh requested from QNX Core`)}
-            className="min-h-[48px] rounded-md border border-fv-border bg-fv-secondary px-3 py-2 font-mono text-xs font-bold tracking-wider text-fv-text hover:border-amber-400/60"
+          </CommandButton>
+          <CommandButton
+            tone="secondary"
+            onClick={() => setLastCmdAck('Telemetry refresh requested from QNX Core')}
           >
             REQUEST UPDATE
-          </button>
-          <button
-            type="button"
+          </CommandButton>
+          <CommandButton
+            tone="info"
+            icon={<Map className="h-3.5 w-3.5" aria-hidden="true" />}
             onClick={() => setFloorModalOpen((v) => !v)}
-            className="col-span-2 min-h-[48px] rounded-md border border-sky-600/60 bg-sky-950/40 px-3 py-2 font-mono text-xs font-bold tracking-wider text-sky-200 hover:bg-sky-900/50 sm:col-span-1"
+            className="col-span-2 sm:col-span-1"
           >
-            <Map className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />
             VIEW FLOOR
-          </button>
+          </CommandButton>
         </div>
-      </section>
+      </Panel>
 
       <FloatingFloorPlanWindow
         open={floorModalOpen}
@@ -308,6 +336,6 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
         onTogglePin={() => undefined}
         onClose={() => setFloorModalOpen(false)}
       />
-    </div>
+    </motion.div>
   );
 }

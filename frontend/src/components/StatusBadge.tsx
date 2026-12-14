@@ -20,7 +20,7 @@ const TONE_CLASSES: Record<BadgeTone, string> = {
 export function StatusBadge({ tone, label, className = '' }: StatusBadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-medium leading-tight tracking-wide ${TONE_CLASSES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-medium leading-tight tracking-wide transition-colors duration-200 ${TONE_CLASSES[tone]} ${className}`}
     >
       {tone === 'danger' && <ShieldAlert className="h-3 w-3 shrink-0" aria-hidden="true" />}
       {tone === 'warning' && <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />}

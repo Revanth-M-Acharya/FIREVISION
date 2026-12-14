@@ -65,7 +65,7 @@ export function StoryNarratorBox() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22 }}
       aria-label="Story Narrator Box"
-      className="mx-auto w-full max-w-3xl rounded-lg border border-amber-600/50 bg-[#0b0d12]/95 px-4 py-2.5 text-xs shadow-fv-elevated backdrop-blur-sm"
+      className="fv-glass mx-auto w-full max-w-3xl border-amber-500/35 px-4 py-2.5 text-xs"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fv-border/70 pb-1.5">
         <div className="flex items-center gap-2">

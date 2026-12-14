@@ -90,9 +90,12 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
         {/* Bookmarks */}
-        <section aria-label="Timeline Bookmarks" className="fv-card p-4 text-xs lg:col-span-4">
+        <section
+          aria-label="Timeline Bookmarks"
+          className="fv-card min-w-0 p-3.5 text-xs lg:col-span-4"
+        >
           <h2 className="fv-card-header">Recorded Bookmarks</h2>
           <ul className="mt-2 space-y-1.5">
             {bookmarks.length === 0 ? (
