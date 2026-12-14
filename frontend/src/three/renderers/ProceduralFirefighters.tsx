@@ -83,6 +83,19 @@ function ResponderActor({
         <boxGeometry args={[0.36, 0.56, 0.2]} />
         <meshStandardMaterial color="#F59E0B" roughness={0.38} metalness={0.25} />
       </mesh>
+      {/* Thermal Camera Scan Cone for SearchAndRescue / InteriorAttack */}
+      {(ff.state === 'SearchAndRescue' || ff.state === 'InteriorAttack') && (
+        <mesh position={[0, 1.1, 1.5]} rotation={[Math.PI / 2, 0, 0]}>
+          <coneGeometry args={[0.9, 2.4, 14, 1, true]} />
+          <meshBasicMaterial
+            color={ff.state === 'InteriorAttack' ? '#60a5fa' : '#38bdf8'}
+            transparent
+            opacity={0.2}
+            side={THREE.DoubleSide}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
       <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.45, selected ? 0.85 : 0.65, 24]} />
         <meshBasicMaterial

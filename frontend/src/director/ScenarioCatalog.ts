@@ -37,6 +37,7 @@ export interface ScenarioChapter {
   readonly estimatedDurationS: number;
   readonly tickStart: number;
   readonly tickEnd: number;
+  readonly focusFloorId: number | null;
   readonly cameraPreset: string;
   readonly cameraShots: ChapterCameraSequence;
   readonly animationTargets: readonly string[];
@@ -63,6 +64,7 @@ interface ScenarioTemplate {
   readonly originZone: string;
   readonly originSensor: string;
   readonly anomalyCause: string;
+  readonly floorId: number;
   readonly focusCoord: readonly [number, number, number];
 }
 
@@ -74,6 +76,7 @@ const SCENARIO_TEMPLATES: readonly ScenarioTemplate[] = [
     originZone: 'Thermal Lab 201',
     originSensor: 'THM-201 / SMK-201',
     anomalyCause: 'High-rate Li-Ion cell thermal runaway during load cycling',
+    floorId: 2,
     focusCoord: [16, 8, 18]
   },
   {
@@ -83,6 +86,7 @@ const SCENARIO_TEMPLATES: readonly ScenarioTemplate[] = [
     originZone: 'Chemical Lab 202',
     originSensor: 'GAS-201 / VOC-202',
     anomalyCause: 'Electrolyte solvent manifold seal rupture in secondary bund',
+    floorId: 2,
     focusCoord: [48, 8, 17]
   },
   {
@@ -92,6 +96,7 @@ const SCENARIO_TEMPLATES: readonly ScenarioTemplate[] = [
     originZone: 'Electrical Room 111',
     originSensor: 'THM-111 / ARC-01',
     anomalyCause: '480V motor control busbar insulation breakdown',
+    floorId: 1,
     focusCoord: [88, 2, 64]
   },
   {
@@ -101,6 +106,7 @@ const SCENARIO_TEMPLATES: readonly ScenarioTemplate[] = [
     originZone: 'Server Facility 202',
     originSensor: 'SMK-202 / THM-202',
     anomalyCause: 'UPS battery inverter thermal overload in Rack Cluster B',
+    floorId: 2,
     focusCoord: [50, 8, 18]
   },
   {
@@ -110,6 +116,7 @@ const SCENARIO_TEMPLATES: readonly ScenarioTemplate[] = [
     originZone: 'Warehouse & Receiving',
     originSensor: 'SMK-106 / RAD-107',
     anomalyCause: 'Packaging pallet ignition near East Receiving Bay',
+    floorId: 1,
     focusCoord: [118, 2, 62]
   },
   {
@@ -119,6 +126,7 @@ const SCENARIO_TEMPLATES: readonly ScenarioTemplate[] = [
     originZone: 'Robotics Cell Line A',
     originSensor: 'PLC-A01 / RAD-203',
     anomalyCause: 'AGV-01 guidance offset into articulated assembly cell',
+    floorId: 2,
     focusCoord: [82, 8, 18]
   },
   {
@@ -128,6 +136,7 @@ const SCENARIO_TEMPLATES: readonly ScenarioTemplate[] = [
     originZone: 'Thermal Testing Bay 201',
     originSensor: 'PRS-201 / GAS-201',
     anomalyCause: 'Pressurized cell enclosure overpressure venting',
+    floorId: 2,
     focusCoord: [18, 8, 20]
   },
   {
@@ -137,6 +146,7 @@ const SCENARIO_TEMPLATES: readonly ScenarioTemplate[] = [
     originZone: 'Synthesis Lab 305',
     originSensor: 'GAS-305 / SMK-301',
     anomalyCause: 'Compressed CO/VOC header flange micro-leak on Level 2',
+    floorId: 3,
     focusCoord: [90, 14, 18]
   },
   {
@@ -146,6 +156,7 @@ const SCENARIO_TEMPLATES: readonly ScenarioTemplate[] = [
     originZone: 'Medical Bay 301',
     originSensor: 'CAM-302 / WEAR-01',
     anomalyCause: 'Technician acute inhalation & collapse requiring ALS extraction',
+    floorId: 3,
     focusCoord: [20, 14, 20]
   },
   {
@@ -155,6 +166,7 @@ const SCENARIO_TEMPLATES: readonly ScenarioTemplate[] = [
     originZone: 'Pump & Coolant Plant 108',
     originSensor: 'FLW-108 / LVL-108',
     anomalyCause: 'Chilled water main valve failure threatening switchgear',
+    floorId: 1,
     focusCoord: [64, 2, 64]
   }
 ];
@@ -171,6 +183,7 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       estimatedDurationS: 8,
       tickStart: 0,
       tickEnd: 1.9,
+      focusFloorId: null,
       cameraPreset: 'Isometric',
       cameraShots: {
         opening: { position: [195, 86, 165], target: [70, 6, 42] },
@@ -209,6 +222,7 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       estimatedDurationS: 7,
       tickStart: 2,
       tickEnd: 3.9,
+      focusFloorId: tpl.floorId,
       cameraPreset: 'RoomFocus',
       cameraShots: {
         opening: { position: [140, 56, 110], target: [fx, fy, fz] },
@@ -246,6 +260,7 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       estimatedDurationS: 7,
       tickStart: 4,
       tickEnd: 7.9,
+      focusFloorId: tpl.floorId,
       cameraPreset: 'IncidentFocus',
       cameraShots: {
         opening: { position: [fx + 28, fy + 18, fz + 28], target: [fx, fy, fz] },
@@ -285,13 +300,14 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       estimatedDurationS: 7,
       tickStart: 8,
       tickEnd: 13.9,
+      focusFloorId: tpl.floorId,
       cameraPreset: 'FloorIsolation',
       cameraShots: {
-        opening: { position: [fx + 36, fy + 22, fz + 34], target: [fx + 8, fy + 1, fz] },
-        main: { position: [128, 52, 108], target: [64, 7, 36] },
-        closeUp: { position: [fx + 26, fy + 16, fz + 24], target: [fx, fy + 1.5, fz] },
-        wide: { position: [152, 62, 126], target: [70, 6, 42] },
-        ending: { position: [136, 54, 114], target: [70, 6, 42] }
+        opening: { position: [fx + 30, fy + 20, fz + 28], target: [fx + 8, fy + 1, fz] },
+        main: { position: [fx + 38, fy + 24, fz + 36], target: [fx + 14, fy + 1, fz + 8] },
+        closeUp: { position: [fx + 22, fy + 14, fz + 22], target: [fx, fy + 1.5, fz] },
+        wide: { position: [fx + 48, fy + 28, fz + 44], target: [fx + 18, fy + 1, fz + 10] },
+        ending: { position: [fx + 36, fy + 22, fz + 34], target: [fx + 12, fy + 1, fz + 8] }
       },
       animationTargets: ['alarm', 'sprinklers', 'pressurization'],
       leftOverlay: {
@@ -326,13 +342,14 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       estimatedDurationS: 8,
       tickStart: 14,
       tickEnd: 21.9,
+      focusFloorId: tpl.floorId,
       cameraPreset: 'GuidedTour',
       cameraShots: {
-        opening: { position: [136, 54, 114], target: [86, 4, 30] },
-        main: { position: [176, 36, 44], target: [132, 2, 12] },
-        closeUp: { position: [182, 24, 16], target: [152, 0, -10] },
-        wide: { position: [188, 48, 60], target: [120, 4, 20] },
-        ending: { position: [178, 32, 28], target: [148, 1, -8] }
+        opening: { position: [118, fy + 26, 98], target: [88, fy + 1, 58] },
+        main: { position: [134, fy + 24, 96], target: [104, fy + 1, 66] },
+        closeUp: { position: [126, fy + 18, 92], target: [108, fy + 1, 74] },
+        wide: { position: [148, fy + 32, 112], target: [96, fy + 1, 58] },
+        ending: { position: [132, fy + 24, 98], target: [104, fy + 1, 66] }
       },
       animationTargets: ['personnel', 'fireDoors', 'muster'],
       leftOverlay: {
@@ -366,6 +383,7 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       estimatedDurationS: 7,
       tickStart: 22,
       tickEnd: 25.9,
+      focusFloorId: null,
       cameraPreset: 'VehicleFollow',
       cameraShots: {
         opening: { position: [178, 32, 28], target: [120, 2, 72] },
@@ -405,6 +423,7 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       estimatedDurationS: 7,
       tickStart: 26,
       tickEnd: 28.9,
+      focusFloorId: tpl.floorId,
       cameraPreset: 'MissionFocus',
       cameraShots: {
         opening: { position: [96, 26, 128], target: [46, 8, 28] },
@@ -446,6 +465,7 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       estimatedDurationS: 7,
       tickStart: 29,
       tickEnd: 31.9,
+      focusFloorId: tpl.floorId,
       cameraPreset: 'AutoFollow',
       cameraShots: {
         opening: { position: [62, 20, 50], target: [26, 7.5, 24] },
@@ -486,6 +506,7 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       estimatedDurationS: 8,
       tickStart: 32,
       tickEnd: 35.9,
+      focusFloorId: tpl.floorId,
       cameraPreset: 'IncidentFocus',
       cameraShots: {
         opening: { position: [58, 22, 48], target: [26, 7.5, 24] },
@@ -527,6 +548,7 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       estimatedDurationS: 8,
       tickStart: 36,
       tickEnd: 39,
+      focusFloorId: null,
       cameraPreset: 'Isometric',
       cameraShots: {
         opening: { position: [142, 22, 116], target: [96, 4, 62] },

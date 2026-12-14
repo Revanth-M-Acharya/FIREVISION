@@ -17,6 +17,7 @@ import { computeMultiStageDetectionState } from '../simulation/MultiStageDetecti
 import { computeRescueOperationsState } from '../simulation/RescueOperationsEngine';
 import { useScenarioDirectorStore } from '../state/useScenarioDirectorStore';
 import { useUiStore } from '../state/useUiStore';
+import { QnxOrchestrationCorePanel } from './QnxOrchestrationCorePanel';
 import type { CommandRecommendation, DigitalTwinSnapshot, MissionItem } from '../types/snapshot';
 import { priorityBadgeTone } from '../utils/colorScale';
 import { formatPercent } from '../utils/formatters';
@@ -202,10 +203,11 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
       <div
         role="tablist"
         aria-label="Mission sections"
-        className="grid grid-cols-4 border-b border-fv-border bg-[#0c0e12] text-[11px]"
+        className="grid grid-cols-5 border-b border-fv-border bg-[#0c0e12] text-[11px]"
       >
         {(
           [
+            ['qnx', 'QNX Core'],
             ['queue', 'Queue'],
             ['details', 'Details'],
             ['advisories', `Advisories (${snapshot.recommendations.length})`],
@@ -283,6 +285,7 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
             </dl>
           </section>
         )}
+        {rightPanelTab === 'qnx' && <QnxOrchestrationCorePanel snapshot={snapshot} />}
         {rightPanelTab === 'queue' && (
           <div className="space-y-2">
             <div

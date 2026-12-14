@@ -4,6 +4,8 @@ import {
   computeContinuousTickForChapter,
   evaluateChapterCameraSpline
 } from '../src/director/ScenarioDirectorEngine';
+import { computeQnxOrchestrationState } from '../src/simulation/QnxOrchestrationEngine';
+import { buildSimulatedSnapshotAtTick } from '../src/services/MockSnapshotProvider';
 import { useScenarioDirectorStore } from '../src/state/useScenarioDirectorStore';
 
 describe('ScenarioDirector (Phase 9.7)', () => {
@@ -57,5 +59,19 @@ describe('ScenarioDirector (Phase 9.7)', () => {
     store.getState().restartScenario();
     expect(store.getState().chapterIndex).toBe(0);
     expect(store.getState().chapterProgress).toBe(0);
+  });
+
+  it('produces complete QNX ORCHESTRATION CORE telemetry, explainable decisions, and timeline', () => {
+    const snap = buildSimulatedSnapshotAtTick(14);
+    const qnx = computeQnxOrchestrationState(snap);
+    expect(qnx.incomingEvents).toHaveLength(9);
+    expect(qnx.fusionChannels).toHaveLength(5);
+    expect(qnx.fusedWorldConfidencePct).toBeGreaterThanOrEqual(90);
+    expect(qnx.decisions.some((d) => d.decision.includes('FD-12') && d.reason.length > 10)).toBe(
+      true
+    );
+    expect(qnx.tasks).toHaveLength(5);
+    expect(qnx.timeline.length).toBeGreaterThanOrEqual(6);
+    expect(qnx.systemHealth.rtDeadlinesMetPct).toBe(100);
   });
 });

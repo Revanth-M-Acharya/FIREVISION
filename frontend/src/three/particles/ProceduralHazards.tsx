@@ -93,6 +93,8 @@ export const ProceduralHazards = memo(function ProceduralHazards({
   );
 
   const lightRefs = useRef<Array<THREE.PointLight | null>>([]);
+  const flameConeRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const smokeVolRefs = useRef<Array<THREE.Group | null>>([]);
   const emberRef = useRef<THREE.Points>(null);
 
   const emberGeometry = useMemo(() => buildSeededParticleBuffer(90, 6.5, 2.8, 901), []);
@@ -140,14 +142,25 @@ export const ProceduralHazards = memo(function ProceduralHazards({
       const pl = lightRefs.current[idx];
       if (pl) {
         const flicker = 0.8 + 0.2 * Math.sin(t * 12.1 + idx * 1.9) * Math.cos(t * 6.3 + idx);
-        pl.intensity = 2.6 * r.fire.intensity * flicker;
+        pl.intensity = 3.2 * r.fire.intensity * flicker;
+      }
+      const fc = flameConeRefs.current[idx];
+      if (fc) {
+        const s = 0.88 + 0.22 * Math.sin(t * 14.0 + idx * 2.1);
+        fc.scale.set(0.95 + 0.1 * Math.cos(t * 9.0), s, 0.95 + 0.1 * Math.sin(t * 10.0));
+        fc.rotation.y = t * 1.6 + idx;
       }
     });
-    for (const r of smokeRenderers) {
+    smokeRenderers.forEach((r, idx) => {
       if (r.material.uniforms.uTime) {
         r.material.uniforms.uTime.value = t * (0.9 + r.plume.opacity * 0.35);
       }
-    }
+      const sg = smokeVolRefs.current[idx];
+      if (sg) {
+        sg.rotation.y = t * 0.14 + idx;
+        sg.position.y = r.plume.position.y + 0.4 + Math.sin(t * 0.8 + idx) * 0.25;
+      }
+    });
     for (const r of gasRenderers) {
       if (r.material.uniforms.uTime) {
         r.material.uniforms.uTime.value = t;
@@ -167,6 +180,37 @@ export const ProceduralHazards = memo(function ProceduralHazards({
           position={[fire.position.x, fire.position.y, fire.position.z]}
         >
           <points geometry={geometry} material={material} />
+          {/* Volumetric Animated Flame Core + Glowing Heat Base */}
+          <mesh
+            ref={(el) => {
+              flameConeRefs.current[idx] = el;
+            }}
+            position={[0, Math.max(1.1, fire.radiusM * 0.42), 0]}
+          >
+            <coneGeometry
+              args={[Math.max(0.85, fire.radiusM * 0.38), Math.max(2.2, fire.radiusM * 0.9), 10]}
+            />
+            <meshStandardMaterial
+              color="#ff7a18"
+              emissive="#ff4500"
+              emissiveIntensity={1.6 * fire.intensity}
+              transparent
+              opacity={0.78}
+              depthWrite={false}
+            />
+          </mesh>
+          <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry
+              args={[Math.max(0.6, fire.radiusM * 0.28), Math.max(1.8, fire.radiusM * 0.82), 28]}
+            />
+            <meshBasicMaterial
+              color="#ff3b00"
+              transparent
+              opacity={0.45 * fire.intensity}
+              side={THREE.DoubleSide}
+              depthWrite={false}
+            />
+          </mesh>
           <points
             ref={idx === 0 ? emberRef : undefined}
             geometry={emberGeometry}
@@ -201,14 +245,47 @@ export const ProceduralHazards = memo(function ProceduralHazards({
           </mesh>
         </group>
       ))}
-      {smokeRenderers.map(({ plume, geometry, material }) => (
-        <points
-          key={`smoke-${plume.id}`}
-          position={[plume.position.x, plume.position.y, plume.position.z]}
-          geometry={geometry}
-          material={material}
-        />
-      ))}
+      {smokeRenderers.map(({ plume, geometry, material }, idx) => {
+        const smokeColor =
+          plume.opacity >= 0.65 ? '#1e293b' : plume.opacity >= 0.35 ? '#64748b' : '#cbd5e1';
+        return (
+          <group key={`smoke-${plume.id}`}>
+            <points
+              position={[plume.position.x, plume.position.y, plume.position.z]}
+              geometry={geometry}
+              material={material}
+            />
+            <group
+              ref={(el) => {
+                smokeVolRefs.current[idx] = el;
+              }}
+              position={[plume.position.x, plume.position.y + 0.5, plume.position.z]}
+            >
+              {[0, 1, 2].map((puffIdx) => (
+                <mesh
+                  key={puffIdx}
+                  position={[
+                    Math.cos(puffIdx * 2.1) * plume.radiusM * 0.26,
+                    puffIdx * 0.55,
+                    Math.sin(puffIdx * 2.1) * plume.radiusM * 0.26
+                  ]}
+                >
+                  <sphereGeometry
+                    args={[Math.max(1.1, plume.radiusM * (0.34 + puffIdx * 0.08)), 10, 10]}
+                  />
+                  <meshStandardMaterial
+                    color={smokeColor}
+                    transparent
+                    opacity={Math.min(0.46, 0.16 + plume.opacity * 0.32)}
+                    roughness={0.95}
+                    depthWrite={false}
+                  />
+                </mesh>
+              ))}
+            </group>
+          </group>
+        );
+      })}
       {gasRenderers.map(({ cloud, geometry, material }) => (
         <points
           key={`gas-${cloud.id}`}

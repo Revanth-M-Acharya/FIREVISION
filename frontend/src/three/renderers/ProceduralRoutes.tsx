@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useUiStore } from '../../state/useUiStore';
@@ -55,39 +55,79 @@ export const ProceduralRoutes = memo(function ProceduralRoutes({
     };
   }, [routeItems]);
 
+  const arrowRefs = useRef<Array<THREE.Mesh | null>>([]);
+
   useFrame(({ clock }) => {
     if (!animated) {
       return;
     }
-    const pulse = 0.55 + 0.35 * Math.sin(clock.elapsedTime * 3.0);
-    for (const item of routeItems) {
+    const t = clock.elapsedTime;
+    const pulse = 0.55 + 0.35 * Math.sin(t * 3.0);
+    routeItems.forEach((item, idx) => {
       if (item.isMissionSelected) {
         item.material.emissiveIntensity = 0.55 + pulse * 0.45;
       }
-    }
+      const arrow = arrowRefs.current[idx];
+      const pts = item.route.waypoints;
+      if (arrow && pts.length >= 2) {
+        const progress = (t * 0.25 + idx * 0.17) % 1;
+        const segFloat = progress * (pts.length - 1);
+        const segIdx = Math.min(pts.length - 2, Math.floor(segFloat));
+        const localT = segFloat - segIdx;
+        const a = pts[segIdx]!;
+        const b = pts[segIdx + 1]!;
+        arrow.position.set(
+          THREE.MathUtils.lerp(a.x, b.x, localT),
+          THREE.MathUtils.lerp(a.y, b.y, localT) + 0.35,
+          THREE.MathUtils.lerp(a.z, b.z, localT)
+        );
+        arrow.lookAt(b.x, b.y + 0.35, b.z);
+        arrow.rotateX(Math.PI / 2);
+      }
+    });
   });
 
   return (
     <group name="procedural-routes">
-      {routeItems.map((item) => (
-        <mesh
-          key={item.route.id}
-          geometry={item.geometry}
-          material={item.material}
-          onPointerOver={(e) => {
-            e.stopPropagation();
-            setHoveredObject({
-              label: item.route.label || `${item.route.kind} Safe Route #${item.route.id}`,
-              category: 'Navigation Path',
-              detail: `${item.route.totalDistanceM.toFixed(1)}m • ETA ${Math.round(item.route.estimatedTimeS)}s • Max Hazard ${Math.round(item.route.maxHazard * 100)}%`,
-              status: item.isMissionSelected ? 'Selected Mission' : 'Active Path'
-            });
-          }}
-          onPointerOut={(e) => {
-            e.stopPropagation();
-            setHoveredObject(null);
-          }}
-        />
+      {routeItems.map((item, idx) => (
+        <group key={item.route.id}>
+          <mesh
+            geometry={item.geometry}
+            material={item.material}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              setHoveredObject({
+                label: item.route.label || `${item.route.kind} Safe Route #${item.route.id}`,
+                category: 'Navigation Path',
+                detail: `${item.route.totalDistanceM.toFixed(1)}m • ETA ${Math.round(item.route.estimatedTimeS)}s • Max Hazard ${Math.round(item.route.maxHazard * 100)}%`,
+                status: item.isMissionSelected ? 'Selected Mission' : 'Active Path'
+              });
+            }}
+            onPointerOut={(e) => {
+              e.stopPropagation();
+              setHoveredObject(null);
+            }}
+          />
+          {item.route.waypoints.length >= 2 && (
+            <mesh
+              ref={(el) => {
+                arrowRefs.current[idx] = el;
+              }}
+              position={[
+                item.route.waypoints[0]!.x,
+                item.route.waypoints[0]!.y + 0.35,
+                item.route.waypoints[0]!.z
+              ]}
+            >
+              <coneGeometry args={[0.45, 1.1, 8]} />
+              <meshStandardMaterial
+                color={routeKindColor(item.route.kind)}
+                emissive={routeKindColor(item.route.kind)}
+                emissiveIntensity={0.85}
+              />
+            </mesh>
+          )}
+        </group>
       ))}
     </group>
   );

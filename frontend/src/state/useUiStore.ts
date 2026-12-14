@@ -7,7 +7,7 @@ import type {
   LayerVisibility
 } from '../types/snapshot';
 
-export type MissionPanelTab = 'queue' | 'details' | 'advisories' | 'timeline';
+export type MissionPanelTab = 'qnx' | 'queue' | 'details' | 'advisories' | 'timeline';
 
 export interface OperatorAdvisoryAction {
   readonly recommendationId: number;
@@ -91,7 +91,7 @@ export const useUiStore = create<UiState>((set) => ({
   playing: false,
   currentTick: 12,
   playbackRate: 1,
-  rightPanelTab: 'queue',
+  rightPanelTab: 'qnx',
   bookmarks: [
     { id: 'bm-0', tick: 4, label: 'Room 201 untenable escalation', createdAtMs: 1765620004000 },
     { id: 'bm-1', tick: 12, label: 'E1-LEAD interior entry Stair-A', createdAtMs: 1765620012000 }
