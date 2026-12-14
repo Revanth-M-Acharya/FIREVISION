@@ -76,7 +76,7 @@ export function ViewportOverlay({
           </button>
         </div>
 
-        <div className="flex items-center gap-2 rounded-md border border-white/[0.08] bg-[#0a0c10]/85 px-2.5 py-1.5 font-mono tabular-nums text-fv-muted backdrop-blur-md">
+        <div className="fv-glass flex items-center gap-2 px-2.5 py-1.5 font-mono tabular-nums text-fv-muted">
           {recovery?.recoveryActive ? (
             <>
               <span className="text-emerald-300">

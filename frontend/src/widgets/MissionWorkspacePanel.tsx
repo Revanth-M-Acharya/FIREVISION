@@ -430,7 +430,7 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
                 return (
                   <div
                     key={rec.id}
-                    className="rounded border border-fv-border bg-fv-secondary/50 p-2.5 transition-colors hover:border-white/15"
+                    className="fv-subcard p-2.5 transition-colors hover:border-amber-500/30"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span className="font-semibold text-fv-text">{rec.title}</span>

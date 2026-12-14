@@ -382,7 +382,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
             <button
               type="button"
               onClick={() => setModelViewMode(false)}
-              className="fixed right-4 top-4 z-50 rounded-full border border-white/20 bg-[#0a0c10]/85 px-4 py-1.5 text-xs font-semibold tracking-wide text-fv-text shadow-fv-elevated backdrop-blur-md transition-colors hover:border-amber-400/60 hover:bg-[#141820]"
+              className="fv-glass fixed right-4 top-4 z-50 rounded-full px-4 py-1.5 text-xs font-semibold tracking-wide text-fv-text transition-colors hover:border-amber-400/50 hover:bg-[#141820]"
             >
               Exit Model View
             </button>
@@ -399,7 +399,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
             ref={tooltipRef}
             role="status"
             aria-live="polite"
-            className={`pointer-events-none absolute left-0 top-0 z-30 w-64 rounded-md border border-white/15 bg-[#0a0c10]/92 px-3 py-2 text-xs shadow-fv-elevated backdrop-blur-md transition-opacity duration-150 ${
+            className={`fv-glass pointer-events-none absolute left-0 top-0 z-30 w-64 px-3 py-2 text-xs transition-opacity duration-150 ${
               hoveredObject ? 'opacity-100' : 'opacity-0'
             }`}
           >
