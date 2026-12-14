@@ -10,7 +10,10 @@ import { computeMultiAgentResponseState } from '../../simulation/MultiAgentRespo
 import { computeMultiStageDetectionState } from '../../simulation/MultiStageDetectionEngine';
 import { computeRecoveryState } from '../../simulation/RecoveryEngine';
 import { computeRescueOperationsState } from '../../simulation/RescueOperationsEngine';
+import { getScenarioById } from '../../director/ScenarioCatalog';
+import { evaluateStoryClock } from '../../director/StoryClock';
 import { DynamicBuildingSystems } from '../effects/DynamicBuildingSystems';
+import { useScenarioDirectorStore } from '../../state/useScenarioDirectorStore';
 import { useSettingsStore } from '../../state/useSettingsStore';
 import { useUiStore } from '../../state/useUiStore';
 import type { DigitalTwinSnapshot } from '../../types/snapshot';
@@ -76,6 +79,17 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
 
   const developerMode = useSettingsStore((s) => s.developerMode);
   const reducedMotion = useSettingsStore((s) => s.reducedMotion);
+  const dirEnabled = useScenarioDirectorStore((s) => s.enabled);
+  const dirPlaying = useScenarioDirectorStore((s) => s.playing);
+  const dirScenarioId = useScenarioDirectorStore((s) => s.scenarioId);
+  const dirChapterIndex = useScenarioDirectorStore((s) => s.chapterIndex);
+  const dirChapterProgress = useScenarioDirectorStore((s) => s.chapterProgress);
+  const continuousTick = useMemo(() => {
+    if (!dirEnabled || !dirPlaying) return snapshot.tick;
+    const sc = getScenarioById(dirScenarioId);
+    const ch = sc.chapters[dirChapterIndex] ?? sc.chapters[0]!;
+    return evaluateStoryClock(ch, dirChapterIndex, dirChapterProgress).continuousTick;
+  }, [dirEnabled, dirPlaying, dirScenarioId, dirChapterIndex, dirChapterProgress, snapshot.tick]);
 
   const [effectsPaused, setEffectsPaused] = useState(false);
   const [hasWebGl, setHasWebGl] = useState(false);
@@ -283,7 +297,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                   />
                   <StaticPropModels
                     building={snapshot.building}
-                    tick={snapshot.tick}
+                    tick={continuousTick}
                     selectedFloorId={selectedFloorId}
                     floorIsolationOnly={floorIsolationOnly}
                     animated={animateEffects}
@@ -316,7 +330,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                 fires={recovery.effectiveFires}
                 smoke={snapshot.smoke}
                 gasClouds={snapshot.gasClouds}
-                tick={snapshot.tick}
+                tick={continuousTick}
                 showFire={layers.fire}
                 showSmoke={layers.smoke}
                 showGas={layers.gas}
