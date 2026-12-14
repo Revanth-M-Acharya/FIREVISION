@@ -92,22 +92,22 @@ describe('Phase 12.1 — Commander Tablet UI Foundation', () => {
     expect(screen.getByText('QNX Neutrino RTOS')).toBeInTheDocument();
     expect(screen.getByText('Revanth Acharya')).toBeInTheDocument();
 
-    // Placeholder bottom dock buttons are disabled / non-mutating
+    // Placeholder dock buttons remain disabled while Map & Communications are active (Phase 12.3)
     for (const label of [
       'Teams',
       'Robots',
       'Objectives',
       'Events',
-      'Communications',
       'Medical',
       'Logs',
       'Settings',
-      'Map',
       'Resources'
     ]) {
       const btn = screen.getByRole('button', { name: label });
       expect(btn).toBeDisabled();
     }
+    expect(screen.getByRole('button', { name: /Communications/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Map' })).toBeEnabled();
 
     // Floor synchronization works (Floor label 'G' corresponds to floorId 1)
     fireEvent.click(screen.getByRole('button', { name: 'Select Floor G' }));

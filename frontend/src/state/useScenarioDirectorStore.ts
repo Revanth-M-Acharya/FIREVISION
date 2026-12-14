@@ -40,6 +40,8 @@ interface ScenarioDirectorState {
   readonly activeVoiceSentenceIndex: number | null;
   readonly voiceReplayNonce: number;
   readonly resetNonce: number;
+  readonly acknowledgedRadioIds: readonly string[];
+  readonly readRadioIds: readonly string[];
   readonly subtitlesVisible: boolean;
   readonly worldCalloutsVisible: boolean;
 
@@ -51,6 +53,8 @@ interface ScenarioDirectorState {
   previousChapter: () => void;
   restartScenario: () => void;
   stopStory: () => void;
+  acknowledgeRadioTransmission: (id: string) => void;
+  markRadioTransmissionRead: (id: string) => void;
   setPlaying: (playing: boolean) => void;
   setAutoPlay: (autoPlay: boolean) => void;
   setSpeed: (speed: DirectorPlaybackSpeed) => void;
@@ -87,6 +91,8 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
   activeVoiceSentenceIndex: null,
   voiceReplayNonce: 0,
   resetNonce: 0,
+  acknowledgedRadioIds: [],
+  readRadioIds: [],
   subtitlesVisible: true,
   worldCalloutsVisible: true,
 
@@ -130,6 +136,8 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       voiceState: 'WAITING_FOR_PLAY',
       awaitingManualContinue: false,
       activeVoiceSentenceIndex: null,
+      acknowledgedRadioIds: [],
+      readRadioIds: [],
       resetNonce: s.resetNonce + 1
     })),
   setChapterIndex: (index) => {
@@ -200,6 +208,8 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       voiceState: 'STOPPED',
       awaitingManualContinue: false,
       activeVoiceSentenceIndex: null,
+      acknowledgedRadioIds: [],
+      readRadioIds: [],
       resetNonce: s.resetNonce + 1
     })),
   stopStory: () =>
@@ -213,7 +223,20 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       voiceState: 'READY',
       awaitingManualContinue: false,
       activeVoiceSentenceIndex: null,
+      acknowledgedRadioIds: [],
+      readRadioIds: [],
       resetNonce: s.resetNonce + 1
+    })),
+  acknowledgeRadioTransmission: (id) =>
+    set((s) => ({
+      acknowledgedRadioIds: s.acknowledgedRadioIds.includes(id)
+        ? s.acknowledgedRadioIds
+        : [...s.acknowledgedRadioIds, id],
+      readRadioIds: s.readRadioIds.includes(id) ? s.readRadioIds : [...s.readRadioIds, id]
+    })),
+  markRadioTransmissionRead: (id) =>
+    set((s) => ({
+      readRadioIds: s.readRadioIds.includes(id) ? s.readRadioIds : [...s.readRadioIds, id]
     })),
   setPlaying: (playing) =>
     set((s) => ({

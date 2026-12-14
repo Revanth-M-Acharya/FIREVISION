@@ -3,8 +3,10 @@ import { motion } from 'framer-motion';
 import { Columns2, Maximize2, Pause, Play, RotateCcw } from 'lucide-react';
 import { buildTabletTacticalData } from '../components/tablet/buildTabletTacticalData';
 import { MiniBuildingNavigator } from '../components/tablet/MiniBuildingNavigator';
+import { CommunicationsPanel } from '../components/tablet/radio/CommunicationsPanel';
+import { RadioNotificationStrip } from '../components/tablet/radio/RadioNotificationStrip';
 import { SituationOverviewPanel } from '../components/tablet/SituationOverviewPanel';
-import { TabletCommandDock } from '../components/tablet/TabletCommandDock';
+import { type TabletCenterModule, TabletCommandDock } from '../components/tablet/TabletCommandDock';
 import { TabletHeaderBar } from '../components/tablet/TabletHeaderBar';
 import { TabletStatusBar } from '../components/tablet/TabletStatusBar';
 import {
@@ -14,6 +16,7 @@ import {
   deriveSystemHealthMetrics
 } from '../components/tablet/tabletSyncSelectors';
 import { TacticalBuildingMap } from '../components/tablet/TacticalBuildingMap';
+import { evaluateMissionRadioState } from '../director/radio/MissionRadioEngine';
 import { getScenarioById, SCENARIO_CATALOG } from '../director/ScenarioCatalog';
 import { computeScenarioElapsedSeconds } from '../director/StoryClock';
 import { useFpsMonitor } from '../hooks/useFpsMonitor';
@@ -35,9 +38,15 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
   const playing = useScenarioDirectorStore((s) => s.playing);
   const speed = useScenarioDirectorStore((s) => s.speed);
   const resetNonce = useScenarioDirectorStore((s) => s.resetNonce);
+  const acknowledgedRadioIds = useScenarioDirectorStore((s) => s.acknowledgedRadioIds);
+  const readRadioIds = useScenarioDirectorStore((s) => s.readRadioIds);
   const setScenarioId = useScenarioDirectorStore((s) => s.setScenarioId);
   const setPlaying = useScenarioDirectorStore((s) => s.setPlaying);
   const restartScenario = useScenarioDirectorStore((s) => s.restartScenario);
+  const acknowledgeRadioTransmission = useScenarioDirectorStore(
+    (s) => s.acknowledgeRadioTransmission
+  );
+  const markRadioTransmissionRead = useScenarioDirectorStore((s) => s.markRadioTransmissionRead);
 
   const selectedFloorId = useUiStore((s) => s.selectedFloorId);
   const selectedRoomId = useUiStore((s) => s.selectedRoomId);
@@ -52,6 +61,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
 
   const fps = useFpsMonitor(true);
   const [tabletExpanded, setTabletExpanded] = useState(false);
+  const [activeCenterModule, setActiveCenterModule] = useState<TabletCenterModule>('map');
 
   const scenario = getScenarioById(scenarioId);
   const chapter = scenario.chapters[chapterIndex] ?? scenario.chapters[0]!;
@@ -87,6 +97,20 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
   const missionLog = useMemo(
     () => deriveMissionLogEntries(scenario, chapterIndex, missionElapsedS, snapshot),
     [scenario, chapterIndex, missionElapsedS, snapshot]
+  );
+
+  const ackSet = useMemo(() => new Set(acknowledgedRadioIds), [acknowledgedRadioIds]);
+  const readSet = useMemo(() => new Set(readRadioIds), [readRadioIds]);
+  const radioState = useMemo(
+    () =>
+      evaluateMissionRadioState({
+        scenario,
+        missionElapsedS,
+        snapshot,
+        acknowledgedIds: ackSet,
+        readIds: readSet
+      }),
+    [scenario, missionElapsedS, snapshot, ackSet, readSet]
   );
 
   const resetAllSynchronizedState = (nextScenarioId?: string) => {
@@ -226,7 +250,15 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             timestampMs={snapshot.timestampMs}
           />
 
-          {/* 3-COLUMN LANDSCAPE BODY: Left Navigator | Center Tactical Map | Right Situation Overview */}
+          {/* Non-Intrusive Radio Dispatch Notification Strip when viewing Map */}
+          <RadioNotificationStrip
+            latestNotification={radioState.notifications[0] ?? null}
+            unreadCount={radioState.unreadCount}
+            activeTab={activeCenterModule}
+            onOpenCommunications={() => setActiveCenterModule('communications')}
+          />
+
+          {/* 3-COLUMN LANDSCAPE BODY: Left Navigator | Center Map or Comms | Right Situation Overview */}
           <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
             <div className="lg:col-span-3 lg:flex lg:min-h-0 lg:flex-col">
               <MiniBuildingNavigator
@@ -238,18 +270,26 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             </div>
 
             <div className="flex min-h-0 flex-col lg:col-span-6">
-              <TacticalBuildingMap
-                snapshot={snapshot}
-                activeFloor={tacticalData.activeFloor}
-                entitiesOnFloor={tacticalData.entitiesOnFloor}
-                selectedRoomId={selectedRoomId}
-                resetNonce={resetNonce}
-                onSelectRoom={(roomId, floorId) => {
-                  selectRoom(roomId);
-                  selectFloor(floorId);
-                }}
-                onSelectFirefighter={(ffId) => selectFirefighter(ffId)}
-              />
+              {activeCenterModule === 'communications' ? (
+                <CommunicationsPanel
+                  radioState={radioState}
+                  onAcknowledge={acknowledgeRadioTransmission}
+                  onMarkRead={markRadioTransmissionRead}
+                />
+              ) : (
+                <TacticalBuildingMap
+                  snapshot={snapshot}
+                  activeFloor={tacticalData.activeFloor}
+                  entitiesOnFloor={tacticalData.entitiesOnFloor}
+                  selectedRoomId={selectedRoomId}
+                  resetNonce={resetNonce}
+                  onSelectRoom={(roomId, floorId) => {
+                    selectRoom(roomId);
+                    selectFloor(floorId);
+                  }}
+                  onSelectFirefighter={(ffId) => selectFirefighter(ffId)}
+                />
+              )}
             </div>
 
             <div className="lg:col-span-3 lg:flex lg:min-h-0 lg:flex-col">
@@ -268,8 +308,12 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             </div>
           </div>
 
-          {/* BOTTOM PANEL: Placeholder Command Modules (UI Only) */}
-          <TabletCommandDock />
+          {/* BOTTOM PANEL: Command Dock (Map & Communications Active; Future Phases Disabled) */}
+          <TabletCommandDock
+            activeModule={activeCenterModule}
+            unreadRadioCount={radioState.unreadCount}
+            onSelectModule={setActiveCenterModule}
+          />
 
           {/* PERSISTENT STATUS BAR */}
           <TabletStatusBar
