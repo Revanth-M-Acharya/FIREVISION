@@ -1,12 +1,15 @@
 import type { CameraShot, ScenarioChapter } from './ScenarioCatalog';
 
 /**
- * Quintic smootherstep (6t^5 - 15t^4 + 10t^3) for zero-jerk ease-in anticipation
- * and zero-snap ease-out settle across chapter camera trajectories.
+ * Quintic smootherstep with brief cinematic anticipation at the opening beat
+ * and slower settle at chapter completion.
  */
 export function easeInOutCubic(t: number): number {
   const x = Math.max(0, Math.min(1, t));
-  return x * x * x * (x * (x * 6 - 15) + 10);
+  if (x <= 0 || x >= 1) return x;
+  // Subtle opening anticipation (first 6%) before smooth quintic glide
+  const anticipated = x < 0.06 ? (x / 0.06) * 0.015 : 0.015 + ((x - 0.06) / 0.94) * 0.985;
+  return anticipated * anticipated * anticipated * (anticipated * (anticipated * 6 - 15) + 10);
 }
 
 function catmullRomOvershootSafe(

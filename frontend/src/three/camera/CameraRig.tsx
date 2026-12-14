@@ -228,13 +228,18 @@ export function CameraRig({
       const chapter = scenario.chapters[dir.chapterIndex] ?? scenario.chapters[0]!;
       const clockFrame = evaluateStoryClock(chapter, dir.chapterIndex, dir.chapterProgress);
       const shot = evaluateChapterCameraSpline(chapter, clockFrame.cameraProgress);
-      // Subtle micro-stabilized cinema breathing so locked shots feel alive without drift
-      const breatheX = Math.sin(clock.elapsedTime * 0.42) * 0.14;
-      const breatheY = Math.cos(clock.elapsedTime * 0.33) * 0.09;
-      scratchPos.set(shot.position[0] + breatheX, shot.position[1] + breatheY, shot.position[2]);
+      // Subtle handheld stabilization + gentle dolly breathing so locked shots feel directed
+      const breatheX = Math.sin(clock.elapsedTime * 0.28) * 0.22;
+      const breatheY = Math.cos(clock.elapsedTime * 0.22) * 0.12;
+      const dollyZ = Math.sin(clock.elapsedTime * 0.19) * 0.16;
+      scratchPos.set(
+        shot.position[0] + breatheX,
+        shot.position[1] + breatheY,
+        shot.position[2] + dollyZ
+      );
       scratchTarget.set(shot.target[0], shot.target[1], shot.target[2]);
-      camera.position.lerp(scratchPos, alpha * 0.3);
-      controls.target.lerp(scratchTarget, alpha * 0.42);
+      camera.position.lerp(scratchPos, alpha * 0.28);
+      controls.target.lerp(scratchTarget, alpha * 0.4);
       controls.update();
       return;
     }

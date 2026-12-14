@@ -199,13 +199,13 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                 <pointLight
                   position={[
                     snapshot.fires[0].position.x,
-                    snapshot.fires[0].position.y + 2.4,
+                    snapshot.fires[0].position.y + 2.6,
                     snapshot.fires[0].position.z
                   ]}
                   color="#fb923c"
-                  intensity={Math.min(42, 14 + snapshot.fires[0].intensity * 26)}
-                  distance={42}
-                  decay={1.8}
+                  intensity={Math.min(54, 18 + snapshot.fires[0].intensity * 32)}
+                  distance={48}
+                  decay={1.7}
                 />
               )}
 
