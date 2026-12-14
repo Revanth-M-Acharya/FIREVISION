@@ -5,11 +5,11 @@
 @layer components {
   .fv-card {
     border-radius: 0.625rem;
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    background-color: rgba(16, 18, 22, 0.92);
-    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: linear-gradient(180deg, rgba(20, 23, 30, 0.92) 0%, rgba(12, 14, 18, 0.94) 100%);
+    backdrop-filter: blur(10px);
     box-shadow:
-      0 14px 36px -10px rgba(0, 0, 0, 0.78),
+      0 16px 40px -12px rgba(0, 0, 0, 0.85),
       inset 0 1px 0 rgba(255, 255, 255, 0.04);
     transition:
       border-color 180ms ease,
@@ -17,23 +17,23 @@
   }
 
   .fv-card:hover {
-    border-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.1);
   }
 
   .fv-glass {
     border-radius: 0.625rem;
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    background-color: rgba(11, 13, 18, 0.88);
-    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: linear-gradient(180deg, rgba(16, 19, 26, 0.9) 0%, rgba(9, 11, 16, 0.94) 100%);
+    backdrop-filter: blur(14px);
     box-shadow:
-      0 18px 44px -10px rgba(0, 0, 0, 0.84),
+      0 20px 48px -12px rgba(0, 0, 0, 0.88),
       inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
 
   .fv-subcard {
     border-radius: 0.5rem;
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    background-color: rgba(11, 13, 18, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    background-color: rgba(10, 12, 17, 0.82);
   }
 
   .fv-progress-track {
