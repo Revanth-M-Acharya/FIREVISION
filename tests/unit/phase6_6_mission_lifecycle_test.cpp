@@ -73,6 +73,7 @@ void test_fsm_transitions_and_rejections() {
     prog.steps_completed = 3U;
     prog.steps_total = 4U;
     assert(mgr.update_progress(MissionID{1U}, prog, t7, 8U));
+    (void)prog;
 
     assert(mgr.transition(MissionID{1U}, MissionStatus::Completed, t8, 9U, "rescued").accepted);
     assert(mgr.active_count() == 0U);

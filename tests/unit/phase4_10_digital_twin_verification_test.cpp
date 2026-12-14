@@ -152,8 +152,10 @@ void test_end_to_end_bsm_to_twin_scheduler_gateway_and_blackbox() {
     bb.start_recording(s_a->building_id, 1000000000ULL);
     for (int i = 0; i < 4; ++i) {
         RenderSnapshot rs = *s_a;
-        rs.generated_at = time::Timestamp{static_cast<std::uint64_t>(i + 1) * 1000000000ULL,
-                                          time::ClockDomain::System};
+        rs.generated_at = time::Timestamp{
+            (static_cast<std::uint64_t>(i) + static_cast<std::uint64_t>(1U)) *
+                static_cast<std::uint64_t>(1000000000U),
+            time::ClockDomain::System};
         rs.bsm_version = static_cast<std::uint64_t>(i + 10);
         FV_ASSERT(bb.record_frame(rs, "BSM step").ok());
     }
