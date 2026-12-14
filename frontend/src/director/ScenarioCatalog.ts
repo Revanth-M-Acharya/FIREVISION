@@ -438,12 +438,66 @@ const SCENARIO_05_VOICE_SCRIPTS: readonly (readonly string[])[] = [
   ]
 ];
 
+const SCENARIO_06_VOICE_SCRIPTS: readonly (readonly string[])[] = [
+  [
+    'Inside Astraforge AMC-01, robotic arms, autonomous vehicles, and engineers work together with perfect timing.',
+    'Behind every movement, QNX continuously monitors every robot, safety sensor, and control network in real time.',
+    'Even during full-speed production, every safety system remains isolated and ready to respond instantly.'
+  ],
+  [
+    'Suddenly, one robotic arm begins moving outside its expected operating pattern inside Robotics Cell Line A.',
+    'Position sensors, motor feedback, and controller diagnostics all confirm that the motion is abnormal.',
+    'QNX immediately elevates the event before a minor fault can become a major accident.'
+  ],
+  [
+    'Within seconds, neighboring robots report unexpected movement while proximity sensors detect an imminent collision.',
+    'Instead of reacting to a single sensor, QNX validates the hazard using multiple independent safety channels.',
+    'The system predicts the collision path and begins protecting surrounding equipment before impact occurs.'
+  ],
+  [
+    'As multiple control requests arrive simultaneously, QNX immediately takes control of the emergency response.',
+    'Emergency Stop commands receive the highest execution priority while non-critical production tasks are suspended.',
+    'The affected robotic cell powers down safely, nearby machines stop in sequence, and safety barriers secure the area.'
+  ],
+  [
+    'Workers near the robotic cell are immediately guided away from the restricted zone.',
+    'QNX dynamically updates evacuation routes to keep personnel away from moving equipment.',
+    'Every employee reaches a safe assembly area while emergency responders gain unrestricted access.'
+  ],
+  [
+    'Factory emergency teams, medical responders, and maintenance engineers arrive fully informed before entering the scene.',
+    'QNX provides the exact robot involved, collision location, equipment status, and worker locations.',
+    'Responders begin their operation immediately without spending valuable time investigating the incident.'
+  ],
+  [
+    'A scout robot enters the isolated work cell while responders remain outside the danger zone.',
+    'Live cameras, thermal imaging, and equipment diagnostics confirm structural damage and verify that all motion has stopped.',
+    'QNX continuously updates responders with real-time information while maintaining complete isolation of the affected cell.'
+  ],
+  [
+    'Maintenance crews safely isolate damaged equipment while QNX supervises every electrical and mechanical lockout.',
+    'Nearby production cells continue operating independently without affecting the emergency response.',
+    'The damaged robotic system is fully secured while the rest of the factory remains operational.'
+  ],
+  [
+    'Medical personnel reach the injured technician using the safest available access route.',
+    'QNX confirms that every hazardous machine remains locked before rescue operations begin.',
+    'The injured worker is safely transferred for treatment while the incident area remains completely secure.'
+  ],
+  [
+    'Engineers inspect every robotic system before restarting production inside Robotics Cell Line A.',
+    'QNX verifies every safety circuit, confirms system integrity, and records every action inside a tamper-proof audit log.',
+    'Once every safety requirement has been satisfied, production resumes with confidence and complete traceability.'
+  ]
+];
+
 const SCENARIO_VOICE_SCRIPT_OVERRIDES: Readonly<Record<string, readonly (readonly string[])[]>> = {
   'battery-lab-fire': SCENARIO_01_VOICE_SCRIPTS,
   'chemical-leak': SCENARIO_02_VOICE_SCRIPTS,
   'electrical-fire': SCENARIO_03_VOICE_SCRIPTS,
   'server-room-fire': SCENARIO_04_VOICE_SCRIPTS,
-  'warehouse-fire': SCENARIO_05_VOICE_SCRIPTS
+  'warehouse-fire': SCENARIO_05_VOICE_SCRIPTS,
+  'robot-collision': SCENARIO_06_VOICE_SCRIPTS
 };
 
 function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapter[] {
