@@ -208,17 +208,16 @@ bool SensorEventBus::evict_locked(events::EventPriority incoming_priority) noexc
     return false;
 }
 
-std::optional<SensorEvent> SensorEventBus::try_pop_next_locked() noexcept {
+void SensorEventBus::pop_next_into_locked(std::vector<SensorEvent>& out) {
     for (int p = 3; p >= 0; --p) {
         auto& bucket = buckets_[static_cast<std::size_t>(p)];
         if (!bucket.empty()) {
-            std::optional<SensorEvent> out{std::move(bucket.front().event)};
+            out.push_back(std::move(bucket.front().event));
             bucket.erase(bucket.begin());
             --queue_depth_;
-            return out;
+            return;
         }
     }
-    return std::nullopt;
 }
 
 void SensorEventBus::record_journal_locked(const SensorEvent& event) {
@@ -520,16 +519,17 @@ void SensorEventBus::deliver_event(SensorEvent event) {
 std::size_t SensorEventBus::dispatch_up_to(std::size_t max_events) {
     std::size_t count = 0U;
     while (count < max_events) {
-        std::optional<SensorEvent> next;
+        std::vector<SensorEvent> ready;
+        ready.reserve(1U);
         {
             std::lock_guard<std::mutex> lock(queue_mutex_);
-            next = try_pop_next_locked();
+            pop_next_into_locked(ready);
         }
-        if (!next.has_value()) {
+        if (ready.empty()) {
             break;
         }
         queue_cv_.notify_all();
-        deliver_event(std::move(*next));
+        deliver_event(std::move(ready.front()));
         ++count;
     }
     return count;
@@ -550,7 +550,8 @@ void SensorEventBus::start_async() {
     }
     async_thread_ = std::thread([this]() {
         while (async_running_.load(std::memory_order_acquire)) {
-            std::optional<SensorEvent> next;
+            std::vector<SensorEvent> ready;
+            ready.reserve(1U);
             {
                 std::unique_lock<std::mutex> lock(queue_mutex_);
                 queue_cv_.wait(lock, [this]() {
@@ -560,11 +561,11 @@ void SensorEventBus::start_async() {
                 if (!async_running_.load(std::memory_order_acquire) && queue_depth_ == 0U) {
                     break;
                 }
-                next = try_pop_next_locked();
+                pop_next_into_locked(ready);
             }
-            if (next.has_value()) {
+            if (!ready.empty()) {
                 queue_cv_.notify_all();
-                deliver_event(std::move(*next));
+                deliver_event(std::move(ready.front()));
             }
         }
     });
