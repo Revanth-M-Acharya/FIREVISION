@@ -62,26 +62,26 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
 
       {/* Integrity & Provenance Metadata */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
-        <div className="fv-card p-3.5 text-xs">
+        <div className="fv-card p-4 text-xs">
           <span className="fv-card-header block">Incident ID</span>
           <p className="mt-1 font-mono font-semibold tabular-nums text-fv-text">
             {snapshot.incidentId}
           </p>
         </div>
-        <div className="fv-card p-3.5 text-xs">
+        <div className="fv-card p-4 text-xs">
           <span className="fv-card-header block">Contract / BSM / Graph</span>
           <p className="mt-1 font-mono font-semibold tabular-nums text-fv-text">
             v{snapshot.versions.contractVersion} / BSM v{snapshot.versions.bsmVersion} / G v
             {snapshot.versions.graphVersion}
           </p>
         </div>
-        <div className="fv-card p-3.5 text-xs">
+        <div className="fv-card p-4 text-xs">
           <span className="fv-card-header block">Current Frame Timestamp</span>
           <p className="mt-1 font-mono tabular-nums text-fv-text">
             {formatUtcTimestamp(snapshot.timestampMs)}
           </p>
         </div>
-        <div className="fv-card p-3.5 text-xs">
+        <div className="fv-card p-4 text-xs">
           <span className="fv-card-header block">FNV-1a Integrity Digest</span>
           <p className="mt-1 flex items-center gap-1 font-mono tabular-nums text-fv-success">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -94,7 +94,7 @@ export default function BlackBoxPage({ snapshot, replayAdapter }: BlackBoxPagePr
         {/* Bookmarks */}
         <section
           aria-label="Timeline Bookmarks"
-          className="fv-card min-w-0 p-3.5 text-xs lg:col-span-4"
+          className="fv-card min-w-0 p-4 text-xs lg:col-span-4"
         >
           <h2 className="fv-card-header">Recorded Bookmarks</h2>
           <ul className="mt-2 space-y-1.5">

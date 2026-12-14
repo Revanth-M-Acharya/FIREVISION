@@ -13,16 +13,16 @@ export default function AboutPage({ snapshot }: { readonly snapshot: DigitalTwin
         <StatusBadge tone="primary" label="Phase 7 Enterprise Edition (Hybrid 3D Twin)" />
       </div>
 
-      <section className="fv-card space-y-3 p-5 text-xs leading-relaxed">
+      <section className="fv-card space-y-3 p-4 text-xs leading-relaxed">
         <h2 className="fv-card-header">
           Safety-Critical Emergency Intelligence Platform for QNX SDP 8.0
         </h2>
-        <p className="text-fv-muted">
+        <p className="fv-type-body text-fv-muted">
           FireVision unifies QNX Neutrino real-time building state management, multi-sensor fusion,
           predictive hazard modeling, an autonomous mission planning DAG, and a hybrid procedural
           Three.js + CC0 static GLB Digital Twin command interface.
         </p>
-        <div className="rounded border border-fv-border bg-fv-secondary/50 p-3">
+        <div className="fv-subcard p-3.5">
           <h3 className="flex items-center gap-1.5 font-semibold text-fv-text">
             <Layers className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
             Strict Architectural Contract
@@ -38,7 +38,9 @@ export default function AboutPage({ snapshot }: { readonly snapshot: DigitalTwin
             </li>
             <li>
               Active Snapshot Contract Version:{' '}
-              <span className="font-mono text-fv-text">{snapshot.versions.contractVersion}</span>
+              <span className="fv-type-telemetry text-fv-text">
+                {snapshot.versions.contractVersion}
+              </span>
             </li>
           </ul>
         </div>

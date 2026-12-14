@@ -247,6 +247,40 @@
   .fv-input:focus {
     border-color: rgba(185, 28, 28, 0.75);
   }
+
+  .fv-empty-state {
+    border-radius: 0.375rem;
+    border: 1px dashed rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.015);
+    padding: 1rem;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--fv-muted);
+  }
+}
+
+/* Unified thin dark scrollbars across all screens and panels */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.28);
 }
 
 :root,

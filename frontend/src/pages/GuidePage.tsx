@@ -129,10 +129,10 @@ export default function GuidePage({ snapshot }: { readonly snapshot: DigitalTwin
                     type="button"
                     onClick={() => setSelectedId(sec.id)}
                     aria-current={selected ? 'true' : undefined}
-                    className={`w-full rounded px-2.5 py-2 text-left text-xs transition-colors ${
+                    className={`w-full rounded border px-2.5 py-2 text-left text-xs transition-all duration-150 ${
                       selected
-                        ? 'bg-fv-primary text-white'
-                        : 'bg-fv-secondary/50 text-fv-text hover:bg-fv-secondary'
+                        ? 'border-red-700/70 bg-fv-primary text-white'
+                        : 'border-white/[0.05] bg-white/[0.02] text-fv-text hover:border-white/[0.12] hover:bg-white/[0.05]'
                     }`}
                   >
                     <span className="block text-[10px] uppercase opacity-80">{sec.group}</span>
@@ -144,7 +144,7 @@ export default function GuidePage({ snapshot }: { readonly snapshot: DigitalTwin
           </ul>
         </aside>
 
-        <section className="fv-card space-y-4 p-5 lg:col-span-8">
+        <section className="fv-card space-y-4 p-4 lg:col-span-8">
           {active ? (
             <>
               <div>
@@ -161,10 +161,10 @@ export default function GuidePage({ snapshot }: { readonly snapshot: DigitalTwin
               </ul>
             </>
           ) : (
-            <p className="text-xs text-fv-muted">No documentation sections match your search.</p>
+            <p className="fv-empty-state">No documentation sections match your search.</p>
           )}
 
-          <div className="rounded-lg border border-fv-border bg-fv-secondary/40 p-4 text-xs">
+          <div className="fv-subcard p-3.5 text-xs">
             <h3 className="font-semibold text-fv-text">System Data Flow Architecture</h3>
             <div className="mt-2.5 flex flex-wrap items-center gap-1 text-[10px]">
               {[
@@ -176,7 +176,7 @@ export default function GuidePage({ snapshot }: { readonly snapshot: DigitalTwin
                 'Phase 7 UI'
               ].map((node, idx, arr) => (
                 <div key={node} className="flex items-center gap-1">
-                  <span className="whitespace-nowrap rounded border border-fv-border bg-fv-bg px-1.5 py-0.5 font-mono text-fv-text">
+                  <span className="fv-type-telemetry whitespace-nowrap rounded border border-white/[0.08] bg-fv-bg px-1.5 py-0.5 text-fv-text">
                     {node}
                   </span>
                   {idx < arr.length - 1 && <span className="text-amber-500">→</span>}
@@ -185,7 +185,7 @@ export default function GuidePage({ snapshot }: { readonly snapshot: DigitalTwin
             </div>
           </div>
 
-          <div className="rounded-lg border border-fv-border bg-fv-secondary/30 p-4 text-xs">
+          <div className="fv-subcard p-3.5 text-xs">
             <h3 className="font-semibold text-fv-text">Operator Keyboard Shortcuts</h3>
             <dl className="mt-2 grid grid-cols-2 gap-1.5 text-[11px] sm:grid-cols-3">
               <dt className="font-mono text-amber-400">Space</dt>

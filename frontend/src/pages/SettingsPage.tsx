@@ -59,17 +59,13 @@ export default function SettingsPage() {
         )}
       </div>
 
-      <form onSubmit={onSubmit} className="fv-card space-y-4 p-5 text-xs">
+      <form onSubmit={onSubmit} className="fv-card space-y-4 p-4 text-xs">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <label htmlFor="themeMode" className="block font-medium text-fv-text">
               Theme Contrast Profile
             </label>
-            <select
-              id="themeMode"
-              {...register('themeMode')}
-              className="mt-1 w-full rounded border border-fv-border bg-fv-bg px-2.5 py-2 text-fv-text"
-            >
+            <select id="themeMode" {...register('themeMode')} className="fv-input mt-1 w-full">
               <option value="dark">Obsidian Command Dark (#07080A)</option>
               <option value="high-contrast">High Contrast (#000000 / AAA)</option>
             </select>
@@ -79,11 +75,7 @@ export default function SettingsPage() {
             <label htmlFor="locale" className="block font-medium text-fv-text">
               Operator Localization
             </label>
-            <select
-              id="locale"
-              {...register('locale')}
-              className="mt-1 w-full rounded border border-fv-border bg-fv-bg px-2.5 py-2 text-fv-text"
-            >
+            <select id="locale" {...register('locale')} className="fv-input mt-1 w-full">
               <option value="en">English (en-US)</option>
               <option value="es">Español (es-ES)</option>
               <option value="fr">Français (fr-FR)</option>
@@ -97,7 +89,7 @@ export default function SettingsPage() {
             <select
               id="fontScale"
               {...register('fontScale', { valueAsNumber: true })}
-              className="mt-1 w-full rounded border border-fv-border bg-fv-bg px-2.5 py-2 text-fv-text"
+              className="fv-input mt-1 w-full"
             >
               <option value={1}>100% (Default Desktop)</option>
               <option value={1.125}>112.5% (Large Tactical)</option>
@@ -112,7 +104,7 @@ export default function SettingsPage() {
             <select
               id="defaultReplayRate"
               {...register('defaultReplayRate', { valueAsNumber: true })}
-              className="mt-1 w-full rounded border border-fv-border bg-fv-bg px-2.5 py-2 text-fv-text"
+              className="fv-input mt-1 w-full"
             >
               <option value={0.5}>0.5x Slow Inspection</option>
               <option value={1}>1.0x Real-Time</option>
@@ -130,12 +122,12 @@ export default function SettingsPage() {
             type="text"
             {...register('gatewayUrl')}
             placeholder="http://127.0.0.1:8000"
-            className="mt-1 w-full rounded border border-fv-border bg-fv-bg px-2.5 py-2 font-mono text-fv-text"
+            className="fv-input mt-1 w-full font-mono"
           />
           {errors.gatewayUrl && <p className="mt-1 text-fv-danger">{errors.gatewayUrl.message}</p>}
         </div>
 
-        <div className="space-y-2 border-t border-fv-border pt-3">
+        <div className="space-y-2 border-t border-white/[0.06] pt-3">
           <label className="flex items-center gap-2">
             <input
               type="checkbox"
@@ -188,7 +180,7 @@ export default function SettingsPage() {
 
       <section className="fv-card p-4 text-xs">
         <h2 className="fv-card-header">Keyboard Shortcuts</h2>
-        <dl className="mt-2 grid grid-cols-2 gap-2 font-mono text-[11px] sm:grid-cols-4">
+        <dl className="mt-2 grid grid-cols-2 gap-2 font-mono text-[11px] sm:grid-cols-3">
           <div>
             <dt className="text-fv-muted">Play / Pause</dt>
             <dd className="text-fv-text">Space</dd>
@@ -204,6 +196,14 @@ export default function SettingsPage() {
           <div>
             <dt className="text-fv-muted">Switch Floor</dt>
             <dd className="text-fv-text">Alt + Up / Down</dd>
+          </div>
+          <div>
+            <dt className="text-fv-muted">Model View</dt>
+            <dd className="text-fv-text">M (Esc to exit)</dd>
+          </div>
+          <div>
+            <dt className="text-fv-muted">2D Floor Plan</dt>
+            <dd className="text-fv-text">F</dd>
           </div>
         </dl>
       </section>
