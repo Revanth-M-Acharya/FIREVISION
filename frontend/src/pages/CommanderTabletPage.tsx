@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Columns2, Maximize2, Pause, Play, RotateCcw } from 'lucide-react';
+import { Columns2, Maximize2, Pause, Play, RotateCcw, ShieldAlert } from 'lucide-react';
 import { buildTabletTacticalData } from '../components/tablet/buildTabletTacticalData';
+import { evaluateCommanderDecisionEngine } from '../components/tablet/decisions/CommanderDecisionEngine';
+import { DecisionCommandPanel } from '../components/tablet/decisions/DecisionCommandPanel';
 import { GlobalSearchBar, type GlobalSearchMatch } from '../components/tablet/GlobalSearchBar';
 import { MiniBuildingNavigator } from '../components/tablet/MiniBuildingNavigator';
 import { AssignmentsPanel } from '../components/tablet/operations/AssignmentsPanel';
@@ -17,28 +19,42 @@ import {
   deriveEmergencyLevel,
   deriveMissionLogEntries,
   deriveMissionStatus,
-  deriveSystemHealthMetrics
+  deriveSystemHealthMetrics,
+  type MissionLogEntry
 } from '../components/tablet/tabletSyncSelectors';
 import {
   buildTabletOperationsModel,
-  type EmergencyResponder
+  type EmergencyResponder,
+  type TeamUnitId
 } from '../components/tablet/tabletTeamModels';
 import { TacticalBuildingMap } from '../components/tablet/TacticalBuildingMap';
 import { TeamsManagementPanel } from '../components/tablet/teams/TeamsManagementPanel';
 import { evaluateMissionRadioState } from '../director/radio/MissionRadioEngine';
-import type { MissionRadioState } from '../director/radio/radioTypes';
+import type {
+  MissionRadioState,
+  RadioChannelId,
+  RadioTransmission
+} from '../director/radio/radioTypes';
 import { getScenarioById, SCENARIO_CATALOG } from '../director/ScenarioCatalog';
 import { computeScenarioElapsedSeconds } from '../director/StoryClock';
 import { useFpsMonitor } from '../hooks/useFpsMonitor';
 import { computeDynamicBuildingFireState } from '../simulation/DynamicBuildingFireEngine';
 import { computeQnxOrchestrationState } from '../simulation/QnxOrchestrationEngine';
+import { useCommanderDecisionStore } from '../state/useCommanderDecisionStore';
 import { useScenarioDirectorStore } from '../state/useScenarioDirectorStore';
 import { useUiStore } from '../state/useUiStore';
 import { DigitalTwinCanvas } from '../three/scene/DigitalTwinCanvas';
 import type { DigitalTwinSnapshot } from '../types/snapshot';
+import { formatDurationSeconds } from '../utils/formatters';
 
 interface CommanderTabletPageProps {
   readonly snapshot: DigitalTwinSnapshot;
+}
+
+function teamToChannel(team: TeamUnitId): RadioChannelId {
+  if (team === 'HAZMAT TEAM') return 'HAZMAT';
+  if (team === 'EMS TEAM') return 'EMS';
+  return team;
 }
 
 export default function CommanderTabletPage({ snapshot }: CommanderTabletPageProps) {
@@ -57,6 +73,16 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
     (s) => s.acknowledgeRadioTransmission
   );
   const markRadioTransmissionRead = useScenarioDirectorStore((s) => s.markRadioTransmissionRead);
+
+  const issuedCommands = useCommanderDecisionStore((s) => s.issuedCommands);
+  const decidedCheckpoints = useCommanderDecisionStore((s) => s.decidedCheckpoints);
+  const loggedExpiredCheckpoints = useCommanderDecisionStore((s) => s.loggedExpiredCheckpoints);
+  const facilitySystems = useCommanderDecisionStore((s) => s.facilitySystems);
+  const selectedMapTeam = useCommanderDecisionStore((s) => s.selectedMapTeam);
+  const setSelectedMapTeam = useCommanderDecisionStore((s) => s.setSelectedMapTeam);
+  const issueCommand = useCommanderDecisionStore((s) => s.issueCommand);
+  const markCheckpointExpired = useCommanderDecisionStore((s) => s.markCheckpointExpired);
+  const resetCommanderDecisions = useCommanderDecisionStore((s) => s.resetCommanderDecisions);
 
   const selectedFloorId = useUiStore((s) => s.selectedFloorId);
   const selectedRoomId = useUiStore((s) => s.selectedRoomId);
@@ -105,10 +131,6 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
     () => deriveSystemHealthMetrics(snapshot, playing, speed, fps, qnx),
     [snapshot, playing, speed, fps, qnx]
   );
-  const missionLog = useMemo(
-    () => deriveMissionLogEntries(scenario, chapterIndex, missionElapsedS, snapshot),
-    [scenario, chapterIndex, missionElapsedS, snapshot]
-  );
 
   const ackSet = useMemo(() => new Set(acknowledgedRadioIds), [acknowledgedRadioIds]);
   const readSet = useMemo(() => new Set(readRadioIds), [readRadioIds]);
@@ -124,9 +146,35 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
     [scenario, missionElapsedS, snapshot, ackSet, readSet]
   );
 
-  // Filter strictly to QNX + Human Response Team channels inside Commander Tablet
+  // Merge Commander Decision Radio transmissions into Radio Feed cleanly
   const radioState: MissionRadioState = useMemo(() => {
-    const delivered = rawRadioState.delivered.filter((t) => t.channel !== 'ROBOTICS');
+    const commandTxs: RadioTransmission[] = issuedCommands.map((cmd) => ({
+      id: `tx-${cmd.id}`,
+      timestampMs: snapshot.timestampMs,
+      missionTimeLabel: cmd.issuedTimeLabel,
+      missionTimeS: cmd.issuedAtS,
+      storyTick: Number(snapshot.tick.toFixed(1)),
+      scenarioId: scenario.id,
+      scenarioTitle: scenario.title,
+      chapterIndex,
+      chapterTitle: chapter.title,
+      speaker: 'Commander',
+      role: 'Incident Commander',
+      channel: teamToChannel(cmd.team),
+      priority: cmd.status === 'Warning' ? 'WARNING' : 'INFO',
+      kind: 'Team Report',
+      transcript: `${cmd.command} → ${cmd.targetLabel}. (${cmd.qnxFeedback})`,
+      audioPlaceholder: `CMD-NET • ${cmd.issuedTimeLabel}`,
+      location: cmd.targetLabel,
+      targetTeam: cmd.team,
+      requiresAcknowledgement: false,
+      status: 'Acknowledged'
+    }));
+
+    const delivered = [
+      ...rawRadioState.delivered.filter((t) => t.channel !== 'ROBOTICS'),
+      ...commandTxs
+    ].sort((a, b) => a.missionTimeS - b.missionTimeS);
     const queue = rawRadioState.queue.filter((t) => t.channel !== 'ROBOTICS');
     const channels = rawRadioState.channels.filter((c) => c.id !== 'ROBOTICS');
     const notifications = rawRadioState.notifications.filter((n) => n.channel !== 'ROBOTICS');
@@ -138,9 +186,17 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
       notifications,
       activeTransmission: delivered.length > 0 ? delivered[delivered.length - 1]! : null
     };
-  }, [rawRadioState]);
+  }, [
+    rawRadioState,
+    issuedCommands,
+    snapshot.timestampMs,
+    snapshot.tick,
+    scenario,
+    chapterIndex,
+    chapter.title
+  ]);
 
-  const operationsModel = useMemo(
+  const baseOperationsModel = useMemo(
     () =>
       buildTabletOperationsModel(
         snapshot,
@@ -153,12 +209,82 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
     [snapshot, scenario, chapterIndex, missionElapsedS, radioState.delivered, qnx]
   );
 
+  const decisionState = useMemo(
+    () =>
+      evaluateCommanderDecisionEngine({
+        scenario,
+        missionElapsedS,
+        issuedCommands,
+        decidedCheckpointIds: decidedCheckpoints,
+        operations: baseOperationsModel,
+        snapshot
+      }),
+    [scenario, missionElapsedS, issuedCommands, decidedCheckpoints, baseOperationsModel, snapshot]
+  );
+
+  // Mark any newly expired decision checkpoint cleanly
+  useEffect(() => {
+    for (const cpId of decisionState.expiredCheckpointIds) {
+      if (!loggedExpiredCheckpoints.includes(cpId)) {
+        markCheckpointExpired(cpId);
+      }
+    }
+  }, [decisionState.expiredCheckpointIds, loggedExpiredCheckpoints, markCheckpointExpired]);
+
+  // Apply interactive Commander Team execution stage onto Operations responders cleanly
+  const operationsModel = useMemo(() => {
+    const updatedResponders = baseOperationsModel.responders.map((resp) => {
+      const avail = decisionState.teamAvailability[resp.team];
+      if (!avail?.activeCommand) return resp;
+      const stageMap: Partial<Record<typeof avail.executionStage, EmergencyResponder['status']>> = {
+        MOVING: 'MOVING',
+        ARRIVED: 'SEARCHING',
+        SEARCHING: 'SEARCHING',
+        CONTAINING: 'CONTAINING',
+        SUPPRESSING: 'SUPPRESSING',
+        RESCUING: 'RESCUING',
+        RETURNING: 'EVACUATING',
+        STANDBY: 'STANDBY'
+      };
+      return {
+        ...resp,
+        status: stageMap[avail.executionStage] ?? resp.status,
+        assignment: `${avail.activeCommand.command} — ${avail.activeCommand.targetLabel}`
+      };
+    });
+    return {
+      ...baseOperationsModel,
+      responders: updatedResponders
+    };
+  }, [baseOperationsModel, decisionState.teamAvailability]);
+
+  // Combine deterministic StoryClock mission log with interactive Commander actions & expirations
+  const missionLog: readonly MissionLogEntry[] = useMemo(() => {
+    const base = deriveMissionLogEntries(scenario, chapterIndex, missionElapsedS, snapshot);
+    const cmdEntries: MissionLogEntry[] = issuedCommands.map((cmd) => ({
+      id: `log-${cmd.id}`,
+      timestampLabel: cmd.issuedTimeLabel,
+      elapsedS: cmd.issuedAtS,
+      summary: `CMD [${cmd.team}]: ${cmd.command} @ ${cmd.targetLabel} — ${cmd.resultSummary}`,
+      severity: cmd.status === 'Warning' ? 'warning' : 'success'
+    }));
+    const expiredEntries: MissionLogEntry[] = loggedExpiredCheckpoints.map((cpId, i) => ({
+      id: `log-exp-${cpId}`,
+      timestampLabel: formatDurationSeconds(missionElapsedS),
+      elapsedS: missionElapsedS + i * 0.01,
+      summary: `QNX: No commander response on decision window (${cpId}).`,
+      severity: 'warning'
+    }));
+    return [...base, ...cmdEntries, ...expiredEntries].sort((a, b) => a.elapsedS - b.elapsedS);
+  }, [scenario, chapterIndex, missionElapsedS, snapshot, issuedCommands, loggedExpiredCheckpoints]);
+
   const resetAllSynchronizedState = (nextScenarioId?: string) => {
     if (nextScenarioId !== undefined) {
       setScenarioId(nextScenarioId);
     } else {
       restartScenario();
     }
+    resetCommanderDecisions();
     setCurrentTick(0);
     selectFloor(2);
     selectRoom(null);
@@ -196,7 +322,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
       aria-label="Commander Tablet Console"
       className="flex h-full min-h-[620px] flex-col gap-2 text-xs text-gray-100"
     >
-      {/* Synchronized Split-Screen Workspace: Left = Factory Simulation, Right = Commander Tablet */}
+      {/* Synchronized Split-Screen Workspace */}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 lg:grid-cols-12">
         {/* LEFT PANE: Real-Time Synchronized Factory Digital Twin */}
         {!tabletExpanded && (
@@ -317,6 +443,36 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             onSelectResult={handleGlobalSearchSelect}
           />
 
+          {/* Urgent Pending Decision Prompt Banner (when user is viewing other tabs) */}
+          {decisionState.activeCheckpoint && activeCenterModule !== 'decisions' && (
+            <div
+              role="status"
+              aria-label="Pending Decision Prompt"
+              className="flex items-center justify-between gap-2 border-b border-amber-600/70 bg-[#1a150b] px-3 py-1 font-mono text-[10px]"
+            >
+              <div className="flex min-w-0 items-center gap-2">
+                <ShieldAlert
+                  className="h-3.5 w-3.5 shrink-0 animate-pulse text-amber-400"
+                  aria-hidden="true"
+                />
+                <span className="font-bold text-amber-300">
+                  DECISION #{decisionState.activeCheckpoint.order} (
+                  {formatDurationSeconds(decisionState.remainingWindowS)})
+                </span>
+                <span className="truncate text-gray-100">
+                  QNX Advises: {decisionState.activeCheckpoint.qnxRecommendation.suggestedAction}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveCenterModule('decisions')}
+                className="shrink-0 rounded-sm border border-amber-500 bg-amber-600 px-2 py-0.5 text-[9px] font-bold text-black hover:bg-amber-500"
+              >
+                Open Decisions
+              </button>
+            </div>
+          )}
+
           {/* Non-Intrusive Radio Dispatch Notification Strip when viewing Map */}
           <RadioNotificationStrip
             latestNotification={radioState.notifications[0] ?? null}
@@ -325,7 +481,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             onOpenCommunications={() => setActiveCenterModule('communications')}
           />
 
-          {/* 3-COLUMN LANDSCAPE BODY: Left Navigator | Center Operational View | Right Situation Overview */}
+          {/* 3-COLUMN LANDSCAPE BODY */}
           <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
             <div className="lg:col-span-3 lg:flex lg:min-h-0 lg:flex-col">
               <MiniBuildingNavigator
@@ -337,11 +493,24 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             </div>
 
             <div className="flex min-h-0 flex-col lg:col-span-6">
-              {activeCenterModule === 'teams' ? (
+              {activeCenterModule === 'decisions' ? (
+                <DecisionCommandPanel
+                  missionElapsedS={missionElapsedS}
+                  decisionState={decisionState}
+                  operations={operationsModel}
+                  snapshot={snapshot}
+                  issuedCommands={issuedCommands}
+                  facilitySystems={facilitySystems}
+                  onIssueCommand={issueCommand}
+                />
+              ) : activeCenterModule === 'teams' ? (
                 <TeamsManagementPanel
                   responders={operationsModel.responders}
                   selectedResponderId={selectedResponderId}
+                  missionElapsedS={missionElapsedS}
+                  teamAvailability={decisionState.teamAvailability}
                   onSelectResponder={handleSelectResponder}
+                  onIssueCommand={issueCommand}
                 />
               ) : activeCenterModule === 'assignments' ? (
                 <AssignmentsPanel assignments={operationsModel.assignments} />
@@ -362,6 +531,11 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
                   entitiesOnFloor={tacticalData.entitiesOnFloor}
                   selectedRoomId={selectedRoomId}
                   resetNonce={resetNonce}
+                  missionElapsedS={missionElapsedS}
+                  selectedMapTeam={selectedMapTeam}
+                  teamAvailability={decisionState.teamAvailability}
+                  onSelectMapTeam={setSelectedMapTeam}
+                  onIssueCommand={issueCommand}
                   onSelectRoom={(roomId, floorId) => {
                     selectRoom(roomId);
                     selectFloor(floorId);
@@ -393,6 +567,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             activeModule={activeCenterModule}
             unreadRadioCount={radioState.unreadCount}
             activeTeamsCount={operationsModel.telemetry.activeTeams}
+            pendingDecisionsCount={decisionState.pendingCount}
             onSelectModule={setActiveCenterModule}
           />
 

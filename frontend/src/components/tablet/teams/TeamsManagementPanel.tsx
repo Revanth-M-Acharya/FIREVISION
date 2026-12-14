@@ -1,11 +1,16 @@
 import { Activity, Heart, MapPin, Radio, Shield, Thermometer, User, Wind } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import type { IssueCommandInput } from '../../../state/useCommanderDecisionStore';
+import type { CommandActionType, TeamAvailabilityInfo } from '../decisions/decisionTypes';
 import type { EmergencyResponder, ResponderStatusKind, TeamUnitId } from '../tabletTeamModels';
 
 interface TeamsManagementPanelProps {
   readonly responders: readonly EmergencyResponder[];
   readonly selectedResponderId: string | null;
+  readonly missionElapsedS: number;
+  readonly teamAvailability: Readonly<Record<TeamUnitId, TeamAvailabilityInfo>>;
   readonly onSelectResponder: (responder: EmergencyResponder) => void;
+  readonly onIssueCommand: (input: IssueCommandInput) => void;
 }
 
 const STATUS_BADGE: Readonly<Record<ResponderStatusKind, string>> = {
@@ -24,7 +29,10 @@ const STATUS_BADGE: Readonly<Record<ResponderStatusKind, string>> = {
 export function TeamsManagementPanel({
   responders,
   selectedResponderId,
-  onSelectResponder
+  missionElapsedS,
+  teamAvailability,
+  onSelectResponder,
+  onIssueCommand
 }: TeamsManagementPanelProps) {
   const [teamFilter, setTeamFilter] = useState<TeamUnitId | 'ALL'>('ALL');
   const [floorFilter, setFloorFilter] = useState<string>('ALL');
@@ -346,6 +354,55 @@ export function TeamsManagementPanel({
                   </ul>
                 </div>
               </div>
+
+              {/* Unit Inspector Quick Actions */}
+              {(() => {
+                const avail = teamAvailability[inspected.team];
+                const quickActions: readonly { label: string; cmd: CommandActionType }[] = [
+                  { label: 'Dispatch', cmd: 'Dispatch Team' },
+                  { label: 'Recall', cmd: 'Recall Team' },
+                  { label: 'Hold', cmd: 'Hold Position' },
+                  { label: 'Support', cmd: 'Split Team' },
+                  { label: 'Medical', cmd: 'Request EMS' }
+                ];
+                return (
+                  <div className="rounded-sm border border-[#252a35] bg-[#0b0d12] p-2 font-mono">
+                    <div className="mb-1.5 flex items-center justify-between text-[8.5px]">
+                      <span className="font-semibold text-gray-300">
+                        UNIT QUICK ACTIONS ({inspected.team})
+                      </span>
+                      <span className={avail.available ? 'text-emerald-400' : 'text-amber-300'}>
+                        {avail.executionStage} • {avail.reason}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {quickActions.map((qa) => (
+                        <button
+                          key={qa.label}
+                          type="button"
+                          disabled={!avail.available && qa.cmd !== 'Recall Team'}
+                          onClick={() =>
+                            onIssueCommand({
+                              missionElapsedS,
+                              command: qa.cmd,
+                              team: inspected.team,
+                              targetLabel: inspected.roomLabel,
+                              floorId: inspected.floorId
+                            })
+                          }
+                          className={`rounded-sm border px-2 py-1 text-[9px] font-semibold ${
+                            avail.available || qa.cmd === 'Recall Team'
+                              ? 'border-blue-500/80 bg-[#152035] text-blue-200 hover:bg-blue-900'
+                              : 'cursor-not-allowed border-[#252a35] bg-[#111318] text-gray-500 opacity-50'
+                          }`}
+                        >
+                          {qa.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           ) : (
             <div className="font-mono text-gray-500">Select a responder to inspect.</div>

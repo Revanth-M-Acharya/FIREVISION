@@ -7,12 +7,13 @@ import {
   Map,
   Radio,
   Settings,
-  ShieldCheck,
+  ShieldAlert,
   Users
 } from 'lucide-react';
 
 export type TabletCenterModule =
   | 'map'
+  | 'decisions'
   | 'teams'
   | 'assignments'
   | 'resources'
@@ -23,17 +24,18 @@ interface TabletCommandDockProps {
   readonly activeModule?: TabletCenterModule;
   readonly unreadRadioCount?: number;
   readonly activeTeamsCount?: number;
+  readonly pendingDecisionsCount?: number;
   readonly onSelectModule?: (module: TabletCenterModule) => void;
 }
 
 const DOCK_MODULES = [
+  { id: 'decisions', label: 'Decisions', icon: ShieldAlert, enabled: true },
   { id: 'teams', label: 'Teams', icon: Users, enabled: true },
   { id: 'assignments', label: 'Assignments', icon: ListChecks, enabled: true },
   { id: 'resources', label: 'Resources', icon: Box, enabled: true },
   { id: 'medical', label: 'Medical', icon: HeartPulse, enabled: true },
   { id: 'communications', label: 'Communications', icon: Radio, enabled: true },
   { id: 'map', label: 'Map', icon: Map, enabled: true },
-  { id: 'operations', label: 'Operations', icon: ShieldCheck, enabled: false },
   { id: 'events', label: 'Events', icon: Activity, enabled: false },
   { id: 'logs', label: 'Logs', icon: ClipboardList, enabled: false },
   { id: 'settings', label: 'Settings', icon: Settings, enabled: false }
@@ -43,6 +45,7 @@ export function TabletCommandDock({
   activeModule = 'map',
   unreadRadioCount = 0,
   activeTeamsCount = 0,
+  pendingDecisionsCount = 0,
   onSelectModule
 }: TabletCommandDockProps) {
   return (
@@ -55,11 +58,13 @@ export function TabletCommandDock({
           const Icon = mod.icon;
           const isActive = mod.enabled && mod.id === activeModule;
           const badgeCount =
-            mod.id === 'communications'
-              ? unreadRadioCount
-              : mod.id === 'teams'
-                ? activeTeamsCount
-                : 0;
+            mod.id === 'decisions'
+              ? pendingDecisionsCount
+              : mod.id === 'communications'
+                ? unreadRadioCount
+                : mod.id === 'teams'
+                  ? activeTeamsCount
+                  : 0;
           return (
             <button
               key={mod.id}
@@ -72,7 +77,7 @@ export function TabletCommandDock({
                   ? () => onSelectModule(mod.id as TabletCenterModule)
                   : undefined
               }
-              title={mod.enabled ? `Switch to ${mod.label} view` : `${mod.label} — Phase 12.5+`}
+              title={mod.enabled ? `Switch to ${mod.label} view` : `${mod.label} — Phase 12.6+`}
               className={`relative flex flex-col items-center justify-center gap-1 rounded-sm border px-1.5 py-1.5 transition-colors ${
                 isActive
                   ? 'border-blue-500 bg-[#182235] text-white'
@@ -82,7 +87,13 @@ export function TabletCommandDock({
               }`}
             >
               <Icon
-                className={`h-3.5 w-3.5 ${isActive ? 'text-blue-400' : 'text-gray-300'}`}
+                className={`h-3.5 w-3.5 ${
+                  mod.id === 'decisions' && pendingDecisionsCount > 0
+                    ? 'animate-pulse text-amber-400'
+                    : isActive
+                      ? 'text-blue-400'
+                      : 'text-gray-300'
+                }`}
                 aria-hidden="true"
               />
               <span className="truncate font-mono text-[9px] font-medium uppercase tracking-wide">
@@ -91,7 +102,11 @@ export function TabletCommandDock({
               {badgeCount > 0 && (
                 <span
                   className={`absolute right-1 top-1 rounded-sm px-1 font-mono text-[8px] font-bold text-white ${
-                    mod.id === 'communications' ? 'bg-red-600' : 'bg-blue-600'
+                    mod.id === 'decisions'
+                      ? 'bg-amber-600'
+                      : mod.id === 'communications'
+                        ? 'bg-red-600'
+                        : 'bg-blue-600'
                   }`}
                 >
                   {badgeCount}

@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
+import { RotateCcw, Send, ZoomIn, ZoomOut } from 'lucide-react';
+import type { IssueCommandInput } from '../../state/useCommanderDecisionStore';
 import type { DigitalTwinSnapshot, FloorModel } from '../../types/snapshot';
+import type { CommandActionType, TeamAvailabilityInfo } from './decisions/decisionTypes';
+import type { TeamUnitId } from './tabletTeamModels';
 import type { TacticalEntity, TacticalEntityKind, TacticalSeverity } from './tabletTypes';
 
 interface TacticalBuildingMapProps {
@@ -9,6 +12,11 @@ interface TacticalBuildingMapProps {
   readonly entitiesOnFloor: readonly TacticalEntity[];
   readonly selectedRoomId: number | null;
   readonly resetNonce: number;
+  readonly missionElapsedS: number;
+  readonly selectedMapTeam: TeamUnitId;
+  readonly teamAvailability: Readonly<Record<TeamUnitId, TeamAvailabilityInfo>>;
+  readonly onSelectMapTeam: (team: TeamUnitId) => void;
+  readonly onIssueCommand: (input: IssueCommandInput) => void;
   readonly onSelectRoom: (roomId: number, floorId: number) => void;
   readonly onSelectFirefighter?: (ffId: number) => void;
 }
@@ -95,6 +103,11 @@ export function TacticalBuildingMap({
   entitiesOnFloor,
   selectedRoomId,
   resetNonce,
+  missionElapsedS,
+  selectedMapTeam,
+  teamAvailability,
+  onSelectMapTeam,
+  onIssueCommand,
   onSelectRoom,
   onSelectFirefighter
 }: TacticalBuildingMapProps) {
@@ -242,6 +255,68 @@ export function TacticalBuildingMap({
               </button>
             );
           })}
+        </div>
+
+        {/* Tactical Map Direct Command Workflow: Select Team -> Destination -> Issue Command */}
+        <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-[#202530] pt-1 font-mono text-[9px]">
+          <div className="flex items-center gap-1.5">
+            <span className="text-gray-400">MAP CMD:</span>
+            <select
+              aria-label="Map Command Team"
+              value={selectedMapTeam}
+              onChange={(e) => onSelectMapTeam(e.target.value as TeamUnitId)}
+              className="rounded-sm border border-[#2b313d] bg-[#090b0f] px-1.5 py-0.5 text-[9px] text-gray-100"
+            >
+              {(Object.keys(teamAvailability) as TeamUnitId[]).map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+            <span className="text-amber-300">
+              → {activeSelection ? activeSelection.name : `Floor ${activeFloor.label}`}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1">
+            {(
+              [
+                'Dispatch Team',
+                'Evacuate Floor',
+                'Seal Fire Door',
+                'Isolate Power'
+              ] as CommandActionType[]
+            ).map((cmd) => {
+              const avail = teamAvailability[selectedMapTeam];
+              return (
+                <button
+                  key={`map-cmd-${cmd}`}
+                  type="button"
+                  disabled={!avail.available}
+                  onClick={() =>
+                    onIssueCommand({
+                      missionElapsedS,
+                      command: cmd,
+                      team: selectedMapTeam,
+                      targetLabel: activeSelection
+                        ? activeSelection.name
+                        : `Floor ${activeFloor.label}`,
+                      floorId: activeFloor.id
+                    })
+                  }
+                  title={avail.available ? `Issue ${cmd}` : `${selectedMapTeam}: ${avail.reason}`}
+                  className={`inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[8.5px] ${
+                    avail.available
+                      ? 'border-blue-600/80 bg-blue-950/60 text-blue-200 hover:bg-blue-900'
+                      : 'cursor-not-allowed border-[#262c37] bg-[#14171f] text-gray-500 opacity-50'
+                  }`}
+                >
+                  <Send className="h-2.5 w-2.5" aria-hidden="true" />
+                  {cmd}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
