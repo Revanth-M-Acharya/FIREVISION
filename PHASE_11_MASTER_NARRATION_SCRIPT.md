@@ -456,10 +456,10 @@
 - **Sound Cue:** Subtle Server Hum & Conveyor Cadence
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `Production nominal. QNX safety active.`
 - **Voice Script:**
-  1. Production is running normally inside Chemical Lab 202, where automated systems handle sensitive industrial chemicals.
-  2. Every storage tank, valve, and air sensor is monitored continuously by QNX without interrupting production.
-  3. The factory operates efficiently while safety remains active in the background.
-- **Judge Takeaway:** QNX protects critical operations without affecting productivity.
+  1. Everything is running normally across Server Facility 202 as production systems, industrial controllers, and data services operate together.
+  2. Behind every machine, QNX continuously monitors power, temperature, and system health without interrupting operations.
+  3. The factory performs at full capacity while critical safety systems remain ready for any emergency.
+- **Judge Takeaway:** QNX protects mission-critical infrastructure without affecting production.
 
 ### Chapter 02: Heat Anomaly Detected (`server-room-fire-ch-02`)
 - **Scene Objective:** Isolate localized anomaly at Server Facility 202
@@ -470,10 +470,10 @@
 - **Sound Cue:** Subtle Electrical Hum -> Soft Alert Chime
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `Heat spike confirmed. Priority elevated.`
 - **Voice Script:**
-  1. Inside Server Facility 202, temperatures suddenly climb past normal limits.
-  2. Multiple sensors confirm this is no glitch — something is overheating fast.
-  3. QNX immediately raises alert priority so the building gains fourteen critical extra seconds.
-- **Judge Takeaway:** Early deterministic warning buys 14 extra seconds.
+  1. A rack inside Server Facility 202 begins heating faster than expected.
+  2. Independent thermal sensors confirm the abnormal rise before equipment reaches a dangerous condition.
+  3. QNX immediately elevates the event, giving the response system valuable time to act before the situation escalates.
+- **Judge Takeaway:** Deterministic detection provides critical response time before failure occurs.
 
 ### Chapter 03: Smoke & Gas Detected (`server-room-fire-ch-03`)
 - **Scene Objective:** Cross-validate smoke, gas, and thermal signatures
@@ -484,10 +484,10 @@
 - **Sound Cue:** Ventilation Hiss + Three-Channel Confirm Chime
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `Smoke and gas verified at 99%.`
 - **Voice Script:**
-  1. Multiple gas sensors verify the leak while air quality begins to deteriorate.
-  2. QNX confirms the hazard using independent sensor data instead of relying on a single detector.
-  3. The system predicts how the toxic gas could spread through the facility.
-- **Judge Takeaway:** Sensor fusion prevents false alarms while accurately locating the hazard.
+  1. Moments later, smoke sensors detect the first signs of combustion inside the server room.
+  2. QNX confirms the emergency by validating thermal and smoke data together instead of trusting a single sensor.
+  3. The fire is accurately located, allowing containment to begin before it spreads through the facility.
+- **Judge Takeaway:** Sensor fusion eliminates false alarms while locating the fire precisely.
 
 ### Chapter 04: AI Confirms Fire & QNX Takeover (`server-room-fire-ch-04`)
 - **Scene Objective:** Activate facility alarm, E-Stop, and QNX deterministic dispatch
@@ -498,10 +498,10 @@
 - **Sound Cue:** Control Room Klaxon -> Fire Door Pneumatic Lock
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `QNX seals FD-12. HVAC shutdown active.`
 - **Voice Script:**
-  1. QNX immediately seals Chemical Lab 202 to stop the leak from spreading.
-  2. Ventilation is reconfigured to contain contaminated air inside the affected laboratory.
-  3. Nearby production equipment enters a safe shutdown while emergency systems remain fully operational.
-- **Judge Takeaway:** Critical containment actions execute simultaneously without delay.
+  1. The fire is confirmed, and multiple emergency systems request immediate processor time together.
+  2. QNX instantly prioritizes every life-critical operation without delaying any essential task.
+  3. Power is isolated, ventilation shuts down, fire doors close, and the server room is safely contained.
+- **Judge Takeaway:** QNX guarantees deterministic execution even during simultaneous emergencies.
 
 ### Chapter 05: Factory Evacuation (`server-room-fire-ch-05`)
 - **Scene Objective:** Evacuate all non-emergency personnel to Muster Zone A
@@ -512,10 +512,10 @@
 - **Sound Cue:** Footsteps + Crowd Egress Flow + Door Seals
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `Corridor blocked. Green exit paths active.`
 - **Voice Script:**
-  1. Employees are guided away from contaminated areas using safe evacuation routes.
-  2. QNX continuously updates exit paths as air quality changes throughout the building.
-  3. Everyone reaches the assembly area safely while the hazard remains isolated.
-- **Judge Takeaway:** Dynamic evacuation keeps personnel away from toxic exposure.
+  1. Employees are guided away from the affected area before smoke reaches nearby workspaces.
+  2. QNX continuously updates evacuation routes, directing everyone toward the safest available exits.
+  3. Personnel reach the assembly point safely while emergency responders receive unrestricted access.
+- **Judge Takeaway:** Dynamic evacuation protects people while clearing access for rescue teams.
 
 ### Chapter 06: Fire Department Dispatched (`server-room-fire-ch-06`)
 - **Scene Objective:** Stage suppression apparatus, ALS ambulance, and traffic cordon
@@ -526,10 +526,10 @@
 - **Sound Cue:** Approaching Fire Engine + Distance-Scaled Siren
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `Fire and EMS staged. Ingress clear.`
 - **Voice Script:**
-  1. HazMat teams, firefighters, and emergency medical crews arrive with full situational awareness.
-  2. Responders already know the chemical involved, its hazards, and the safest entry route.
-  3. Valuable response time is saved before anyone enters the building.
-- **Judge Takeaway:** Emergency responders arrive informed instead of investigating from scratch.
+  1. Fire engines, ambulance crews, and police units arrive already knowing where the fire started.
+  2. Live building intelligence shows responders the exact room, equipment involved, and safest entry route.
+  3. Instead of searching for information, crews begin responding immediately.
+- **Judge Takeaway:** Responders arrive prepared instead of wasting valuable time gathering information.
 
 ### Chapter 07: Robot Reconnaissance (`server-room-fire-ch-07`)
 - **Scene Objective:** Maintain live thermal mapping despite GAS-201 sensor degradation
@@ -540,10 +540,10 @@
 - **Sound Cue:** Radio Telemetry Chirp + Robot Tread Servo
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `Fault isolated. Scout guides safe bypass.`
 - **Voice Script:**
-  1. Instead of sending people into the contaminated zone, a reconnaissance robot enters first.
-  2. It maps gas concentration, confirms the leak location, and checks surrounding equipment.
-  3. QNX provides responders with a live hazard map while keeping personnel out of danger.
-- **Judge Takeaway:** Robotic inspection reduces responder risk while improving situational awareness.
+  1. Before firefighters enter, a reconnaissance robot moves inside the server room.
+  2. It streams live thermal images while identifying hotspots and safe access paths.
+  3. QNX delivers this information directly to rescue teams, reducing risk before entry.
+- **Judge Takeaway:** Robotic inspection improves situational awareness while protecting responders.
 
 ### Chapter 08: Fire Suppression (`server-room-fire-ch-08`)
 - **Scene Objective:** Contain fire origin and protect adjacent Server Facility 202
@@ -554,10 +554,10 @@
 - **Sound Cue:** Crackling Flame -> High-Pressure Pump & Steam Hiss
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `90% knockdown. Critical servers protected.`
 - **Voice Script:**
-  1. Automated valves close to isolate the damaged pipeline.
-  2. Exhaust systems safely remove contaminated air while filtration units begin purification.
-  3. Gas levels steadily decrease as the laboratory returns to a safe condition.
-- **Judge Takeaway:** QNX coordinates containment, ventilation, and purification in real time.
+  1. A clean-agent suppression system activates immediately to extinguish the electrical fire without damaging critical servers.
+  2. Firefighters monitor the operation while QNX continuously tracks temperatures and system conditions.
+  3. The flames are rapidly contained, preventing damage from spreading beyond the affected equipment.
+- **Judge Takeaway:** QNX coordinates automated suppression while protecting critical digital infrastructure.
 
 ### Chapter 09: Victim Rescue (`server-room-fire-ch-09`)
 - **Scene Objective:** Complete victim extraction, ALS airway care, and hospital transfer
@@ -568,10 +568,10 @@
 - **Sound Cue:** SCBA Breathing Cadence + Stretcher Handover + EMS Ready
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `Victim rescued safely. Zero fatalities.`
 - **Voice Script:**
-  1. Workers exposed to the chemical receive immediate medical assessment.
-  2. Decontamination procedures begin before patients are transferred for further treatment.
-  3. The incident is resolved without any loss of life or secondary contamination.
-- **Judge Takeaway:** Coordinated medical response minimizes injuries and prevents contamination spread.
+  1. Once conditions are safe, firefighters perform a final search of the server room.
+  2. QNX confirms safe access routes and continuously monitors environmental conditions throughout the rescue.
+  3. The facility is secured with no casualties and no further risk to responders.
+- **Judge Takeaway:** Deterministic coordination keeps rescue operations safe from beginning to end.
 
 ### Chapter 10: Recovery & Production Restart (`server-room-fire-ch-10`)
 - **Scene Objective:** Verify zero hotspots, restore 480V power, and clear facility restart
@@ -582,10 +582,10 @@
 - **Sound Cue:** Roof Exhaust Spindown + Black Box Seal Tone
 - **Subtitle (2-line max):** `SERVER FACILITY 202` / `Zero hotspots. Audit trail sealed.`
 - **Voice Script:**
-  1. Air quality sensors confirm the laboratory is completely safe to re-enter.
-  2. QNX restores factory operations only after every safety requirement has been verified.
-  3. Every action is permanently recorded, providing a complete audit trail for future review.
-- **Judge Takeaway:** QNX restores operations only after safety has been fully verified and documented.
+  1. Cooling systems restore stable operating temperatures while every affected area is carefully inspected.
+  2. QNX verifies that power, environmental conditions, and safety systems have all returned to normal before restarting operations.
+  3. Every event is permanently recorded, creating a complete audit trail from detection to recovery.
+- **Judge Takeaway:** QNX enables safe recovery through verification, accountability, and deterministic control.
 
 ---
 

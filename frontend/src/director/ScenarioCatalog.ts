@@ -332,10 +332,64 @@ const SCENARIO_03_VOICE_SCRIPTS: readonly (readonly string[])[] = [
   ]
 ];
 
+const SCENARIO_04_VOICE_SCRIPTS: readonly (readonly string[])[] = [
+  [
+    'Everything is running normally across Server Facility 202 as production systems, industrial controllers, and data services operate together.',
+    'Behind every machine, QNX continuously monitors power, temperature, and system health without interrupting operations.',
+    'The factory performs at full capacity while critical safety systems remain ready for any emergency.'
+  ],
+  [
+    'A rack inside Server Facility 202 begins heating faster than expected.',
+    'Independent thermal sensors confirm the abnormal rise before equipment reaches a dangerous condition.',
+    'QNX immediately elevates the event, giving the response system valuable time to act before the situation escalates.'
+  ],
+  [
+    'Moments later, smoke sensors detect the first signs of combustion inside the server room.',
+    'QNX confirms the emergency by validating thermal and smoke data together instead of trusting a single sensor.',
+    'The fire is accurately located, allowing containment to begin before it spreads through the facility.'
+  ],
+  [
+    'The fire is confirmed, and multiple emergency systems request immediate processor time together.',
+    'QNX instantly prioritizes every life-critical operation without delaying any essential task.',
+    'Power is isolated, ventilation shuts down, fire doors close, and the server room is safely contained.'
+  ],
+  [
+    'Employees are guided away from the affected area before smoke reaches nearby workspaces.',
+    'QNX continuously updates evacuation routes, directing everyone toward the safest available exits.',
+    'Personnel reach the assembly point safely while emergency responders receive unrestricted access.'
+  ],
+  [
+    'Fire engines, ambulance crews, and police units arrive already knowing where the fire started.',
+    'Live building intelligence shows responders the exact room, equipment involved, and safest entry route.',
+    'Instead of searching for information, crews begin responding immediately.'
+  ],
+  [
+    'Before firefighters enter, a reconnaissance robot moves inside the server room.',
+    'It streams live thermal images while identifying hotspots and safe access paths.',
+    'QNX delivers this information directly to rescue teams, reducing risk before entry.'
+  ],
+  [
+    'A clean-agent suppression system activates immediately to extinguish the electrical fire without damaging critical servers.',
+    'Firefighters monitor the operation while QNX continuously tracks temperatures and system conditions.',
+    'The flames are rapidly contained, preventing damage from spreading beyond the affected equipment.'
+  ],
+  [
+    'Once conditions are safe, firefighters perform a final search of the server room.',
+    'QNX confirms safe access routes and continuously monitors environmental conditions throughout the rescue.',
+    'The facility is secured with no casualties and no further risk to responders.'
+  ],
+  [
+    'Cooling systems restore stable operating temperatures while every affected area is carefully inspected.',
+    'QNX verifies that power, environmental conditions, and safety systems have all returned to normal before restarting operations.',
+    'Every event is permanently recorded, creating a complete audit trail from detection to recovery.'
+  ]
+];
+
 const SCENARIO_VOICE_SCRIPT_OVERRIDES: Readonly<Record<string, readonly (readonly string[])[]>> = {
   'battery-lab-fire': SCENARIO_01_VOICE_SCRIPTS,
   'chemical-leak': SCENARIO_02_VOICE_SCRIPTS,
-  'electrical-fire': SCENARIO_03_VOICE_SCRIPTS
+  'electrical-fire': SCENARIO_03_VOICE_SCRIPTS,
+  'server-room-fire': SCENARIO_04_VOICE_SCRIPTS
 };
 
 function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapter[] {
