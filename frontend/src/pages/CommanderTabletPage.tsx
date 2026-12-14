@@ -57,6 +57,10 @@ import {
 } from '../components/tablet/tabletTeamModels';
 import { TacticalBuildingMap } from '../components/tablet/TacticalBuildingMap';
 import { TeamsManagementPanel } from '../components/tablet/teams/TeamsManagementPanel';
+import {
+  deriveSynchronizedSnapshot,
+  validateMissionSynchronization
+} from '../director/MissionSyncEngine';
 import { evaluateMissionRadioState } from '../director/radio/MissionRadioEngine';
 import type {
   MissionRadioState,
@@ -100,6 +104,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
   const readRadioIds = useScenarioDirectorStore((s) => s.readRadioIds);
   const setScenarioId = useScenarioDirectorStore((s) => s.setScenarioId);
   const setPlaying = useScenarioDirectorStore((s) => s.setPlaying);
+  const setVoicePaused = useScenarioDirectorStore((s) => s.setVoicePaused);
   const restartScenario = useScenarioDirectorStore((s) => s.restartScenario);
   const acknowledgeRadioTransmission = useScenarioDirectorStore(
     (s) => s.acknowledgeRadioTransmission
@@ -567,6 +572,45 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
     uiAudioEnabled
   ]);
 
+  // Phase 13.2 Synchronized Snapshot Projection & Deterministic Validation
+  const synchronizedSnapshot = useMemo(
+    () => deriveSynchronizedSnapshot(snapshot, facilitySystems, issuedCommands),
+    [snapshot, facilitySystems, issuedCommands]
+  );
+
+  const syncValidation = useMemo(
+    () =>
+      validateMissionSynchronization({
+        scenario,
+        chapterIndex,
+        missionElapsedS,
+        snapshot: synchronizedSnapshot,
+        decisionState,
+        radioState,
+        missionState,
+        missionLog,
+        issuedCommands
+      }),
+    [
+      scenario,
+      chapterIndex,
+      missionElapsedS,
+      synchronizedSnapshot,
+      decisionState,
+      radioState,
+      missionState,
+      missionLog,
+      issuedCommands
+    ]
+  );
+
+  // Freeze Narration whenever simulation paused, briefing open, checkpoint overlay active, or mission complete
+  useEffect(() => {
+    const shouldPauseVoice =
+      !playing || isGuidedCheckpointPause || missionStatus === 'MISSION COMPLETE';
+    setVoicePaused(shouldPauseVoice);
+  }, [playing, isGuidedCheckpointPause, missionStatus, setVoicePaused]);
+
   // Freeze StoryClock at Mission Complete
   useEffect(() => {
     if (guidedModeEnabled && missionStatus === 'MISSION COMPLETE' && playing) {
@@ -586,6 +630,12 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
         floorId: opt.floorId,
         checkpointId: activeCp.id
       });
+      // Synchronize Digital Twin camera focus with dispatched team/floor
+      selectFloor(opt.floorId);
+      const matchedResp = operationsModel.responders.find((r) => r.team === opt.team);
+      if (matchedResp) {
+        selectRoom(matchedResp.roomId);
+      }
       setAcceptedBanner({
         command: opt.label,
         team: opt.team,
@@ -596,7 +646,16 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
         setAcceptedBanner(null);
       }, 4200);
     },
-    [activeCp, handleCommandWithCue, missionElapsedS, setAcceptedBanner, setPlaying]
+    [
+      activeCp,
+      handleCommandWithCue,
+      missionElapsedS,
+      operationsModel.responders,
+      selectFloor,
+      selectRoom,
+      setAcceptedBanner,
+      setPlaying
+    ]
   );
 
   const handleSelectResponder = (responder: EmergencyResponder) => {
@@ -688,7 +747,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             </div>
 
             <div className="relative min-h-[320px] flex-1">
-              <DigitalTwinCanvas snapshot={snapshot} />
+              <DigitalTwinCanvas snapshot={synchronizedSnapshot} />
               {isGuidedCheckpointPause && (
                 <div
                   aria-label="Digital Twin Incident Focus Overlay"
@@ -706,7 +765,11 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
               <span>
                 CH {String(chapter.index).padStart(2, '0')} • {chapter.title}
               </span>
-              <span className="text-emerald-400">MOVIE ↔ TABLET SYNCED</span>
+              <span className={syncValidation.synchronized ? 'text-emerald-400' : 'text-amber-300'}>
+                {syncValidation.synchronized
+                  ? `MOVIE ↔ TABLET SYNCED (${syncValidation.checksPassed}/${syncValidation.checksTotal})`
+                  : `SYNC AUDIT (${syncValidation.warnings.length} WARN)`}
+              </span>
             </div>
           </section>
         )}
