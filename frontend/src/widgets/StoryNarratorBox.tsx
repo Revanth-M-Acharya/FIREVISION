@@ -2,12 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { getScenarioById } from '../director/ScenarioCatalog';
 import { evaluateStoryClock, resolveSpokenSentenceIndex } from '../director/StoryClock';
-import {
-  pauseNarration,
-  resumeNarration,
-  speakSentenceSequence,
-  stopNarration
-} from '../director/VoiceNarrationService';
+import { narrationEngine } from '../director/narration';
 import { useScenarioDirectorStore } from '../state/useScenarioDirectorStore';
 
 const KEYWORD_PATTERN =
@@ -73,23 +68,27 @@ export function StoryNarratorBox() {
   useEffect(() => {
     setSpokenCharIndex(null);
     if (!voiceEnabled || voiceMuted) {
-      stopNarration();
+      narrationEngine.stop();
       setVoiceSpeaking(false);
       setActiveVoiceSentenceIndex(null);
       return;
     }
-    speakSentenceSequence(ch.voiceScript, Math.min(1.85, Math.max(1.25, speed * 1.45)), {
-      onStart: () => setVoiceSpeaking(true),
-      onSentenceStart: (idx) => setActiveVoiceSentenceIndex(idx),
-      onEnd: () => {
-        setVoiceSpeaking(false);
-        setActiveVoiceSentenceIndex(null);
-        setSpokenCharIndex(null);
-      },
-      onBoundary: (charIdx) => setSpokenCharIndex(charIdx)
+    void narrationEngine.speak({
+      sentences: ch.voiceScript,
+      rate: Math.min(1.85, Math.max(1.25, speed * 1.45)),
+      callbacks: {
+        onStart: () => setVoiceSpeaking(true),
+        onSentenceStart: (idx) => setActiveVoiceSentenceIndex(idx),
+        onEnd: () => {
+          setVoiceSpeaking(false);
+          setActiveVoiceSentenceIndex(null);
+          setSpokenCharIndex(null);
+        },
+        onBoundary: (charIdx) => setSpokenCharIndex(charIdx)
+      }
     });
     return () => {
-      stopNarration();
+      narrationEngine.stop();
       setVoiceSpeaking(false);
       setActiveVoiceSentenceIndex(null);
     };
@@ -106,9 +105,9 @@ export function StoryNarratorBox() {
   useEffect(() => {
     if (!voiceEnabled || voiceMuted) return;
     if (voicePaused) {
-      pauseNarration();
+      narrationEngine.pause();
     } else {
-      resumeNarration();
+      narrationEngine.resume();
     }
   }, [voiceEnabled, voiceMuted, voicePaused]);
 

@@ -1,0 +1,84 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  NarrationEngine,
+  type NarrationPlaybackRequest,
+  type VoiceProviderAdapter
+} from '../src/director/narration';
+
+function createMockProvider(
+  id: VoiceProviderAdapter['id'],
+  priority: number,
+  options?: { available?: boolean; succeeds?: boolean }
+): VoiceProviderAdapter & {
+  pauseMock: ReturnType<typeof vi.fn>;
+  resumeMock: ReturnType<typeof vi.fn>;
+  stopMock: ReturnType<typeof vi.fn>;
+} {
+  const pauseMock = vi.fn();
+  const resumeMock = vi.fn();
+  const stopMock = vi.fn();
+  return {
+    id,
+    label: `Mock ${id}`,
+    priority,
+    isAvailable: () => options?.available ?? true,
+    warmUp: vi.fn().mockResolvedValue(undefined),
+    speakSequence: vi.fn(async (req: NarrationPlaybackRequest) => {
+      if (options?.succeeds === false) return false;
+      req.callbacks?.onStart?.();
+      req.callbacks?.onSentenceStart?.(0);
+      req.callbacks?.onEnd?.();
+      return true;
+    }),
+    pause: pauseMock,
+    resume: resumeMock,
+    stop: stopMock,
+    pauseMock,
+    resumeMock,
+    stopMock
+  };
+}
+
+describe('NarrationEngine (Phase 11.1)', () => {
+  it('orders providers by priority and falls back cleanly when higher-priority provider fails', async () => {
+    const engine = new NarrationEngine();
+    const browser = createMockProvider('browser', 50);
+    const openai = createMockProvider('openai', 10, { succeeds: false });
+    const elevenlabs = createMockProvider('elevenlabs', 20);
+
+    engine.registerProvider(browser);
+    engine.registerProvider(openai);
+    engine.registerProvider(elevenlabs);
+
+    expect(engine.getProviders().map((p) => p.id)).toEqual(['openai', 'elevenlabs', 'browser']);
+
+    const onFallback = vi.fn();
+    const onSentenceStart = vi.fn();
+    const chosen = await engine.speak({
+      sentences: ['QNX verified the thermal anomaly.'],
+      rate: 1.4,
+      callbacks: { onProviderFallback: onFallback, onSentenceStart }
+    });
+
+    expect(chosen).toBe('elevenlabs');
+    expect(onFallback).toHaveBeenCalledWith('openai', 'elevenlabs', 'Provider unavailable');
+    expect(onSentenceStart).toHaveBeenCalledWith(0);
+    expect(engine.getActiveProviderId()).toBe('elevenlabs');
+  });
+
+  it('delegates pause, resume, and stop to the active provider', async () => {
+    const engine = new NarrationEngine();
+    const openai = createMockProvider('openai', 10);
+    engine.registerProvider(openai);
+
+    await engine.speak({ sentences: ['All systems nominal.'], rate: 1.4 });
+    engine.pause();
+    engine.resume();
+    engine.stop();
+
+    expect(openai.pauseMock).toHaveBeenCalledTimes(1);
+    expect(openai.resumeMock).toHaveBeenCalledTimes(1);
+    expect(openai.stopMock).toHaveBeenCalled();
+    expect(engine.getActiveProviderId()).toBeNull();
+  });
+});
