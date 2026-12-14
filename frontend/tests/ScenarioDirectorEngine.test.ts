@@ -11,7 +11,9 @@ import {
 } from '../src/director/VoiceNarrationService';
 import {
   computeContinuousTickForChapter,
-  evaluateChapterCameraSpline
+  evaluateChapterCameraSpline,
+  evaluateDirectedCameraShot,
+  resolveDirectorShotType
 } from '../src/director/ScenarioDirectorEngine';
 import { computeQnxOrchestrationState } from '../src/simulation/QnxOrchestrationEngine';
 import { buildSimulatedSnapshotAtTick } from '../src/services/MockSnapshotProvider';
@@ -177,5 +179,38 @@ describe('ScenarioDirector (Phase 9.7)', () => {
     // Voice jumped ahead to sentence 2: catch up smoothly toward sentence 2 start
     const caughtUp = reconcileProgressWithVoice(0.2, 0.22, sentences, 2, true);
     expect(caughtUp).toBeGreaterThan(0.22);
+  });
+
+  it('supports all 11 director shot types and anticipates action smoothly ahead of peak beat (Phase 11.11)', () => {
+    const ch = getScenarioById('battery-lab-fire').chapters[3]!;
+    const directedMid = evaluateDirectedCameraShot(ch, 0.5);
+    expect(directedMid.shotType).toBe('Close-up');
+    expect(directedMid.dampingWeight).toBeCloseTo(0.3, 2);
+
+    const holdEnd = evaluateDirectedCameraShot(ch, 0.95);
+    expect(holdEnd.shotType).toBe('Hold');
+    expect(holdEnd.dampingWeight).toBeLessThan(directedMid.dampingWeight);
+
+    const seen = new Set<string>();
+    for (let c = 1; c <= 10; c++) {
+      for (const p of [0.05, 0.25, 0.45, 0.65, 0.85]) {
+        seen.add(resolveDirectorShotType(c, p));
+      }
+    }
+    for (const req of [
+      'Wide',
+      'Medium',
+      'Close-up',
+      'Tracking',
+      'Follow',
+      'Orbit',
+      'Reveal',
+      'Push',
+      'Pull',
+      'Hold',
+      'Return'
+    ]) {
+      expect(seen.has(req)).toBe(true);
+    }
   });
 });

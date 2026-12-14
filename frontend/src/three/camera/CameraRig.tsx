@@ -4,7 +4,7 @@ import { OrbitControls, OrthographicCamera, PerspectiveCamera } from '@react-thr
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { getScenarioById } from '../../director/ScenarioCatalog';
-import { evaluateChapterCameraSpline } from '../../director/ScenarioDirectorEngine';
+import { evaluateDirectedCameraShot } from '../../director/ScenarioDirectorEngine';
 import { evaluateStoryClock } from '../../director/StoryClock';
 import { useScenarioDirectorStore } from '../../state/useScenarioDirectorStore';
 import type {
@@ -227,19 +227,20 @@ export function CameraRig({
       const scenario = getScenarioById(dir.scenarioId);
       const chapter = scenario.chapters[dir.chapterIndex] ?? scenario.chapters[0]!;
       const clockFrame = evaluateStoryClock(chapter, dir.chapterIndex, dir.chapterProgress);
-      const shot = evaluateChapterCameraSpline(chapter, clockFrame.cameraProgress);
-      // Subtle handheld stabilization + gentle dolly breathing so locked shots feel directed
-      const breatheX = Math.sin(clock.elapsedTime * 0.28) * 0.22;
-      const breatheY = Math.cos(clock.elapsedTime * 0.22) * 0.12;
-      const dollyZ = Math.sin(clock.elapsedTime * 0.19) * 0.16;
+      const shot = evaluateDirectedCameraShot(chapter, clockFrame.cameraProgress);
+      // Subtle handheld stabilization + gentle dolly breathing scaled to director shot grammar
+      const motionScale = shot.shotType === 'Hold' ? 0.45 : 1.0;
+      const breatheX = Math.sin(clock.elapsedTime * 0.28) * 0.22 * motionScale;
+      const breatheY = Math.cos(clock.elapsedTime * 0.22) * 0.12 * motionScale;
+      const dollyZ = Math.sin(clock.elapsedTime * 0.19) * 0.16 * motionScale;
       scratchPos.set(
         shot.position[0] + breatheX,
         shot.position[1] + breatheY,
         shot.position[2] + dollyZ
       );
       scratchTarget.set(shot.target[0], shot.target[1], shot.target[2]);
-      camera.position.lerp(scratchPos, alpha * 0.28);
-      controls.target.lerp(scratchTarget, alpha * 0.4);
+      camera.position.lerp(scratchPos, alpha * shot.dampingWeight);
+      controls.target.lerp(scratchTarget, alpha * (shot.dampingWeight + 0.1));
       controls.update();
       return;
     }

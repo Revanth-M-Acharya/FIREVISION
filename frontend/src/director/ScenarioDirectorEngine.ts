@@ -86,6 +86,69 @@ export function evaluateChapterCameraSpline(
   };
 }
 
+export type DirectorShotType =
+  | 'Wide'
+  | 'Medium'
+  | 'Close-up'
+  | 'Tracking'
+  | 'Follow'
+  | 'Orbit'
+  | 'Reveal'
+  | 'Push'
+  | 'Pull'
+  | 'Hold'
+  | 'Return';
+
+export interface DirectorShotEvaluation extends CameraShot {
+  readonly shotType: DirectorShotType;
+  readonly dampingWeight: number;
+}
+
+const CHAPTER_SHOT_SEQUENCE: Readonly<Record<number, readonly DirectorShotType[]>> = {
+  1: ['Wide', 'Orbit', 'Medium', 'Pull', 'Hold'],
+  2: ['Push', 'Medium', 'Close-up', 'Orbit', 'Hold'],
+  3: ['Close-up', 'Tracking', 'Push', 'Wide', 'Hold'],
+  4: ['Reveal', 'Push', 'Close-up', 'Pull', 'Hold'],
+  5: ['Wide', 'Tracking', 'Follow', 'Orbit', 'Hold'],
+  6: ['Wide', 'Tracking', 'Close-up', 'Orbit', 'Hold'],
+  7: ['Follow', 'Tracking', 'Close-up', 'Reveal', 'Hold'],
+  8: ['Medium', 'Push', 'Close-up', 'Orbit', 'Hold'],
+  9: ['Close-up', 'Follow', 'Tracking', 'Reveal', 'Hold'],
+  10: ['Pull', 'Orbit', 'Wide', 'Return', 'Hold']
+};
+
+export function resolveDirectorShotType(
+  chapterIndex1Based: number,
+  progress: number
+): DirectorShotType {
+  const seq = CHAPTER_SHOT_SEQUENCE[chapterIndex1Based] ?? CHAPTER_SHOT_SEQUENCE[1]!;
+  const u = Math.max(0, Math.min(0.9999, progress));
+  const idx = Math.min(seq.length - 1, Math.floor(u * seq.length));
+  return seq[idx]!;
+}
+
+/**
+ * Evaluates a directed camera shot with forward anticipation lead so the camera
+ * arrives cleanly before each peak visual action without reacting late.
+ */
+export function evaluateDirectedCameraShot(
+  chapter: ScenarioChapter,
+  progress: number
+): DirectorShotEvaluation {
+  const clamped = Math.max(0, Math.min(1, progress));
+  const anticipated = clamped > 0.04 && clamped < 0.92 ? Math.min(1, clamped + 0.045) : clamped;
+  const baseShot = evaluateChapterCameraSpline(chapter, anticipated);
+  const shotType = resolveDirectorShotType(chapter.index, clamped);
+  const dampingWeight =
+    shotType === 'Hold' ? 0.22 : shotType === 'Tracking' || shotType === 'Follow' ? 0.36 : 0.3;
+
+  return {
+    ...baseShot,
+    shotType,
+    dampingWeight
+  };
+}
+
 export function computeContinuousTickForChapter(
   chapter: ScenarioChapter,
   progress: number
