@@ -167,34 +167,47 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                 antialias: true,
                 powerPreference: 'high-performance',
                 toneMapping: THREE.ACESFilmicToneMapping,
-                toneMappingExposure: 1.14
+                toneMappingExposure: 1.18
               }}
               aria-label={`3D view of ${snapshot.building.name} at tick ${snapshot.tick}`}
             >
               <color attach="background" args={['#07080a']} />
               <fogExp2
                 attach="fog"
-                args={['#07080a', Math.min(0.0042, dynamicBuilding.fogDensity)]}
+                args={['#07080a', Math.min(0.0038, Math.max(0.0014, dynamicBuilding.fogDensity))]}
               />
 
               {/* Calibrated emergency command studio + fire rim lighting */}
-              <ambientLight intensity={0.72} />
+              <ambientLight intensity={0.68} />
               <directionalLight
                 position={[130, 140, 100]}
-                intensity={1.75}
+                intensity={1.85}
                 color="#fff3e6"
                 castShadow
                 shadow-mapSize={[2048, 2048]}
-                shadow-bias={-0.0004}
+                shadow-bias={-0.00035}
                 shadow-normalBias={0.02}
                 shadow-camera-left={-130}
                 shadow-camera-right={130}
                 shadow-camera-top={130}
                 shadow-camera-bottom={-130}
               />
-              <directionalLight position={[-32, 32, -24]} intensity={0.62} color="#b91c1c" />
-              <directionalLight position={[150, 48, 120]} intensity={0.38} color="#38bdf8" />
-              <hemisphereLight args={['#d8e0ec', '#161a22', 0.92]} />
+              <directionalLight position={[-32, 32, -24]} intensity={0.68} color="#b91c1c" />
+              <directionalLight position={[150, 48, 120]} intensity={0.42} color="#38bdf8" />
+              <hemisphereLight args={['#d8e0ec', '#141820', 0.94]} />
+              {snapshot.fires[0] && (
+                <pointLight
+                  position={[
+                    snapshot.fires[0].position.x,
+                    snapshot.fires[0].position.y + 2.4,
+                    snapshot.fires[0].position.z
+                  ]}
+                  color="#fb923c"
+                  intensity={Math.min(42, 14 + snapshot.fires[0].intensity * 26)}
+                  distance={42}
+                  decay={1.8}
+                />
+              )}
 
               {/* Procedural PBR studio reflections (zero external HDR fetch) */}
               <Environment resolution={256} frames={1}>
@@ -242,9 +255,9 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
               <FacilityEnvironment building={snapshot.building} />
               <ContactShadows
                 position={[70, -0.135, 42]}
-                opacity={0.45}
+                opacity={0.42}
                 scale={240}
-                blur={1.8}
+                blur={2.1}
                 far={24}
               />
 
