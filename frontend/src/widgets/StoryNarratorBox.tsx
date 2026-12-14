@@ -2,31 +2,12 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { getScenarioById } from '../director/ScenarioCatalog';
 import { evaluateStoryClock, resolveSpokenSentenceIndex } from '../director/StoryClock';
+import { buildMovieSubtitleLines } from '../director/SubtitleFormatter';
 import { narrationEngine } from '../director/narration';
 import { useScenarioDirectorStore } from '../state/useScenarioDirectorStore';
 
 const KEYWORD_PATTERN =
-  /\b(QNX|Smoke|Thermal|Fire|Lithium|Isolation|Isolated|Evacuation|Rerouted|Rescue|Rescued|Suppressed|Verified|Confirmed|Blocked|Safe|Hazard|Telemetry)\b/gi;
-
-/**
- * Condenses a full spoken sentence into 1–2 concise Hollywood subtitle lines (~65% shorter)
- * without altering the underlying Story Chapter voiceScript.
- */
-function distillSubtitleLines(sentence: string, fallbackObjective: string): readonly string[] {
-  const cleaned = sentence
-    .replace(/\s*\([^)]*\)/g, '')
-    .replace(/^(Meanwhile|Additionally|Furthermore|At the same time),?\s+/i, '')
-    .trim();
-  const clauses = cleaned
-    .split(/(?:,|;|—|\band\b|\bwhile\b)\s+/i)
-    .map((c) => c.trim())
-    .filter((c) => c.length > 4);
-  if (clauses.length === 0) {
-    return [fallbackObjective];
-  }
-  const lines = clauses.slice(0, 2).map((c) => (/[.!?]$/.test(c) ? c : `${c}.`));
-  return lines;
-}
+  /\b(QNX|FD-12|Stair-A|Stair-B|Thermal|Smoke|Fire|Gas|Rescue|Isolated|Isolates|Pressurized|Verified|Confirmed|Blocked|Safe|Ninety-Nine|Protected|Zero)\b/gi;
 
 function renderHighlightedLine(line: string) {
   const parts = line.split(KEYWORD_PATTERN);
@@ -127,7 +108,7 @@ export function StoryNarratorBox() {
         );
 
   const activeSentence = sentences[activeSentenceIdx] ?? ch.leftOverlay.objective;
-  const subtitleLines = distillSubtitleLines(activeSentence, ch.leftOverlay.objective);
+  const subtitleLines = buildMovieSubtitleLines(activeSentence, scenario.originZone, 8);
 
   return (
     <AnimatePresence mode="wait">
@@ -138,12 +119,9 @@ export function StoryNarratorBox() {
         exit={{ opacity: 0, y: -2 }}
         transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
         aria-label="Story Narrator Box"
-        className="mx-auto w-full max-w-2xl px-4 py-1 text-center"
+        className="pointer-events-none mx-auto w-full max-w-xl bg-transparent px-4 py-1 text-center"
       >
-        <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-300/95 [text-shadow:0_2px_10px_rgba(0,0,0,0.95)]">
-          {scenario.originZone}
-        </div>
-        <div className="mt-0.5 space-y-0.5 text-[14px] font-medium leading-snug text-white [text-shadow:0_2px_12px_rgba(0,0,0,0.95),0_1px_3px_rgba(0,0,0,0.95)]">
+        <div className="space-y-0.5 text-[15px] font-medium leading-snug tracking-[0.01em] text-white/95 [text-shadow:0_2px_10px_rgba(0,0,0,0.95),0_0_24px_rgba(0,0,0,0.85)]">
           {subtitleLines.slice(0, 2).map((line, i) => (
             <p key={i} className="text-pretty">
               {renderHighlightedLine(line)}
@@ -151,7 +129,7 @@ export function StoryNarratorBox() {
           ))}
         </div>
         {awaitingManualContinue && (
-          <div className="mt-1.5">
+          <div className="pointer-events-auto mt-1.5">
             <button
               type="button"
               onClick={nextChapter}

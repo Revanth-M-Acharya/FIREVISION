@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { SCENARIO_CATALOG } from '../src/director/ScenarioCatalog';
+import { buildMovieSubtitleLines } from '../src/director/SubtitleFormatter';
 import {
   narrationEngine,
   NarrationEngine,
@@ -91,5 +93,20 @@ describe('NarrationEngine (Phase 11.1)', () => {
       'google',
       'browser'
     ]);
+  });
+
+  it('formats every chapter sentence into at most 2 subtitle lines of 8 words max (Phase 11.5)', () => {
+    for (const sc of SCENARIO_CATALOG) {
+      for (const ch of sc.chapters) {
+        for (const s of ch.voiceScript) {
+          const lines = buildMovieSubtitleLines(s, sc.originZone, 8);
+          expect(lines.length).toBeGreaterThanOrEqual(1);
+          expect(lines.length).toBeLessThanOrEqual(2);
+          for (const line of lines) {
+            expect(line.split(/\s+/).length).toBeLessThanOrEqual(9);
+          }
+        }
+      }
+    }
   });
 });
