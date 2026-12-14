@@ -179,7 +179,7 @@ export function CameraRig({
   useFrame(({ clock }, delta) => {
     const controls = controlsRef.current;
     if (!controls) return;
-    const alpha = 1 - Math.exp(-Math.min(delta, 0.1) * 5.0);
+    const alpha = 1 - Math.exp(-Math.min(delta, 0.05) * 4.4);
 
     // Operator mouse interaction immediately halts all automatic camera movements
     if (userInteractingRef.current) {
@@ -228,10 +228,13 @@ export function CameraRig({
       const chapter = scenario.chapters[dir.chapterIndex] ?? scenario.chapters[0]!;
       const clockFrame = evaluateStoryClock(chapter, dir.chapterIndex, dir.chapterProgress);
       const shot = evaluateChapterCameraSpline(chapter, clockFrame.cameraProgress);
-      scratchPos.set(shot.position[0], shot.position[1], shot.position[2]);
+      // Subtle micro-stabilized cinema breathing so locked shots feel alive without drift
+      const breatheX = Math.sin(clock.elapsedTime * 0.42) * 0.14;
+      const breatheY = Math.cos(clock.elapsedTime * 0.33) * 0.09;
+      scratchPos.set(shot.position[0] + breatheX, shot.position[1] + breatheY, shot.position[2]);
       scratchTarget.set(shot.target[0], shot.target[1], shot.target[2]);
-      camera.position.lerp(scratchPos, alpha * 0.32);
-      controls.target.lerp(scratchTarget, alpha * 0.45);
+      camera.position.lerp(scratchPos, alpha * 0.3);
+      controls.target.lerp(scratchTarget, alpha * 0.42);
       controls.update();
       return;
     }
@@ -244,8 +247,8 @@ export function CameraRig({
     }
 
     if (isTransitioningRef.current && preset !== 'FreeOrbit' && preset !== 'FreeFly') {
-      camera.position.lerp(desired.pos, alpha);
-      controls.target.lerp(desired.target, alpha);
+      camera.position.lerp(desired.pos, alpha * 0.85);
+      controls.target.lerp(desired.target, alpha * 0.95);
       controls.update();
       if (
         camera.position.distanceTo(desired.pos) < 0.08 &&
