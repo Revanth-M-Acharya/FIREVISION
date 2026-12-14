@@ -4,6 +4,7 @@ import { createFireShaderMaterial } from '../src/materials/fireShader';
 import { createGasShaderMaterial } from '../src/materials/gasShader';
 import { createHeatMapShaderMaterial } from '../src/materials/heatMapShader';
 import { createSmokeShaderMaterial } from '../src/materials/smokeShader';
+import { computeVehicleChoreography } from '../src/three/renderers/EventCinematics';
 import {
   buildExtrudedRoomPerimeterGeometry,
   buildPolygonShapeGeometry,
@@ -63,5 +64,23 @@ describe('Procedural Three.js Geometries and Shaders', () => {
     smoke.dispose();
     heat.dispose();
     gas.dispose();
+  });
+
+  it('choreographs fire engine and ambulance arrival, parking, pump, hose, and medical handover (Phase 11.8)', () => {
+    const fp = { x: 0, y: 0, widthM: 140, heightM: 84 };
+    const enRoute = computeVehicleChoreography(10, fp);
+    const reverse = computeVehicleChoreography(24, fp);
+    const deployed = computeVehicleChoreography(29, fp);
+    const handover = computeVehicleChoreography(33, fp);
+
+    expect(enRoute.stageLabel).toBe('EnRoute');
+    expect(enRoute.fireEngine.hoseDeployedRatio).toBe(0);
+    expect(reverse.stageLabel).toBe('ReversingAndParking');
+    expect(deployed.stageLabel).toBe('DeployedAndPumping');
+    expect(deployed.fireEngine.pumpActive).toBe(true);
+    expect(deployed.fireEngine.hoseDeployedRatio).toBe(1);
+    expect(handover.stageLabel).toBe('MedicalHandover');
+    expect(deployed.fireEngine.position[0]).toBe(24);
+    expect(deployed.ambulance.position[0]).toBe(116);
   });
 });

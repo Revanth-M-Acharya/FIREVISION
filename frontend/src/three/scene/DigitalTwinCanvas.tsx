@@ -283,6 +283,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                   />
                   <StaticPropModels
                     building={snapshot.building}
+                    tick={snapshot.tick}
                     selectedFloorId={selectedFloorId}
                     floorIsolationOnly={floorIsolationOnly}
                     animated={animateEffects}

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { useUiStore } from '../../state/useUiStore';
 import type { BuildingModel, HoverObjectMetadata } from '../../types/snapshot';
 import { STATIC_MODEL_MANIFEST, type StaticModelAssetSpec } from '../assets/staticModelManifest';
+import { computeVehicleChoreography } from './EventCinematics';
 
 class GlbErrorBoundary extends Component<
   { readonly children: ReactNode },
@@ -95,6 +96,7 @@ function GlbInstance({
 
 interface StaticPropModelsProps {
   readonly building: BuildingModel;
+  readonly tick?: number;
   readonly selectedFloorId: number;
   readonly floorIsolationOnly: boolean;
   readonly animated?: boolean;
@@ -111,6 +113,7 @@ interface PlacementItem {
 
 export function StaticPropModels({
   building,
+  tick = 26,
   selectedFloorId,
   floorIsolationOnly,
   animated = true
@@ -119,12 +122,68 @@ export function StaticPropModels({
   const fireBeaconAmberRef = useRef<THREE.MeshStandardMaterial>(null);
   const emsBeaconRef = useRef<THREE.MeshStandardMaterial>(null);
   const ledStripRef = useRef<THREE.MeshStandardMaterial>(null);
+  const fireGroupRef = useRef<THREE.Group>(null);
+  const emsGroupRef = useRef<THREE.Group>(null);
 
-  useFrame(({ clock }) => {
+  const groundFloor = building.floors[0];
+  const topFloor = building.floors[building.floors.length - 1];
+  const fp = useMemo(
+    () => groundFloor?.footprint ?? { x: 0, y: 0, widthM: 140, heightM: 84 },
+    [groundFloor?.footprint]
+  );
+  const roofFp = topFloor?.footprint ?? { x: 14, y: 10, widthM: 112, heightM: 64 };
+  const bayY = -0.155;
+  const apronY = -0.14;
+  const roadY = -0.18;
+
+  const choreography = useMemo(() => computeVehicleChoreography(tick, fp, -0.155), [tick, fp]);
+
+  useFrame(({ clock }, delta) => {
+    const smooth = 1 - Math.exp(-Math.min(delta, 0.1) * 5.2);
+    if (fireGroupRef.current) {
+      const [tx, ty, tz] = choreography.fireEngine.position;
+      fireGroupRef.current.position.x = THREE.MathUtils.lerp(
+        fireGroupRef.current.position.x,
+        tx,
+        smooth
+      );
+      fireGroupRef.current.position.y = ty;
+      fireGroupRef.current.position.z = THREE.MathUtils.lerp(
+        fireGroupRef.current.position.z,
+        tz,
+        smooth
+      );
+      fireGroupRef.current.rotation.y = THREE.MathUtils.lerp(
+        fireGroupRef.current.rotation.y,
+        choreography.fireEngine.rotationY,
+        smooth
+      );
+    }
+    if (emsGroupRef.current) {
+      const [ax, ay, az] = choreography.ambulance.position;
+      emsGroupRef.current.position.x = THREE.MathUtils.lerp(
+        emsGroupRef.current.position.x,
+        ax,
+        smooth
+      );
+      emsGroupRef.current.position.y = ay;
+      emsGroupRef.current.position.z = THREE.MathUtils.lerp(
+        emsGroupRef.current.position.z,
+        az,
+        smooth
+      );
+      emsGroupRef.current.rotation.y = THREE.MathUtils.lerp(
+        emsGroupRef.current.rotation.y,
+        choreography.ambulance.rotationY,
+        smooth
+      );
+    }
+
     if (!animated) return;
     const t = clock.elapsedTime;
-    const pulseA = Math.sin(t * 7.5) > 0 ? 2.4 : 0.2;
-    const pulseB = Math.sin(t * 7.5) <= 0 ? 2.2 : 0.2;
+    const strobeOn = choreography.fireEngine.lightsActive;
+    const pulseA = strobeOn ? (Math.sin(t * 7.5) > 0 ? 2.6 : 0.2) : 0.25;
+    const pulseB = strobeOn ? (Math.sin(t * 7.5) <= 0 ? 2.4 : 0.2) : 0.25;
     if (fireBeaconRedRef.current) fireBeaconRedRef.current.emissiveIntensity = pulseA;
     if (fireBeaconAmberRef.current) fireBeaconAmberRef.current.emissiveIntensity = pulseB;
     if (emsBeaconRef.current) emsBeaconRef.current.emissiveIntensity = pulseB;
@@ -132,14 +191,6 @@ export function StaticPropModels({
       ledStripRef.current.emissiveIntensity = 0.7 + 0.5 * Math.sin(t * 3.2);
     }
   });
-
-  const groundFloor = building.floors[0];
-  const topFloor = building.floors[building.floors.length - 1];
-  const fp = groundFloor?.footprint ?? { x: 0, y: 0, widthM: 140, heightM: 84 };
-  const roofFp = topFloor?.footprint ?? { x: 14, y: 10, widthM: 112, heightM: 64 };
-  const bayY = -0.155;
-  const apronY = -0.14;
-  const roadY = -0.18;
 
   const visibleFloorIds = useMemo(() => {
     if (floorIsolationOnly) {
@@ -435,60 +486,107 @@ export function StaticPropModels({
           {/* Ground Exterior Emergency Bays, Parking Vehicles & Campus Assets — All auto-grounded */}
           {groundVisible && (
             <>
-              <GlbInstance
-                spec={STATIC_MODEL_MANIFEST.firetruck}
-                position={[fp.x + 24, bayY, fp.y + fp.heightM + 8.5]}
-                rotationY={Math.PI * 0.5}
-                scaleMultiplier={1.32}
-                meta={{
-                  label: 'Fire Engine 1 (Pumper Apparatus)',
-                  category: 'Emergency Fleet',
-                  detail: 'South Staging Apron • 2,000 GPM Pump & Foam Unit',
-                  status: 'Staged • Pump Ready'
-                }}
-              />
-              <mesh position={[fp.x + 25.5, bayY + 3.55, fp.y + fp.heightM + 8.5]}>
-                <boxGeometry args={[0.48, 0.26, 1.4]} />
-                <meshStandardMaterial
-                  ref={fireBeaconRedRef}
-                  color="#ef4444"
-                  emissive="#ef4444"
-                  emissiveIntensity={2.0}
-                  toneMapped={false}
+              <group
+                ref={fireGroupRef}
+                position={[
+                  choreography.fireEngine.position[0],
+                  choreography.fireEngine.position[1],
+                  choreography.fireEngine.position[2]
+                ]}
+                rotation={[0, choreography.fireEngine.rotationY, 0]}
+              >
+                <GlbInstance
+                  spec={STATIC_MODEL_MANIFEST.firetruck}
+                  position={[0, 0, 0]}
+                  rotationY={0}
+                  scaleMultiplier={1.32}
+                  meta={{
+                    label: 'Fire Engine 1 (Pumper Apparatus)',
+                    category: 'Emergency Fleet',
+                    detail: 'South Staging Apron • 2,000 GPM Pump & Foam Unit',
+                    status: choreography.fireEngine.pumpActive
+                      ? 'Pumping 1,850 L/min • Hose Deployed'
+                      : choreography.fireEngine.lightsActive
+                        ? 'Dispatch Arriving • Staging'
+                        : 'Standby'
+                  }}
                 />
-              </mesh>
-              <mesh position={[fp.x + 27.9, bayY + 0.92, fp.y + fp.heightM + 8.5]}>
-                <boxGeometry args={[0.12, 0.3, 1.9]} />
-                <meshStandardMaterial
-                  color="#fef9c3"
-                  emissive="#fde047"
-                  emissiveIntensity={1.5}
-                  toneMapped={false}
-                />
-              </mesh>
+                <mesh position={[0, 3.55, 1.5]}>
+                  <boxGeometry args={[1.4, 0.26, 0.48]} />
+                  <meshStandardMaterial
+                    ref={fireBeaconRedRef}
+                    color="#ef4444"
+                    emissive="#ef4444"
+                    emissiveIntensity={2.0}
+                    toneMapped={false}
+                  />
+                </mesh>
+                <mesh position={[0, 0.92, 3.9]}>
+                  <boxGeometry args={[1.9, 0.3, 0.12]} />
+                  <meshStandardMaterial
+                    color="#fef9c3"
+                    emissive="#fde047"
+                    emissiveIntensity={choreography.fireEngine.lightsActive ? 1.8 : 0.4}
+                    toneMapped={false}
+                  />
+                </mesh>
+              </group>
+              {choreography.fireEngine.hoseDeployedRatio > 0.02 && (
+                <mesh
+                  position={[
+                    fp.x + 29,
+                    bayY + 0.08,
+                    fp.y + fp.heightM + 8.5 - 5.2 * choreography.fireEngine.hoseDeployedRatio
+                  ]}
+                >
+                  <boxGeometry
+                    args={[0.24, 0.1, 10.4 * choreography.fireEngine.hoseDeployedRatio]}
+                  />
+                  <meshStandardMaterial
+                    color="#38bdf8"
+                    emissive="#0284c7"
+                    emissiveIntensity={0.4}
+                  />
+                </mesh>
+              )}
 
-              <GlbInstance
-                spec={STATIC_MODEL_MANIFEST.ambulance}
-                position={[fp.x + fp.widthM - 24, bayY, fp.y + fp.heightM + 8.5]}
-                rotationY={-Math.PI * 0.5}
-                scaleMultiplier={1.3}
-                meta={{
-                  label: 'EMS Rescue Ambulance 4',
-                  category: 'Emergency Fleet',
-                  detail: 'South Medical Triage Bay • ALS Trauma Support',
-                  status: 'Staged • ALS Online'
-                }}
-              />
-              <mesh position={[fp.x + fp.widthM - 25.4, bayY + 3.5, fp.y + fp.heightM + 8.5]}>
-                <boxGeometry args={[0.4, 0.24, 1.25]} />
-                <meshStandardMaterial
-                  ref={emsBeaconRef}
-                  color="#f59e0b"
-                  emissive="#f59e0b"
-                  emissiveIntensity={1.8}
-                  toneMapped={false}
+              <group
+                ref={emsGroupRef}
+                position={[
+                  choreography.ambulance.position[0],
+                  choreography.ambulance.position[1],
+                  choreography.ambulance.position[2]
+                ]}
+                rotation={[0, choreography.ambulance.rotationY, 0]}
+              >
+                <GlbInstance
+                  spec={STATIC_MODEL_MANIFEST.ambulance}
+                  position={[0, 0, 0]}
+                  rotationY={0}
+                  scaleMultiplier={1.3}
+                  meta={{
+                    label: 'EMS Rescue Ambulance 4',
+                    category: 'Emergency Fleet',
+                    detail: 'South Medical Triage Bay • ALS Trauma Support',
+                    status:
+                      choreography.stageLabel === 'MedicalHandover'
+                        ? 'Patient Handover • Trauma Ready'
+                        : choreography.ambulance.lightsActive
+                          ? 'Reversing & Staging ALS'
+                          : 'ALS Standby'
+                  }}
                 />
-              </mesh>
+                <mesh position={[0, 3.5, 1.4]}>
+                  <boxGeometry args={[1.25, 0.24, 0.4]} />
+                  <meshStandardMaterial
+                    ref={emsBeaconRef}
+                    color="#f59e0b"
+                    emissive="#f59e0b"
+                    emissiveIntensity={1.8}
+                    toneMapped={false}
+                  />
+                </mesh>
+              </group>
 
               {/* West Employee & Hazmat Parking Vehicles aligned inside parking stalls */}
               <GlbInstance
