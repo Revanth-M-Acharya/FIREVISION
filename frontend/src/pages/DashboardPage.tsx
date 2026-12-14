@@ -63,8 +63,8 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
       className="flex min-h-full flex-col gap-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-4">
-          <h1 className="text-xs font-semibold uppercase tracking-widest text-fv-text">
+        <div className="flex items-center gap-3">
+          <h1 className="text-xs font-semibold uppercase tracking-widest text-fv-text/90">
             Command Center — Digital Twin & Tactical Mission Control
           </h1>
           <button
@@ -79,8 +79,9 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
             {floorPlanOpen ? 'Hide 2D Floor Layout' : 'Open 2D Floor Layout'}
           </button>
         </div>
-        <span className="hidden font-mono text-[11px] text-fv-muted xl:inline">
-          [Space] Play/Pause • [ / ] Step • R Reset • Alt+Arrows Floor
+        <span className="fv-type-telemetry text-[10px] text-fv-muted">
+          Ch {String(currentChapter.index).padStart(2, '0')}/10 •{' '}
+          {Math.round(((chapterIndex + chapterProgress) / scenario.chapters.length) * 100)}%
         </span>
       </div>
 
@@ -129,71 +130,22 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
         </div>
       </section>
 
-      {/* Primary Hero Workspace Grid: Balanced 8px Grid (Digital Twin vs Mission/QNX/Events) */}
-      <div className="grid min-h-[560px] grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="flex min-h-[560px] min-w-0 flex-col gap-2 lg:col-span-7 xl:col-span-8">
-          {/* Left Panel: Chapter Objective, Reason, Expected Result, Responsible System, AI Confidence */}
-          <section
-            aria-label="Scenario Chapter Briefing"
-            className="fv-card grid grid-cols-2 gap-x-4 gap-y-2 px-4 py-2 text-[11px] sm:grid-cols-5"
-          >
-            <div className="col-span-2 sm:col-span-1">
-              <span className="fv-card-header block text-[10px]">
-                Chapter {String(currentChapter.index).padStart(2, '0')}/10
-              </span>
-              <span className="font-semibold text-fv-text">{currentChapter.title}</span>
-            </div>
-            <div>
-              <span className="fv-card-header block text-[10px]">Objective</span>
-              <span
-                className="line-clamp-1 text-fv-text"
-                title={currentChapter.leftOverlay.objective}
-              >
-                {currentChapter.leftOverlay.objective}
-              </span>
-            </div>
-            <div>
-              <span className="fv-card-header block text-[10px]">Reason</span>
-              <span
-                className="line-clamp-1 text-fv-muted"
-                title={currentChapter.leftOverlay.reason}
-              >
-                {currentChapter.leftOverlay.reason}
-              </span>
-            </div>
-            <div>
-              <span className="fv-card-header block text-[10px]">System &amp; Result</span>
-              <span
-                className="line-clamp-1 text-emerald-300"
-                title={currentChapter.leftOverlay.expectedResult}
-              >
-                {currentChapter.leftOverlay.responsibleSystem}
-              </span>
-            </div>
-            <div className="flex items-center justify-between sm:justify-end sm:gap-3">
-              <div>
-                <span className="fv-card-header block text-[10px]">AI Conf / Prog</span>
-                <span className="font-mono tabular-nums text-amber-300">
-                  {currentChapter.leftOverlay.aiConfidencePct}% •{' '}
-                  {Math.round(((chapterIndex + chapterProgress) / scenario.chapters.length) * 100)}%
-                </span>
-              </div>
-            </div>
-          </section>
-
-          <div className="min-h-[480px] flex-1 lg:min-h-[540px]">
+      {/* Primary Hero Workspace Grid: Digital Twin Dominance + Subdued Command Panels */}
+      <div className="grid min-h-[580px] grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="flex min-h-[580px] min-w-0 flex-col gap-2 lg:col-span-7 xl:col-span-8">
+          <div className="min-h-[520px] flex-1 lg:min-h-[580px]">
             <DigitalTwinCanvas snapshot={snapshot} />
           </div>
 
-          {/* Always-Visible Story Narrator Box (Flush with 8px Grid) */}
+          {/* Centered Hollywood Documentary Subtitles */}
           <StoryNarratorBox />
 
-          {/* Bottom Scenario Director Timeline & Controls */}
+          {/* Single Authoritative Story Director Transport */}
           <ScenarioDirectorBar />
         </div>
 
-        {/* Dedicated Right Column: Bounded Scrollable Stack Equalized to Viewport Height */}
-        <div className="flex min-h-[480px] min-w-0 flex-col gap-4 lg:col-span-5 lg:max-h-[780px] lg:overflow-y-auto lg:pr-1 xl:col-span-4">
+        {/* Dedicated Right Column: Recedes visually to keep focus on Digital Twin & Captions */}
+        <div className="flex min-h-[480px] min-w-0 flex-col gap-4 opacity-95 transition-opacity duration-200 hover:opacity-100 lg:col-span-5 lg:max-h-[780px] lg:overflow-y-auto lg:pr-1 xl:col-span-4">
           <MissionWorkspacePanel snapshot={snapshot} operatorRole="Incident Commander" />
           <QnxOrchestrationCorePanel snapshot={snapshot} />
           <section aria-label="Recent Incident Events" className="fv-card shrink-0 p-4 text-xs">

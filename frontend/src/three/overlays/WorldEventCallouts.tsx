@@ -175,26 +175,32 @@ export const WorldEventCallouts = memo(function WorldEventCallouts({
           {c.kind === 'event' ? (
             <div className="pointer-events-none flex flex-col items-center transition-all duration-300">
               <div
-                className={`w-[248px] rounded-md border bg-[#090b10]/92 px-3 py-2 text-left shadow-xl backdrop-blur-md ${
+                className={`w-[216px] rounded-md border bg-[#07090d]/88 px-2.5 py-1.5 text-left shadow-xl backdrop-blur-md ${
                   c.critical
                     ? 'border-red-500/85 shadow-[0_0_24px_rgba(220,38,38,0.35)]'
                     : 'border-amber-400/80 shadow-[0_0_18px_rgba(217,119,6,0.22)]'
                 }`}
               >
-                <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                <div className="flex items-center gap-1.5 font-mono text-[9.5px] font-bold uppercase tracking-wider text-amber-300">
                   {c.critical && (
                     <span
                       className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-red-500"
                       aria-hidden="true"
                     />
                   )}
-                  <span>{c.headline}</span>
+                  <span className="truncate">{c.headline}</span>
                 </div>
-                <div className="mt-1 text-[10.5px] leading-snug text-fv-text">{c.description}</div>
-                <div className="mt-1.5 border-t border-white/[0.1] pt-1 font-mono text-[9.5px] text-sky-300">
-                  {c.qnxAction}
+                <div className="mt-1 space-y-0.5 text-[10px] leading-tight">
+                  <div className="text-fv-text">{c.description}</div>
+                  <div className="font-mono text-[9px] text-amber-400/80">↓</div>
+                  <div className="font-mono text-[9.5px] text-sky-300">
+                    {c.qnxAction.replace(/^Decision:\s*/i, '')}
+                  </div>
+                  <div className="font-mono text-[9px] text-emerald-400/80">↓</div>
+                  <div className="font-mono text-[9.5px] font-medium text-emerald-300">
+                    {c.result.replace(/^Result:\s*/i, '')}
+                  </div>
                 </div>
-                <div className="font-mono text-[9.5px] text-emerald-300">{c.result}</div>
               </div>
               <div className="h-2.5 w-0.5 bg-amber-400/90" />
               <div className="h-1.5 w-1.5 rotate-45 border-b border-r border-amber-400 bg-amber-400" />
