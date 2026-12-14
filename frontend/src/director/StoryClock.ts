@@ -63,3 +63,27 @@ export function advanceStoryClockProgress(
     completed: next >= 1
   };
 }
+
+/**
+ * Maps a live TTS utterance character offset to the exact spoken sentence index,
+ * falling back to the StoryClock sentence index when TTS boundary events are inactive.
+ */
+export function resolveSpokenSentenceIndex(
+  sentences: readonly string[],
+  charIndex: number | null,
+  fallbackIndex: number
+): number {
+  if (sentences.length === 0) return 0;
+  if (charIndex === null || charIndex < 0) {
+    return Math.max(0, Math.min(sentences.length - 1, fallbackIndex));
+  }
+  let cursor = 0;
+  for (let i = 0; i < sentences.length; i++) {
+    const len = sentences[i]!.length + 1; // +1 for joining space
+    if (charIndex < cursor + len) {
+      return i;
+    }
+    cursor += len;
+  }
+  return sentences.length - 1;
+}

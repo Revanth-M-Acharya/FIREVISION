@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getScenarioById, SCENARIO_CATALOG } from '../src/director/ScenarioCatalog';
-import { evaluateStoryClock } from '../src/director/StoryClock';
+import { evaluateStoryClock, resolveSpokenSentenceIndex } from '../src/director/StoryClock';
 import {
   computeContinuousTickForChapter,
   evaluateChapterCameraSpline
@@ -120,5 +120,13 @@ describe('ScenarioDirector (Phase 9.7)', () => {
     store.getState().advanceFrame(0.5);
     expect(store.getState().chapterIndex).toBe(1);
     store.getState().setVoiceEnabled(false);
+  });
+
+  it('maps TTS boundary character offsets to exact spoken sentences without drift', () => {
+    const sentences = ['First sentence.', 'Second sentence here.', 'Third sentence.'];
+    expect(resolveSpokenSentenceIndex(sentences, null, 1)).toBe(1);
+    expect(resolveSpokenSentenceIndex(sentences, 4, 0)).toBe(0);
+    expect(resolveSpokenSentenceIndex(sentences, 18, 0)).toBe(1);
+    expect(resolveSpokenSentenceIndex(sentences, 42, 0)).toBe(2);
   });
 });

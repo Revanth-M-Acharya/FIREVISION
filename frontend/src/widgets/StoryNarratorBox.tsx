@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Cpu, MessageSquareText, Volume2, VolumeX } from 'lucide-react';
 import { getScenarioById } from '../director/ScenarioCatalog';
-import { evaluateStoryClock } from '../director/StoryClock';
+import { evaluateStoryClock, resolveSpokenSentenceIndex } from '../director/StoryClock';
 import {
   pauseNarration,
   resumeNarration,
@@ -29,8 +29,10 @@ export function StoryNarratorBox() {
   const scenario = getScenarioById(scenarioId);
   const ch = scenario.chapters[chapterIndex] ?? scenario.chapters[0]!;
   const fullScript = ch.voiceScript.join(' ');
+  const [spokenCharIndex, setSpokenCharIndex] = useState<number | null>(null);
 
   useEffect(() => {
+    setSpokenCharIndex(null);
     if (!voiceEnabled || voiceMuted) {
       stopNarration();
       setVoiceSpeaking(false);
@@ -38,7 +40,11 @@ export function StoryNarratorBox() {
     }
     speakNarration(fullScript, Math.min(1.35, Math.max(0.85, speed * 0.95)), {
       onStart: () => setVoiceSpeaking(true),
-      onEnd: () => setVoiceSpeaking(false)
+      onEnd: () => {
+        setVoiceSpeaking(false);
+        setSpokenCharIndex(null);
+      },
+      onBoundary: (charIdx) => setSpokenCharIndex(charIdx)
     });
     return () => {
       stopNarration();
@@ -61,7 +67,11 @@ export function StoryNarratorBox() {
 
   const clockFrame = evaluateStoryClock(ch, chapterIndex, chapterProgress);
   const sentences = ch.voiceScript;
-  const activeSentenceIdx = clockFrame.captionSentenceIndex;
+  const activeSentenceIdx = resolveSpokenSentenceIndex(
+    sentences,
+    voiceEnabled && !voiceMuted ? spokenCharIndex : null,
+    clockFrame.captionSentenceIndex
+  );
 
   return (
     <motion.section
@@ -101,13 +111,17 @@ export function StoryNarratorBox() {
         </div>
       </div>
 
-      {/* Synchronized Sentence Highlighting */}
+      {/* Synchronized Sentence Highlighting (Fade previous, highlight active) */}
       <p className="mt-1.5 text-[12px] leading-relaxed">
         {sentences.map((sentence, idx) => (
           <span
             key={sentence}
-            className={`mr-1.5 transition-colors duration-300 ${
-              idx === activeSentenceIdx ? 'font-medium text-amber-100' : 'text-fv-muted'
+            className={`mr-1.5 transition-all duration-300 ${
+              idx === activeSentenceIdx
+                ? 'font-medium text-amber-100 opacity-100'
+                : idx < activeSentenceIdx
+                  ? 'text-fv-muted opacity-45'
+                  : 'text-fv-muted opacity-70'
             }`}
           >
             {sentence}
