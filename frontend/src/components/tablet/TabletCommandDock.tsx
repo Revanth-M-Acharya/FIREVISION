@@ -1,10 +1,10 @@
 import {
-  Activity,
   Box,
   ClipboardList,
   HeartPulse,
   ListChecks,
   Map,
+  Radar,
   Radio,
   Settings,
   ShieldAlert,
@@ -14,6 +14,7 @@ import {
 export type TabletCenterModule =
   | 'map'
   | 'decisions'
+  | 'advisor'
   | 'teams'
   | 'assignments'
   | 'resources'
@@ -36,7 +37,7 @@ const DOCK_MODULES = [
   { id: 'medical', label: 'Medical', icon: HeartPulse, enabled: true },
   { id: 'communications', label: 'Communications', icon: Radio, enabled: true },
   { id: 'map', label: 'Map', icon: Map, enabled: true },
-  { id: 'events', label: 'Events', icon: Activity, enabled: false },
+  { id: 'advisor', label: 'Advisor', icon: Radar, enabled: true },
   { id: 'logs', label: 'Logs', icon: ClipboardList, enabled: false },
   { id: 'settings', label: 'Settings', icon: Settings, enabled: false }
 ] as const;

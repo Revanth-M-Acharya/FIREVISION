@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Columns2, Maximize2, Pause, Play, RotateCcw, ShieldAlert } from 'lucide-react';
 import { buildTabletTacticalData } from '../components/tablet/buildTabletTacticalData';
+import { AdvisorPanel } from '../components/tablet/advisor/AdvisorPanel';
+import { evaluateQnxAdvisorState } from '../components/tablet/advisor/QnxAdvisorEngine';
 import { evaluateCommanderDecisionEngine } from '../components/tablet/decisions/CommanderDecisionEngine';
 import { DecisionCommandPanel } from '../components/tablet/decisions/DecisionCommandPanel';
 import { GlobalSearchBar, type GlobalSearchMatch } from '../components/tablet/GlobalSearchBar';
@@ -278,6 +280,43 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
     return [...base, ...cmdEntries, ...expiredEntries].sort((a, b) => a.elapsedS - b.elapsedS);
   }, [scenario, chapterIndex, missionElapsedS, snapshot, issuedCommands, loggedExpiredCheckpoints]);
 
+  // Phase 12.6 Read-Only QNX Tactical Advisor (strictly advisory, zero execution authority)
+  const advisorState = useMemo(
+    () =>
+      evaluateQnxAdvisorState({
+        snapshot,
+        scenario,
+        chapterIndex,
+        chapterProgress,
+        missionElapsedS,
+        operations: operationsModel,
+        decisionState,
+        issuedCommands,
+        loggedExpiredCheckpoints,
+        facilitySystems,
+        qnx,
+        radioDelivered: radioState.delivered,
+        missionStatus,
+        emergencyLevel
+      }),
+    [
+      snapshot,
+      scenario,
+      chapterIndex,
+      chapterProgress,
+      missionElapsedS,
+      operationsModel,
+      decisionState,
+      issuedCommands,
+      loggedExpiredCheckpoints,
+      facilitySystems,
+      qnx,
+      radioState.delivered,
+      missionStatus,
+      emergencyLevel
+    ]
+  );
+
   const resetAllSynchronizedState = (nextScenarioId?: string) => {
     if (nextScenarioId !== undefined) {
       setScenarioId(nextScenarioId);
@@ -524,6 +563,8 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
                   onAcknowledge={acknowledgeRadioTransmission}
                   onMarkRead={markRadioTransmissionRead}
                 />
+              ) : activeCenterModule === 'advisor' ? (
+                <AdvisorPanel advisor={advisorState} />
               ) : (
                 <TacticalBuildingMap
                   snapshot={snapshot}
