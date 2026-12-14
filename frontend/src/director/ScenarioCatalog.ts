@@ -216,9 +216,9 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       qnxCapabilityHighlight:
         'Deterministic 250 Hz scheduling & adaptive partitioning protect critical services.',
       voiceScript: [
-        'QNX continuously validates all sensor channels, power buses, and personnel beacons across ASTRAFORGE AMC-01.',
-        'Adaptive partitioning guarantees that safety telemetry never competes with factory workloads.',
-        'Every real-time deadline is met under two milliseconds as the shift runs normally.'
+        'Inside Astraforge AMC-01, robots, forklifts, and crew move in steady rhythm.',
+        'Behind the scenes, QNX watches every sensor and power line without ever slowing down.',
+        'Even under full production load, life-safety checks stay isolated and protected.'
       ],
       voiceNarrationPlaceholder: `[Placeholder] Chapter 1: QNX continuously validates all sensor channels.`,
       completionCondition: 'Baseline shift tour completes',
@@ -261,9 +261,9 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       },
       qnxCapabilityHighlight: 'Deterministic scheduling prevented a delayed thermal alarm.',
       voiceScript: [
-        `QNX has identified an abnormal rise in temperature inside ${tpl.originZone}.`,
-        'Multiple independent sensors now agree that this is not a false alarm.',
-        'The system is elevating priority and preparing to take authoritative control.'
+        `Inside ${tpl.originZone}, temperatures suddenly climb past normal limits.`,
+        'Multiple sensors confirm this is no glitch — something is overheating fast.',
+        'QNX immediately raises alert priority so the building gains fourteen critical extra seconds.'
       ],
       voiceNarrationPlaceholder: `[Placeholder] Chapter 2: QNX detects inconsistent thermal signatures in ${tpl.originZone}.`,
       completionCondition: 'Thermal anomaly isolated',
@@ -311,9 +311,9 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       qnxCapabilityHighlight:
         'Priority inheritance prevented sensor fusion deadlock under burst load.',
       voiceScript: [
-        'QNX performs deterministic sensor fusion across smoke, gas, and thermal camera channels.',
-        'Two-out-of-three voting rejects false alarms and locks confidence at ninety-nine percent.',
-        'QNX now predicts smoke migration and prepares compartment isolation.'
+        'Within moments, optical smoke detectors and gas sensors trip together.',
+        'Instead of sounding a blind panic alarm, QNX cross-checks three feeds and hits ninety-nine percent certainty.',
+        'It predicts where smoke will travel next and prepares to lock the danger inside one room.'
       ],
       voiceNarrationPlaceholder: `[Placeholder] Chapter 3: QNX performs deterministic sensor fusion.`,
       completionCondition: 'Multi-sensor cross-validation complete',
@@ -361,9 +361,9 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       qnxCapabilityHighlight:
         'Fault containment & deterministic IPC avoided cascade HVAC/power failure.',
       voiceScript: [
-        'QNX has assumed authoritative emergency command over the facility.',
-        'To prevent smoke from contaminating the main spine within forty-two seconds, QNX seals Fire Door FD-12 and shuts down HVAC.',
-        'Four-eighty-volt robotics are halted, elevators are recalled, and Stair-B is pressurized.'
+        'The emergency is confirmed, and several building systems demand the processor at the exact same instant.',
+        'QNX immediately reorganizes execution so every life-critical task runs without delay.',
+        'Fire Door FD-12 seals shut, airflow stops, robots halt safely, and clean rescue stairs pressurize.'
       ],
       voiceNarrationPlaceholder: `[Placeholder] Chapter 4: QNX assumes command authority and isolates Zone 1.`,
       completionCondition: 'QNX takeover & E-Stop verified',
@@ -410,9 +410,9 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       qnxCapabilityHighlight:
         'IPC synchronized 18 building, lighting, and routing services in real time.',
       voiceScript: [
-        'QNX computes the safest evacuation graph across all unobstructed exits.',
-        'Because Corridor B is compromised, QNX illuminates green floor paths toward Stair-A and reserves the West Staircase for firefighters.',
-        'All mobile personnel reach Muster Zone A without congestion.'
+        'Workers need a clear path out before smoke reaches the main hallways.',
+        'Because Corridor B is blocked, QNX lights safe green paths toward Stair-A and saves Stair-B for firefighters.',
+        'All ten workers reach the outside assembly zone safely without congestion.'
       ],
       voiceNarrationPlaceholder: `[Placeholder] Chapter 5: QNX computes the safest evacuation graph.`,
       completionCondition: 'Personnel reach Muster Zone A',
@@ -459,9 +459,9 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       qnxCapabilityHighlight:
         'RT latency remained below 2ms across multi-agency dispatch telemetry.',
       voiceScript: [
-        'QNX coordinates arriving fire, ambulance, and police units before they enter the building.',
-        'Responders receive the exact fire location, lithium hazard classification, and trapped victim coordinates.',
-        'Dedicated ingress lanes are cleared on the south apron.'
+        'Fire engines, paramedics, and police arrive on the south apron within moments.',
+        'Before stepping inside, commanders see the exact fire room, hazard class, and trapped worker.',
+        'Police clear the gate lane so responders move in fast with zero guesswork.'
       ],
       voiceNarrationPlaceholder: `[Placeholder] Chapter 6: QNX coordinates arriving responders.`,
       completionCondition: 'Exterior cordon & EMS staging complete',
@@ -508,9 +508,9 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       },
       qnxCapabilityHighlight: 'Microkernel isolated degraded GAS-201 fault with zero cascade.',
       voiceScript: [
-        'QNX maintains deterministic communication even as heat degrades gas sensor GAS-201.',
-        'Microkernel isolation contains the sensor fault while RECON-BOT-01 streams live thermal reconnaissance.',
-        'QNX selects the pressurized Stair-B bypass, cutting thirty-eight seconds off responder entry.'
+        'Rising heat knocks out a corridor gas sensor — a fault that could blind an ordinary system.',
+        'QNX isolates that failed sensor cleanly while our scout robot streams live thermal vision ahead.',
+        'QNX guides crews through the clean stairwell bypass, saving thirty-eight precious seconds.'
       ],
       voiceNarrationPlaceholder: `[Placeholder] Chapter 7: QNX maintains deterministic communication and guides robot scout.`,
       completionCondition: 'Thermal recon & route replanning verified',
@@ -556,9 +556,9 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       qnxCapabilityHighlight:
         'Real-time deadlines 100% met under peak multi-crew suppression load.',
       voiceScript: [
-        'QNX continuously re-evaluates flashover risk as firefighters and deluge sprinklers engage the seat of the fire.',
-        'Every responder SCBA margin and thermal boundary is tracked deterministically.',
-        'Heat release drops rapidly while Server Room 202 remains completely protected.'
+        'Twin hose teams and sprinklers hit the fire together while QNX watches every air tank and heat zone.',
+        'Live tracking keeps the rescue airlock clear and protects nearby critical servers.',
+        'Heat drops rapidly as ninety percent of the blaze comes under control.'
       ],
       voiceNarrationPlaceholder: `[Placeholder] Chapter 8: QNX continuously re-evaluates hazards during suppression.`,
       completionCondition: 'Fire front stabilized for extraction',
@@ -604,9 +604,9 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       },
       qnxCapabilityHighlight: 'Deterministic priority scheduling ensured P1 rescue never starved.',
       voiceScript: [
-        'QNX verifies suppression success and guides Rescue Team Alpha through the pressurized Stair-B airlock.',
-        'Trapped Occupant-01 is extracted and handed off directly to waiting EMS paramedics.',
-        'Survivability is restored to ninety-two percent with zero fatalities.'
+        'With flames beaten back, Rescue Alpha enters through the clean pressurized stairwell.',
+        'QNX guides the team straight to the trapped technician and hands off care to waiting paramedics.',
+        'Survivability recovers to ninety-two percent with zero fatalities.'
       ],
       voiceNarrationPlaceholder: `[Placeholder] Chapter 9: QNX verifies suppression and guides victim rescue.`,
       completionCondition: 'Victim evacuated & hospital transfer confirmed',
@@ -655,9 +655,9 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       qnxCapabilityHighlight:
         '100% real-time deadlines met from detection through verified recovery.',
       voiceScript: [
-        'QNX validates thermal cooling, purges residual smoke, and confirms zero hotspots with RECON-BOT-01.',
-        'Four-eighty-volt power is restored and the Black Box audit trail is cryptographically sealed.',
-        'QNX did not simply monitor the incident — QNX understood, reasoned, and guaranteed deterministic execution.'
+        'Our scout robot confirms every hotspot is cool while roof exhaust clears the remaining smoke.',
+        'QNX restores safe facility power and seals an unforgeable digital log of every decision.',
+        'When every second counted, QNX did not just watch the crisis — it protected every life.'
       ],
       voiceNarrationPlaceholder: `[Placeholder] Chapter 10: QNX validates recovery and archives the mission.`,
       completionCondition: 'Recovery 100% complete',
