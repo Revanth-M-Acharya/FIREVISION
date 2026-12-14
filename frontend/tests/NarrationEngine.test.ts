@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  narrationEngine,
   NarrationEngine,
   type NarrationPlaybackRequest,
   type VoiceProviderAdapter
@@ -80,5 +81,15 @@ describe('NarrationEngine (Phase 11.1)', () => {
     expect(openai.resumeMock).toHaveBeenCalledTimes(1);
     expect(openai.stopMock).toHaveBeenCalled();
     expect(engine.getActiveProviderId()).toBeNull();
+  });
+
+  it('registers OpenAI, ElevenLabs, Azure, Google, and Browser providers in strict priority order', () => {
+    expect(narrationEngine.getProviders().map((p) => p.id)).toEqual([
+      'openai',
+      'elevenlabs',
+      'azure',
+      'google',
+      'browser'
+    ]);
   });
 });
