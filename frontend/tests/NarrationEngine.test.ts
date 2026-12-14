@@ -4,6 +4,7 @@ import { buildMovieSubtitleLines } from '../src/director/SubtitleFormatter';
 import {
   narrationEngine,
   NarrationEngine,
+  resolveVoiceDirection,
   type NarrationPlaybackRequest,
   type VoiceProviderAdapter
 } from '../src/director/narration';
@@ -108,5 +109,19 @@ describe('NarrationEngine (Phase 11.1)', () => {
         }
       }
     }
+  });
+
+  it('varies voice tone, urgency rate, pitch, and breathing silence across chapter arc (Phase 11.6)', () => {
+    expect(resolveVoiceDirection(1).tone).toBe('calm');
+    expect(resolveVoiceDirection(2).tone).toBe('alert');
+    expect(resolveVoiceDirection(4).tone).toBe('critical');
+    expect(resolveVoiceDirection(9).tone).toBe('relief');
+    expect(resolveVoiceDirection(10).tone).toBe('recovery');
+    expect(resolveVoiceDirection(4).rateMultiplier).toBeGreaterThan(
+      resolveVoiceDirection(1).rateMultiplier
+    );
+    expect(resolveVoiceDirection(10).pauseGapMs).toBeGreaterThan(
+      resolveVoiceDirection(4).pauseGapMs
+    );
   });
 });

@@ -8,6 +8,8 @@ export interface SpeakNarrationCallbacks {
   readonly onEnd?: () => void;
   readonly onBoundary?: (charIndex: number) => void;
   readonly onSentenceStart?: (sentenceIndex: number) => void;
+  readonly pitch?: number;
+  readonly pauseGapMs?: number;
 }
 
 let activeSequenceToken = 0;
@@ -137,8 +139,10 @@ export function speakSentenceSequence(
     // Ignore cancel errors
   }
 
-  const clampedRate = Math.max(0.75, Math.min(1.35, rate * 0.96));
-  const breathPauseMs = Math.round(220 / Math.max(0.75, Math.min(1.4, rate)));
+  const clampedRate = Math.max(0.75, Math.min(1.65, rate * 0.96));
+  const targetPitch = Math.max(0.9, Math.min(1.1, callbacks?.pitch ?? 1.0));
+  const basePause = callbacks?.pauseGapMs ?? 260;
+  const breathPauseMs = Math.round(basePause / Math.max(0.75, Math.min(1.5, rate)));
   const sentenceOffsets: number[] = [];
   let offset = 0;
   for (const s of sentences) {
@@ -170,7 +174,7 @@ export function speakSentenceSequence(
       }
       utterance.lang = preferredVoice?.lang || 'en-US';
       utterance.rate = clampedRate;
-      utterance.pitch = 1.0;
+      utterance.pitch = targetPitch;
       utterance.volume = 0.94;
 
       utterance.onstart = () => {

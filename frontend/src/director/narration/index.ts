@@ -9,6 +9,7 @@ import { NarrationEngine } from './NarrationEngine';
 
 export * from './types';
 export { BrowserTtsProvider } from './BrowserTtsProvider';
+export { resolveVoiceDirection, type VoiceDirectionProfile } from './VoiceDirection';
 export {
   AzureNeuralTtsProvider,
   configureVoiceProviders,

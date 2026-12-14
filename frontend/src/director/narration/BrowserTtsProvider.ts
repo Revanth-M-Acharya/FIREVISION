@@ -28,6 +28,8 @@ export class BrowserTtsProvider implements VoiceProviderAdapter {
     }
     const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
     speakSentenceSequence(request.sentences, request.rate, {
+      pitch: request.pitch,
+      pauseGapMs: request.pauseGapMs,
       onStart: () => {
         const t1 = typeof performance !== 'undefined' ? performance.now() : Date.now();
         request.callbacks?.onLatencyMs?.(Math.max(0, Math.round(t1 - t0)), this.id);

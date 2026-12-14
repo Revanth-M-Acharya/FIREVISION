@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { getScenarioById } from '../director/ScenarioCatalog';
 import { evaluateStoryClock, resolveSpokenSentenceIndex } from '../director/StoryClock';
 import { buildMovieSubtitleLines } from '../director/SubtitleFormatter';
-import { narrationEngine } from '../director/narration';
+import { narrationEngine, resolveVoiceDirection } from '../director/narration';
 import { useScenarioDirectorStore } from '../state/useScenarioDirectorStore';
 
 const KEYWORD_PATTERN =
@@ -54,9 +54,13 @@ export function StoryNarratorBox() {
       setActiveVoiceSentenceIndex(null);
       return;
     }
+    const dir = resolveVoiceDirection(ch.index);
     void narrationEngine.speak({
       sentences: ch.voiceScript,
-      rate: Math.min(1.85, Math.max(1.25, speed * 1.45)),
+      rate: Math.min(1.85, Math.max(1.15, speed * 1.45 * dir.rateMultiplier)),
+      tone: dir.tone,
+      pitch: dir.pitch,
+      pauseGapMs: dir.pauseGapMs,
       callbacks: {
         onStart: () => setVoiceSpeaking(true),
         onSentenceStart: (idx) => setActiveVoiceSentenceIndex(idx),
@@ -76,6 +80,7 @@ export function StoryNarratorBox() {
   }, [
     voiceEnabled,
     voiceMuted,
+    ch.index,
     ch.voiceScript,
     voiceReplayNonce,
     speed,

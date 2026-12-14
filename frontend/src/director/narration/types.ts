@@ -27,6 +27,8 @@ export interface NarrationPlaybackRequest {
   readonly sentences: readonly string[];
   readonly rate: number;
   readonly tone?: NarrationTone;
+  readonly pitch?: number;
+  readonly pauseGapMs?: number;
   readonly preferredProvider?: VoiceProviderId;
   readonly callbacks?: NarrationCallbacks;
 }
