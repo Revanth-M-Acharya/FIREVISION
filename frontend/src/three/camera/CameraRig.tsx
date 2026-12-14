@@ -3,7 +3,9 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, OrthographicCamera, PerspectiveCamera } from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { computeCameraDirectorShot } from '../../simulation/CameraDirectorEngine';
+import { getScenarioById } from '../../director/ScenarioCatalog';
+import { evaluateChapterCameraSpline } from '../../director/ScenarioDirectorEngine';
+import { useScenarioDirectorStore } from '../../state/useScenarioDirectorStore';
 import type {
   BuildingModel,
   CameraPreset,
@@ -28,7 +30,7 @@ interface CameraRigProps {
 
 export function CameraRig({
   preset,
-  tick = 0,
+  tick: _tick = 0,
   building,
   selectedFloorId,
   selectedRoomId,
@@ -220,7 +222,10 @@ export function CameraRig({
     }
 
     if (preset === 'GuidedTour') {
-      const shot = computeCameraDirectorShot(tick, building);
+      const dir = useScenarioDirectorStore.getState();
+      const scenario = getScenarioById(dir.scenarioId);
+      const chapter = scenario.chapters[dir.chapterIndex] ?? scenario.chapters[0]!;
+      const shot = evaluateChapterCameraSpline(chapter, dir.chapterProgress);
       scratchPos.set(shot.position[0], shot.position[1], shot.position[2]);
       scratchTarget.set(shot.target[0], shot.target[1], shot.target[2]);
       camera.position.lerp(scratchPos, alpha * 0.55);

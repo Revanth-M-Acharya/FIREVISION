@@ -4,13 +4,16 @@ import { motion } from 'framer-motion';
 import { AlertTriangle, Flame, Map, Radio, ShieldAlert, Users } from 'lucide-react';
 import { FloatingFloorPlanWindow } from '../components/FloatingFloorPlanWindow';
 import { StatusBadge } from '../components/StatusBadge';
+import { getScenarioById } from '../director/ScenarioCatalog';
 import { computeCommandCenterActivationState } from '../simulation/CommandCenterActivationEngine';
+import { useScenarioDirectorStore } from '../state/useScenarioDirectorStore';
 import { useUiStore } from '../state/useUiStore';
 import { DigitalTwinCanvas } from '../three/scene/DigitalTwinCanvas';
 import type { DigitalTwinSnapshot } from '../types/snapshot';
 import { firefighterStateColor } from '../utils/colorScale';
 import { formatDurationSeconds } from '../utils/formatters';
 import { MissionWorkspacePanel } from '../widgets/MissionWorkspacePanel';
+import { ScenarioDirectorBar } from '../widgets/ScenarioDirectorBar';
 
 interface DashboardPageProps {
   readonly snapshot: DigitalTwinSnapshot;
@@ -29,6 +32,11 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
   const toggleFloorPlanOpen = useUiStore((s) => s.toggleFloorPlanOpen);
   const toggleFloorPlanPinned = useUiStore((s) => s.toggleFloorPlanPinned);
   const activation = useMemo(() => computeCommandCenterActivationState(snapshot), [snapshot]);
+  const scenarioId = useScenarioDirectorStore((s) => s.scenarioId);
+  const chapterIndex = useScenarioDirectorStore((s) => s.chapterIndex);
+  const chapterProgress = useScenarioDirectorStore((s) => s.chapterProgress);
+  const scenario = getScenarioById(scenarioId);
+  const currentChapter = scenario.chapters[chapterIndex] ?? scenario.chapters[0]!;
 
   if (modelViewMode) {
     return <DigitalTwinCanvas snapshot={snapshot} />;
@@ -121,8 +129,62 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
 
       {/* Primary Hero Workspace Grid: ~68% 3D Digital Twin + 32% Mission Control */}
       <div className="grid min-h-[540px] flex-1 grid-cols-1 gap-2.5 xl:grid-cols-12">
-        <div className="min-h-[500px] xl:col-span-8">
-          <DigitalTwinCanvas snapshot={snapshot} />
+        <div className="flex min-h-[500px] flex-col gap-2 xl:col-span-8">
+          {/* Left Panel: Chapter Objective, Reason, Expected Result, Responsible System, AI Confidence */}
+          <section
+            aria-label="Scenario Chapter Briefing"
+            className="fv-card grid grid-cols-2 gap-x-4 gap-y-1 px-3 py-2 text-[11px] sm:grid-cols-5"
+          >
+            <div className="col-span-2 sm:col-span-1">
+              <span className="fv-card-header block text-[10px]">
+                Chapter {String(currentChapter.index).padStart(2, '0')}/10
+              </span>
+              <span className="font-semibold text-fv-text">{currentChapter.title}</span>
+            </div>
+            <div>
+              <span className="fv-card-header block text-[10px]">Objective</span>
+              <span
+                className="line-clamp-1 text-fv-text"
+                title={currentChapter.leftOverlay.objective}
+              >
+                {currentChapter.leftOverlay.objective}
+              </span>
+            </div>
+            <div>
+              <span className="fv-card-header block text-[10px]">Reason</span>
+              <span
+                className="line-clamp-1 text-fv-muted"
+                title={currentChapter.leftOverlay.reason}
+              >
+                {currentChapter.leftOverlay.reason}
+              </span>
+            </div>
+            <div>
+              <span className="fv-card-header block text-[10px]">System &amp; Result</span>
+              <span
+                className="line-clamp-1 text-emerald-300"
+                title={currentChapter.leftOverlay.expectedResult}
+              >
+                {currentChapter.leftOverlay.responsibleSystem}
+              </span>
+            </div>
+            <div className="flex items-center justify-between sm:justify-end sm:gap-3">
+              <div>
+                <span className="fv-card-header block text-[10px]">AI Conf / Prog</span>
+                <span className="font-mono tabular-nums text-amber-300">
+                  {currentChapter.leftOverlay.aiConfidencePct}% •{' '}
+                  {Math.round(((chapterIndex + chapterProgress) / scenario.chapters.length) * 100)}%
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <div className="min-h-[440px] flex-1">
+            <DigitalTwinCanvas snapshot={snapshot} />
+          </div>
+
+          {/* Bottom Scenario Director Timeline & Controls */}
+          <ScenarioDirectorBar />
         </div>
 
         <div className="min-h-[380px] xl:col-span-4">

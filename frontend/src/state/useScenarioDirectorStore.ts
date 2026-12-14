@@ -1,0 +1,121 @@
+import { create } from 'zustand';
+import {
+  getScenarioById,
+  type ScenarioChapter,
+  type ScenarioDefinition
+} from '../director/ScenarioCatalog';
+import { computeContinuousTickForChapter } from '../director/ScenarioDirectorEngine';
+
+export type DirectorPlaybackSpeed = 0.5 | 1 | 2 | 5;
+
+interface ScenarioDirectorState {
+  readonly enabled: boolean;
+  readonly scenarioId: string;
+  readonly chapterIndex: number;
+  readonly chapterProgress: number;
+  readonly playing: boolean;
+  readonly autoPlay: boolean;
+  readonly speed: DirectorPlaybackSpeed;
+  readonly awaitingManualContinue: boolean;
+
+  setEnabled: (enabled: boolean) => void;
+  setScenarioId: (scenarioId: string) => void;
+  setChapterIndex: (index: number) => void;
+  nextChapter: () => void;
+  previousChapter: () => void;
+  restartScenario: () => void;
+  setPlaying: (playing: boolean) => void;
+  setAutoPlay: (autoPlay: boolean) => void;
+  setSpeed: (speed: DirectorPlaybackSpeed) => void;
+  advanceFrame: (deltaSeconds: number) => number;
+}
+
+export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get) => ({
+  enabled: true,
+  scenarioId: 'battery-lab-fire',
+  chapterIndex: 0,
+  chapterProgress: 0,
+  playing: false,
+  autoPlay: true,
+  speed: 1,
+  awaitingManualContinue: false,
+
+  setEnabled: (enabled) => set({ enabled }),
+  setScenarioId: (scenarioId) =>
+    set({
+      scenarioId,
+      chapterIndex: 0,
+      chapterProgress: 0,
+      playing: false,
+      awaitingManualContinue: false
+    }),
+  setChapterIndex: (index) => {
+    const scenario = getScenarioById(get().scenarioId);
+    const clamped = Math.max(0, Math.min(scenario.chapters.length - 1, index));
+    set({
+      chapterIndex: clamped,
+      chapterProgress: 0,
+      awaitingManualContinue: false
+    });
+  },
+  nextChapter: () => {
+    const { scenarioId, chapterIndex } = get();
+    const scenario = getScenarioById(scenarioId);
+    if (chapterIndex < scenario.chapters.length - 1) {
+      set({
+        chapterIndex: chapterIndex + 1,
+        chapterProgress: 0,
+        awaitingManualContinue: false
+      });
+    } else {
+      set({ playing: false, chapterProgress: 1, awaitingManualContinue: false });
+    }
+  },
+  previousChapter: () => {
+    const { chapterIndex } = get();
+    set({
+      chapterIndex: Math.max(0, chapterIndex - 1),
+      chapterProgress: 0,
+      awaitingManualContinue: false
+    });
+  },
+  restartScenario: () =>
+    set({
+      chapterIndex: 0,
+      chapterProgress: 0,
+      playing: false,
+      awaitingManualContinue: false
+    }),
+  setPlaying: (playing) => set({ playing, awaitingManualContinue: false }),
+  setAutoPlay: (autoPlay) => set({ autoPlay }),
+  setSpeed: (speed) => set({ speed }),
+  advanceFrame: (deltaSeconds) => {
+    const state = get();
+    const scenario: ScenarioDefinition = getScenarioById(state.scenarioId);
+    const chapter: ScenarioChapter = scenario.chapters[state.chapterIndex] ?? scenario.chapters[0]!;
+    if (!state.playing || state.awaitingManualContinue) {
+      return computeContinuousTickForChapter(chapter, state.chapterProgress);
+    }
+
+    const duration = Math.max(1, chapter.estimatedDurationS);
+    const nextProgress = state.chapterProgress + (deltaSeconds * state.speed) / duration;
+
+    if (nextProgress >= 1) {
+      if (state.autoPlay && state.chapterIndex < scenario.chapters.length - 1) {
+        const nextIdx = state.chapterIndex + 1;
+        const nextCh = scenario.chapters[nextIdx]!;
+        set({ chapterIndex: nextIdx, chapterProgress: 0, awaitingManualContinue: false });
+        return computeContinuousTickForChapter(nextCh, 0);
+      }
+      set({
+        chapterProgress: 1,
+        playing: false,
+        awaitingManualContinue: state.chapterIndex < scenario.chapters.length - 1
+      });
+      return computeContinuousTickForChapter(chapter, 1);
+    }
+
+    set({ chapterProgress: nextProgress });
+    return computeContinuousTickForChapter(chapter, nextProgress);
+  }
+}));

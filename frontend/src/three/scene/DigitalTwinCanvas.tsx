@@ -18,6 +18,7 @@ import { FacilityEnvironment } from '../building/FacilityEnvironment';
 import { ProceduralBuilding } from '../building/ProceduralBuilding';
 import { ProductionCells } from '../building/ProductionCells';
 import { CameraRig } from '../camera/CameraRig';
+import { ScenarioDirectorDriver } from '../camera/ScenarioDirectorDriver';
 import { SceneControlsBar } from '../controls/SceneControlsBar';
 import { ProceduralHeatMap } from '../effects/ProceduralHeatMap';
 import { ViewportOverlay } from '../overlays/ViewportOverlay';
@@ -228,6 +229,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                 selectedFirefighterId={selectedFirefighterId}
                 resetNonce={cameraResetNonce}
               />
+              <ScenarioDirectorDriver />
 
               <FacilityEnvironment building={snapshot.building} />
               <ContactShadows

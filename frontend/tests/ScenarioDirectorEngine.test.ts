@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { getScenarioById, SCENARIO_CATALOG } from '../src/director/ScenarioCatalog';
+import {
+  computeContinuousTickForChapter,
+  evaluateChapterCameraSpline
+} from '../src/director/ScenarioDirectorEngine';
+import { useScenarioDirectorStore } from '../src/state/useScenarioDirectorStore';
+
+describe('ScenarioDirector (Phase 9.7)', () => {
+  it('provides 10 complete emergency scenarios each with 10 chapters and 5 camera shots', () => {
+    expect(SCENARIO_CATALOG).toHaveLength(10);
+    for (const scenario of SCENARIO_CATALOG) {
+      expect(scenario.chapters).toHaveLength(10);
+      for (const ch of scenario.chapters) {
+        expect(ch.voiceNarrationPlaceholder).toContain('[Placeholder]');
+        expect(ch.cameraShots.opening.position).toHaveLength(3);
+        expect(ch.cameraShots.main.position).toHaveLength(3);
+        expect(ch.cameraShots.closeUp.position).toHaveLength(3);
+        expect(ch.cameraShots.wide.position).toHaveLength(3);
+        expect(ch.cameraShots.ending.position).toHaveLength(3);
+      }
+    }
+  });
+
+  it('interpolates camera spline and continuous ticks smoothly without snapping', () => {
+    const ch = getScenarioById('battery-lab-fire').chapters[0]!;
+    const s0 = evaluateChapterCameraSpline(ch, 0);
+    const sMid = evaluateChapterCameraSpline(ch, 0.5);
+    const s1 = evaluateChapterCameraSpline(ch, 1);
+
+    expect(s0.position).toEqual(ch.cameraShots.opening.position);
+    expect(s1.position).toEqual(ch.cameraShots.ending.position);
+    expect(sMid.position).not.toEqual(s0.position);
+
+    const t0 = computeContinuousTickForChapter(ch, 0);
+    const tHalf = computeContinuousTickForChapter(ch, 0.5);
+    expect(tHalf).toBeGreaterThan(t0);
+    expect(tHalf).toBeLessThan(ch.tickEnd);
+  });
+
+  it('supports play, speed multiplier, manual mode pause, next/previous, and restart', () => {
+    const store = useScenarioDirectorStore;
+    store.getState().restartScenario();
+    store.getState().setAutoPlay(false);
+    store.getState().setSpeed(5);
+    store.getState().setPlaying(true);
+
+    // Chapter 1 duration is 8s; at 5x, 2s exceeds 100% progress and pauses for Manual Continue
+    store.getState().advanceFrame(2.0);
+    expect(store.getState().awaitingManualContinue).toBe(true);
+    expect(store.getState().playing).toBe(false);
+
+    store.getState().nextChapter();
+    expect(store.getState().chapterIndex).toBe(1);
+    store.getState().previousChapter();
+    expect(store.getState().chapterIndex).toBe(0);
+    store.getState().restartScenario();
+    expect(store.getState().chapterIndex).toBe(0);
+    expect(store.getState().chapterProgress).toBe(0);
+  });
+});
