@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { AudioDirector } from '../audio/AudioDirector';
 import { useAudioSettingsStore } from '../audio/AudioSettingsStore';
+import { QnxArchitectureOverlay } from '../components/qnx/QnxArchitectureOverlay';
+import { QnxSystemMonitorPanel } from '../components/qnx/QnxSystemMonitorPanel';
 import { buildTabletTacticalData } from '../components/tablet/buildTabletTacticalData';
 import { AfterActionReviewPanel } from '../components/tablet/aar/AfterActionReviewPanel';
 import { evaluateAfterActionReview } from '../components/tablet/aar/MissionReportEngine';
@@ -139,6 +141,8 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
   const [tabletExpanded, setTabletExpanded] = useState(false);
   const [activeCenterModule, setActiveCenterModule] = useState<TabletCenterModule>('map');
   const [selectedResponderId, setSelectedResponderId] = useState<string | null>(null);
+  const [qnxShowcaseOpen, setQnxShowcaseOpen] = useState(false);
+  const [qnxArchOverlayOpen, setQnxArchOverlayOpen] = useState(false);
   const uiAudioEnabled = useAudioSettingsStore((s) => s.audioEnabled);
   const setUiAudioEnabled = useAudioSettingsStore((s) => s.setAudioEnabled);
 
@@ -157,6 +161,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
   const handleSelectModule = useCallback(
     (mod: TabletCenterModule) => {
       playTabletUiCue('click', uiAudioEnabled);
+      setQnxShowcaseOpen(false);
       setActiveCenterModule(mod);
     },
     [uiAudioEnabled]
@@ -775,6 +780,11 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
         missionPackage={bootMissionPackage}
         onComplete={handleBootFlyInComplete}
       />
+      <QnxArchitectureOverlay
+        open={qnxArchOverlayOpen}
+        activeHopIndex={Math.floor(missionElapsedS * 2 + snapshot.tick)}
+        onClose={() => setQnxArchOverlayOpen(false)}
+      />
       {/* Synchronized Split-Screen Workspace */}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 lg:grid-cols-12">
         {/* LEFT PANE: Real-Time Synchronized Factory Digital Twin */}
@@ -874,6 +884,27 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
           <div className="flex items-center justify-between border-b border-[#1f242e] bg-[#08090c] px-3 py-1 font-mono text-[9px] text-gray-400">
             <span>QNX SDP 8.0 FIELD COMMAND TERMINAL • UNIT #IC-01</span>
             <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setQnxShowcaseOpen((v) => !v)}
+                aria-pressed={qnxShowcaseOpen}
+                aria-label="Toggle QNX RTOS Showcase"
+                className={`inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[9px] ${
+                  qnxShowcaseOpen
+                    ? 'border-blue-500 bg-blue-950/70 text-blue-200'
+                    : 'border-[#2b313d] bg-[#14171f] text-gray-300 hover:border-blue-500'
+                }`}
+              >
+                QNX RTOS
+              </button>
+              <button
+                type="button"
+                onClick={() => setQnxArchOverlayOpen(true)}
+                aria-label="Open QNX Architecture Overlay"
+                className="inline-flex items-center gap-1 rounded-sm border border-[#2b313d] bg-[#14171f] px-1.5 py-0.5 text-[9px] text-gray-300 hover:border-blue-500"
+              >
+                QNX Arch
+              </button>
               <button
                 type="button"
                 onClick={() => setGuidedModeEnabled(!guidedModeEnabled)}
@@ -1080,13 +1111,29 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
 
             <div className="relative flex min-h-0 flex-col lg:col-span-6">
               <motion.div
-                key={activeCenterModule}
+                key={qnxShowcaseOpen ? 'qnx-rtos' : activeCenterModule}
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.16, ease: 'easeOut' }}
                 className="flex min-h-0 flex-1 flex-col"
               >
-                {activeCenterModule === 'decisions' ? (
+                {qnxShowcaseOpen ? (
+                  <QnxSystemMonitorPanel
+                    qnx={qnx}
+                    scenario={scenario}
+                    chapterIndex={chapterIndex}
+                    missionElapsedS={missionElapsedS}
+                    snapshot={synchronizedSnapshot}
+                    activeCheckpointPresent={Boolean(decisionState.activeCheckpoint)}
+                    fps={fps}
+                    synchronized={syncValidation.synchronized}
+                    onHighlightRoom={(roomId, floorId) => {
+                      selectRoom(roomId);
+                      selectFloor(floorId);
+                    }}
+                    onOpenArchitectureOverlay={() => setQnxArchOverlayOpen(true)}
+                  />
+                ) : activeCenterModule === 'decisions' ? (
                   <DecisionCommandPanel
                     missionElapsedS={missionElapsedS}
                     decisionState={decisionState}
