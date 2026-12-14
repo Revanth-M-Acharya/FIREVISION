@@ -1332,10 +1332,10 @@
 - **Sound Cue:** Subtle Server Hum & Conveyor Cadence
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `Production nominal. QNX safety active.`
 - **Voice Script:**
-  1. Production is running normally inside Chemical Lab 202, where automated systems handle sensitive industrial chemicals.
-  2. Every storage tank, valve, and air sensor is monitored continuously by QNX without interrupting production.
-  3. The factory operates efficiently while safety remains active in the background.
-- **Judge Takeaway:** QNX protects critical operations without affecting productivity.
+  1. Inside Pump & Coolant Plant 108, high-capacity industrial pumps steadily circulate chilled coolant through pipelines feeding every production line across Astraforge AMC-01.
+  2. Behind the scenes, QNX continuously monitors line pressure, flow rates, pump health, and electrical panel stability without interrupting normal manufacturing output.
+  3. Even while thousands of liters move through the plant each minute, infrastructure protection channels remain isolated and ready for any rupture.
+- **Judge Takeaway:** QNX continuously protects critical industrial infrastructure during normal production.
 
 ### Chapter 02: Heat Anomaly Detected (`flood-ch-02`)
 - **Scene Objective:** Isolate localized anomaly at Pump & Coolant Plant 108
@@ -1346,10 +1346,10 @@
 - **Sound Cue:** Subtle Electrical Hum -> Soft Alert Chime
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `Heat spike confirmed. Priority elevated.`
 - **Voice Script:**
-  1. Inside Pump & Coolant Plant 108, temperatures suddenly climb past normal limits.
-  2. Multiple sensors confirm this is no glitch — something is overheating fast.
-  3. QNX immediately raises alert priority so the building gains fourteen critical extra seconds.
-- **Judge Takeaway:** Early deterministic warning buys 14 extra seconds.
+  1. Without warning, a sudden pressure drop signals that a high-pressure coolant pipe or industrial water main has ruptured inside Pump & Coolant Plant 108.
+  2. Pressure sensors, ultrasonic flow meters, and floor leak detectors identify the abnormal water discharge within milliseconds as thousands of liters begin spreading.
+  3. QNX immediately elevates the incident priority above routine operations, gaining critical seconds before rising water reaches nearby electrical switchgear.
+- **Judge Takeaway:** Deterministic detection minimizes flood escalation.
 
 ### Chapter 03: Smoke & Gas Detected (`flood-ch-03`)
 - **Scene Objective:** Cross-validate smoke, gas, and thermal signatures
@@ -1360,10 +1360,10 @@
 - **Sound Cue:** Ventilation Hiss + Three-Channel Confirm Chime
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `Smoke and gas verified at 99%.`
 - **Voice Script:**
-  1. Multiple gas sensors verify the leak while air quality begins to deteriorate.
-  2. QNX confirms the hazard using independent sensor data instead of relying on a single detector.
-  3. The system predicts how the toxic gas could spread through the facility.
-- **Judge Takeaway:** Sensor fusion prevents false alarms while accurately locating the hazard.
+  1. Rising floor water-level sensors, pressure transducers, flow meters, and pump telemetry all confirm an active, rapidly expanding flood inside the plant.
+  2. Rather than reacting to a single faulty gauge, QNX cross-checks multiple independent water and pump feeds to verify the rupture cleanly.
+  3. Within moments, the platform calculates the expected flood path and identifies every electrical panel and machine lying in harm's way.
+- **Judge Takeaway:** Sensor fusion accurately confirms flooding while preventing false alarms.
 
 ### Chapter 04: AI Confirms Fire & QNX Takeover (`flood-ch-04`)
 - **Scene Objective:** Activate facility alarm, E-Stop, and QNX deterministic dispatch
@@ -1374,10 +1374,10 @@
 - **Sound Cue:** Control Room Klaxon -> Fire Door Pneumatic Lock
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `QNX seals FD-12. HVAC shutdown active.`
 - **Voice Script:**
-  1. QNX immediately seals Chemical Lab 202 to stop the leak from spreading.
-  2. Ventilation is reconfigured to contain contaminated air inside the affected laboratory.
-  3. Nearby production equipment enters a safe shutdown while emergency systems remain fully operational.
-- **Judge Takeaway:** Critical containment actions execute simultaneously without delay.
+  1. With flooding confirmed, QNX initiates immediate containment across Pump & Coolant Plant 108 while simultaneously alerting the facility control room.
+  2. Main isolation valves slam shut, damaged coolant pumps power down, and at-risk electrical circuits disconnect before water reaches live distribution panels.
+  3. Automated flood barriers deploy around adjacent production corridors, confining the water surge deterministically before it can damage sensitive factory machinery.
+- **Judge Takeaway:** Critical containment actions occur simultaneously before water reaches sensitive equipment.
 
 ### Chapter 05: Factory Evacuation (`flood-ch-05`)
 - **Scene Objective:** Evacuate all non-emergency personnel to Muster Zone A
@@ -1388,10 +1388,10 @@
 - **Sound Cue:** Footsteps + Crowd Egress Flow + Door Seals
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `Corridor blocked. Green exit paths active.`
 - **Voice Script:**
-  1. Employees are guided away from contaminated areas using safe evacuation routes.
-  2. QNX continuously updates exit paths as air quality changes throughout the building.
-  3. Everyone reaches the assembly area safely while the hazard remains isolated.
-- **Judge Takeaway:** Dynamic evacuation keeps personnel away from toxic exposure.
+  1. Technicians inside Pump & Coolant Plant 108 are immediately guided away from rising water toward dry, elevated facility walkways.
+  2. QNX updates evacuation pathways dynamically in real time while locking down corridors where standing water creates severe electrical shock hazards.
+  3. Every worker reaches the designated assembly zone safely while leaving ground-level access lanes clear for arriving maintenance and emergency crews.
+- **Judge Takeaway:** Dynamic evacuation protects personnel from electrical and flooding hazards.
 
 ### Chapter 06: Fire Department Dispatched (`flood-ch-06`)
 - **Scene Objective:** Stage suppression apparatus, ALS ambulance, and traffic cordon
@@ -1402,10 +1402,10 @@
 - **Sound Cue:** Approaching Fire Engine + Distance-Scaled Siren
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `Fire and EMS staged. Ingress clear.`
 - **Voice Script:**
-  1. HazMat teams, firefighters, and emergency medical crews arrive with full situational awareness.
-  2. Responders already know the chemical involved, its hazards, and the safest entry route.
-  3. Valuable response time is saved before anyone enters the building.
-- **Judge Takeaway:** Emergency responders arrive informed instead of investigating from scratch.
+  1. Maintenance crews, facility engineers, and emergency responders are dispatched simultaneously with complete live intelligence from inside the flooded plant.
+  2. Before stepping onto the floor, teams already receive the exact rupture location, affected pumps, flooded zones, equipment status, and safest access route.
+  3. Continuous live incident updates keep crews informed as water levels shift, eliminating guesswork before mitigation work begins.
+- **Judge Takeaway:** Responders arrive with complete operational awareness.
 
 ### Chapter 07: Robot Reconnaissance (`flood-ch-07`)
 - **Scene Objective:** Maintain live thermal mapping despite GAS-201 sensor degradation
@@ -1416,10 +1416,10 @@
 - **Sound Cue:** Radio Telemetry Chirp + Robot Tread Servo
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `Fault isolated. Scout guides safe bypass.`
 - **Voice Script:**
-  1. Instead of sending people into the contaminated zone, a reconnaissance robot enters first.
-  2. It maps gas concentration, confirms the leak location, and checks surrounding equipment.
-  3. QNX provides responders with a live hazard map while keeping personnel out of danger.
-- **Judge Takeaway:** Robotic inspection reduces responder risk while improving situational awareness.
+  1. Where deep water and energized equipment make human entry unsafe, an autonomous inspection robot moves into Pump & Coolant Plant 108 first.
+  2. Equipped with depth sensors and waterproof cameras, it measures water levels, inspects damaged piping, identifies equipment hazards, and streams live video.
+  3. The robot verifies that main isolation valves remain tightly sealed, giving engineers clear visual proof before anyone enters the flooded room.
+- **Judge Takeaway:** Robotic inspection improves safety while accelerating incident assessment.
 
 ### Chapter 08: Fire Suppression (`flood-ch-08`)
 - **Scene Objective:** Contain fire origin and protect adjacent Server Facility 202
@@ -1430,10 +1430,10 @@
 - **Sound Cue:** Crackling Flame -> High-Pressure Pump & Steam Hiss
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `90% knockdown. Critical servers protected.`
 - **Voice Script:**
-  1. Automated valves close to isolate the damaged pipeline.
-  2. Exhaust systems safely remove contaminated air while filtration units begin purification.
-  3. Gas levels steadily decrease as the laboratory returns to a safe condition.
-- **Judge Takeaway:** QNX coordinates containment, ventilation, and purification in real time.
+  1. High-capacity drainage pumps activate automatically to divert standing water away from critical power distribution panels and coolant manifolds.
+  2. Engineers isolate the ruptured pipeline section while auxiliary pumps remove residual water and stabilize coolant loops for the rest of the factory.
+  3. As water recedes, QNX coordinates electrical equipment inspections in real time so adjacent production lines remain safely protected.
+- **Judge Takeaway:** QNX coordinates drainage, isolation, and infrastructure recovery in real time.
 
 ### Chapter 09: Victim Rescue (`flood-ch-09`)
 - **Scene Objective:** Complete victim extraction, ALS airway care, and hospital transfer
@@ -1444,10 +1444,10 @@
 - **Sound Cue:** SCBA Breathing Cadence + Stretcher Handover + EMS Ready
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `Victim rescued safely. Zero fatalities.`
 - **Voice Script:**
-  1. Workers exposed to the chemical receive immediate medical assessment.
-  2. Decontamination procedures begin before patients are transferred for further treatment.
-  3. The incident is resolved without any loss of life or secondary contamination.
-- **Judge Takeaway:** Coordinated medical response minimizes injuries and prevents contamination spread.
+  1. Facility repair teams replace the ruptured pipe segment and verify structural integrity across every pump mount and floor drain.
+  2. Once moisture sensors confirm the room is dry, engineers test and safely restore electrical distribution panels step by step.
+  3. All remaining water is cleared and every mechanical and electrical check passes before the plant is cleared for restart.
+- **Judge Takeaway:** Systematic recovery minimizes downtime while ensuring equipment safety.
 
 ### Chapter 10: Recovery & Production Restart (`flood-ch-10`)
 - **Scene Objective:** Verify zero hotspots, restore 480V power, and clear facility restart
@@ -1458,9 +1458,9 @@
 - **Sound Cue:** Roof Exhaust Spindown + Black Box Seal Tone
 - **Subtitle (2-line max):** `PUMP & COOLANT PLANT 108` / `Zero hotspots. Audit trail sealed.`
 - **Voice Script:**
-  1. Air quality sensors confirm the laboratory is completely safe to re-enter.
-  2. QNX restores factory operations only after every safety requirement has been verified.
-  3. Every action is permanently recorded, providing a complete audit trail for future review.
-- **Judge Takeaway:** QNX restores operations only after safety has been fully verified and documented.
+  1. Before production resumes, QNX verifies zero remaining flood risk, confirms repaired pipeline pressure, and validates electrical safety across every panel.
+  2. Coolant pumps complete controlled load testing while every valve, flow meter, and safety interlock passes full operational validation.
+  3. Only after every action is recorded in a complete, tamper-proof audit log does the facility return to normal production.
+- **Judge Takeaway:** QNX restores operations only after flooding has been completely contained, verified, and fully documented.
 
 ---

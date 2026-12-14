@@ -650,6 +650,59 @@ const SCENARIO_09_VOICE_SCRIPTS: readonly (readonly string[])[] = [
   ]
 ];
 
+const SCENARIO_10_VOICE_SCRIPTS: readonly (readonly string[])[] = [
+  [
+    'Inside Pump & Coolant Plant 108, high-capacity industrial pumps steadily circulate chilled coolant through pipelines feeding every production line across Astraforge AMC-01.',
+    'Behind the scenes, QNX continuously monitors line pressure, flow rates, pump health, and electrical panel stability without interrupting normal manufacturing output.',
+    'Even while thousands of liters move through the plant each minute, infrastructure protection channels remain isolated and ready for any rupture.'
+  ],
+  [
+    'Without warning, a sudden pressure drop signals that a high-pressure coolant pipe or industrial water main has ruptured inside Pump & Coolant Plant 108.',
+    'Pressure sensors, ultrasonic flow meters, and floor leak detectors identify the abnormal water discharge within milliseconds as thousands of liters begin spreading.',
+    'QNX immediately elevates the incident priority above routine operations, gaining critical seconds before rising water reaches nearby electrical switchgear.'
+  ],
+  [
+    'Rising floor water-level sensors, pressure transducers, flow meters, and pump telemetry all confirm an active, rapidly expanding flood inside the plant.',
+    'Rather than reacting to a single faulty gauge, QNX cross-checks multiple independent water and pump feeds to verify the rupture cleanly.',
+    "Within moments, the platform calculates the expected flood path and identifies every electrical panel and machine lying in harm's way."
+  ],
+  [
+    'With flooding confirmed, QNX initiates immediate containment across Pump & Coolant Plant 108 while simultaneously alerting the facility control room.',
+    'Main isolation valves slam shut, damaged coolant pumps power down, and at-risk electrical circuits disconnect before water reaches live distribution panels.',
+    'Automated flood barriers deploy around adjacent production corridors, confining the water surge deterministically before it can damage sensitive factory machinery.'
+  ],
+  [
+    'Technicians inside Pump & Coolant Plant 108 are immediately guided away from rising water toward dry, elevated facility walkways.',
+    'QNX updates evacuation pathways dynamically in real time while locking down corridors where standing water creates severe electrical shock hazards.',
+    'Every worker reaches the designated assembly zone safely while leaving ground-level access lanes clear for arriving maintenance and emergency crews.'
+  ],
+  [
+    'Maintenance crews, facility engineers, and emergency responders are dispatched simultaneously with complete live intelligence from inside the flooded plant.',
+    'Before stepping onto the floor, teams already receive the exact rupture location, affected pumps, flooded zones, equipment status, and safest access route.',
+    'Continuous live incident updates keep crews informed as water levels shift, eliminating guesswork before mitigation work begins.'
+  ],
+  [
+    'Where deep water and energized equipment make human entry unsafe, an autonomous inspection robot moves into Pump & Coolant Plant 108 first.',
+    'Equipped with depth sensors and waterproof cameras, it measures water levels, inspects damaged piping, identifies equipment hazards, and streams live video.',
+    'The robot verifies that main isolation valves remain tightly sealed, giving engineers clear visual proof before anyone enters the flooded room.'
+  ],
+  [
+    'High-capacity drainage pumps activate automatically to divert standing water away from critical power distribution panels and coolant manifolds.',
+    'Engineers isolate the ruptured pipeline section while auxiliary pumps remove residual water and stabilize coolant loops for the rest of the factory.',
+    'As water recedes, QNX coordinates electrical equipment inspections in real time so adjacent production lines remain safely protected.'
+  ],
+  [
+    'Facility repair teams replace the ruptured pipe segment and verify structural integrity across every pump mount and floor drain.',
+    'Once moisture sensors confirm the room is dry, engineers test and safely restore electrical distribution panels step by step.',
+    'All remaining water is cleared and every mechanical and electrical check passes before the plant is cleared for restart.'
+  ],
+  [
+    'Before production resumes, QNX verifies zero remaining flood risk, confirms repaired pipeline pressure, and validates electrical safety across every panel.',
+    'Coolant pumps complete controlled load testing while every valve, flow meter, and safety interlock passes full operational validation.',
+    'Only after every action is recorded in a complete, tamper-proof audit log does the facility return to normal production.'
+  ]
+];
+
 const SCENARIO_VOICE_SCRIPT_OVERRIDES: Readonly<Record<string, readonly (readonly string[])[]>> = {
   'battery-lab-fire': SCENARIO_01_VOICE_SCRIPTS,
   'chemical-leak': SCENARIO_02_VOICE_SCRIPTS,
@@ -659,7 +712,8 @@ const SCENARIO_VOICE_SCRIPT_OVERRIDES: Readonly<Record<string, readonly (readonl
   'robot-collision': SCENARIO_06_VOICE_SCRIPTS,
   explosion: SCENARIO_07_VOICE_SCRIPTS,
   'gas-leak': SCENARIO_08_VOICE_SCRIPTS,
-  'medical-emergency': SCENARIO_09_VOICE_SCRIPTS
+  'medical-emergency': SCENARIO_09_VOICE_SCRIPTS,
+  flood: SCENARIO_10_VOICE_SCRIPTS
 };
 
 function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapter[] {
