@@ -90,7 +90,8 @@ export function ScenarioDirectorBar() {
           }}
           disabled={chapterIndex === 0}
           aria-label="Previous Chapter"
-          className="fv-btn fv-btn-secondary min-h-[26px] px-2 py-0.5 text-[11px]"
+          title="Jump to previous chapter"
+          className="fv-btn fv-btn-secondary min-h-[26px] px-2 py-0.5 text-[11px] transition-all duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Prev
@@ -105,7 +106,8 @@ export function ScenarioDirectorBar() {
             setPlaying(!playing);
           }}
           aria-label={playing ? 'Pause Story' : 'Play Story'}
-          className="fv-btn fv-btn-primary min-h-[26px] px-2.5 py-0.5 text-[11px]"
+          title={playing ? 'Pause documentary playback' : 'Start documentary playback'}
+          className="fv-btn fv-btn-primary min-h-[26px] px-2.5 py-0.5 text-[11px] transition-all duration-150 active:scale-[0.97]"
         >
           {playing ? (
             <>
@@ -129,7 +131,8 @@ export function ScenarioDirectorBar() {
           }}
           disabled={!nextCh}
           aria-label="Next Chapter"
-          className={`fv-btn min-h-[26px] px-2 py-0.5 text-[11px] ${
+          title={awaitingManualContinue ? 'Continue to next chapter' : 'Advance to next chapter'}
+          className={`fv-btn min-h-[26px] px-2 py-0.5 text-[11px] transition-all duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 ${
             awaitingManualContinue
               ? 'border-amber-500 bg-amber-600 text-black hover:bg-amber-500'
               : 'fv-btn-secondary'
@@ -146,7 +149,8 @@ export function ScenarioDirectorBar() {
             setCurrentTick(0);
           }}
           aria-label="Restart Scenario"
-          className="fv-btn fv-btn-secondary min-h-[26px] px-2 py-0.5 text-[11px]"
+          title="Restart scenario from Chapter 01"
+          className="fv-btn fv-btn-secondary min-h-[26px] px-2 py-0.5 text-[11px] transition-all duration-150 active:scale-[0.97]"
         >
           <RotateCcw className="h-3 w-3" aria-hidden="true" />
           Restart
@@ -185,7 +189,8 @@ export function ScenarioDirectorBar() {
           type="button"
           onClick={() => setAutoPlay(!autoPlay)}
           aria-pressed={autoPlay}
-          className={`fv-btn min-h-[26px] px-2 py-0.5 text-[11px] ${
+          title="Toggle automatic vs manual chapter progression"
+          className={`fv-btn min-h-[26px] px-2 py-0.5 text-[11px] transition-all duration-150 active:scale-[0.97] ${
             autoPlay
               ? 'border-emerald-700/60 bg-emerald-950/50 text-emerald-200'
               : 'fv-btn-secondary'
@@ -213,7 +218,8 @@ export function ScenarioDirectorBar() {
           type="button"
           onClick={() => setNarratorVisible(!narratorVisible)}
           aria-pressed={narratorVisible}
-          className={`fv-btn min-h-[26px] px-2 py-0.5 text-[10px] ${
+          title="Show or hide Story Narrator Box"
+          className={`fv-btn min-h-[26px] px-2 py-0.5 text-[10px] transition-all duration-150 active:scale-[0.97] ${
             narratorVisible
               ? 'border-amber-700/60 bg-amber-950/40 text-amber-200'
               : 'fv-btn-secondary'
@@ -231,7 +237,8 @@ export function ScenarioDirectorBar() {
             }
           }}
           aria-pressed={voiceEnabled && !voicePaused}
-          className={`fv-btn min-h-[26px] px-2 py-0.5 text-[10px] ${
+          title="Play, pause, or resume voice narration"
+          className={`fv-btn min-h-[26px] px-2 py-0.5 text-[10px] transition-all duration-150 active:scale-[0.97] ${
             voiceEnabled && !voicePaused
               ? 'border-emerald-700/60 bg-emerald-950/40 text-emerald-200'
               : 'fv-btn-secondary'
@@ -245,7 +252,8 @@ export function ScenarioDirectorBar() {
             setVoiceEnabled(true);
             triggerVoiceReplay();
           }}
-          className="fv-btn fv-btn-secondary min-h-[26px] px-2 py-0.5 text-[10px]"
+          title="Replay current chapter voice narration"
+          className="fv-btn fv-btn-secondary min-h-[26px] px-2 py-0.5 text-[10px] transition-all duration-150 active:scale-[0.97]"
         >
           Replay Voice
         </button>
@@ -253,7 +261,8 @@ export function ScenarioDirectorBar() {
           type="button"
           onClick={() => setVoiceMuted(!voiceMuted)}
           aria-pressed={voiceMuted}
-          className={`fv-btn min-h-[26px] px-2 py-0.5 text-[10px] ${
+          title="Mute or unmute narration audio"
+          className={`fv-btn min-h-[26px] px-2 py-0.5 text-[10px] transition-all duration-150 active:scale-[0.97] ${
             voiceMuted ? 'border-red-700/60 bg-red-950/40 text-red-200' : 'fv-btn-secondary'
           }`}
         >
@@ -263,7 +272,8 @@ export function ScenarioDirectorBar() {
           type="button"
           onClick={() => setSubtitlesVisible(!subtitlesVisible)}
           aria-pressed={subtitlesVisible}
-          className={`fv-btn min-h-[26px] px-2 py-0.5 text-[10px] ${
+          title="Toggle synchronized narrator subtitles"
+          className={`fv-btn min-h-[26px] px-2 py-0.5 text-[10px] transition-all duration-150 active:scale-[0.97] ${
             subtitlesVisible ? 'border-sky-700/60 bg-sky-950/40 text-sky-200' : 'fv-btn-secondary'
           }`}
         >

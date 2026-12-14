@@ -25,7 +25,11 @@ export function CommandButton({
   ...rest
 }: CommandButtonProps) {
   return (
-    <button type={type} className={`fv-cmd-btn ${TONE_STYLES[tone]} ${className}`} {...rest}>
+    <button
+      type={type}
+      className={`fv-cmd-btn transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400/70 disabled:cursor-not-allowed disabled:opacity-45 ${TONE_STYLES[tone]} ${className}`}
+      {...rest}
+    >
       {icon}
       {children}
     </button>

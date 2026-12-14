@@ -64,7 +64,7 @@ export function SceneControlsBar({
   onToggleLayer
 }: SceneControlsBarProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fv-border bg-[#0c0e12] px-3 py-1.5 text-xs">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] bg-[#0c0e12] px-3 py-1.5 text-xs">
       <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Floor selection">
         <span className="mr-1 text-[11px] font-medium uppercase tracking-wider text-fv-muted">
           Floor
@@ -77,7 +77,8 @@ export function SceneControlsBar({
               type="button"
               onClick={() => onSelectFloor(f.id)}
               aria-pressed={active}
-              className={`min-h-[26px] rounded px-2 py-0.5 font-mono text-xs tabular-nums transition-colors ${
+              title={`Focus ${f.label} (Alt+Up/Down)`}
+              className={`min-h-[26px] rounded px-2 py-0.5 font-mono text-xs tabular-nums transition-all duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400/70 ${
                 active
                   ? 'bg-fv-primary font-medium text-white shadow-sm'
                   : 'bg-fv-secondary/80 text-fv-muted hover:bg-fv-secondary hover:text-fv-text'
@@ -91,7 +92,8 @@ export function SceneControlsBar({
           type="button"
           onClick={onToggleIsolation}
           aria-pressed={floorIsolationOnly}
-          className={`min-h-[26px] rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
+          title="Toggle single-floor isolation"
+          className={`min-h-[26px] rounded px-2 py-0.5 text-[11px] font-medium transition-all duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400/70 ${
             floorIsolationOnly
               ? 'bg-amber-600 text-black'
               : 'bg-fv-secondary/80 text-fv-muted hover:bg-fv-secondary hover:text-fv-text'
@@ -103,10 +105,11 @@ export function SceneControlsBar({
           type="button"
           onClick={onToggleFloorPlan}
           aria-pressed={floorPlanOpen}
-          className={`inline-flex min-h-[26px] items-center gap-1.5 rounded px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+          title="Toggle 2D tactical floor plan (F)"
+          className={`inline-flex min-h-[26px] items-center gap-1.5 rounded px-2.5 py-0.5 text-[11px] font-medium transition-all duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400/70 ${
             floorPlanOpen
               ? 'bg-fv-primary text-white'
-              : 'border border-fv-border bg-fv-secondary text-fv-text hover:bg-white/10'
+              : 'border border-white/[0.08] bg-fv-secondary text-fv-text hover:bg-white/10'
           }`}
         >
           <Map className="h-3 w-3 text-amber-400" aria-hidden="true" />
@@ -115,7 +118,8 @@ export function SceneControlsBar({
         <button
           type="button"
           onClick={onToggleModelView}
-          className="inline-flex min-h-[26px] items-center gap-1.5 rounded border border-fv-border bg-fv-secondary px-2.5 py-0.5 text-[11px] font-medium text-fv-text transition-colors hover:bg-white/10"
+          title="Enter pure 3D Model View (M, Esc to exit)"
+          className="inline-flex min-h-[26px] items-center gap-1.5 rounded border border-white/[0.08] bg-fv-secondary px-2.5 py-0.5 text-[11px] font-medium text-fv-text transition-all duration-150 hover:bg-white/10 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400/70"
         >
           <Eye className="h-3 w-3 text-red-400" aria-hidden="true" />
           Model View
@@ -142,7 +146,8 @@ export function SceneControlsBar({
         <button
           type="button"
           onClick={onResetCamera}
-          className="inline-flex min-h-[26px] items-center gap-1 rounded border border-fv-border bg-fv-secondary px-2 py-0.5 text-[11px] text-fv-muted hover:text-fv-text"
+          title="Reset camera framing (R)"
+          className="inline-flex min-h-[26px] items-center gap-1 rounded border border-white/[0.08] bg-fv-secondary px-2 py-0.5 text-[11px] text-fv-muted transition-all duration-150 hover:text-fv-text active:scale-[0.97] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400/70"
         >
           <RotateCcw className="h-3 w-3" aria-hidden="true" />
           Reset
@@ -163,7 +168,7 @@ export function SceneControlsBar({
               type="button"
               onClick={() => onToggleLayer(item.key)}
               aria-pressed={active}
-              className={`min-h-[24px] rounded px-1.5 py-0.5 text-[11px] transition-colors ${
+              className={`min-h-[24px] rounded px-1.5 py-0.5 text-[11px] transition-all duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400/70 ${
                 active
                   ? 'bg-red-950/75 text-red-100 ring-1 ring-inset ring-red-700/50'
                   : 'bg-fv-bg/70 text-fv-muted hover:text-fv-text'

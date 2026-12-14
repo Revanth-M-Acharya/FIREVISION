@@ -33,6 +33,10 @@ export function useKeyboardShortcuts(floorIds: readonly number[]) {
         ui.stepTick(1, TOTAL_SCENARIO_TICKS - 1);
       } else if (event.key.toLowerCase() === 'r' && !event.metaKey && !event.ctrlKey) {
         ui.triggerCameraReset();
+      } else if (event.key.toLowerCase() === 'm' && !event.metaKey && !event.ctrlKey) {
+        ui.setModelViewMode(!ui.modelViewMode);
+      } else if (event.key.toLowerCase() === 'f' && !event.metaKey && !event.ctrlKey) {
+        ui.setFloorPlanOpen(!ui.floorPlanOpen);
       } else if (event.key === 'ArrowUp' && event.altKey && floorIds.length > 0) {
         event.preventDefault();
         const idx = floorIds.indexOf(ui.selectedFloorId);
