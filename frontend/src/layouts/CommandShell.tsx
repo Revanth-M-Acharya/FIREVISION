@@ -99,7 +99,7 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
       </a>
 
       {/* Persistent Top Status Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-fv-border bg-[#0b0c10] px-4 py-2 text-xs">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] bg-[#0b0c10] px-4 py-2 text-xs">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex shrink-0 items-center gap-2 font-semibold tracking-wide text-fv-text">
             <Flame className="h-4 w-4 text-fv-danger" aria-hidden="true" />
@@ -191,7 +191,7 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
       <div className="flex min-h-0 min-w-0 flex-1 flex-col md:flex-row">
         <nav
           aria-label="Primary"
-          className="flex shrink-0 flex-row gap-1 overflow-x-auto border-b border-fv-border bg-[#0b0c10] p-2 md:w-44 md:flex-col md:border-b-0 md:border-r"
+          className="flex shrink-0 flex-row gap-1 overflow-x-auto border-b border-white/[0.06] bg-[#0b0c10] p-2 md:w-40 md:flex-col md:border-b-0 md:border-r xl:w-44"
         >
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink
@@ -215,7 +215,7 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-4 focus:outline-none"
+          className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-3 focus:outline-none xl:p-4"
         >
           {children}
         </main>

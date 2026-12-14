@@ -79,7 +79,7 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
             {floorPlanOpen ? 'Hide 2D Floor Layout' : 'Open 2D Floor Layout'}
           </button>
         </div>
-        <span className="font-mono text-[11px] text-fv-muted">
+        <span className="hidden font-mono text-[11px] text-fv-muted xl:inline">
           [Space] Play/Pause • [ / ] Step • R Reset • Alt+Arrows Floor
         </span>
       </div>
@@ -131,7 +131,7 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
 
       {/* Primary Hero Workspace Grid: Balanced 8px Grid (Digital Twin vs Mission/QNX/Events) */}
       <div className="grid min-h-[560px] grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="flex min-h-[560px] min-w-0 flex-col gap-2 lg:col-span-8">
+        <div className="flex min-h-[560px] min-w-0 flex-col gap-2 lg:col-span-7 xl:col-span-8">
           {/* Left Panel: Chapter Objective, Reason, Expected Result, Responsible System, AI Confidence */}
           <section
             aria-label="Scenario Chapter Briefing"
@@ -193,7 +193,7 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
         </div>
 
         {/* Dedicated Right Column: Bounded Scrollable Stack Equalized to Viewport Height */}
-        <div className="flex min-h-[480px] min-w-0 flex-col gap-4 lg:col-span-4 lg:max-h-[780px] lg:overflow-y-auto lg:pr-1">
+        <div className="flex min-h-[480px] min-w-0 flex-col gap-4 lg:col-span-5 lg:max-h-[780px] lg:overflow-y-auto lg:pr-1 xl:col-span-4">
           <MissionWorkspacePanel snapshot={snapshot} operatorRole="Incident Commander" />
           <QnxOrchestrationCorePanel snapshot={snapshot} />
           <section aria-label="Recent Incident Events" className="fv-card shrink-0 p-4 text-xs">
