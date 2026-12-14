@@ -173,9 +173,62 @@ const SCENARIO_TEMPLATES: readonly ScenarioTemplate[] = [
   }
 ];
 
+const SCENARIO_01_VOICE_SCRIPTS: readonly (readonly string[])[] = [
+  [
+    'The factory is running normally, with robots, machines, and workers operating together.',
+    'Behind every operation, QNX quietly watches every critical safety system.',
+    'Even at full production, the building is always ready for an emergency.'
+  ],
+  [
+    'A battery inside Thermal Lab 201 suddenly begins to overheat.',
+    'The rising temperature is detected within seconds.',
+    'QNX immediately recognizes the danger before anyone inside can see it.'
+  ],
+  [
+    'Smoke begins filling the laboratory as dangerous gases are released.',
+    'Multiple sensors confirm the fire is real.',
+    'QNX predicts where the smoke will spread next and prepares the building to respond.'
+  ],
+  [
+    'The fire is now confirmed.',
+    'QNX instantly locks the affected area, stops ventilation, and protects safe escape routes.',
+    'Every life-saving system responds together without hesitation.'
+  ],
+  [
+    'Workers immediately begin leaving the building.',
+    'QNX guides everyone toward the safest exits while keeping firefighters a clear path inside.',
+    'The evacuation remains calm, fast, and fully organized.'
+  ],
+  [
+    'Firefighters and medical teams arrive already knowing exactly where to go.',
+    'Every important detail has already been shared before they enter.',
+    'They move directly toward the emergency without wasting valuable time.'
+  ],
+  [
+    'A scout robot moves ahead where conditions are becoming too dangerous for people.',
+    'Even after one sensor fails, the live picture never disappears.',
+    'QNX keeps responders safely informed throughout the operation.'
+  ],
+  [
+    'Fire crews begin attacking the flames from multiple directions.',
+    'Water systems and firefighters work together to stop the fire from spreading.',
+    'Within minutes, the fire begins to collapse under control.'
+  ],
+  [
+    'Rescue teams safely reach the trapped technician.',
+    'Medical crews are already waiting outside to provide immediate treatment.',
+    'Everyone is evacuated safely with no loss of life.'
+  ],
+  [
+    'The fire is completely extinguished and every remaining hotspot is inspected.',
+    'QNX safely restores power only after the building is confirmed secure.',
+    'From the first warning to the final recovery, every decision helped protect lives.'
+  ]
+];
+
 function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapter[] {
   const [fx, fy, fz] = tpl.focusCoord;
-  return [
+  const chapters: ScenarioChapter[] = [
     {
       id: `${tpl.id}-ch-01`,
       index: 1,
@@ -664,6 +717,13 @@ function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapt
       transitionTarget: null
     }
   ];
+  if (tpl.id === 'battery-lab-fire') {
+    return chapters.map((ch, idx) => ({
+      ...ch,
+      voiceScript: SCENARIO_01_VOICE_SCRIPTS[idx] ?? ch.voiceScript
+    }));
+  }
+  return chapters;
 }
 
 export const SCENARIO_CATALOG: readonly ScenarioDefinition[] = SCENARIO_TEMPLATES.map((tpl) => ({

@@ -18,9 +18,9 @@
 - **Sound Cue:** Subtle Server Hum & Conveyor Cadence
 - **Subtitle (2-line max):** `THERMAL LAB 201` / `Production nominal. QNX safety active.`
 - **Voice Script:**
-  1. Inside Astraforge AMC-01, robots, forklifts, and crew move in steady rhythm.
-  2. Behind the scenes, QNX watches every sensor and power line without ever slowing down.
-  3. Even under full production load, life-safety checks stay isolated and protected.
+  1. The factory is running normally, with robots, machines, and workers operating together.
+  2. Behind every operation, QNX quietly watches every critical safety system.
+  3. Even at full production, the building is always ready for an emergency.
 - **Judge Takeaway:** QNX keeps safety checks isolated from heavy factory load.
 
 ### Chapter 02: Heat Anomaly Detected (`battery-lab-fire-ch-02`)
@@ -32,9 +32,9 @@
 - **Sound Cue:** Subtle Electrical Hum -> Soft Alert Chime
 - **Subtitle (2-line max):** `THERMAL LAB 201` / `Heat spike confirmed. Priority elevated.`
 - **Voice Script:**
-  1. Inside Thermal Lab 201, temperatures suddenly climb past normal limits.
-  2. Multiple sensors confirm this is no glitch — something is overheating fast.
-  3. QNX immediately raises alert priority so the building gains fourteen critical extra seconds.
+  1. A battery inside Thermal Lab 201 suddenly begins to overheat.
+  2. The rising temperature is detected within seconds.
+  3. QNX immediately recognizes the danger before anyone inside can see it.
 - **Judge Takeaway:** Early deterministic warning buys 14 extra seconds.
 
 ### Chapter 03: Smoke & Gas Detected (`battery-lab-fire-ch-03`)
@@ -46,9 +46,9 @@
 - **Sound Cue:** Ventilation Hiss + Three-Channel Confirm Chime
 - **Subtitle (2-line max):** `THERMAL LAB 201` / `Smoke and gas verified at 99%.`
 - **Voice Script:**
-  1. Within moments, optical smoke detectors and gas sensors trip together.
-  2. Instead of sounding a blind panic alarm, QNX cross-checks three feeds and hits ninety-nine percent certainty.
-  3. It predicts where smoke will travel next and prepares to lock the danger inside one room.
+  1. Smoke begins filling the laboratory as dangerous gases are released.
+  2. Multiple sensors confirm the fire is real.
+  3. QNX predicts where the smoke will spread next and prepares the building to respond.
 - **Judge Takeaway:** Three-sensor voting prevents costly false alarms.
 
 ### Chapter 04: AI Confirms Fire & QNX Takeover (`battery-lab-fire-ch-04`)
@@ -60,9 +60,9 @@
 - **Sound Cue:** Control Room Klaxon -> Fire Door Pneumatic Lock
 - **Subtitle (2-line max):** `THERMAL LAB 201` / `QNX seals FD-12. HVAC shutdown active.`
 - **Voice Script:**
-  1. The emergency is confirmed, and several building systems demand the processor at the exact same instant.
-  2. QNX immediately reorganizes execution so every life-critical task runs without delay.
-  3. Fire Door FD-12 seals shut, airflow stops, robots halt safely, and clean rescue stairs pressurize.
+  1. The fire is now confirmed.
+  2. QNX instantly locks the affected area, stops ventilation, and protects safe escape routes.
+  3. Every life-saving system responds together without hesitation.
 - **Judge Takeaway:** When tasks collide, QNX guarantees life-critical execution first.
 
 ### Chapter 05: Factory Evacuation (`battery-lab-fire-ch-05`)
@@ -74,9 +74,9 @@
 - **Sound Cue:** Footsteps + Crowd Egress Flow + Door Seals
 - **Subtitle (2-line max):** `THERMAL LAB 201` / `Corridor blocked. Green exit paths active.`
 - **Voice Script:**
-  1. Workers need a clear path out before smoke reaches the main hallways.
-  2. Because Corridor B is blocked, QNX lights safe green paths toward Stair-A and saves Stair-B for firefighters.
-  3. All ten workers reach the outside assembly zone safely without congestion.
+  1. Workers immediately begin leaving the building.
+  2. QNX guides everyone toward the safest exits while keeping firefighters a clear path inside.
+  3. The evacuation remains calm, fast, and fully organized.
 - **Judge Takeaway:** Dynamic rerouting separates escaping staff from firefighters.
 
 ### Chapter 06: Fire Department Dispatched (`battery-lab-fire-ch-06`)
@@ -88,9 +88,9 @@
 - **Sound Cue:** Approaching Fire Engine + Distance-Scaled Siren
 - **Subtitle (2-line max):** `THERMAL LAB 201` / `Fire and EMS staged. Ingress clear.`
 - **Voice Script:**
-  1. Fire engines, paramedics, and police arrive on the south apron within moments.
-  2. Before stepping inside, commanders see the exact fire room, hazard class, and trapped worker.
-  3. Police clear the gate lane so responders move in fast with zero guesswork.
+  1. Firefighters and medical teams arrive already knowing exactly where to go.
+  2. Every important detail has already been shared before they enter.
+  3. They move directly toward the emergency without wasting valuable time.
 - **Judge Takeaway:** Responders arrive knowing exact room, hazard, and victim spot.
 
 ### Chapter 07: Robot Reconnaissance (`battery-lab-fire-ch-07`)
@@ -102,9 +102,9 @@
 - **Sound Cue:** Radio Telemetry Chirp + Robot Tread Servo
 - **Subtitle (2-line max):** `THERMAL LAB 201` / `Fault isolated. Scout guides safe bypass.`
 - **Voice Script:**
-  1. Rising heat knocks out a corridor gas sensor — a fault that could blind an ordinary system.
-  2. QNX isolates that failed sensor cleanly while our scout robot streams live thermal vision ahead.
-  3. QNX guides crews through the clean stairwell bypass, saving thirty-eight precious seconds.
+  1. A scout robot moves ahead where conditions are becoming too dangerous for people.
+  2. Even after one sensor fails, the live picture never disappears.
+  3. QNX keeps responders safely informed throughout the operation.
 - **Judge Takeaway:** Isolated sensor failure never crashes the command system.
 
 ### Chapter 08: Fire Suppression (`battery-lab-fire-ch-08`)
@@ -116,9 +116,9 @@
 - **Sound Cue:** Crackling Flame -> High-Pressure Pump & Steam Hiss
 - **Subtitle (2-line max):** `THERMAL LAB 201` / `90% knockdown. Critical servers protected.`
 - **Voice Script:**
-  1. Twin hose teams and sprinklers hit the fire together while QNX watches every air tank and heat zone.
-  2. Live tracking keeps the rescue airlock clear and protects nearby critical servers.
-  3. Heat drops rapidly as ninety percent of the blaze comes under control.
+  1. Fire crews begin attacking the flames from multiple directions.
+  2. Water systems and firefighters work together to stop the fire from spreading.
+  3. Within minutes, the fire begins to collapse under control.
 - **Judge Takeaway:** QNX coordinates crews, water, and airlock pressure under peak load.
 
 ### Chapter 09: Victim Rescue (`battery-lab-fire-ch-09`)
@@ -130,9 +130,9 @@
 - **Sound Cue:** SCBA Breathing Cadence + Stretcher Handover + EMS Ready
 - **Subtitle (2-line max):** `THERMAL LAB 201` / `Victim rescued safely. Zero fatalities.`
 - **Voice Script:**
-  1. With flames beaten back, Rescue Alpha enters through the clean pressurized stairwell.
-  2. QNX guides the team straight to the trapped technician and hands off care to waiting paramedics.
-  3. Survivability recovers to ninety-two percent with zero fatalities.
+  1. Rescue teams safely reach the trapped technician.
+  2. Medical crews are already waiting outside to provide immediate treatment.
+  3. Everyone is evacuated safely with no loss of life.
 - **Judge Takeaway:** Priority scheduling guarantees Priority-1 rescue never waits.
 
 ### Chapter 10: Recovery & Production Restart (`battery-lab-fire-ch-10`)
@@ -144,9 +144,9 @@
 - **Sound Cue:** Roof Exhaust Spindown + Black Box Seal Tone
 - **Subtitle (2-line max):** `THERMAL LAB 201` / `Zero hotspots. Audit trail sealed.`
 - **Voice Script:**
-  1. Our scout robot confirms every hotspot is cool while roof exhaust clears the remaining smoke.
-  2. QNX restores safe facility power and seals an unforgeable digital log of every decision.
-  3. When every second counted, QNX did not just watch the crisis — it protected every life.
+  1. The fire is completely extinguished and every remaining hotspot is inspected.
+  2. QNX safely restores power only after the building is confirmed secure.
+  3. From the first warning to the final recovery, every decision helped protect lives.
 - **Judge Takeaway:** From anomaly to signed audit log, QNX protected every life.
 
 ---
