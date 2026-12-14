@@ -60,10 +60,10 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
       initial={{ opacity: 0.94 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.14 }}
-      className="flex min-h-full flex-col gap-3"
+      className="flex min-h-full flex-col gap-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-4">
           <h1 className="text-xs font-semibold uppercase tracking-widest text-fv-text">
             Command Center — Digital Twin & Tactical Mission Control
           </h1>
@@ -87,7 +87,7 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
       {/* Command Center Activation & Subsystem Health Banner */}
       <section
         aria-label="Command Center Activation Status"
-        className={`flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-[11px] transition-colors ${
+        className={`flex flex-wrap items-center justify-between gap-2 rounded-md border px-4 py-2 text-[11px] transition-colors ${
           activation.posture === 'QnxAuthoritative' || activation.posture === 'Emergency'
             ? 'border-red-700/60 bg-red-950/35 text-red-100'
             : activation.posture === 'Alert'
@@ -129,13 +129,13 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
         </div>
       </section>
 
-      {/* Primary Hero Workspace Grid: Digital Twin + Story vs Right Mission/QNX/Events */}
-      <div className="grid min-h-[540px] grid-cols-1 gap-3 lg:grid-cols-12">
-        <div className="flex min-h-[500px] min-w-0 flex-col gap-2.5 lg:col-span-7 xl:col-span-8">
+      {/* Primary Hero Workspace Grid: Balanced 8px Grid (Digital Twin vs Mission/QNX/Events) */}
+      <div className="grid min-h-[560px] grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="flex min-h-[560px] min-w-0 flex-col gap-2 lg:col-span-8">
           {/* Left Panel: Chapter Objective, Reason, Expected Result, Responsible System, AI Confidence */}
           <section
             aria-label="Scenario Chapter Briefing"
-            className="fv-card grid grid-cols-2 gap-x-4 gap-y-1 px-3 py-2 text-[11px] sm:grid-cols-5"
+            className="fv-card grid grid-cols-2 gap-x-4 gap-y-2 px-4 py-2 text-[11px] sm:grid-cols-5"
           >
             <div className="col-span-2 sm:col-span-1">
               <span className="fv-card-header block text-[10px]">
@@ -181,22 +181,22 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
             </div>
           </section>
 
-          <div className="min-h-[440px] flex-1">
+          <div className="min-h-[480px] flex-1 lg:min-h-[540px]">
             <DigitalTwinCanvas snapshot={snapshot} />
           </div>
 
-          {/* Always-Visible Bottom-Center Story Narrator Box */}
+          {/* Always-Visible Story Narrator Box (Flush with 8px Grid) */}
           <StoryNarratorBox />
 
           {/* Bottom Scenario Director Timeline & Controls */}
           <ScenarioDirectorBar />
         </div>
 
-        {/* Dedicated Right Column: 3 Separate Cards (Mission Workspace -> QNX Orchestration Core -> Event Stream) */}
-        <div className="flex min-h-[380px] min-w-0 flex-col gap-3 lg:col-span-5 xl:col-span-4">
+        {/* Dedicated Right Column: Bounded Scrollable Stack Equalized to Viewport Height */}
+        <div className="flex min-h-[480px] min-w-0 flex-col gap-4 lg:col-span-4 lg:max-h-[780px] lg:overflow-y-auto lg:pr-1">
           <MissionWorkspacePanel snapshot={snapshot} operatorRole="Incident Commander" />
           <QnxOrchestrationCorePanel snapshot={snapshot} />
-          <section aria-label="Recent Incident Events" className="fv-card p-3.5 text-xs">
+          <section aria-label="Recent Incident Events" className="fv-card shrink-0 p-4 text-xs">
             <PanelHeader
               title="Event Stream"
               icon={<Radio className="h-3 w-3 text-amber-400" aria-hidden="true" />}
@@ -238,11 +238,8 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
       />
 
       {/* Asymmetric Command Status Telemetry Bar */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-        <section
-          aria-label="Building State Summary"
-          className="fv-card p-3.5 text-xs md:col-span-5"
-        >
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+        <section aria-label="Building State Summary" className="fv-card p-4 text-xs md:col-span-5">
           <PanelHeader
             title="Facility Hazard Posture"
             right={<Flame className="h-3.5 w-3.5 text-red-500" aria-hidden="true" />}

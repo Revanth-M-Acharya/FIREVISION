@@ -215,7 +215,7 @@ export function CommandShell({ snapshot, gatewayWarning, children }: CommandShel
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-3 focus:outline-none"
+          className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-4 focus:outline-none"
         >
           {children}
         </main>
