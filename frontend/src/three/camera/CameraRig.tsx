@@ -7,6 +7,8 @@ import { getScenarioById } from '../../director/ScenarioCatalog';
 import { evaluateDirectedCameraShot } from '../../director/ScenarioDirectorEngine';
 import { evaluateStoryClock } from '../../director/StoryClock';
 import { useScenarioDirectorStore } from '../../state/useScenarioDirectorStore';
+import { evaluateVisualEventDirector } from '../effects/VisualEventDirector';
+import { evaluateCameraChoreography } from './CameraDirector';
 import type {
   BuildingModel,
   CameraPreset,
@@ -228,19 +230,43 @@ export function CameraRig({
       const chapter = scenario.chapters[dir.chapterIndex] ?? scenario.chapters[0]!;
       const clockFrame = evaluateStoryClock(chapter, dir.chapterIndex, dir.chapterProgress);
       const shot = evaluateDirectedCameraShot(chapter, clockFrame.cameraProgress);
-      // Subtle handheld stabilization + gentle dolly breathing scaled to director shot grammar
-      const motionScale = shot.shotType === 'Hold' ? 0.45 : 1.0;
-      const breatheX = Math.sin(clock.elapsedTime * 0.28) * 0.22 * motionScale;
-      const breatheY = Math.cos(clock.elapsedTime * 0.22) * 0.12 * motionScale;
-      const dollyZ = Math.sin(clock.elapsedTime * 0.19) * 0.16 * motionScale;
+      const visualEvent = evaluateVisualEventDirector(
+        dir.scenarioId,
+        dir.chapterIndex,
+        dir.chapterProgress,
+        {
+          fires,
+          occupants: [],
+          smoke: [],
+          heatCells: [],
+          gasClouds: [],
+          sensors: [],
+          firefighters,
+          missions,
+          routes: [],
+          timeline: [],
+          tick: clockFrame.continuousTick,
+          timestampMs: 0,
+          feedAgeMs: 0,
+          feedStatus: 'Nominal',
+          building,
+          versions: { snapshotVersion: 1, buildingVersion: 1 }
+        } as never
+      );
+      const choreography = evaluateCameraChoreography(
+        clock.elapsedTime,
+        shot.shotType,
+        shot.dampingWeight,
+        visualEvent
+      );
       scratchPos.set(
-        shot.position[0] + breatheX,
-        shot.position[1] + breatheY,
-        shot.position[2] + dollyZ
+        shot.position[0] + choreography.offset[0],
+        shot.position[1] + choreography.offset[1],
+        shot.position[2] + choreography.offset[2]
       );
       scratchTarget.set(shot.target[0], shot.target[1], shot.target[2]);
-      camera.position.lerp(scratchPos, alpha * shot.dampingWeight);
-      controls.target.lerp(scratchTarget, alpha * (shot.dampingWeight + 0.1));
+      camera.position.lerp(scratchPos, alpha * choreography.dampingFactor);
+      controls.target.lerp(scratchTarget, alpha * (choreography.dampingFactor + 0.1));
       controls.update();
       return;
     }

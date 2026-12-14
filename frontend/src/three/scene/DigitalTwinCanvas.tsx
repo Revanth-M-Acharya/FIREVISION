@@ -13,6 +13,8 @@ import { computeRescueOperationsState } from '../../simulation/RescueOperationsE
 import { getScenarioById } from '../../director/ScenarioCatalog';
 import { evaluateStoryClock } from '../../director/StoryClock';
 import { DynamicBuildingSystems } from '../effects/DynamicBuildingSystems';
+import { evaluateDynamicLighting } from '../effects/DynamicLightingDirector';
+import { evaluateVisualEventDirector } from '../effects/VisualEventDirector';
 import { useScenarioDirectorStore } from '../../state/useScenarioDirectorStore';
 import { useSettingsStore } from '../../state/useSettingsStore';
 import { useUiStore } from '../../state/useUiStore';
@@ -121,6 +123,34 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
   const multiAgent = useMemo(() => computeMultiAgentResponseState(snapshot), [snapshot]);
   const rescueOps = useMemo(() => computeRescueOperationsState(snapshot), [snapshot]);
   const recovery = useMemo(() => computeRecoveryState(snapshot), [snapshot]);
+  const visualEvent = useMemo(
+    () => evaluateVisualEventDirector(dirScenarioId, dirChapterIndex, dirChapterProgress, snapshot),
+    [dirScenarioId, dirChapterIndex, dirChapterProgress, snapshot]
+  );
+  const smokeAvgOpacity = useMemo(
+    () =>
+      snapshot.smoke.reduce((acc, s) => acc + s.opacity, 0) / Math.max(1, snapshot.smoke.length),
+    [snapshot.smoke]
+  );
+  const dynamicLighting = useMemo(
+    () =>
+      evaluateDynamicLighting(
+        dirScenarioId,
+        dirChapterIndex,
+        continuousTick,
+        snapshot.fires.length,
+        smokeAvgOpacity,
+        visualEvent
+      ),
+    [
+      dirScenarioId,
+      dirChapterIndex,
+      continuousTick,
+      snapshot.fires.length,
+      smokeAvgOpacity,
+      visualEvent
+    ]
+  );
 
   return (
     <section
@@ -192,10 +222,10 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
               />
 
               {/* Calibrated emergency command studio + fire rim lighting */}
-              <ambientLight intensity={0.68} />
+              <ambientLight intensity={dynamicLighting.ambientIntensity} />
               <directionalLight
                 position={[130, 140, 100]}
-                intensity={1.85}
+                intensity={dynamicLighting.keyLightIntensity}
                 color="#fff3e6"
                 castShadow
                 shadow-mapSize={[2048, 2048]}
