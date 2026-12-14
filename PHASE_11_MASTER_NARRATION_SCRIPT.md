@@ -310,10 +310,10 @@
 - **Sound Cue:** Subtle Server Hum & Conveyor Cadence
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `Production nominal. QNX safety active.`
 - **Voice Script:**
-  1. Production is running normally inside Chemical Lab 202, where automated systems handle sensitive industrial chemicals.
-  2. Every storage tank, valve, and air sensor is monitored continuously by QNX without interrupting production.
-  3. The factory operates efficiently while safety remains active in the background.
-- **Judge Takeaway:** QNX protects critical operations without affecting productivity.
+  1. Electrical Room 111 quietly powers every production line across the facility.
+  2. Behind every machine, QNX continuously monitors power quality, temperature, and electrical health.
+  3. While production runs normally, critical safety systems remain ready for any fault.
+- **Judge Takeaway:** QNX continuously protects critical electrical infrastructure.
 
 ### Chapter 02: Heat Anomaly Detected (`electrical-fire-ch-02`)
 - **Scene Objective:** Isolate localized anomaly at Electrical Room 111
@@ -324,10 +324,10 @@
 - **Sound Cue:** Subtle Electrical Hum -> Soft Alert Chime
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `Heat spike confirmed. Priority elevated.`
 - **Voice Script:**
-  1. Inside Electrical Room 111, temperatures suddenly climb past normal limits.
-  2. Multiple sensors confirm this is no glitch — something is overheating fast.
-  3. QNX immediately raises alert priority so the building gains fourteen critical extra seconds.
-- **Judge Takeaway:** Early deterministic warning buys 14 extra seconds.
+  1. An abnormal rise in temperature is detected inside the main switchgear.
+  2. Electrical sensors report unstable current, indicating an equipment failure.
+  3. QNX immediately classifies the fault before it can develop into a larger emergency.
+- **Judge Takeaway:** Early fault detection prevents electrical failures from escalating.
 
 ### Chapter 03: Smoke & Gas Detected (`electrical-fire-ch-03`)
 - **Scene Objective:** Cross-validate smoke, gas, and thermal signatures
@@ -338,10 +338,10 @@
 - **Sound Cue:** Ventilation Hiss + Three-Channel Confirm Chime
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `Smoke and gas verified at 99%.`
 - **Voice Script:**
-  1. Multiple gas sensors verify the leak while air quality begins to deteriorate.
-  2. QNX confirms the hazard using independent sensor data instead of relying on a single detector.
-  3. The system predicts how the toxic gas could spread through the facility.
-- **Judge Takeaway:** Sensor fusion prevents false alarms while accurately locating the hazard.
+  1. Smoke begins to escape as an arc flash ignites inside the switchgear cabinet.
+  2. Multiple sensors confirm the event while thermal cameras locate the source precisely.
+  3. QNX instantly identifies the affected electrical section and limits the danger to one room.
+- **Judge Takeaway:** Multiple sensors accurately confirm the electrical fire before response begins.
 
 ### Chapter 04: AI Confirms Fire & QNX Takeover (`electrical-fire-ch-04`)
 - **Scene Objective:** Activate facility alarm, E-Stop, and QNX deterministic dispatch
@@ -352,10 +352,10 @@
 - **Sound Cue:** Control Room Klaxon -> Fire Door Pneumatic Lock
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `QNX seals FD-12. HVAC shutdown active.`
 - **Voice Script:**
-  1. QNX immediately seals Chemical Lab 202 to stop the leak from spreading.
-  2. Ventilation is reconfigured to contain contaminated air inside the affected laboratory.
-  3. Nearby production equipment enters a safe shutdown while emergency systems remain fully operational.
-- **Judge Takeaway:** Critical containment actions execute simultaneously without delay.
+  1. QNX disconnects power to the damaged electrical circuit within moments.
+  2. Critical safety systems continue operating while non-essential equipment shuts down safely.
+  3. The electrical fire is isolated without interrupting the entire factory.
+- **Judge Takeaway:** Selective power isolation protects both people and production.
 
 ### Chapter 05: Factory Evacuation (`electrical-fire-ch-05`)
 - **Scene Objective:** Evacuate all non-emergency personnel to Muster Zone A
@@ -366,10 +366,10 @@
 - **Sound Cue:** Footsteps + Crowd Egress Flow + Door Seals
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `Corridor blocked. Green exit paths active.`
 - **Voice Script:**
-  1. Employees are guided away from contaminated areas using safe evacuation routes.
-  2. QNX continuously updates exit paths as air quality changes throughout the building.
-  3. Everyone reaches the assembly area safely while the hazard remains isolated.
-- **Judge Takeaway:** Dynamic evacuation keeps personnel away from toxic exposure.
+  1. Employees are directed away from Electrical Room 111 using the safest available exits.
+  2. Hazardous electrical areas are automatically blocked from evacuation routes.
+  3. Everyone reaches the assembly point safely while emergency crews prepare to enter.
+- **Judge Takeaway:** Dynamic evacuation keeps people away from electrical hazards.
 
 ### Chapter 06: Fire Department Dispatched (`electrical-fire-ch-06`)
 - **Scene Objective:** Stage suppression apparatus, ALS ambulance, and traffic cordon
@@ -380,10 +380,10 @@
 - **Sound Cue:** Approaching Fire Engine + Distance-Scaled Siren
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `Fire and EMS staged. Ingress clear.`
 - **Voice Script:**
-  1. HazMat teams, firefighters, and emergency medical crews arrive with full situational awareness.
-  2. Responders already know the chemical involved, its hazards, and the safest entry route.
-  3. Valuable response time is saved before anyone enters the building.
-- **Judge Takeaway:** Emergency responders arrive informed instead of investigating from scratch.
+  1. Firefighters and emergency crews arrive knowing the exact electrical equipment involved.
+  2. They receive live information about isolated circuits and remaining energized zones.
+  3. Responders can begin work immediately without wasting valuable time.
+- **Judge Takeaway:** Real-time electrical intelligence speeds emergency response.
 
 ### Chapter 07: Robot Reconnaissance (`electrical-fire-ch-07`)
 - **Scene Objective:** Maintain live thermal mapping despite GAS-201 sensor degradation
@@ -394,10 +394,10 @@
 - **Sound Cue:** Radio Telemetry Chirp + Robot Tread Servo
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `Fault isolated. Scout guides safe bypass.`
 - **Voice Script:**
-  1. Instead of sending people into the contaminated zone, a reconnaissance robot enters first.
-  2. It maps gas concentration, confirms the leak location, and checks surrounding equipment.
-  3. QNX provides responders with a live hazard map while keeping personnel out of danger.
-- **Judge Takeaway:** Robotic inspection reduces responder risk while improving situational awareness.
+  1. Before firefighters enter, a robotic scout inspects the electrical room.
+  2. It searches for remaining hotspots, damaged equipment, and hidden fire risks.
+  3. QNX streams live thermal data so responders always know what lies ahead.
+- **Judge Takeaway:** Remote inspection reduces risk before human entry.
 
 ### Chapter 08: Fire Suppression (`electrical-fire-ch-08`)
 - **Scene Objective:** Contain fire origin and protect adjacent Server Facility 202
@@ -408,10 +408,10 @@
 - **Sound Cue:** Crackling Flame -> High-Pressure Pump & Steam Hiss
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `90% knockdown. Critical servers protected.`
 - **Voice Script:**
-  1. Automated valves close to isolate the damaged pipeline.
-  2. Exhaust systems safely remove contaminated air while filtration units begin purification.
-  3. Gas levels steadily decrease as the laboratory returns to a safe condition.
-- **Judge Takeaway:** QNX coordinates containment, ventilation, and purification in real time.
+  1. Firefighters suppress the electrical fire only after power isolation is confirmed.
+  2. QNX continuously monitors temperatures to ensure the fire cannot reignite.
+  3. Heat levels fall steadily as the equipment is brought under control.
+- **Judge Takeaway:** Power isolation and continuous monitoring ensure safe fire suppression.
 
 ### Chapter 09: Victim Rescue (`electrical-fire-ch-09`)
 - **Scene Objective:** Complete victim extraction, ALS airway care, and hospital transfer
@@ -422,10 +422,10 @@
 - **Sound Cue:** SCBA Breathing Cadence + Stretcher Handover + EMS Ready
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `Victim rescued safely. Zero fatalities.`
 - **Voice Script:**
-  1. Workers exposed to the chemical receive immediate medical assessment.
-  2. Decontamination procedures begin before patients are transferred for further treatment.
-  3. The incident is resolved without any loss of life or secondary contamination.
-- **Judge Takeaway:** Coordinated medical response minimizes injuries and prevents contamination spread.
+  1. Engineers verify that damaged equipment is completely de-energized.
+  2. Final thermal inspections confirm no hidden hotspots remain.
+  3. The electrical room is declared safe for maintenance and recovery.
+- **Judge Takeaway:** Safety is verified before anyone restores the electrical system.
 
 ### Chapter 10: Recovery & Production Restart (`electrical-fire-ch-10`)
 - **Scene Objective:** Verify zero hotspots, restore 480V power, and clear facility restart
@@ -436,10 +436,10 @@
 - **Sound Cue:** Roof Exhaust Spindown + Black Box Seal Tone
 - **Subtitle (2-line max):** `ELECTRICAL ROOM 111` / `Zero hotspots. Audit trail sealed.`
 - **Voice Script:**
-  1. Air quality sensors confirm the laboratory is completely safe to re-enter.
-  2. QNX restores factory operations only after every safety requirement has been verified.
-  3. Every action is permanently recorded, providing a complete audit trail for future review.
-- **Judge Takeaway:** QNX restores operations only after safety has been fully verified and documented.
+  1. After every inspection is complete, QNX restores power in carefully controlled stages.
+  2. Production resumes while every electrical system continues to be monitored.
+  3. A complete audit log records every action taken throughout the incident.
+- **Judge Takeaway:** QNX restores operations safely while maintaining complete accountability.
 
 ---
 

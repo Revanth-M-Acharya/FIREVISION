@@ -279,9 +279,63 @@ const SCENARIO_02_VOICE_SCRIPTS: readonly (readonly string[])[] = [
   ]
 ];
 
+const SCENARIO_03_VOICE_SCRIPTS: readonly (readonly string[])[] = [
+  [
+    'Electrical Room 111 quietly powers every production line across the facility.',
+    'Behind every machine, QNX continuously monitors power quality, temperature, and electrical health.',
+    'While production runs normally, critical safety systems remain ready for any fault.'
+  ],
+  [
+    'An abnormal rise in temperature is detected inside the main switchgear.',
+    'Electrical sensors report unstable current, indicating an equipment failure.',
+    'QNX immediately classifies the fault before it can develop into a larger emergency.'
+  ],
+  [
+    'Smoke begins to escape as an arc flash ignites inside the switchgear cabinet.',
+    'Multiple sensors confirm the event while thermal cameras locate the source precisely.',
+    'QNX instantly identifies the affected electrical section and limits the danger to one room.'
+  ],
+  [
+    'QNX disconnects power to the damaged electrical circuit within moments.',
+    'Critical safety systems continue operating while non-essential equipment shuts down safely.',
+    'The electrical fire is isolated without interrupting the entire factory.'
+  ],
+  [
+    'Employees are directed away from Electrical Room 111 using the safest available exits.',
+    'Hazardous electrical areas are automatically blocked from evacuation routes.',
+    'Everyone reaches the assembly point safely while emergency crews prepare to enter.'
+  ],
+  [
+    'Firefighters and emergency crews arrive knowing the exact electrical equipment involved.',
+    'They receive live information about isolated circuits and remaining energized zones.',
+    'Responders can begin work immediately without wasting valuable time.'
+  ],
+  [
+    'Before firefighters enter, a robotic scout inspects the electrical room.',
+    'It searches for remaining hotspots, damaged equipment, and hidden fire risks.',
+    'QNX streams live thermal data so responders always know what lies ahead.'
+  ],
+  [
+    'Firefighters suppress the electrical fire only after power isolation is confirmed.',
+    'QNX continuously monitors temperatures to ensure the fire cannot reignite.',
+    'Heat levels fall steadily as the equipment is brought under control.'
+  ],
+  [
+    'Engineers verify that damaged equipment is completely de-energized.',
+    'Final thermal inspections confirm no hidden hotspots remain.',
+    'The electrical room is declared safe for maintenance and recovery.'
+  ],
+  [
+    'After every inspection is complete, QNX restores power in carefully controlled stages.',
+    'Production resumes while every electrical system continues to be monitored.',
+    'A complete audit log records every action taken throughout the incident.'
+  ]
+];
+
 const SCENARIO_VOICE_SCRIPT_OVERRIDES: Readonly<Record<string, readonly (readonly string[])[]>> = {
   'battery-lab-fire': SCENARIO_01_VOICE_SCRIPTS,
-  'chemical-leak': SCENARIO_02_VOICE_SCRIPTS
+  'chemical-leak': SCENARIO_02_VOICE_SCRIPTS,
+  'electrical-fire': SCENARIO_03_VOICE_SCRIPTS
 };
 
 function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapter[] {
