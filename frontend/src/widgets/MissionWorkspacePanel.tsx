@@ -161,11 +161,9 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
       aria-label="Mission Workspace and Advisories"
       className="fv-card flex h-full min-h-[360px] flex-col overflow-hidden"
     >
-      <div className="flex items-center justify-between border-b border-fv-border bg-[#0c0e12] px-3.5 py-2">
-        <h2 className="text-[11px] font-semibold uppercase tracking-widest text-fv-text">
-          Mission Workspace
-        </h2>
-        <span className="font-mono text-[11px] tabular-nums text-fv-muted">
+      <div className="flex items-center justify-between border-b border-white/[0.06] bg-[#0c0e12] px-3 py-2">
+        <h2 className="fv-type-panel-title">Mission Workspace</h2>
+        <span className="fv-type-telemetry text-[11px] text-fv-muted">
           {snapshot.missions.length} active
         </span>
       </div>
@@ -173,7 +171,7 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
       {/* Incident Storytelling Attention Strip (Presentation-Only Snapshot Summary) */}
       <div
         aria-label="Incident situation brief"
-        className="border-b border-fv-border bg-gradient-to-r from-red-950/40 via-[#101216] to-[#101216] px-3.5 py-2 text-[11px]"
+        className="border-b border-white/[0.06] bg-gradient-to-r from-red-950/35 via-[#101216] to-[#101216] px-3 py-2 text-[11px]"
       >
         <div className="flex items-center justify-between gap-2">
           <span className="font-semibold text-red-200">
@@ -181,7 +179,7 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
               ? `Active Fire • Floor ${primaryFloor?.label ?? primaryFire.floorId}`
               : 'Monitoring Facility'}
           </span>
-          <span className="font-mono tabular-nums text-amber-300">
+          <span className="fv-type-telemetry text-amber-300">
             {trappedCount} Trapped • {snapshot.firefighters.length} Responding
           </span>
         </div>
@@ -194,7 +192,7 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
       <div
         role="tablist"
         aria-label="Mission sections"
-        className="grid grid-cols-4 border-b border-fv-border bg-[#0c0e12] text-[11px]"
+        className="grid grid-cols-4 border-b border-white/[0.06] bg-[#0c0e12] text-[11px]"
       >
         {(
           [
@@ -212,10 +210,10 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
               role="tab"
               aria-selected={active}
               onClick={() => setRightPanelTab(key)}
-              className={`min-h-[32px] truncate px-2 py-1 font-medium ${
+              className={`min-h-[32px] truncate px-1.5 py-1 font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400/70 ${
                 active
                   ? 'border-b-2 border-fv-primary bg-fv-panel text-fv-text'
-                  : 'text-fv-muted hover:text-fv-text'
+                  : 'text-fv-muted hover:bg-white/[0.03] hover:text-fv-text'
               }`}
             >
               {label}
