@@ -13,7 +13,9 @@ import type { DigitalTwinSnapshot } from '../types/snapshot';
 import { firefighterStateColor } from '../utils/colorScale';
 import { formatDurationSeconds } from '../utils/formatters';
 import { MissionWorkspacePanel } from '../widgets/MissionWorkspacePanel';
+import { QnxOrchestrationCorePanel } from '../widgets/QnxOrchestrationCorePanel';
 import { ScenarioDirectorBar } from '../widgets/ScenarioDirectorBar';
+import { StoryNarratorBox } from '../widgets/StoryNarratorBox';
 
 interface DashboardPageProps {
   readonly snapshot: DigitalTwinSnapshot;
@@ -183,12 +185,38 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
             <DigitalTwinCanvas snapshot={snapshot} />
           </div>
 
+          {/* Always-Visible Bottom-Center Story Narrator Box */}
+          <StoryNarratorBox />
+
           {/* Bottom Scenario Director Timeline & Controls */}
           <ScenarioDirectorBar />
         </div>
 
-        <div className="min-h-[380px] xl:col-span-4">
+        {/* Dedicated Right Column: 3 Separate Cards (Mission Workspace -> QNX Orchestration Core -> Event Stream) */}
+        <div className="flex min-h-[380px] flex-col gap-2.5 xl:col-span-4">
           <MissionWorkspacePanel snapshot={snapshot} operatorRole="Incident Commander" />
+          <QnxOrchestrationCorePanel snapshot={snapshot} />
+          <section aria-label="Recent Incident Events" className="fv-card px-4 py-3 text-xs">
+            <div className="flex items-center justify-between">
+              <h2 className="fv-card-header flex items-center gap-1.5">
+                <Radio className="h-3 w-3 text-amber-400" aria-hidden="true" />
+                Event Stream
+              </h2>
+              <Link to="/blackbox" className="text-[11px] text-amber-400 hover:underline">
+                Black Box →
+              </Link>
+            </div>
+            <ul className="mt-2 space-y-1.5 text-[11px]">
+              {activation.liveComms.slice(-4).map((ev) => (
+                <li key={ev.id} className="truncate text-fv-muted">
+                  <span className="font-mono text-fv-text">
+                    [T{ev.tick} {ev.sender}]
+                  </span>{' '}
+                  {ev.message}
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </div>
 
@@ -213,7 +241,7 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
       <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
         <section
           aria-label="Building State Summary"
-          className="fv-card px-4 py-3 text-xs md:col-span-4"
+          className="fv-card px-4 py-3 text-xs md:col-span-5"
         >
           <div className="flex items-center justify-between">
             <h2 className="fv-card-header">Facility Hazard Posture</h2>
@@ -256,7 +284,7 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
 
         <section
           aria-label="Responder Crew Status"
-          className="fv-card px-4 py-3 text-xs md:col-span-5"
+          className="fv-card px-4 py-3 text-xs md:col-span-7"
         >
           <div className="flex items-center justify-between">
             <h2 className="fv-card-header">Responder SCBA &amp; State</h2>
@@ -295,31 +323,6 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
                 </li>
               );
             })}
-          </ul>
-        </section>
-
-        <section
-          aria-label="Recent Incident Events"
-          className="fv-card px-4 py-3 text-xs md:col-span-3"
-        >
-          <div className="flex items-center justify-between">
-            <h2 className="fv-card-header flex items-center gap-1.5">
-              <Radio className="h-3 w-3 text-amber-400" aria-hidden="true" />
-              Event Stream
-            </h2>
-            <Link to="/blackbox" className="text-[11px] text-amber-400 hover:underline">
-              Black Box →
-            </Link>
-          </div>
-          <ul className="mt-2 space-y-1.5 text-[11px]">
-            {activation.liveComms.slice(-3).map((ev) => (
-              <li key={ev.id} className="truncate text-fv-muted">
-                <span className="font-mono text-fv-text">
-                  [T{ev.tick} {ev.sender}]
-                </span>{' '}
-                {ev.message}
-              </li>
-            ))}
           </ul>
         </section>
       </div>

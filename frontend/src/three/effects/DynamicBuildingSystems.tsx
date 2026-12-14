@@ -19,13 +19,21 @@ export const DynamicBuildingSystems = memo(function DynamicBuildingSystems({
 }: DynamicBuildingSystemsProps) {
   const setHoveredObject = useUiStore((s) => s.setHoveredObject);
   const sprayRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const strobeRefs = useRef<Array<THREE.MeshStandardMaterial | null>>([]);
 
   useFrame(({ clock }) => {
     if (!animated) return;
-    const pulse = 0.85 + 0.15 * Math.sin(clock.elapsedTime * 11.0);
+    const t = clock.elapsedTime;
+    const pulse = 0.85 + 0.15 * Math.sin(t * 11.0);
     for (const m of sprayRefs.current) {
       if (m) {
         m.scale.set(pulse, 1, pulse);
+      }
+    }
+    const strobe = 0.25 + 0.75 * Math.max(0, Math.sin(t * 6.2));
+    for (const mat of strobeRefs.current) {
+      if (mat) {
+        mat.emissiveIntensity = strobe * 2.4;
       }
     }
   });
@@ -164,6 +172,26 @@ export const DynamicBuildingSystems = memo(function DynamicBuildingSystems({
           />
         </mesh>
       )}
+      {/* Emergency Flashing Strobe Beacons on Level 1 Corridors */}
+      {showFloor2 &&
+        state.pressurizedStairwells &&
+        [
+          [34, 11.5, 35],
+          [70, 11.5, 38],
+          [108, 11.5, 72]
+        ].map(([x, y, z], sIdx) => (
+          <mesh key={`strobe-${sIdx}`} position={[x!, y!, z!]}>
+            <sphereGeometry args={[0.35, 8, 8]} />
+            <meshStandardMaterial
+              ref={(el) => {
+                strobeRefs.current[sIdx] = el;
+              }}
+              color="#ef4444"
+              emissive="#dc2626"
+              emissiveIntensity={1.5}
+            />
+          </mesh>
+        ))}
     </group>
   );
 });

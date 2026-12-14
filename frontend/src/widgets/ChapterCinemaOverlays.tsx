@@ -1,0 +1,106 @@
+import { getScenarioById } from '../director/ScenarioCatalog';
+import { computeQnxOrchestrationState } from '../simulation/QnxOrchestrationEngine';
+import { useScenarioDirectorStore } from '../state/useScenarioDirectorStore';
+import type { DigitalTwinSnapshot } from '../types/snapshot';
+
+interface ChapterCinemaOverlaysProps {
+  readonly snapshot: DigitalTwinSnapshot;
+}
+
+export function ChapterCinemaOverlays({ snapshot }: ChapterCinemaOverlaysProps) {
+  const scenarioId = useScenarioDirectorStore((s) => s.scenarioId);
+  const chapterIndex = useScenarioDirectorStore((s) => s.chapterIndex);
+  const chapterProgress = useScenarioDirectorStore((s) => s.chapterProgress);
+  const playing = useScenarioDirectorStore((s) => s.playing);
+  const awaitingManualContinue = useScenarioDirectorStore((s) => s.awaitingManualContinue);
+  const nextChapter = useScenarioDirectorStore((s) => s.nextChapter);
+
+  const scenario = getScenarioById(scenarioId);
+  const ch = scenario.chapters[chapterIndex] ?? scenario.chapters[0]!;
+  const qnx = computeQnxOrchestrationState(snapshot);
+
+  const showIntro = playing && chapterProgress < 0.14;
+  const showEnding = awaitingManualContinue || (playing && chapterProgress >= 0.9);
+
+  if (!showIntro && !showEnding) {
+    return null;
+  }
+
+  if (showIntro) {
+    return (
+      <div
+        aria-label="Chapter Introduction Card"
+        className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#06080c]/70 backdrop-blur-[2px]"
+      >
+        <div className="w-full max-w-md rounded-lg border border-amber-500/60 bg-[#0b0d13]/95 p-5 text-center shadow-2xl">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-400">
+            CHAPTER {String(ch.index).padStart(2, '0')}
+          </div>
+          <h3 className="mt-1 text-lg font-bold tracking-wide text-fv-text">
+            {scenario.title} — {ch.title}
+          </h3>
+          <div className="mt-3 grid grid-cols-2 gap-2 border-y border-fv-border/70 py-2.5 text-left font-mono text-[10px]">
+            <div>
+              <span className="text-fv-muted">Time: </span>
+              <span className="text-fv-text">10:00:{String(snapshot.tick).padStart(2, '0')}</span>
+            </div>
+            <div>
+              <span className="text-fv-muted">Weather: </span>
+              <span className="text-fv-text">Clear • 21°C</span>
+            </div>
+            <div>
+              <span className="text-fv-muted">Occupancy: </span>
+              <span className="text-fv-text">{snapshot.occupants.length + 55}</span>
+            </div>
+            <div>
+              <span className="text-fv-muted">Threat Level: </span>
+              <span className="text-amber-300">{qnx.missionState.threatLevel}</span>
+            </div>
+          </div>
+          <p className="mt-2.5 text-xs text-fv-muted">
+            <span className="font-semibold text-fv-text">Mission Objective: </span>
+            {ch.leftOverlay.objective}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      aria-label="Chapter Mission Summary Card"
+      className="pointer-events-auto absolute inset-x-4 top-14 z-20 mx-auto max-w-lg rounded-lg border border-emerald-600/60 bg-[#0b0d13]/95 p-4 text-xs shadow-2xl backdrop-blur-md"
+    >
+      <div className="flex items-center justify-between border-b border-fv-border pb-2">
+        <div>
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-emerald-400">
+            Chapter {String(ch.index).padStart(2, '0')} Summary • Mission Success
+          </span>
+          <h3 className="text-sm font-bold text-fv-text">{ch.title}</h3>
+        </div>
+        {awaitingManualContinue && (
+          <button
+            type="button"
+            onClick={nextChapter}
+            className="rounded bg-amber-600 px-3 py-1 font-mono text-[11px] font-semibold text-black hover:bg-amber-500"
+          >
+            Next Chapter →
+          </button>
+        )}
+      </div>
+      <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-[10px]">
+        <div>
+          Victims Saved: {snapshot.occupants.filter((o) => !o.trapped).length}/
+          {snapshot.occupants.length}
+        </div>
+        <div>Response Time: {Math.max(4, snapshot.tick)}s</div>
+        <div>Fire Spread Prevented: Server 202 Protected</div>
+        <div>QNX Decisions: {qnx.timeline.filter((t) => t.reached).length} Executed</div>
+        <div>Sensor Inputs: 10 Active Streams</div>
+        <div>Robots / Firefighters: 2 / {snapshot.firefighters.length}</div>
+        <div>Estimated Damage: Contained to Origin</div>
+        <div>Lessons: {ch.rightOverlay.safetyImpact}</div>
+      </div>
+    </div>
+  );
+}

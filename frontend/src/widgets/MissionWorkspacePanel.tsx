@@ -10,14 +10,11 @@ import {
 import { Check, Clock, GitBranch, PauseCircle, Shield } from 'lucide-react';
 import { ConfirmationDialog } from '../components/ConfirmationDialog';
 import { StatusBadge } from '../components/StatusBadge';
-import { getScenarioById } from '../director/ScenarioCatalog';
 import { computeAiDecisionTraces } from '../simulation/AiDecisionExplainEngine';
 import { computeCommunicationNetworkState } from '../simulation/CommunicationNetworkEngine';
 import { computeMultiStageDetectionState } from '../simulation/MultiStageDetectionEngine';
 import { computeRescueOperationsState } from '../simulation/RescueOperationsEngine';
-import { useScenarioDirectorStore } from '../state/useScenarioDirectorStore';
 import { useUiStore } from '../state/useUiStore';
-import { QnxOrchestrationCorePanel } from './QnxOrchestrationCorePanel';
 import type { CommandRecommendation, DigitalTwinSnapshot, MissionItem } from '../types/snapshot';
 import { priorityBadgeTone } from '../utils/colorScale';
 import { formatPercent } from '../utils/formatters';
@@ -36,13 +33,6 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
   const advisoryActions = useUiStore((s) => s.advisoryActions);
 
   const setRightPanelTab = useUiStore((s) => s.setRightPanelTab);
-  const directorEnabled = useScenarioDirectorStore((s) => s.enabled);
-  const scenarioId = useScenarioDirectorStore((s) => s.scenarioId);
-  const chapterIndex = useScenarioDirectorStore((s) => s.chapterIndex);
-  const awaitingManualContinue = useScenarioDirectorStore((s) => s.awaitingManualContinue);
-  const nextDirectorChapter = useScenarioDirectorStore((s) => s.nextChapter);
-  const activeScenario = getScenarioById(scenarioId);
-  const activeChapter = activeScenario.chapters[chapterIndex] ?? activeScenario.chapters[0];
   const selectMission = useUiStore((s) => s.selectMission);
   const selectFloor = useUiStore((s) => s.selectFloor);
   const selectRoom = useUiStore((s) => s.selectRoom);
@@ -203,11 +193,10 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
       <div
         role="tablist"
         aria-label="Mission sections"
-        className="grid grid-cols-5 border-b border-fv-border bg-[#0c0e12] text-[11px]"
+        className="grid grid-cols-4 border-b border-fv-border bg-[#0c0e12] text-[11px]"
       >
         {(
           [
-            ['qnx', 'QNX Core'],
             ['queue', 'Queue'],
             ['details', 'Details'],
             ['advisories', `Advisories (${snapshot.recommendations.length})`],
@@ -235,57 +224,6 @@ export function MissionWorkspacePanel({ snapshot, operatorRole }: MissionWorkspa
       </div>
 
       <div className="flex-1 overflow-y-auto p-3 text-xs">
-        {directorEnabled && activeChapter && (
-          <section
-            aria-label="Scenario Live Narrative"
-            className="mb-3 rounded border border-amber-800/40 bg-[#12151B] p-2.5 text-[11px]"
-          >
-            <div className="flex items-center justify-between gap-2 border-b border-fv-border/70 pb-1.5">
-              <span className="font-semibold uppercase tracking-wider text-amber-300">
-                Ch {String(activeChapter.index).padStart(2, '0')} • {activeChapter.title}
-              </span>
-              {awaitingManualContinue && (
-                <button
-                  type="button"
-                  onClick={nextDirectorChapter}
-                  className="rounded bg-amber-600 px-2 py-0.5 text-[10px] font-semibold text-black hover:bg-amber-500"
-                >
-                  Continue →
-                </button>
-              )}
-            </div>
-            <p className="mt-1.5 leading-relaxed text-fv-text">
-              {activeChapter.rightOverlay.liveExplanation}
-            </p>
-            <dl className="mt-2 grid grid-cols-1 gap-1 border-t border-fv-border/60 pt-1.5 text-[10px]">
-              <div>
-                <dt className="inline font-semibold text-fv-muted">Why it happened: </dt>
-                <dd className="inline text-fv-text">{activeChapter.rightOverlay.whyItHappened}</dd>
-              </div>
-              <div>
-                <dt className="inline font-semibold text-fv-muted">System responded: </dt>
-                <dd className="inline text-fv-text">
-                  {activeChapter.rightOverlay.systemResponded}
-                </dd>
-              </div>
-              <div>
-                <dt className="inline font-semibold text-fv-muted">AI decision: </dt>
-                <dd className="inline text-amber-200">{activeChapter.rightOverlay.aiDecision}</dd>
-              </div>
-              <div>
-                <dt className="inline font-semibold text-fv-muted">What changed: </dt>
-                <dd className="inline text-fv-text">{activeChapter.rightOverlay.whatChanged}</dd>
-              </div>
-              <div>
-                <dt className="inline font-semibold text-fv-muted">Safety impact: </dt>
-                <dd className="inline text-emerald-300">
-                  {activeChapter.rightOverlay.safetyImpact}
-                </dd>
-              </div>
-            </dl>
-          </section>
-        )}
-        {rightPanelTab === 'qnx' && <QnxOrchestrationCorePanel snapshot={snapshot} />}
         {rightPanelTab === 'queue' && (
           <div className="space-y-2">
             <div

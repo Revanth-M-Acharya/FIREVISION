@@ -22,6 +22,8 @@ import { ScenarioDirectorDriver } from '../camera/ScenarioDirectorDriver';
 import { SceneControlsBar } from '../controls/SceneControlsBar';
 import { ProceduralHeatMap } from '../effects/ProceduralHeatMap';
 import { ViewportOverlay } from '../overlays/ViewportOverlay';
+import { WorldEventCallouts } from '../overlays/WorldEventCallouts';
+import { ChapterCinemaOverlays } from '../../widgets/ChapterCinemaOverlays';
 import { ProceduralHazards } from '../particles/ProceduralHazards';
 import { ProceduralFirefighters } from '../renderers/ProceduralFirefighters';
 import { ProceduralFactoryActors } from '../renderers/ProceduralFactoryActors';
@@ -30,6 +32,8 @@ import { ProceduralOccupants } from '../renderers/ProceduralOccupants';
 import { ProceduralRoutes } from '../renderers/ProceduralRoutes';
 import { ProceduralSensors } from '../renderers/ProceduralSensors';
 import { StaticPropModels } from '../renderers/StaticPropModels';
+import { ScenarioDirectorBar } from '../../widgets/ScenarioDirectorBar';
+import { StoryNarratorBox } from '../../widgets/StoryNarratorBox';
 
 function isWebGlAvailable(): boolean {
   try {
@@ -347,6 +351,8 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                   animated={animateEffects}
                 />
               )}
+
+              <WorldEventCallouts snapshot={snapshot} />
             </Canvas>
           </Suspense>
         ) : (
@@ -363,15 +369,24 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
           </div>
         )}
 
+        {/* Chapter Intro & Ending Summary Cinematic Overlays */}
+        <ChapterCinemaOverlays snapshot={snapshot} />
+
         {/* Pure Model View Exit Button — single floating control leaving fullscreen intact */}
         {modelViewMode && (
-          <button
-            type="button"
-            onClick={() => setModelViewMode(false)}
-            className="fixed right-4 top-4 z-50 rounded-full border border-white/20 bg-[#0a0c10]/85 px-4 py-1.5 text-xs font-semibold tracking-wide text-fv-text shadow-fv-elevated backdrop-blur-md transition-colors hover:border-amber-400/60 hover:bg-[#141820]"
-          >
-            Exit Model View
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => setModelViewMode(false)}
+              className="fixed right-4 top-4 z-50 rounded-full border border-white/20 bg-[#0a0c10]/85 px-4 py-1.5 text-xs font-semibold tracking-wide text-fv-text shadow-fv-elevated backdrop-blur-md transition-colors hover:border-amber-400/60 hover:bg-[#141820]"
+            >
+              Exit Model View
+            </button>
+            <div className="fixed inset-x-4 bottom-4 z-40 flex flex-col gap-2">
+              <StoryNarratorBox />
+              <ScenarioDirectorBar />
+            </div>
+          </>
         )}
 
         {/* Cursor-Following Smooth 4-Field Hover Tooltip (hidden in Model View) */}

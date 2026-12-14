@@ -14,6 +14,9 @@ export function ScenarioDirectorBar() {
   const autoPlay = useScenarioDirectorStore((s) => s.autoPlay);
   const speed = useScenarioDirectorStore((s) => s.speed);
   const awaitingManualContinue = useScenarioDirectorStore((s) => s.awaitingManualContinue);
+  const narratorVisible = useScenarioDirectorStore((s) => s.narratorVisible);
+  const voiceEnabled = useScenarioDirectorStore((s) => s.voiceEnabled);
+  const subtitlesVisible = useScenarioDirectorStore((s) => s.subtitlesVisible);
 
   const setScenarioId = useScenarioDirectorStore((s) => s.setScenarioId);
   const nextChapter = useScenarioDirectorStore((s) => s.nextChapter);
@@ -22,6 +25,9 @@ export function ScenarioDirectorBar() {
   const setPlaying = useScenarioDirectorStore((s) => s.setPlaying);
   const setAutoPlay = useScenarioDirectorStore((s) => s.setAutoPlay);
   const setSpeed = useScenarioDirectorStore((s) => s.setSpeed);
+  const setNarratorVisible = useScenarioDirectorStore((s) => s.setNarratorVisible);
+  const setVoiceEnabled = useScenarioDirectorStore((s) => s.setVoiceEnabled);
+  const setSubtitlesVisible = useScenarioDirectorStore((s) => s.setSubtitlesVisible);
 
   const setCurrentTick = useUiStore((s) => s.setCurrentTick);
   const setCameraPreset = useUiStore((s) => s.setCameraPreset);
@@ -196,6 +202,41 @@ export function ScenarioDirectorBar() {
           <option value={2}>2x</option>
           <option value={5}>5x</option>
         </select>
+
+        <button
+          type="button"
+          onClick={() => setNarratorVisible(!narratorVisible)}
+          aria-pressed={narratorVisible}
+          className={`fv-btn min-h-[26px] px-2 py-0.5 text-[10px] ${
+            narratorVisible
+              ? 'border-amber-700/60 bg-amber-950/40 text-amber-200'
+              : 'fv-btn-secondary'
+          }`}
+        >
+          Narrator
+        </button>
+        <button
+          type="button"
+          onClick={() => setVoiceEnabled(!voiceEnabled)}
+          aria-pressed={voiceEnabled}
+          className={`fv-btn min-h-[26px] px-2 py-0.5 text-[10px] ${
+            voiceEnabled
+              ? 'border-emerald-700/60 bg-emerald-950/40 text-emerald-200'
+              : 'fv-btn-secondary'
+          }`}
+        >
+          Voice
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubtitlesVisible(!subtitlesVisible)}
+          aria-pressed={subtitlesVisible}
+          className={`fv-btn min-h-[26px] px-2 py-0.5 text-[10px] ${
+            subtitlesVisible ? 'border-sky-700/60 bg-sky-950/40 text-sky-200' : 'fv-btn-secondary'
+          }`}
+        >
+          CC
+        </button>
       </div>
     </section>
   );

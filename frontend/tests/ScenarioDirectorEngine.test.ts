@@ -64,14 +64,13 @@ describe('ScenarioDirector (Phase 9.7)', () => {
   it('produces complete QNX ORCHESTRATION CORE telemetry, explainable decisions, and timeline', () => {
     const snap = buildSimulatedSnapshotAtTick(14);
     const qnx = computeQnxOrchestrationState(snap);
-    expect(qnx.incomingEvents).toHaveLength(9);
-    expect(qnx.fusionChannels).toHaveLength(5);
-    expect(qnx.fusedWorldConfidencePct).toBeGreaterThanOrEqual(90);
-    expect(qnx.decisions.some((d) => d.decision.includes('FD-12') && d.reason.length > 10)).toBe(
-      true
-    );
-    expect(qnx.tasks).toHaveLength(5);
-    expect(qnx.timeline.length).toBeGreaterThanOrEqual(6);
-    expect(qnx.systemHealth.rtDeadlinesMetPct).toBe(100);
+    expect(qnx.incomingSensors).toHaveLength(10);
+    expect(qnx.pipeline).toHaveLength(9);
+    expect(qnx.missionState.sensorConfidencePct).toBeGreaterThanOrEqual(90);
+    expect(qnx.activeDecision.decision).toContain('FD-12');
+    expect(qnx.activeDecision.reason.length).toBeGreaterThan(10);
+    expect(qnx.resources).toHaveLength(11);
+    expect(qnx.timeline).toHaveLength(10);
+    expect(qnx.missionState.determinismStatus).toContain('100%');
   });
 });
