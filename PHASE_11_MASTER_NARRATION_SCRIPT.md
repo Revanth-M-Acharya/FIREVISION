@@ -894,10 +894,10 @@
 - **Sound Cue:** Subtle Server Hum & Conveyor Cadence
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `Production nominal. QNX safety active.`
 - **Voice Script:**
-  1. Production is running normally inside Chemical Lab 202, where automated systems handle sensitive industrial chemicals.
-  2. Every storage tank, valve, and air sensor is monitored continuously by QNX without interrupting production.
-  3. The factory operates efficiently while safety remains active in the background.
-- **Judge Takeaway:** QNX protects critical operations without affecting productivity.
+  1. Inside Astraforge AMC-01, thermal testing equipment operates alongside engineers and automated production systems.
+  2. QNX continuously supervises pressure vessels, temperature sensors, power systems, and safety interlocks across the testing bay.
+  3. While experiments continue uninterrupted, every safety system remains isolated and prepared to react instantly.
+- **Judge Takeaway:** QNX enables high-risk industrial testing without compromising safety.
 
 ### Chapter 02: Heat Anomaly Detected (`explosion-ch-02`)
 - **Scene Objective:** Isolate localized anomaly at Thermal Testing Bay 201
@@ -908,10 +908,10 @@
 - **Sound Cue:** Subtle Electrical Hum -> Soft Alert Chime
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `Heat spike confirmed. Priority elevated.`
 - **Voice Script:**
-  1. Inside Thermal Testing Bay 201, temperatures suddenly climb past normal limits.
-  2. Multiple sensors confirm this is no glitch — something is overheating fast.
-  3. QNX immediately raises alert priority so the building gains fourteen critical extra seconds.
-- **Judge Takeaway:** Early deterministic warning buys 14 extra seconds.
+  1. During a thermal stress test, pressure and temperature inside a test chamber begin rising faster than expected.
+  2. Independent sensors confirm the abnormal readings, eliminating the possibility of a faulty instrument.
+  3. QNX immediately escalates the event, providing valuable time before conditions become critical.
+- **Judge Takeaway:** Deterministic early detection creates valuable response time before failure.
 
 ### Chapter 03: Smoke & Gas Detected (`explosion-ch-03`)
 - **Scene Objective:** Cross-validate smoke, gas, and thermal signatures
@@ -922,10 +922,10 @@
 - **Sound Cue:** Ventilation Hiss + Three-Channel Confirm Chime
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `Smoke and gas verified at 99%.`
 - **Voice Script:**
-  1. Multiple gas sensors verify the leak while air quality begins to deteriorate.
-  2. QNX confirms the hazard using independent sensor data instead of relying on a single detector.
-  3. The system predicts how the toxic gas could spread through the facility.
-- **Judge Takeaway:** Sensor fusion prevents false alarms while accurately locating the hazard.
+  1. Gas detectors, thermal cameras, and pressure sensors all indicate that the chamber is approaching a dangerous overpressure condition.
+  2. Rather than relying on a single warning, QNX validates the threat using multiple independent safety systems.
+  3. The platform predicts the blast risk and begins preparing the facility before the explosion occurs.
+- **Judge Takeaway:** Sensor fusion predicts catastrophic failure before it happens.
 
 ### Chapter 04: AI Confirms Fire & QNX Takeover (`explosion-ch-04`)
 - **Scene Objective:** Activate facility alarm, E-Stop, and QNX deterministic dispatch
@@ -936,10 +936,10 @@
 - **Sound Cue:** Control Room Klaxon -> Fire Door Pneumatic Lock
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `QNX seals FD-12. HVAC shutdown active.`
 - **Voice Script:**
-  1. QNX immediately seals Chemical Lab 202 to stop the leak from spreading.
-  2. Ventilation is reconfigured to contain contaminated air inside the affected laboratory.
-  3. Nearby production equipment enters a safe shutdown while emergency systems remain fully operational.
-- **Judge Takeaway:** Critical containment actions execute simultaneously without delay.
+  1. Within milliseconds, an overpressure explosion occurs inside Thermal Testing Bay 201.
+  2. QNX immediately prioritizes life-critical tasks, activating emergency shutdowns while isolating damaged systems from the rest of the factory.
+  3. Fire doors close, electrical power is isolated, ventilation is reconfigured, and emergency alarms activate in a fully deterministic sequence.
+- **Judge Takeaway:** QNX guarantees critical emergency actions execute immediately after the blast.
 
 ### Chapter 05: Factory Evacuation (`explosion-ch-05`)
 - **Scene Objective:** Evacuate all non-emergency personnel to Muster Zone A
@@ -950,10 +950,10 @@
 - **Sound Cue:** Footsteps + Crowd Egress Flow + Door Seals
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `Corridor blocked. Green exit paths active.`
 - **Voice Script:**
-  1. Employees are guided away from contaminated areas using safe evacuation routes.
-  2. QNX continuously updates exit paths as air quality changes throughout the building.
-  3. Everyone reaches the assembly area safely while the hazard remains isolated.
-- **Judge Takeaway:** Dynamic evacuation keeps personnel away from toxic exposure.
+  1. Workers are directed away from damaged corridors as debris and smoke limit normal evacuation routes.
+  2. QNX dynamically calculates the safest available exits while preventing people from entering unstable areas.
+  3. Every employee reaches the designated assembly point without interfering with incoming responders.
+- **Judge Takeaway:** Dynamic evacuation protects personnel even as conditions rapidly change.
 
 ### Chapter 06: Fire Department Dispatched (`explosion-ch-06`)
 - **Scene Objective:** Stage suppression apparatus, ALS ambulance, and traffic cordon
@@ -964,10 +964,10 @@
 - **Sound Cue:** Approaching Fire Engine + Distance-Scaled Siren
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `Fire and EMS staged. Ingress clear.`
 - **Voice Script:**
-  1. HazMat teams, firefighters, and emergency medical crews arrive with full situational awareness.
-  2. Responders already know the chemical involved, its hazards, and the safest entry route.
-  3. Valuable response time is saved before anyone enters the building.
-- **Judge Takeaway:** Emergency responders arrive informed instead of investigating from scratch.
+  1. Firefighters, rescue teams, and emergency medical crews arrive with complete knowledge of the explosion site.
+  2. QNX provides the exact blast location, structural status, hazardous materials, and the last known locations of affected workers.
+  3. Responders begin rescue operations immediately instead of losing time assessing the situation.
+- **Judge Takeaway:** Complete situational awareness dramatically accelerates emergency response.
 
 ### Chapter 07: Robot Reconnaissance (`explosion-ch-07`)
 - **Scene Objective:** Maintain live thermal mapping despite GAS-201 sensor degradation
@@ -978,10 +978,10 @@
 - **Sound Cue:** Radio Telemetry Chirp + Robot Tread Servo
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `Fault isolated. Scout guides safe bypass.`
 - **Voice Script:**
-  1. Instead of sending people into the contaminated zone, a reconnaissance robot enters first.
-  2. It maps gas concentration, confirms the leak location, and checks surrounding equipment.
-  3. QNX provides responders with a live hazard map while keeping personnel out of danger.
-- **Judge Takeaway:** Robotic inspection reduces responder risk while improving situational awareness.
+  1. A scout robot enters the damaged testing bay before rescue personnel move inside.
+  2. Live thermal imaging, structural analysis, and environmental sensors identify remaining fire hazards and unstable equipment.
+  3. QNX continuously updates responders with real-time hazard information while keeping personnel out of unnecessary danger.
+- **Judge Takeaway:** Remote reconnaissance improves responder safety after an explosion.
 
 ### Chapter 08: Fire Suppression (`explosion-ch-08`)
 - **Scene Objective:** Contain fire origin and protect adjacent Server Facility 202
@@ -992,10 +992,10 @@
 - **Sound Cue:** Crackling Flame -> High-Pressure Pump & Steam Hiss
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `90% knockdown. Critical servers protected.`
 - **Voice Script:**
-  1. Automated valves close to isolate the damaged pipeline.
-  2. Exhaust systems safely remove contaminated air while filtration units begin purification.
-  3. Gas levels steadily decrease as the laboratory returns to a safe condition.
-- **Judge Takeaway:** QNX coordinates containment, ventilation, and purification in real time.
+  1. Fire crews suppress remaining fires while engineers isolate damaged pressure systems and electrical equipment.
+  2. QNX coordinates suppression systems, ventilation control, and structural monitoring simultaneously.
+  3. Fire intensity rapidly decreases while nearby production areas remain fully protected.
+- **Judge Takeaway:** QNX coordinates multiple emergency systems under peak operational load.
 
 ### Chapter 09: Victim Rescue (`explosion-ch-09`)
 - **Scene Objective:** Complete victim extraction, ALS airway care, and hospital transfer
@@ -1006,10 +1006,10 @@
 - **Sound Cue:** SCBA Breathing Cadence + Stretcher Handover + EMS Ready
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `Victim rescued safely. Zero fatalities.`
 - **Voice Script:**
-  1. Workers exposed to the chemical receive immediate medical assessment.
-  2. Decontamination procedures begin before patients are transferred for further treatment.
-  3. The incident is resolved without any loss of life or secondary contamination.
-- **Judge Takeaway:** Coordinated medical response minimizes injuries and prevents contamination spread.
+  1. Rescue teams safely reach injured workers after QNX verifies that secondary explosion risks have been eliminated.
+  2. Medical crews stabilize victims while structural monitoring continues throughout the operation.
+  3. Every casualty is evacuated safely without exposing responders to additional hazards.
+- **Judge Takeaway:** Deterministic coordination enables safe rescue in unstable environments.
 
 ### Chapter 10: Recovery & Production Restart (`explosion-ch-10`)
 - **Scene Objective:** Verify zero hotspots, restore 480V power, and clear facility restart
@@ -1020,10 +1020,10 @@
 - **Sound Cue:** Roof Exhaust Spindown + Black Box Seal Tone
 - **Subtitle (2-line max):** `THERMAL TESTING BAY 201` / `Zero hotspots. Audit trail sealed.`
 - **Voice Script:**
-  1. Air quality sensors confirm the laboratory is completely safe to re-enter.
-  2. QNX restores factory operations only after every safety requirement has been verified.
-  3. Every action is permanently recorded, providing a complete audit trail for future review.
-- **Judge Takeaway:** QNX restores operations only after safety has been fully verified and documented.
+  1. Engineers inspect every pressure vessel, structural support, and safety system before restarting operations.
+  2. QNX verifies the integrity of every critical subsystem and securely records every emergency decision in a tamper-proof audit log.
+  3. Only after every safety requirement is satisfied does production safely resume.
+- **Judge Takeaway:** From explosion detection to verified recovery, QNX protects lives, infrastructure, and operational continuity.
 
 ---
 

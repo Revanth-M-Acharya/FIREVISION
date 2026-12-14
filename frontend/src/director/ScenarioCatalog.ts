@@ -491,13 +491,67 @@ const SCENARIO_06_VOICE_SCRIPTS: readonly (readonly string[])[] = [
   ]
 ];
 
+const SCENARIO_07_VOICE_SCRIPTS: readonly (readonly string[])[] = [
+  [
+    'Inside Astraforge AMC-01, thermal testing equipment operates alongside engineers and automated production systems.',
+    'QNX continuously supervises pressure vessels, temperature sensors, power systems, and safety interlocks across the testing bay.',
+    'While experiments continue uninterrupted, every safety system remains isolated and prepared to react instantly.'
+  ],
+  [
+    'During a thermal stress test, pressure and temperature inside a test chamber begin rising faster than expected.',
+    'Independent sensors confirm the abnormal readings, eliminating the possibility of a faulty instrument.',
+    'QNX immediately escalates the event, providing valuable time before conditions become critical.'
+  ],
+  [
+    'Gas detectors, thermal cameras, and pressure sensors all indicate that the chamber is approaching a dangerous overpressure condition.',
+    'Rather than relying on a single warning, QNX validates the threat using multiple independent safety systems.',
+    'The platform predicts the blast risk and begins preparing the facility before the explosion occurs.'
+  ],
+  [
+    'Within milliseconds, an overpressure explosion occurs inside Thermal Testing Bay 201.',
+    'QNX immediately prioritizes life-critical tasks, activating emergency shutdowns while isolating damaged systems from the rest of the factory.',
+    'Fire doors close, electrical power is isolated, ventilation is reconfigured, and emergency alarms activate in a fully deterministic sequence.'
+  ],
+  [
+    'Workers are directed away from damaged corridors as debris and smoke limit normal evacuation routes.',
+    'QNX dynamically calculates the safest available exits while preventing people from entering unstable areas.',
+    'Every employee reaches the designated assembly point without interfering with incoming responders.'
+  ],
+  [
+    'Firefighters, rescue teams, and emergency medical crews arrive with complete knowledge of the explosion site.',
+    'QNX provides the exact blast location, structural status, hazardous materials, and the last known locations of affected workers.',
+    'Responders begin rescue operations immediately instead of losing time assessing the situation.'
+  ],
+  [
+    'A scout robot enters the damaged testing bay before rescue personnel move inside.',
+    'Live thermal imaging, structural analysis, and environmental sensors identify remaining fire hazards and unstable equipment.',
+    'QNX continuously updates responders with real-time hazard information while keeping personnel out of unnecessary danger.'
+  ],
+  [
+    'Fire crews suppress remaining fires while engineers isolate damaged pressure systems and electrical equipment.',
+    'QNX coordinates suppression systems, ventilation control, and structural monitoring simultaneously.',
+    'Fire intensity rapidly decreases while nearby production areas remain fully protected.'
+  ],
+  [
+    'Rescue teams safely reach injured workers after QNX verifies that secondary explosion risks have been eliminated.',
+    'Medical crews stabilize victims while structural monitoring continues throughout the operation.',
+    'Every casualty is evacuated safely without exposing responders to additional hazards.'
+  ],
+  [
+    'Engineers inspect every pressure vessel, structural support, and safety system before restarting operations.',
+    'QNX verifies the integrity of every critical subsystem and securely records every emergency decision in a tamper-proof audit log.',
+    'Only after every safety requirement is satisfied does production safely resume.'
+  ]
+];
+
 const SCENARIO_VOICE_SCRIPT_OVERRIDES: Readonly<Record<string, readonly (readonly string[])[]>> = {
   'battery-lab-fire': SCENARIO_01_VOICE_SCRIPTS,
   'chemical-leak': SCENARIO_02_VOICE_SCRIPTS,
   'electrical-fire': SCENARIO_03_VOICE_SCRIPTS,
   'server-room-fire': SCENARIO_04_VOICE_SCRIPTS,
   'warehouse-fire': SCENARIO_05_VOICE_SCRIPTS,
-  'robot-collision': SCENARIO_06_VOICE_SCRIPTS
+  'robot-collision': SCENARIO_06_VOICE_SCRIPTS,
+  explosion: SCENARIO_07_VOICE_SCRIPTS
 };
 
 function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapter[] {
