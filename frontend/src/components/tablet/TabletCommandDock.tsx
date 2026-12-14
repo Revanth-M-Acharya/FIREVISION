@@ -1,6 +1,8 @@
 import {
+  Award,
   BarChart3,
   Box,
+  FileText,
   HeartPulse,
   ListChecks,
   Map,
@@ -18,6 +20,8 @@ export type TabletCenterModule =
   | 'advisor'
   | 'objectives'
   | 'analytics'
+  | 'aar'
+  | 'report'
   | 'teams'
   | 'assignments'
   | 'resources'
@@ -44,6 +48,8 @@ const DOCK_MODULES = [
   { id: 'advisor', label: 'Advisor', icon: Radar, enabled: true },
   { id: 'objectives', label: 'Objectives', icon: Target, enabled: true },
   { id: 'analytics', label: 'Analytics', icon: BarChart3, enabled: true },
+  { id: 'aar', label: 'After Action Review', icon: Award, enabled: true },
+  { id: 'report', label: 'Mission Report', icon: FileText, enabled: true },
   { id: 'settings', label: 'Settings', icon: Settings, enabled: false }
 ] as const;
 
@@ -60,7 +66,7 @@ export function TabletCommandDock({
       aria-label="Commander Tablet Modules (Placeholder Dock)"
       className="border-t border-[#2b313d] bg-[#0e1015] px-2.5 py-2"
     >
-      <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-11">
+      <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">
         {DOCK_MODULES.map((mod) => {
           const Icon = mod.icon;
           const isActive = mod.enabled && mod.id === activeModule;

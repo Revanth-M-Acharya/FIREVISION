@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Columns2, Maximize2, Pause, Play, RotateCcw, ShieldAlert } from 'lucide-react';
 import { buildTabletTacticalData } from '../components/tablet/buildTabletTacticalData';
+import { AfterActionReviewPanel } from '../components/tablet/aar/AfterActionReviewPanel';
+import { evaluateAfterActionReview } from '../components/tablet/aar/MissionReportEngine';
+import { MissionReportPreview } from '../components/tablet/aar/MissionReportPreview';
 import { AdvisorPanel } from '../components/tablet/advisor/AdvisorPanel';
 import { evaluateQnxAdvisorState } from '../components/tablet/advisor/QnxAdvisorEngine';
 import { evaluateCommanderConsequences } from '../components/tablet/analytics/ConsequenceEngine';
@@ -381,6 +384,40 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
     ]
   );
 
+  // Phase 12.9 After Action Review, Scoring & Printable ICS Report
+  const aarState = useMemo(
+    () =>
+      evaluateAfterActionReview({
+        scenario,
+        commanderName: 'Revanth Acharya',
+        missionElapsedS,
+        snapshot,
+        operations: operationsModel,
+        decisionState,
+        issuedCommands,
+        loggedExpiredCheckpoints,
+        facilitySystems,
+        radioDelivered: radioState.delivered,
+        advisorState,
+        missionState,
+        analytics: analyticsState
+      }),
+    [
+      scenario,
+      missionElapsedS,
+      snapshot,
+      operationsModel,
+      decisionState,
+      issuedCommands,
+      loggedExpiredCheckpoints,
+      facilitySystems,
+      radioState.delivered,
+      advisorState,
+      missionState,
+      analyticsState
+    ]
+  );
+
   const resetAllSynchronizedState = (nextScenarioId?: string) => {
     if (nextScenarioId !== undefined) {
       setScenarioId(nextScenarioId);
@@ -633,6 +670,10 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
                 <ObjectivesPanel missionState={missionState} />
               ) : activeCenterModule === 'analytics' ? (
                 <MissionAnalyticsPanel analytics={analyticsState} />
+              ) : activeCenterModule === 'aar' ? (
+                <AfterActionReviewPanel aar={aarState} commanderName="Revanth Acharya" />
+              ) : activeCenterModule === 'report' ? (
+                <MissionReportPreview report={aarState.report} />
               ) : (
                 <TacticalBuildingMap
                   snapshot={snapshot}
