@@ -28,8 +28,10 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
   const selectedFloorId = useUiStore((s) => s.selectedFloorId);
   const selectedRoomId = useUiStore((s) => s.selectedRoomId);
   const selectedMissionId = useUiStore((s) => s.selectedMissionId);
+  const selectedFirefighterId = useUiStore((s) => s.selectedFirefighterId);
   const selectFloor = useUiStore((s) => s.selectFloor);
   const selectRoom = useUiStore((s) => s.selectRoom);
+  const selectFirefighter = useUiStore((s) => s.selectFirefighter);
 
   const [floorModalOpen, setFloorModalOpen] = useState(false);
   const [floorPinned, setFloorPinned] = useState(true);
@@ -154,25 +156,38 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
 
         <Panel className="p-3.5">
           <PanelHeader title="Pinned Team Locations & SCBA" className="mb-2" />
-          <ul className="space-y-2 font-mono text-[11px]">
+          <ul className="space-y-2 text-[11px]">
             {snapshot.firefighters.map((ff) => {
               const scbaPct = Math.max(
                 0,
                 Math.min(100, Math.round((ff.scbaPressureBar / 300) * 100))
               );
+              const isSelected = selectedFirefighterId === ff.id;
               return (
-                <li key={ff.id} className="fv-subcard space-y-1 px-2.5 py-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-fv-text">{ff.callsign}</span>
-                    <span className="text-[10px] text-fv-muted">
-                      Floor {ff.floorId} • {ff.state}
-                    </span>
-                  </div>
-                  <ProgressBar
-                    valuePct={scbaPct}
-                    tone={scbaPct > 55 ? 'success' : scbaPct > 30 ? 'warning' : 'danger'}
-                    ariaLabel={`${ff.callsign} SCBA ${scbaPct}%`}
-                  />
+                <li key={ff.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      selectFirefighter(ff.id);
+                      selectFloor(ff.floorId);
+                    }}
+                    aria-pressed={isSelected}
+                    className={`fv-subcard w-full space-y-1 px-2.5 py-1.5 text-left transition-colors ${
+                      isSelected ? 'border-amber-500/70 bg-amber-950/20' : 'hover:border-white/15'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between font-mono">
+                      <span className="font-semibold text-fv-text">{ff.callsign}</span>
+                      <span className="text-[10px] text-fv-muted">
+                        F{ff.floorId} • {ff.state} • {ff.scbaPressureBar}b
+                      </span>
+                    </div>
+                    <ProgressBar
+                      valuePct={scbaPct}
+                      tone={scbaPct > 55 ? 'success' : scbaPct > 30 ? 'warning' : 'danger'}
+                      ariaLabel={`${ff.callsign} SCBA ${scbaPct}%`}
+                    />
+                  </button>
                 </li>
               );
             })}
@@ -210,13 +225,30 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
           title={`Pinned Floor Layout — Floor ${selectedFloorId}`}
           icon={<Pin className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />}
           right={
-            <button
-              type="button"
-              onClick={() => setFloorPinned((v) => !v)}
-              className="rounded border border-fv-border px-2 py-0.5 font-mono text-[10px] text-fv-muted hover:text-fv-text"
-            >
-              {floorPinned ? 'Collapse' : 'Pin Floor'}
-            </button>
+            <div className="flex items-center gap-1">
+              {snapshot.building.floors.map((fl) => (
+                <button
+                  key={fl.id}
+                  type="button"
+                  onClick={() => selectFloor(fl.id)}
+                  aria-pressed={selectedFloorId === fl.id}
+                  className={`rounded border px-1.5 py-0.5 font-mono text-[10px] transition-colors ${
+                    selectedFloorId === fl.id
+                      ? 'border-amber-500/70 bg-amber-950/40 text-amber-200'
+                      : 'border-fv-border text-fv-muted hover:text-fv-text'
+                  }`}
+                >
+                  {fl.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setFloorPinned((v) => !v)}
+                className="ml-1 rounded border border-fv-border px-2 py-0.5 font-mono text-[10px] text-fv-muted hover:text-fv-text"
+              >
+                {floorPinned ? 'Collapse' : 'Pin Floor'}
+              </button>
+            </div>
           }
           className="mb-2.5"
         />
