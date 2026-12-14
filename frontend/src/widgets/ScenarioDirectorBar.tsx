@@ -14,6 +14,7 @@ export function ScenarioDirectorBar() {
   const playing = useScenarioDirectorStore((s) => s.playing);
   const autoPlay = useScenarioDirectorStore((s) => s.autoPlay);
   const speed = useScenarioDirectorStore((s) => s.speed);
+  const directorMode = useScenarioDirectorStore((s) => s.directorMode);
   const awaitingManualContinue = useScenarioDirectorStore((s) => s.awaitingManualContinue);
   const narratorVisible = useScenarioDirectorStore((s) => s.narratorVisible);
   const voiceEnabled = useScenarioDirectorStore((s) => s.voiceEnabled);
@@ -27,6 +28,7 @@ export function ScenarioDirectorBar() {
   const restartScenario = useScenarioDirectorStore((s) => s.restartScenario);
   const setPlaying = useScenarioDirectorStore((s) => s.setPlaying);
   const setAutoPlay = useScenarioDirectorStore((s) => s.setAutoPlay);
+  const setDirectorMode = useScenarioDirectorStore((s) => s.setDirectorMode);
   const setSpeed = useScenarioDirectorStore((s) => s.setSpeed);
   const setNarratorVisible = useScenarioDirectorStore((s) => s.setNarratorVisible);
   const setVoiceEnabled = useScenarioDirectorStore((s) => s.setVoiceEnabled);
@@ -185,6 +187,27 @@ export function ScenarioDirectorBar() {
 
       {/* Right: Auto Play / Manual Mode + Speed (0.5x, 1x, 2x, 5x) */}
       <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => {
+            const nextMode = directorMode === 'presentation' ? 'story' : 'presentation';
+            setDirectorMode(nextMode);
+            if (nextMode === 'presentation') {
+              setCameraPreset('GuidedTour');
+              setPlaying(true);
+            }
+          }}
+          aria-pressed={directorMode === 'presentation'}
+          title="Judge Presentation Mode: slower pacing, longer pauses, cleaner HUD, narration-first"
+          className={`fv-btn min-h-[26px] px-2 py-0.5 text-[10px] transition-all duration-150 active:scale-[0.97] ${
+            directorMode === 'presentation'
+              ? 'border-amber-500/80 bg-amber-500 text-black font-semibold'
+              : 'fv-btn-secondary'
+          }`}
+        >
+          Presentation
+        </button>
+
         <button
           type="button"
           onClick={() => setAutoPlay(!autoPlay)}

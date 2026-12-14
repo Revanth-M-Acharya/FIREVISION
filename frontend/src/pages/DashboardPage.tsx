@@ -35,6 +35,8 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
   const toggleFloorPlanPinned = useUiStore((s) => s.toggleFloorPlanPinned);
   const activation = useMemo(() => computeCommandCenterActivationState(snapshot), [snapshot]);
   const scenarioId = useScenarioDirectorStore((s) => s.scenarioId);
+  const directorMode = useScenarioDirectorStore((s) => s.directorMode);
+  const isPresentation = directorMode === 'presentation';
   const chapterIndex = useScenarioDirectorStore((s) => s.chapterIndex);
   const chapterProgress = useScenarioDirectorStore((s) => s.chapterProgress);
   const scenario = getScenarioById(scenarioId);
@@ -130,9 +132,13 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
         </div>
       </section>
 
-      {/* Primary Hero Workspace Grid: Digital Twin Dominance + Subdued Command Panels */}
+      {/* Primary Hero Workspace Grid: Presentation Mode gives full 12-col focus to Digital Twin & Captions */}
       <div className="grid min-h-[580px] grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="flex min-h-[580px] min-w-0 flex-col gap-2 lg:col-span-7 xl:col-span-8">
+        <div
+          className={`flex min-h-[580px] min-w-0 flex-col gap-2 ${
+            isPresentation ? 'lg:col-span-12' : 'lg:col-span-7 xl:col-span-8'
+          }`}
+        >
           <div className="min-h-[520px] flex-1 lg:min-h-[580px]">
             <DigitalTwinCanvas snapshot={snapshot} />
           </div>
@@ -144,32 +150,34 @@ export default function DashboardPage({ snapshot }: DashboardPageProps) {
           <ScenarioDirectorBar />
         </div>
 
-        {/* Dedicated Right Column: Recedes visually to keep focus on Digital Twin & Captions */}
-        <div className="flex min-h-[480px] min-w-0 flex-col gap-4 opacity-95 transition-opacity duration-200 hover:opacity-100 lg:col-span-5 lg:max-h-[780px] lg:overflow-y-auto lg:pr-1 xl:col-span-4">
-          <MissionWorkspacePanel snapshot={snapshot} operatorRole="Incident Commander" />
-          <QnxOrchestrationCorePanel snapshot={snapshot} />
-          <section aria-label="Recent Incident Events" className="fv-card shrink-0 p-4 text-xs">
-            <PanelHeader
-              title="Event Stream"
-              icon={<Radio className="h-3 w-3 text-amber-400" aria-hidden="true" />}
-              right={
-                <Link to="/blackbox" className="text-[11px] text-amber-400 hover:underline">
-                  Black Box →
-                </Link>
-              }
-            />
-            <ul className="mt-2.5 space-y-1.5 text-[11px]">
-              {activation.liveComms.slice(-4).map((ev) => (
-                <li key={ev.id} className="truncate text-fv-muted">
-                  <span className="font-mono text-fv-text">
-                    [T{ev.tick} {ev.sender}]
-                  </span>{' '}
-                  {ev.message}
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
+        {/* Dedicated Right Column: hidden during Presentation Mode for distraction-free judge focus */}
+        {!isPresentation && (
+          <div className="flex min-h-[480px] min-w-0 flex-col gap-4 opacity-95 transition-opacity duration-200 hover:opacity-100 lg:col-span-5 lg:max-h-[780px] lg:overflow-y-auto lg:pr-1 xl:col-span-4">
+            <MissionWorkspacePanel snapshot={snapshot} operatorRole="Incident Commander" />
+            <QnxOrchestrationCorePanel snapshot={snapshot} />
+            <section aria-label="Recent Incident Events" className="fv-card shrink-0 p-4 text-xs">
+              <PanelHeader
+                title="Event Stream"
+                icon={<Radio className="h-3 w-3 text-amber-400" aria-hidden="true" />}
+                right={
+                  <Link to="/blackbox" className="text-[11px] text-amber-400 hover:underline">
+                    Black Box →
+                  </Link>
+                }
+              />
+              <ul className="mt-2.5 space-y-1.5 text-[11px]">
+                {activation.liveComms.slice(-4).map((ev) => (
+                  <li key={ev.id} className="truncate text-fv-muted">
+                    <span className="font-mono text-fv-text">
+                      [T{ev.tick} {ev.sender}]
+                    </span>{' '}
+                    {ev.message}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        )}
       </div>
 
       {/* Draggable / Resizable / Dockable / Pinnable Floating 2D Floor Layout */}

@@ -37,6 +37,7 @@ export function StoryNarratorBox() {
   const activeVoiceSentenceIndex = useScenarioDirectorStore((s) => s.activeVoiceSentenceIndex);
   const voiceReplayNonce = useScenarioDirectorStore((s) => s.voiceReplayNonce);
   const speed = useScenarioDirectorStore((s) => s.speed);
+  const directorMode = useScenarioDirectorStore((s) => s.directorMode);
   const awaitingManualContinue = useScenarioDirectorStore((s) => s.awaitingManualContinue);
   const nextChapter = useScenarioDirectorStore((s) => s.nextChapter);
   const setVoiceSpeaking = useScenarioDirectorStore((s) => s.setVoiceSpeaking);
@@ -57,12 +58,15 @@ export function StoryNarratorBox() {
       return;
     }
     const dir = resolveVoiceDirection(ch.index);
+    const isPresentation = directorMode === 'presentation';
+    const baseRate = isPresentation ? 1.18 : 1.45;
+    const pauseGapMs = Math.round(dir.pauseGapMs * (isPresentation ? 1.45 : 1.0));
     void narrationEngine.speak({
       sentences: ch.voiceScript,
-      rate: Math.min(1.85, Math.max(1.15, speed * 1.45 * dir.rateMultiplier)),
+      rate: Math.min(1.85, Math.max(1.05, speed * baseRate * dir.rateMultiplier)),
       tone: dir.tone,
       pitch: dir.pitch,
-      pauseGapMs: dir.pauseGapMs,
+      pauseGapMs,
       callbacks: {
         onStart: () => setVoiceSpeaking(true),
         onSentenceStart: (idx) => setActiveVoiceSentenceIndex(idx),
@@ -86,6 +90,7 @@ export function StoryNarratorBox() {
     ch.voiceScript,
     voiceReplayNonce,
     speed,
+    directorMode,
     setVoiceSpeaking,
     setActiveVoiceSentenceIndex
   ]);

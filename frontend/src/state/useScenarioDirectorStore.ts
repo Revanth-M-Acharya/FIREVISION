@@ -11,9 +11,11 @@ import {
 } from '../director/StoryClock';
 
 export type DirectorPlaybackSpeed = 0.5 | 1 | 2 | 5;
+export type DirectorExperienceMode = 'story' | 'presentation' | 'live';
 
 interface ScenarioDirectorState {
   readonly enabled: boolean;
+  readonly directorMode: DirectorExperienceMode;
   readonly scenarioId: string;
   readonly chapterIndex: number;
   readonly chapterProgress: number;
@@ -32,6 +34,7 @@ interface ScenarioDirectorState {
   readonly worldCalloutsVisible: boolean;
 
   setEnabled: (enabled: boolean) => void;
+  setDirectorMode: (mode: DirectorExperienceMode) => void;
   setScenarioId: (scenarioId: string) => void;
   setChapterIndex: (index: number) => void;
   nextChapter: () => void;
@@ -54,6 +57,7 @@ interface ScenarioDirectorState {
 
 export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get) => ({
   enabled: true,
+  directorMode: 'story',
   scenarioId: 'battery-lab-fire',
   chapterIndex: 0,
   chapterProgress: 0,
@@ -72,6 +76,21 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
   worldCalloutsVisible: true,
 
   setEnabled: (enabled) => set({ enabled }),
+  setDirectorMode: (directorMode) =>
+    set((s) =>
+      directorMode === 'presentation'
+        ? {
+            directorMode,
+            autoPlay: true,
+            voiceEnabled: true,
+            voicePaused: false,
+            voiceMuted: false,
+            narratorVisible: true,
+            subtitlesVisible: true,
+            worldCalloutsVisible: true
+          }
+        : { directorMode, narratorVisible: s.narratorVisible }
+    ),
   setScenarioId: (scenarioId) =>
     set({
       scenarioId,
@@ -162,10 +181,11 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       return evaluateStoryClock(chapter, state.chapterIndex, state.chapterProgress).continuousTick;
     }
 
+    const effectiveSpeed = state.directorMode === 'presentation' ? state.speed * 0.78 : state.speed;
     const { nextProgress: rawNextProgress, completed } = advanceStoryClockProgress(
       state.chapterProgress,
       deltaSeconds,
-      state.speed,
+      effectiveSpeed,
       chapter.estimatedDurationS
     );
 

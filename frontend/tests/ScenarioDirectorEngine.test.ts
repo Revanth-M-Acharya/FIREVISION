@@ -213,4 +213,29 @@ describe('ScenarioDirector (Phase 9.7)', () => {
       expect(seen.has(req)).toBe(true);
     }
   });
+
+  it('activates Presentation Mode with slower pacing, voice, subtitles, and auto-play (Phase 11.13)', () => {
+    const store = useScenarioDirectorStore;
+    store.getState().restartScenario();
+    store.getState().setSpeed(1);
+    store.getState().setDirectorMode('presentation');
+    expect(store.getState().directorMode).toBe('presentation');
+    expect(store.getState().voiceEnabled).toBe(true);
+    expect(store.getState().subtitlesVisible).toBe(true);
+    expect(store.getState().autoPlay).toBe(true);
+
+    store.getState().setPlaying(true);
+    store.getState().advanceFrame(2.0);
+    const presentationProgress = store.getState().chapterProgress;
+
+    store.getState().restartScenario();
+    store.getState().setDirectorMode('story');
+    store.getState().setPlaying(true);
+    store.getState().advanceFrame(2.0);
+    const storyProgress = store.getState().chapterProgress;
+
+    expect(presentationProgress).toBeLessThan(storyProgress);
+    store.getState().setVoiceEnabled(false);
+    store.getState().restartScenario();
+  });
 });
