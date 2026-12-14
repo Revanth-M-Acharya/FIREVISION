@@ -7,11 +7,13 @@ import { createSmokeShaderMaterial } from '../../materials/smokeShader';
 import { useUiStore } from '../../state/useUiStore';
 import type { FireHazardCell, GasCloud, SmokePlume } from '../../types/snapshot';
 import { buildSeededParticleBuffer } from '../geometryPool';
+import { computeSuppressionVisualState } from '../renderers/EventCinematics';
 
 interface ProceduralHazardsProps {
   readonly fires: readonly FireHazardCell[];
   readonly smoke: readonly SmokePlume[];
   readonly gasClouds: readonly GasCloud[];
+  readonly tick?: number;
   readonly showFire: boolean;
   readonly showSmoke: boolean;
   readonly showGas: boolean;
@@ -24,6 +26,7 @@ export const ProceduralHazards = memo(function ProceduralHazards({
   fires,
   smoke,
   gasClouds,
+  tick = 0,
   showFire,
   showSmoke,
   showGas,
@@ -31,6 +34,7 @@ export const ProceduralHazards = memo(function ProceduralHazards({
   floorIsolationOnly,
   animated
 }: ProceduralHazardsProps) {
+  const suppression = useMemo(() => computeSuppressionVisualState(tick), [tick]);
   const setHoveredObject = useUiStore((s) => s.setHoveredObject);
   const visibleFires = useMemo(
     () =>
@@ -77,9 +81,9 @@ export const ProceduralHazards = memo(function ProceduralHazards({
       visibleSmoke.map((plume) => ({
         plume,
         geometry: buildSeededParticleBuffer(80, plume.radiusM * 0.7, 0.8, plume.id + 100),
-        material: createSmokeShaderMaterial(plume.opacity)
+        material: createSmokeShaderMaterial(plume.opacity * suppression.smokeReductionFactor)
       })),
-    [visibleSmoke]
+    [visibleSmoke, suppression.smokeReductionFactor]
   );
 
   const gasRenderers = useMemo(
@@ -96,8 +100,13 @@ export const ProceduralHazards = memo(function ProceduralHazards({
   const flameConeRefs = useRef<Array<THREE.Mesh | null>>([]);
   const smokeVolRefs = useRef<Array<THREE.Group | null>>([]);
   const emberRef = useRef<THREE.Points>(null);
+  const waterSprayRef = useRef<THREE.Points>(null);
+  const steamPlumeRef = useRef<THREE.Points>(null);
 
   const emberGeometry = useMemo(() => buildSeededParticleBuffer(90, 6.5, 2.8, 901), []);
+  const waterGeometry = useMemo(() => buildSeededParticleBuffer(110, 4.2, 2.6, 902), []);
+  const steamGeometry = useMemo(() => buildSeededParticleBuffer(95, 5.4, 3.8, 903), []);
+
   const emberMaterial = useMemo(
     () =>
       new THREE.PointsMaterial({
@@ -107,6 +116,28 @@ export const ProceduralHazards = memo(function ProceduralHazards({
         opacity: 0.72,
         depthWrite: false,
         blending: THREE.AdditiveBlending
+      }),
+    []
+  );
+  const waterMaterial = useMemo(
+    () =>
+      new THREE.PointsMaterial({
+        color: '#7dd3fc',
+        size: 0.16,
+        transparent: true,
+        opacity: 0.82,
+        depthWrite: false
+      }),
+    []
+  );
+  const steamMaterial = useMemo(
+    () =>
+      new THREE.PointsMaterial({
+        color: '#e2e8f0',
+        size: 0.28,
+        transparent: true,
+        opacity: 0.45,
+        depthWrite: false
       }),
     []
   );
@@ -127,8 +158,22 @@ export const ProceduralHazards = memo(function ProceduralHazards({
       }
       emberGeometry.dispose();
       emberMaterial.dispose();
+      waterGeometry.dispose();
+      waterMaterial.dispose();
+      steamGeometry.dispose();
+      steamMaterial.dispose();
     };
-  }, [fireRenderers, smokeRenderers, gasRenderers, emberGeometry, emberMaterial]);
+  }, [
+    fireRenderers,
+    smokeRenderers,
+    gasRenderers,
+    emberGeometry,
+    emberMaterial,
+    waterGeometry,
+    waterMaterial,
+    steamGeometry,
+    steamMaterial
+  ]);
 
   useFrame(({ clock }, delta) => {
     if (!animated) {
@@ -142,12 +187,17 @@ export const ProceduralHazards = memo(function ProceduralHazards({
       const pl = lightRefs.current[idx];
       if (pl) {
         const flicker = 0.8 + 0.2 * Math.sin(t * 12.1 + idx * 1.9) * Math.cos(t * 6.3 + idx);
-        pl.intensity = 3.2 * r.fire.intensity * flicker;
+        pl.intensity =
+          3.2 *
+          r.fire.intensity *
+          flicker *
+          (suppression.extinguished ? 0.15 : suppression.flameScale);
       }
       const fc = flameConeRefs.current[idx];
       if (fc) {
-        const s = 0.88 + 0.22 * Math.sin(t * 14.0 + idx * 2.1);
-        fc.scale.set(0.95 + 0.1 * Math.cos(t * 9.0), s, 0.95 + 0.1 * Math.sin(t * 10.0));
+        const s = (0.88 + 0.22 * Math.sin(t * 14.0 + idx * 2.1)) * suppression.flameScale;
+        const radial = (0.95 + 0.1 * Math.cos(t * 9.0)) * suppression.flameScale;
+        fc.scale.set(radial, s, radial);
         fc.rotation.y = t * 1.6 + idx;
       }
     });
@@ -169,6 +219,16 @@ export const ProceduralHazards = memo(function ProceduralHazards({
     if (emberRef.current) {
       emberRef.current.rotation.y += delta * 0.25;
       emberRef.current.position.y = Math.sin(t * 0.9) * 0.28;
+    }
+    if (waterSprayRef.current) {
+      waterMaterial.opacity = 0.82 * suppression.waterSprayIntensity;
+      waterSprayRef.current.position.y = 2.6 - ((t * 3.4) % 2.4);
+      waterSprayRef.current.rotation.y = -t * 1.8;
+    }
+    if (steamPlumeRef.current) {
+      steamMaterial.opacity = 0.48 * suppression.steamIntensity;
+      steamPlumeRef.current.position.y = 0.8 + ((t * 1.2) % 2.2);
+      steamPlumeRef.current.rotation.y = t * 0.45;
     }
   });
 
@@ -204,18 +264,26 @@ export const ProceduralHazards = memo(function ProceduralHazards({
               args={[Math.max(0.6, fire.radiusM * 0.28), Math.max(1.8, fire.radiusM * 0.82), 28]}
             />
             <meshBasicMaterial
-              color="#ff3b00"
+              color={suppression.coolingRatio > 0.45 ? '#38bdf8' : '#ff3b00'}
               transparent
-              opacity={0.45 * fire.intensity}
+              opacity={(suppression.extinguished ? 0.22 : 0.45) * fire.intensity}
               side={THREE.DoubleSide}
               depthWrite={false}
             />
           </mesh>
-          <points
-            ref={idx === 0 ? emberRef : undefined}
-            geometry={emberGeometry}
-            material={emberMaterial}
-          />
+          {suppression.waterSprayIntensity > 0.02 && idx === 0 && (
+            <points ref={waterSprayRef} geometry={waterGeometry} material={waterMaterial} />
+          )}
+          {suppression.steamIntensity > 0.02 && idx === 0 && (
+            <points ref={steamPlumeRef} geometry={steamGeometry} material={steamMaterial} />
+          )}
+          {!suppression.extinguished && (
+            <points
+              ref={idx === 0 ? emberRef : undefined}
+              geometry={emberGeometry}
+              material={emberMaterial}
+            />
+          )}
           <pointLight
             ref={(el) => {
               lightRefs.current[idx] = el;

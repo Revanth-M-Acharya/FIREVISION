@@ -90,3 +90,40 @@ export function computeVehicleChoreography(
     stageLabel
   };
 }
+
+export interface SuppressionVisualState {
+  readonly waterSprayIntensity: number;
+  readonly steamIntensity: number;
+  readonly flameScale: number;
+  readonly smokeReductionFactor: number;
+  readonly coolingRatio: number;
+  readonly extinguished: boolean;
+}
+
+/**
+ * Pure presentation-layer fire suppression visual progression synchronized to tick:
+ * water jets -> rising steam -> localized cooling -> flame shrinking -> smoke clearing -> extinguished.
+ */
+export function computeSuppressionVisualState(tick: number): SuppressionVisualState {
+  const waterRampIn = smoothstep01((tick - 28) / 2.2);
+  const waterRampOut = tick <= 34 ? 1 : 1 - smoothstep01((tick - 34) / 2.8);
+  const waterSprayIntensity = Number((waterRampIn * waterRampOut).toFixed(3));
+
+  const steamIn = smoothstep01((tick - 29.5) / 2.0);
+  const steamOut = tick <= 35.5 ? 1 : 1 - smoothstep01((tick - 35.5) / 3.0);
+  const steamIntensity = Number((steamIn * steamOut).toFixed(3));
+
+  const coolingRatio = Number(smoothstep01((tick - 28.5) / 7.5).toFixed(3));
+  const flameScale = Number(Math.max(0.12, 1 - coolingRatio * 0.88).toFixed(3));
+  const smokeReductionFactor = Number(Math.max(0.18, 1 - coolingRatio * 0.82).toFixed(3));
+  const extinguished = tick >= 36;
+
+  return {
+    waterSprayIntensity,
+    steamIntensity,
+    flameScale,
+    smokeReductionFactor,
+    coolingRatio,
+    extinguished
+  };
+}

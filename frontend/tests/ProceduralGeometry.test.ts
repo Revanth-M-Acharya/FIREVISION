@@ -4,7 +4,10 @@ import { createFireShaderMaterial } from '../src/materials/fireShader';
 import { createGasShaderMaterial } from '../src/materials/gasShader';
 import { createHeatMapShaderMaterial } from '../src/materials/heatMapShader';
 import { createSmokeShaderMaterial } from '../src/materials/smokeShader';
-import { computeVehicleChoreography } from '../src/three/renderers/EventCinematics';
+import {
+  computeSuppressionVisualState,
+  computeVehicleChoreography
+} from '../src/three/renderers/EventCinematics';
 import {
   buildExtrudedRoomPerimeterGeometry,
   buildPolygonShapeGeometry,
@@ -82,5 +85,20 @@ describe('Procedural Three.js Geometries and Shaders', () => {
     expect(handover.stageLabel).toBe('MedicalHandover');
     expect(deployed.fireEngine.position[0]).toBe(24);
     expect(deployed.ambulance.position[0]).toBe(116);
+  });
+
+  it('drives multi-stage suppression visuals: water jets, steam, cooling, flame shrinking, and extinguished state (Phase 11.9)', () => {
+    const pre = computeSuppressionVisualState(20);
+    const active = computeSuppressionVisualState(31);
+    const done = computeSuppressionVisualState(37);
+
+    expect(pre.waterSprayIntensity).toBe(0);
+    expect(pre.extinguished).toBe(false);
+    expect(active.waterSprayIntensity).toBeGreaterThan(0.5);
+    expect(active.steamIntensity).toBeGreaterThan(0.5);
+    expect(done.coolingRatio).toBe(1);
+    expect(done.flameScale).toBeLessThan(0.2);
+    expect(done.smokeReductionFactor).toBeLessThan(0.25);
+    expect(done.extinguished).toBe(true);
   });
 });

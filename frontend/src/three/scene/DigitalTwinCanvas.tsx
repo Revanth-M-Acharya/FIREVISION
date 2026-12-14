@@ -316,6 +316,7 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                 fires={recovery.effectiveFires}
                 smoke={snapshot.smoke}
                 gasClouds={snapshot.gasClouds}
+                tick={snapshot.tick}
                 showFire={layers.fire}
                 showSmoke={layers.smoke}
                 showGas={layers.gas}
