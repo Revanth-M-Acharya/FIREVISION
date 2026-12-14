@@ -21,6 +21,7 @@ interface ScenarioDirectorState {
   readonly voiceEnabled: boolean;
   readonly voicePaused: boolean;
   readonly voiceMuted: boolean;
+  readonly voiceSpeaking: boolean;
   readonly voiceReplayNonce: number;
   readonly subtitlesVisible: boolean;
   readonly worldCalloutsVisible: boolean;
@@ -38,6 +39,7 @@ interface ScenarioDirectorState {
   setVoiceEnabled: (enabled: boolean) => void;
   setVoicePaused: (paused: boolean) => void;
   setVoiceMuted: (muted: boolean) => void;
+  setVoiceSpeaking: (speaking: boolean) => void;
   triggerVoiceReplay: () => void;
   setSubtitlesVisible: (visible: boolean) => void;
   setWorldCalloutsVisible: (visible: boolean) => void;
@@ -57,6 +59,7 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
   voiceEnabled: false,
   voicePaused: false,
   voiceMuted: false,
+  voiceSpeaking: false,
   voiceReplayNonce: 0,
   subtitlesVisible: true,
   worldCalloutsVisible: true,
@@ -107,13 +110,23 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       playing: false,
       awaitingManualContinue: false
     }),
-  setPlaying: (playing) => set({ playing, awaitingManualContinue: false }),
+  setPlaying: (playing) =>
+    set((s) => ({
+      playing,
+      awaitingManualContinue: false,
+      voicePaused: s.voiceEnabled ? !playing : s.voicePaused
+    })),
   setAutoPlay: (autoPlay) => set({ autoPlay }),
   setSpeed: (speed) => set({ speed }),
   setNarratorVisible: (narratorVisible) => set({ narratorVisible }),
   setVoiceEnabled: (voiceEnabled) => set({ voiceEnabled, voicePaused: false }),
-  setVoicePaused: (voicePaused) => set({ voicePaused }),
+  setVoicePaused: (voicePaused) =>
+    set((s) => ({
+      voicePaused,
+      playing: s.voiceEnabled && !s.voiceMuted ? !voicePaused : s.playing
+    })),
   setVoiceMuted: (voiceMuted) => set({ voiceMuted }),
+  setVoiceSpeaking: (voiceSpeaking) => set({ voiceSpeaking }),
   triggerVoiceReplay: () =>
     set((s) => ({ voiceReplayNonce: s.voiceReplayNonce + 1, voicePaused: false })),
   setSubtitlesVisible: (subtitlesVisible) => set({ subtitlesVisible }),
@@ -122,7 +135,8 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
     const state = get();
     const scenario: ScenarioDefinition = getScenarioById(state.scenarioId);
     const chapter: ScenarioChapter = scenario.chapters[state.chapterIndex] ?? scenario.chapters[0]!;
-    if (!state.playing || state.awaitingManualContinue) {
+    const voicePausedActive = state.voiceEnabled && !state.voiceMuted && state.voicePaused;
+    if (!state.playing || state.awaitingManualContinue || voicePausedActive) {
       return evaluateStoryClock(chapter, state.chapterIndex, state.chapterProgress).continuousTick;
     }
 
@@ -132,6 +146,13 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       state.speed,
       chapter.estimatedDurationS
     );
+
+    const waitingForVoice =
+      completed && state.voiceEnabled && !state.voiceMuted && state.voiceSpeaking;
+    if (waitingForVoice) {
+      set({ chapterProgress: 0.98 });
+      return evaluateStoryClock(chapter, state.chapterIndex, 0.98).continuousTick;
+    }
 
     if (completed) {
       if (state.autoPlay && state.chapterIndex < scenario.chapters.length - 1) {

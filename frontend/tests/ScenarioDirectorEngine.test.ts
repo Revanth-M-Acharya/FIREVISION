@@ -93,4 +93,32 @@ describe('ScenarioDirector (Phase 9.7)', () => {
     expect(action.captionSentenceIndex).toBe(1);
     expect(summary.cameraProgress).toBeCloseTo(0.95, 4);
   });
+
+  it('holds chapter completion while voiceSpeaking is active and pauses when voicePaused is true', () => {
+    const store = useScenarioDirectorStore;
+    store.getState().restartScenario();
+    store.getState().setAutoPlay(true);
+    store.getState().setVoiceEnabled(true);
+    store.getState().setVoiceMuted(false);
+    store.getState().setVoiceSpeaking(true);
+    store.getState().setPlaying(true);
+
+    // Paused voice halts StoryClock progress
+    store.getState().setVoicePaused(true);
+    store.getState().advanceFrame(2.0);
+    expect(store.getState().chapterProgress).toBe(0);
+
+    // Resumed voice holds at 0.98 until voiceSpeaking finishes
+    store.getState().setVoicePaused(false);
+    store.getState().setSpeed(5);
+    store.getState().advanceFrame(3.0);
+    expect(store.getState().chapterIndex).toBe(0);
+    expect(store.getState().chapterProgress).toBeCloseTo(0.98, 2);
+
+    // Once voice finishes, chapter advances cleanly
+    store.getState().setVoiceSpeaking(false);
+    store.getState().advanceFrame(0.5);
+    expect(store.getState().chapterIndex).toBe(1);
+    store.getState().setVoiceEnabled(false);
+  });
 });

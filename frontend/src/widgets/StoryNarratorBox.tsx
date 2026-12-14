@@ -24,6 +24,7 @@ export function StoryNarratorBox() {
   const speed = useScenarioDirectorStore((s) => s.speed);
   const awaitingManualContinue = useScenarioDirectorStore((s) => s.awaitingManualContinue);
   const nextChapter = useScenarioDirectorStore((s) => s.nextChapter);
+  const setVoiceSpeaking = useScenarioDirectorStore((s) => s.setVoiceSpeaking);
 
   const scenario = getScenarioById(scenarioId);
   const ch = scenario.chapters[chapterIndex] ?? scenario.chapters[0]!;
@@ -32,13 +33,18 @@ export function StoryNarratorBox() {
   useEffect(() => {
     if (!voiceEnabled || voiceMuted) {
       stopNarration();
+      setVoiceSpeaking(false);
       return;
     }
-    speakNarration(fullScript, Math.min(1.35, Math.max(0.85, speed * 0.95)));
+    speakNarration(fullScript, Math.min(1.35, Math.max(0.85, speed * 0.95)), {
+      onStart: () => setVoiceSpeaking(true),
+      onEnd: () => setVoiceSpeaking(false)
+    });
     return () => {
       stopNarration();
+      setVoiceSpeaking(false);
     };
-  }, [voiceEnabled, voiceMuted, fullScript, voiceReplayNonce, speed]);
+  }, [voiceEnabled, voiceMuted, fullScript, voiceReplayNonce, speed, setVoiceSpeaking]);
 
   useEffect(() => {
     if (!voiceEnabled || voiceMuted) return;
