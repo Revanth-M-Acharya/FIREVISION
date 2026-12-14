@@ -35,18 +35,16 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
     return map;
   }, [building.floors]);
 
-  const visibleFloors = useMemo(
-    () =>
-      floorIsolationOnly
-        ? building.floors.filter((f) => f.id === selectedFloorId)
-        : building.floors,
-    [building.floors, floorIsolationOnly, selectedFloorId]
-  );
+  const visibleFloors = building.floors;
 
   const topFloor = building.floors[building.floors.length - 1];
   const groundFp = building.floors[0]?.footprint ?? { x: 0, y: 0, widthM: 140, heightM: 84 };
 
-  const visibleFloorSet = useMemo(() => new Set(visibleFloors.map((f) => f.id)), [visibleFloors]);
+  const visibleFloorSet = useMemo(
+    () =>
+      floorIsolationOnly ? new Set([selectedFloorId]) : new Set(building.floors.map((f) => f.id)),
+    [building.floors, floorIsolationOnly, selectedFloorId]
+  );
 
   const roomGeometries = useMemo(() => {
     return building.rooms.map((room) => {
@@ -81,16 +79,19 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
 
   return (
     <group name="procedural-building">
-      {/* Floor Plates */}
+      {/* Floor Plates (Active floor 100% vs non-selected floors 20% glass translucency in isolation mode) */}
       {visibleFloors.map((floor) => {
         const selected = floor.id === selectedFloorId;
+        const ghosted = floorIsolationOnly && !selected;
         const cx = floor.footprint.x + floor.footprint.widthM / 2;
         const cz = floor.footprint.y + floor.footprint.heightM / 2;
         return (
           <group key={floor.id} position={[cx, floor.elevationM - 0.12, cz]}>
             <mesh
-              material={selected ? mats.floorSelected : mats.floorDefault}
-              receiveShadow
+              material={
+                ghosted ? mats.floorGhostMat : selected ? mats.floorSelected : mats.floorDefault
+              }
+              receiveShadow={!ghosted}
               onClick={(e) => {
                 e.stopPropagation();
                 onSelectFloor(floor.id);
@@ -98,43 +99,51 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
             >
               <boxGeometry args={[floor.footprint.widthM, 0.22, floor.footprint.heightM]} />
             </mesh>
-            {/* Perimeter structural steel fascia trim */}
-            <mesh position={[0, 0.02, 0]} material={mats.columnMat}>
-              <boxGeometry
-                args={[floor.footprint.widthM + 0.14, 0.08, floor.footprint.heightM + 0.14]}
-              />
-            </mesh>
-            {/* Structural Concrete Columns + Overhead Steel Portal Beams */}
-            {[-0.44, -0.22, 0, 0.22, 0.44].map((xFrac) => (
-              <group key={`bay-${floor.id}-${xFrac}`}>
-                {[-floor.footprint.heightM * 0.45, 0, floor.footprint.heightM * 0.45].map(
-                  (colZ) => (
-                    <mesh
-                      key={`col-${floor.id}-${xFrac}-${colZ}`}
-                      position={[floor.footprint.widthM * xFrac, floor.heightM / 2 + 0.11, colZ]}
-                      material={mats.columnMat}
-                      castShadow
-                      receiveShadow
-                    >
-                      <boxGeometry args={[0.48, floor.heightM, 0.48]} />
-                    </mesh>
-                  )
-                )}
-                <mesh
-                  position={[floor.footprint.widthM * xFrac, floor.heightM - 0.18, 0]}
-                  material={mats.portalBeamMat}
-                >
-                  <boxGeometry args={[0.36, 0.45, floor.footprint.heightM * 0.92]} />
+            {!ghosted && (
+              <>
+                {/* Perimeter structural steel fascia trim */}
+                <mesh position={[0, 0.02, 0]} material={mats.columnMat}>
+                  <boxGeometry
+                    args={[floor.footprint.widthM + 0.14, 0.08, floor.footprint.heightM + 0.14]}
+                  />
                 </mesh>
-              </group>
-            ))}
+                {/* Structural Concrete Columns + Overhead Steel Portal Beams */}
+                {[-0.44, -0.22, 0, 0.22, 0.44].map((xFrac) => (
+                  <group key={`bay-${floor.id}-${xFrac}`}>
+                    {[-floor.footprint.heightM * 0.45, 0, floor.footprint.heightM * 0.45].map(
+                      (colZ) => (
+                        <mesh
+                          key={`col-${floor.id}-${xFrac}-${colZ}`}
+                          position={[
+                            floor.footprint.widthM * xFrac,
+                            floor.heightM / 2 + 0.11,
+                            colZ
+                          ]}
+                          material={mats.columnMat}
+                          castShadow
+                          receiveShadow
+                        >
+                          <boxGeometry args={[0.48, floor.heightM, 0.48]} />
+                        </mesh>
+                      )
+                    )}
+                    <mesh
+                      position={[floor.footprint.widthM * xFrac, floor.heightM - 0.18, 0]}
+                      material={mats.portalBeamMat}
+                    >
+                      <boxGeometry args={[0.36, 0.45, floor.footprint.heightM * 0.92]} />
+                    </mesh>
+                  </group>
+                ))}
+              </>
+            )}
           </group>
         );
       })}
 
       {/* Exterior Observation Balconies (Level 1 & Level 2 South Facade) */}
       {visibleFloors
-        .filter((f) => f.id === 2 || f.id === 3)
+        .filter((f) => visibleFloorSet.has(f.id) && (f.id === 2 || f.id === 3))
         .map((floor) => (
           <group
             key={`balcony-${floor.id}`}
@@ -192,11 +201,9 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
         </group>
       )}
 
-      {/* Rooms (ShapeGeometry floor pad + ExtrudeGeometry perimeter walls + EdgesGeometry) */}
+      {/* Rooms (Active floor 100% + highlighted room vs translucent perimeter on non-selected floors) */}
       {roomGeometries.map(({ room, floorGeo, wallGeo, edgeGeo }) => {
-        if (!visibleFloorSet.has(room.floorId)) {
-          return null;
-        }
+        const isGhostedFloor = floorIsolationOnly && room.floorId !== selectedFloorId;
         const yBase = floorElevationMap.get(room.floorId) ?? 0;
         const isSelected = room.id === selectedRoomId;
         const roomType = room.type.toLowerCase();
@@ -210,6 +217,13 @@ export const ProceduralBuilding = memo(function ProceduralBuilding({
           : isIndustrialHall
             ? mats.epoxyHallMat
             : mats.corridorMat;
+        if (isGhostedFloor) {
+          return (
+            <group key={room.id} position={[0, yBase, 0]}>
+              <mesh geometry={wallGeo} material={mats.wallGhostMat} />
+            </group>
+          );
+        }
         return (
           <group key={room.id} position={[0, yBase, 0]}>
             <mesh

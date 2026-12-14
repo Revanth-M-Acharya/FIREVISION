@@ -30,6 +30,7 @@ export function ScenarioDirectorDriver() {
       ui.setFloorIsolationOnly(true);
     } else {
       ui.setFloorIsolationOnly(false);
+      ui.selectRoom(null);
     }
   }, [enabled, scenarioId, chapterIndex]);
 

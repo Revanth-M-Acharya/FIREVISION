@@ -27,6 +27,8 @@ let cachedMaterials: {
   readonly industrialPipeMat: THREE.MeshStandardMaterial;
   readonly safetyYellowMat: THREE.MeshStandardMaterial;
   readonly edgeOutlineMat: THREE.LineBasicMaterial;
+  readonly floorGhostMat: THREE.MeshPhysicalMaterial;
+  readonly wallGhostMat: THREE.MeshStandardMaterial;
 } | null = null;
 
 export function getSharedBuildingMaterials() {
@@ -206,6 +208,22 @@ export function getSharedBuildingMaterials() {
       color: '#475569',
       transparent: true,
       opacity: 0.55
+    }),
+    floorGhostMat: new THREE.MeshPhysicalMaterial({
+      color: '#1e293b',
+      roughness: 0.22,
+      metalness: 0.1,
+      transmission: 0.35,
+      transparent: true,
+      opacity: 0.2,
+      depthWrite: false
+    }),
+    wallGhostMat: new THREE.MeshStandardMaterial({
+      color: '#334155',
+      roughness: 0.4,
+      transparent: true,
+      opacity: 0.14,
+      depthWrite: false
     })
   };
   return cachedMaterials;
