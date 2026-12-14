@@ -1,4 +1,4 @@
-import { AlertTriangle, Bot, Camera, DoorOpen, Users } from 'lucide-react';
+import { AlertTriangle, Camera, DoorOpen, Users } from 'lucide-react';
 import type { FloorNavigatorSummary } from './tabletTypes';
 
 interface MiniBuildingNavigatorProps {
@@ -53,7 +53,7 @@ export function MiniBuildingNavigator({
                 <span className="text-gray-400">{fl.elevationM}m</span>
               </div>
 
-              {/* Status Indicators: Incident, Restricted, Evacuated, Selected Team, Responder */}
+              {/* Status Indicators */}
               <div className="mt-1 flex flex-wrap items-center gap-1 font-mono text-[9px]">
                 {fl.hasIncident && (
                   <span className="inline-flex items-center gap-0.5 rounded-sm bg-red-950 px-1 py-0.5 text-red-300">
@@ -77,11 +77,6 @@ export function MiniBuildingNavigator({
                     SEL TEAM
                   </span>
                 )}
-                {fl.firefighterCount > 0 && !fl.hasSelectedTeam && (
-                  <span className="rounded-sm bg-[#162238] px-1 py-0.5 text-blue-300">
-                    {fl.firefighterCount} FF
-                  </span>
-                )}
                 {!fl.hasIncident && !fl.isRestricted && !fl.isEvacuated && !fl.hasSelectedTeam && (
                   <span className="rounded-sm bg-[#0c0e12] px-1 py-0.5 text-gray-400">
                     {fl.roomCount} ROOMS
@@ -89,15 +84,18 @@ export function MiniBuildingNavigator({
                 )}
               </div>
 
-              {/* Per-Floor Tactical Asset Icons (Camera, Robot, Evacuation) */}
+              {/* Per-Floor Human Responders, Cameras & Evacuation Exits */}
               <div className="mt-1.5 flex items-center justify-between border-t border-[#232834] pt-1 font-mono text-[9px] text-gray-300">
                 <span className="inline-flex items-center gap-1" title="Cameras on floor">
                   <Camera className="h-2.5 w-2.5 text-blue-400" aria-hidden="true" />
                   {fl.cameraCount}
                 </span>
-                <span className="inline-flex items-center gap-1" title="Robots / Drones on floor">
-                  <Bot className="h-2.5 w-2.5 text-amber-400" aria-hidden="true" />
-                  {fl.robotCount}
+                <span
+                  className="inline-flex items-center gap-1"
+                  title="Human Responder Units on floor"
+                >
+                  <Users className="h-2.5 w-2.5 text-amber-400" aria-hidden="true" />
+                  {fl.firefighterCount}
                 </span>
                 <span className="inline-flex items-center gap-1" title="Clear evacuation exits">
                   <DoorOpen className="h-2.5 w-2.5 text-emerald-400" aria-hidden="true" />

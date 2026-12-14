@@ -2,7 +2,11 @@ import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Columns2, Maximize2, Pause, Play, RotateCcw } from 'lucide-react';
 import { buildTabletTacticalData } from '../components/tablet/buildTabletTacticalData';
+import { GlobalSearchBar, type GlobalSearchMatch } from '../components/tablet/GlobalSearchBar';
 import { MiniBuildingNavigator } from '../components/tablet/MiniBuildingNavigator';
+import { AssignmentsPanel } from '../components/tablet/operations/AssignmentsPanel';
+import { MedicalOperationsPanel } from '../components/tablet/operations/MedicalOperationsPanel';
+import { ResourcesPanel } from '../components/tablet/operations/ResourcesPanel';
 import { CommunicationsPanel } from '../components/tablet/radio/CommunicationsPanel';
 import { RadioNotificationStrip } from '../components/tablet/radio/RadioNotificationStrip';
 import { SituationOverviewPanel } from '../components/tablet/SituationOverviewPanel';
@@ -15,8 +19,14 @@ import {
   deriveMissionStatus,
   deriveSystemHealthMetrics
 } from '../components/tablet/tabletSyncSelectors';
+import {
+  buildTabletOperationsModel,
+  type EmergencyResponder
+} from '../components/tablet/tabletTeamModels';
 import { TacticalBuildingMap } from '../components/tablet/TacticalBuildingMap';
+import { TeamsManagementPanel } from '../components/tablet/teams/TeamsManagementPanel';
 import { evaluateMissionRadioState } from '../director/radio/MissionRadioEngine';
+import type { MissionRadioState } from '../director/radio/radioTypes';
 import { getScenarioById, SCENARIO_CATALOG } from '../director/ScenarioCatalog';
 import { computeScenarioElapsedSeconds } from '../director/StoryClock';
 import { useFpsMonitor } from '../hooks/useFpsMonitor';
@@ -62,6 +72,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
   const fps = useFpsMonitor(true);
   const [tabletExpanded, setTabletExpanded] = useState(false);
   const [activeCenterModule, setActiveCenterModule] = useState<TabletCenterModule>('map');
+  const [selectedResponderId, setSelectedResponderId] = useState<string | null>(null);
 
   const scenario = getScenarioById(scenarioId);
   const chapter = scenario.chapters[chapterIndex] ?? scenario.chapters[0]!;
@@ -101,7 +112,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
 
   const ackSet = useMemo(() => new Set(acknowledgedRadioIds), [acknowledgedRadioIds]);
   const readSet = useMemo(() => new Set(readRadioIds), [readRadioIds]);
-  const radioState = useMemo(
+  const rawRadioState = useMemo(
     () =>
       evaluateMissionRadioState({
         scenario,
@@ -111,6 +122,35 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
         readIds: readSet
       }),
     [scenario, missionElapsedS, snapshot, ackSet, readSet]
+  );
+
+  // Filter strictly to QNX + Human Response Team channels inside Commander Tablet
+  const radioState: MissionRadioState = useMemo(() => {
+    const delivered = rawRadioState.delivered.filter((t) => t.channel !== 'ROBOTICS');
+    const queue = rawRadioState.queue.filter((t) => t.channel !== 'ROBOTICS');
+    const channels = rawRadioState.channels.filter((c) => c.id !== 'ROBOTICS');
+    const notifications = rawRadioState.notifications.filter((n) => n.channel !== 'ROBOTICS');
+    return {
+      ...rawRadioState,
+      delivered,
+      queue,
+      channels,
+      notifications,
+      activeTransmission: delivered.length > 0 ? delivered[delivered.length - 1]! : null
+    };
+  }, [rawRadioState]);
+
+  const operationsModel = useMemo(
+    () =>
+      buildTabletOperationsModel(
+        snapshot,
+        scenario,
+        chapterIndex,
+        missionElapsedS,
+        radioState.delivered,
+        qnx
+      ),
+    [snapshot, scenario, chapterIndex, missionElapsedS, radioState.delivered, qnx]
   );
 
   const resetAllSynchronizedState = (nextScenarioId?: string) => {
@@ -125,7 +165,27 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
     selectMission(null);
     selectFirefighter(1);
     setFloorIsolationOnly(false);
+    setSelectedResponderId(null);
     triggerCameraReset();
+  };
+
+  const handleSelectResponder = (responder: EmergencyResponder) => {
+    setSelectedResponderId(responder.id);
+    selectFloor(responder.floorId);
+    selectRoom(responder.roomId);
+  };
+
+  const handleGlobalSearchSelect = (match: GlobalSearchMatch) => {
+    selectFloor(match.floorId);
+    if (match.roomId !== undefined) {
+      selectRoom(match.roomId);
+    }
+    if (match.responderId) {
+      setSelectedResponderId(match.responderId);
+      setActiveCenterModule('teams');
+    } else {
+      setActiveCenterModule('map');
+    }
   };
 
   return (
@@ -250,15 +310,22 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             timestampMs={snapshot.timestampMs}
           />
 
+          {/* Global Tactical Search */}
+          <GlobalSearchBar
+            responders={operationsModel.responders}
+            entities={tacticalData.allEntities}
+            onSelectResult={handleGlobalSearchSelect}
+          />
+
           {/* Non-Intrusive Radio Dispatch Notification Strip when viewing Map */}
           <RadioNotificationStrip
             latestNotification={radioState.notifications[0] ?? null}
             unreadCount={radioState.unreadCount}
-            activeTab={activeCenterModule}
+            activeTab={activeCenterModule === 'communications' ? 'communications' : 'map'}
             onOpenCommunications={() => setActiveCenterModule('communications')}
           />
 
-          {/* 3-COLUMN LANDSCAPE BODY: Left Navigator | Center Map or Comms | Right Situation Overview */}
+          {/* 3-COLUMN LANDSCAPE BODY: Left Navigator | Center Operational View | Right Situation Overview */}
           <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
             <div className="lg:col-span-3 lg:flex lg:min-h-0 lg:flex-col">
               <MiniBuildingNavigator
@@ -270,7 +337,19 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             </div>
 
             <div className="flex min-h-0 flex-col lg:col-span-6">
-              {activeCenterModule === 'communications' ? (
+              {activeCenterModule === 'teams' ? (
+                <TeamsManagementPanel
+                  responders={operationsModel.responders}
+                  selectedResponderId={selectedResponderId}
+                  onSelectResponder={handleSelectResponder}
+                />
+              ) : activeCenterModule === 'assignments' ? (
+                <AssignmentsPanel assignments={operationsModel.assignments} />
+              ) : activeCenterModule === 'resources' ? (
+                <ResourcesPanel resources={operationsModel.resources} />
+              ) : activeCenterModule === 'medical' ? (
+                <MedicalOperationsPanel medical={operationsModel.medical} />
+              ) : activeCenterModule === 'communications' ? (
                 <CommunicationsPanel
                   radioState={radioState}
                   onAcknowledge={acknowledgeRadioTransmission}
@@ -304,14 +383,16 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
                 emergencyLevel={emergencyLevel}
                 systemHealth={systemHealth}
                 missionLog={missionLog}
+                liveTelemetry={operationsModel.telemetry}
               />
             </div>
           </div>
 
-          {/* BOTTOM PANEL: Command Dock (Map & Communications Active; Future Phases Disabled) */}
+          {/* BOTTOM PANEL: Command Dock */}
           <TabletCommandDock
             activeModule={activeCenterModule}
             unreadRadioCount={radioState.unreadCount}
+            activeTeamsCount={operationsModel.telemetry.activeTeams}
             onSelectModule={setActiveCenterModule}
           />
 

@@ -9,12 +9,12 @@ export type TacticalEntityKind =
   | 'Smoke'
   | 'Gas'
   | 'Medical'
-  | 'Robot'
   | 'Firefighter'
+  | 'HazMat'
+  | 'Security'
   | 'Civilian'
   | 'Police'
   | 'EMS'
-  | 'Drone'
   | 'Sensor'
   | 'Valve'
   | 'HVAC'
@@ -60,7 +60,6 @@ export interface FloorNavigatorSummary {
   readonly isRestricted: boolean;
   readonly isEvacuated: boolean;
   readonly cameraCount: number;
-  readonly robotCount: number;
   readonly evacCount: number;
   readonly firefighterCount: number;
   readonly roomCount: number;

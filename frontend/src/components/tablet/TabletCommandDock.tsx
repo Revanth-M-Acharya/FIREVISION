@@ -1,40 +1,48 @@
 import {
   Activity,
-  Bot,
   Box,
   ClipboardList,
   HeartPulse,
+  ListChecks,
   Map,
   Radio,
   Settings,
-  Target,
+  ShieldCheck,
   Users
 } from 'lucide-react';
 
-export type TabletCenterModule = 'map' | 'communications';
+export type TabletCenterModule =
+  | 'map'
+  | 'teams'
+  | 'assignments'
+  | 'resources'
+  | 'medical'
+  | 'communications';
 
 interface TabletCommandDockProps {
   readonly activeModule?: TabletCenterModule;
   readonly unreadRadioCount?: number;
+  readonly activeTeamsCount?: number;
   readonly onSelectModule?: (module: TabletCenterModule) => void;
 }
 
 const DOCK_MODULES = [
-  { id: 'teams', label: 'Teams', icon: Users, enabled: false },
-  { id: 'robots', label: 'Robots', icon: Bot, enabled: false },
-  { id: 'objectives', label: 'Objectives', icon: Target, enabled: false },
-  { id: 'events', label: 'Events', icon: Activity, enabled: false },
+  { id: 'teams', label: 'Teams', icon: Users, enabled: true },
+  { id: 'assignments', label: 'Assignments', icon: ListChecks, enabled: true },
+  { id: 'resources', label: 'Resources', icon: Box, enabled: true },
+  { id: 'medical', label: 'Medical', icon: HeartPulse, enabled: true },
   { id: 'communications', label: 'Communications', icon: Radio, enabled: true },
-  { id: 'medical', label: 'Medical', icon: HeartPulse, enabled: false },
-  { id: 'logs', label: 'Logs', icon: ClipboardList, enabled: false },
-  { id: 'settings', label: 'Settings', icon: Settings, enabled: false },
   { id: 'map', label: 'Map', icon: Map, enabled: true },
-  { id: 'resources', label: 'Resources', icon: Box, enabled: false }
+  { id: 'operations', label: 'Operations', icon: ShieldCheck, enabled: false },
+  { id: 'events', label: 'Events', icon: Activity, enabled: false },
+  { id: 'logs', label: 'Logs', icon: ClipboardList, enabled: false },
+  { id: 'settings', label: 'Settings', icon: Settings, enabled: false }
 ] as const;
 
 export function TabletCommandDock({
   activeModule = 'map',
   unreadRadioCount = 0,
+  activeTeamsCount = 0,
   onSelectModule
 }: TabletCommandDockProps) {
   return (
@@ -46,7 +54,12 @@ export function TabletCommandDock({
         {DOCK_MODULES.map((mod) => {
           const Icon = mod.icon;
           const isActive = mod.enabled && mod.id === activeModule;
-          const showBadge = mod.id === 'communications' && unreadRadioCount > 0;
+          const badgeCount =
+            mod.id === 'communications'
+              ? unreadRadioCount
+              : mod.id === 'teams'
+                ? activeTeamsCount
+                : 0;
           return (
             <button
               key={mod.id}
@@ -59,11 +72,7 @@ export function TabletCommandDock({
                   ? () => onSelectModule(mod.id as TabletCenterModule)
                   : undefined
               }
-              title={
-                mod.enabled
-                  ? `Switch to ${mod.label} view`
-                  : `${mod.label} module placeholder — interactive controls unlock in Phase 12.4+`
-              }
+              title={mod.enabled ? `Switch to ${mod.label} view` : `${mod.label} — Phase 12.5+`}
               className={`relative flex flex-col items-center justify-center gap-1 rounded-sm border px-1.5 py-1.5 transition-colors ${
                 isActive
                   ? 'border-blue-500 bg-[#182235] text-white'
@@ -79,9 +88,13 @@ export function TabletCommandDock({
               <span className="truncate font-mono text-[9px] font-medium uppercase tracking-wide">
                 {mod.label}
               </span>
-              {showBadge && (
-                <span className="absolute right-1 top-1 rounded-sm bg-red-600 px-1 font-mono text-[8px] font-bold text-white">
-                  {unreadRadioCount}
+              {badgeCount > 0 && (
+                <span
+                  className={`absolute right-1 top-1 rounded-sm px-1 font-mono text-[8px] font-bold text-white ${
+                    mod.id === 'communications' ? 'bg-red-600' : 'bg-blue-600'
+                  }`}
+                >
+                  {badgeCount}
                 </span>
               )}
             </button>

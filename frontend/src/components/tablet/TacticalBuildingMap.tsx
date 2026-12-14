@@ -24,12 +24,12 @@ const ENTITY_GLYPH: Readonly<Record<TacticalEntityKind, { code: string; color: s
   Smoke: { code: 'SM', color: '#9ca3af' },
   Gas: { code: 'GS', color: '#eab308' },
   Medical: { code: 'MD', color: '#ef4444' },
-  Robot: { code: 'RB', color: '#f59e0b' },
   Firefighter: { code: 'FF', color: '#3b82f6' },
+  HazMat: { code: 'HZ', color: '#f59e0b' },
+  Security: { code: 'SC', color: '#d1d5db' },
   Civilian: { code: 'CV', color: '#f3f4f6' },
   Police: { code: 'PD', color: '#3b82f6' },
   EMS: { code: 'EM', color: '#22c55e' },
-  Drone: { code: 'DRN', color: '#60a5fa' },
   Sensor: { code: 'SN', color: '#22c55e' },
   Valve: { code: 'VL', color: '#f59e0b' },
   HVAC: { code: 'HV', color: '#60a5fa' },
@@ -47,41 +47,47 @@ function severityHex(severity: TacticalSeverity, fallback: string): string {
   return fallback;
 }
 
-const LAYER_GROUPS = [
-  { id: 'structure', label: 'Rooms / Doors / Stairs' },
-  { id: 'hazards', label: 'Fire / Smoke / Gas' },
-  { id: 'units', label: 'FF / Robot / EMS / Civ' },
-  { id: 'assets', label: 'Sensors / HVAC / Fire Assets' }
-] as const;
+type OverlayId =
+  | 'teams'
+  | 'hazards'
+  | 'fire'
+  | 'smoke'
+  | 'gas'
+  | 'medical'
+  | 'cameras'
+  | 'sensors'
+  | 'exits'
+  | 'safeZones';
 
-type LayerGroupId = (typeof LAYER_GROUPS)[number]['id'];
+const OVERLAY_OPTIONS: readonly { id: OverlayId; label: string }[] = [
+  { id: 'teams', label: 'Show Teams' },
+  { id: 'hazards', label: 'Show Hazards' },
+  { id: 'fire', label: 'Show Fire' },
+  { id: 'smoke', label: 'Show Smoke' },
+  { id: 'gas', label: 'Show Gas' },
+  { id: 'medical', label: 'Show Medical' },
+  { id: 'cameras', label: 'Show Cameras' },
+  { id: 'sensors', label: 'Show Sensors' },
+  { id: 'exits', label: 'Show Exits' },
+  { id: 'safeZones', label: 'Show Safe Zones' }
+];
 
-const ASSET_GROUP_KIND: Readonly<Record<TacticalEntityKind, LayerGroupId>> = {
-  Room: 'structure',
-  Corridor: 'structure',
-  Door: 'structure',
-  Stair: 'structure',
-  Elevator: 'structure',
-  Exit: 'structure',
-  Fire: 'hazards',
-  Smoke: 'hazards',
-  Gas: 'hazards',
-  Firefighter: 'units',
-  Civilian: 'units',
-  Robot: 'units',
-  Police: 'units',
-  EMS: 'units',
-  Drone: 'units',
-  Medical: 'assets',
-  Sensor: 'assets',
-  Valve: 'assets',
-  HVAC: 'assets',
-  Camera: 'assets',
-  Extinguisher: 'assets',
-  Hydrant: 'assets',
-  Sprinkler: 'assets',
-  RadioTower: 'assets'
-};
+function isEntityVisibleForOverlays(
+  kind: TacticalEntityKind,
+  overlays: Record<OverlayId, boolean>
+): boolean {
+  if (kind === 'Firefighter' || kind === 'HazMat' || kind === 'Police' || kind === 'Security') {
+    return overlays.teams;
+  }
+  if (kind === 'Fire') return overlays.hazards && overlays.fire;
+  if (kind === 'Smoke') return overlays.hazards && overlays.smoke;
+  if (kind === 'Gas') return overlays.hazards && overlays.gas;
+  if (kind === 'Medical' || kind === 'EMS') return overlays.medical;
+  if (kind === 'Camera') return overlays.cameras;
+  if (kind === 'Sensor') return overlays.sensors;
+  if (kind === 'Exit') return overlays.exits;
+  return true;
+}
 
 export function TacticalBuildingMap({
   snapshot,
@@ -96,17 +102,22 @@ export function TacticalBuildingMap({
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [visibleGroups, setVisibleGroups] = useState<Record<LayerGroupId, boolean>>({
-    structure: true,
+  const [overlays, setOverlays] = useState<Record<OverlayId, boolean>>({
+    teams: true,
     hazards: true,
-    units: true,
-    assets: true
+    fire: true,
+    smoke: true,
+    gas: true,
+    medical: true,
+    cameras: true,
+    sensors: true,
+    exits: true,
+    safeZones: true
   });
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(
     null
   );
 
-  // Restore clean map zoom, pan, hover, and selection whenever scenario resets or switches
   useEffect(() => {
     setZoom(1);
     setPan({ x: 0, y: 0 });
@@ -124,6 +135,12 @@ export function TacticalBuildingMap({
     [snapshot.building.corridors, activeFloor.id]
   );
 
+  const safeZonesOnFloor = useMemo(
+    () =>
+      snapshot.building.zones.filter((z) => z.floorId === activeFloor.id && z.hazardScore < 0.35),
+    [snapshot.building.zones, activeFloor.id]
+  );
+
   const entityMap = useMemo(
     () => new Map(entitiesOnFloor.map((e) => [e.id, e])),
     [entitiesOnFloor]
@@ -132,9 +149,10 @@ export function TacticalBuildingMap({
   const iconEntities = useMemo(
     () =>
       entitiesOnFloor.filter(
-        (e) => e.kind !== 'Room' && e.kind !== 'Corridor' && visibleGroups[ASSET_GROUP_KIND[e.kind]]
+        (e) =>
+          e.kind !== 'Room' && e.kind !== 'Corridor' && isEntityVisibleForOverlays(e.kind, overlays)
       ),
-    [entitiesOnFloor, visibleGroups]
+    [entitiesOnFloor, overlays]
   );
 
   const activeSelection =
@@ -164,61 +182,66 @@ export function TacticalBuildingMap({
       aria-label="Interactive Tactical Building Map"
       className="flex min-h-[340px] flex-1 flex-col bg-[#0c0e12]"
     >
-      {/* CAD Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2b313d] bg-[#111318] px-3 py-1.5 text-[10px]">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-semibold uppercase tracking-wider text-gray-200">
-            Tactical CAD — Floor {activeFloor.label}
-          </span>
-          <span className="font-mono text-gray-400">({entitiesOnFloor.length} objects)</span>
+      {/* CAD Toolbar & Overlay Filters */}
+      <div className="flex flex-col gap-1 border-b border-[#2b313d] bg-[#111318] px-3 py-1.5 text-[10px]">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <span className="font-semibold uppercase tracking-wider text-gray-200">
+              Tactical CAD — Floor {activeFloor.label}
+            </span>
+            <span className="font-mono text-gray-400">({entitiesOnFloor.length} objects)</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.min(2.8, Number((z + 0.25).toFixed(2))))}
+              aria-label="Zoom in tactical map"
+              className="rounded-sm border border-[#2b313d] bg-[#161920] p-1 text-gray-200 hover:border-gray-400"
+            >
+              <ZoomIn className="h-3 w-3" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.max(0.75, Number((z - 0.25).toFixed(2))))}
+              aria-label="Zoom out tactical map"
+              className="rounded-sm border border-[#2b313d] bg-[#161920] p-1 text-gray-200 hover:border-gray-400"
+            >
+              <ZoomOut className="h-3 w-3" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setZoom(1);
+                setPan({ x: 0, y: 0 });
+              }}
+              aria-label="Reset tactical map view"
+              className="rounded-sm border border-[#2b313d] bg-[#161920] p-1 text-gray-200 hover:border-gray-400"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
+        {/* All 10 Read-Only Tactical Overlay Toggles */}
         <div className="flex flex-wrap items-center gap-1">
-          {LAYER_GROUPS.map((grp) => {
-            const on = visibleGroups[grp.id];
+          {OVERLAY_OPTIONS.map((opt) => {
+            const on = overlays[opt.id];
             return (
               <button
-                key={grp.id}
+                key={opt.id}
                 type="button"
-                onClick={() => setVisibleGroups((prev) => ({ ...prev, [grp.id]: !prev[grp.id] }))}
+                onClick={() => setOverlays((prev) => ({ ...prev, [opt.id]: !prev[opt.id] }))}
                 aria-pressed={on}
-                className={`rounded-sm border px-1.5 py-0.5 font-mono text-[9px] transition-colors ${
+                className={`rounded-sm border px-1.5 py-0.2 font-mono text-[8.5px] transition-colors ${
                   on
                     ? 'border-blue-500/80 bg-blue-950/60 text-blue-200'
                     : 'border-[#2b313d] bg-[#161920] text-gray-500'
                 }`}
               >
-                {grp.label}
+                {opt.label}
               </button>
             );
           })}
-          <button
-            type="button"
-            onClick={() => setZoom((z) => Math.min(2.8, Number((z + 0.25).toFixed(2))))}
-            aria-label="Zoom in tactical map"
-            className="ml-1 rounded-sm border border-[#2b313d] bg-[#161920] p-1 text-gray-200 hover:border-gray-400"
-          >
-            <ZoomIn className="h-3 w-3" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setZoom((z) => Math.max(0.75, Number((z - 0.25).toFixed(2))))}
-            aria-label="Zoom out tactical map"
-            className="rounded-sm border border-[#2b313d] bg-[#161920] p-1 text-gray-200 hover:border-gray-400"
-          >
-            <ZoomOut className="h-3 w-3" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setZoom(1);
-              setPan({ x: 0, y: 0 });
-            }}
-            aria-label="Reset tactical map view"
-            className="rounded-sm border border-[#2b313d] bg-[#161920] p-1 text-gray-200 hover:border-gray-400"
-          >
-            <RotateCcw className="h-3 w-3" aria-hidden="true" />
-          </button>
         </div>
       </div>
 
@@ -263,102 +286,116 @@ export function TacticalBuildingMap({
             strokeWidth={0.3}
           />
 
-          {/* Selectable Rooms */}
-          {visibleGroups.structure &&
-            floorRooms.map((room) => {
-              const roomEnt = entityMap.get(`room-${room.id}`);
-              const pts = room.boundary.map((p) => `${p.x},${p.y}`).join(' ');
-              const cx =
-                room.boundary.reduce((s, p) => s + p.x, 0) / Math.max(1, room.boundary.length);
-              const cy =
-                room.boundary.reduce((s, p) => s + p.y, 0) / Math.max(1, room.boundary.length);
-              const isSelected =
-                selectedId === `room-${room.id}` ||
-                (selectedId === null && selectedRoomId === room.id);
-              const isCritical = roomEnt?.severity === 'critical';
+          {/* Safe Zones Overlay */}
+          {overlays.safeZones &&
+            safeZonesOnFloor.map((sz) => {
+              const pts = sz.boundary.map((p) => `${p.x},${p.y}`).join(' ');
               return (
-                <g
-                  key={`rm-${room.id}`}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Room ${room.label}`}
-                  className="cursor-pointer"
-                  onClick={() => roomEnt && handleSelectEntity(roomEnt)}
-                  onMouseEnter={() => roomEnt && setHoveredId(roomEnt.id)}
-                  onMouseLeave={() => setHoveredId((h) => (h === roomEnt?.id ? null : h))}
-                  onKeyDown={(e) => {
-                    if ((e.key === 'Enter' || e.key === ' ') && roomEnt)
-                      handleSelectEntity(roomEnt);
-                  }}
-                >
-                  <polygon
-                    points={pts}
-                    fill={
-                      isSelected
-                        ? 'rgba(37, 99, 235, 0.22)'
-                        : roomEnt?.status === 'Isolated'
-                          ? 'rgba(217, 119, 6, 0.18)'
-                          : isCritical
-                            ? 'rgba(220, 38, 38, 0.16)'
-                            : 'rgba(22, 25, 32, 0.9)'
-                    }
-                    stroke={
-                      isSelected
-                        ? '#3b82f6'
-                        : roomEnt?.status === 'Isolated'
-                          ? '#f59e0b'
-                          : isCritical
-                            ? '#ef4444'
-                            : '#323946'
-                    }
-                    strokeWidth={isSelected ? 0.48 : 0.22}
-                  />
-                  <text
-                    x={cx}
-                    y={cy}
-                    textAnchor="middle"
-                    fill="#d1d5db"
-                    fontSize="1.35"
-                    fontFamily="Inter, sans-serif"
-                  >
-                    {room.label}
-                  </text>
-                </g>
+                <polygon
+                  key={`safe-${sz.id}`}
+                  points={pts}
+                  fill="rgba(22, 163, 74, 0.12)"
+                  stroke="#22c55e"
+                  strokeOpacity={0.45}
+                  strokeWidth={0.22}
+                  strokeDasharray="1.1 0.7"
+                />
               );
             })}
+
+          {/* Selectable Rooms */}
+          {floorRooms.map((room) => {
+            const roomEnt = entityMap.get(`room-${room.id}`);
+            const pts = room.boundary.map((p) => `${p.x},${p.y}`).join(' ');
+            const cx =
+              room.boundary.reduce((s, p) => s + p.x, 0) / Math.max(1, room.boundary.length);
+            const cy =
+              room.boundary.reduce((s, p) => s + p.y, 0) / Math.max(1, room.boundary.length);
+            const isSelected =
+              selectedId === `room-${room.id}` ||
+              (selectedId === null && selectedRoomId === room.id);
+            const isCritical = roomEnt?.severity === 'critical';
+            return (
+              <g
+                key={`rm-${room.id}`}
+                role="button"
+                tabIndex={0}
+                aria-label={`Room ${room.label}`}
+                className="cursor-pointer"
+                onClick={() => roomEnt && handleSelectEntity(roomEnt)}
+                onMouseEnter={() => roomEnt && setHoveredId(roomEnt.id)}
+                onMouseLeave={() => setHoveredId((h) => (h === roomEnt?.id ? null : h))}
+                onKeyDown={(e) => {
+                  if ((e.key === 'Enter' || e.key === ' ') && roomEnt) handleSelectEntity(roomEnt);
+                }}
+              >
+                <polygon
+                  points={pts}
+                  fill={
+                    isSelected
+                      ? 'rgba(37, 99, 235, 0.22)'
+                      : roomEnt?.status === 'Isolated'
+                        ? 'rgba(217, 119, 6, 0.18)'
+                        : isCritical
+                          ? 'rgba(220, 38, 38, 0.16)'
+                          : 'rgba(22, 25, 32, 0.9)'
+                  }
+                  stroke={
+                    isSelected
+                      ? '#3b82f6'
+                      : roomEnt?.status === 'Isolated'
+                        ? '#f59e0b'
+                        : isCritical
+                          ? '#ef4444'
+                          : '#323946'
+                  }
+                  strokeWidth={isSelected ? 0.48 : 0.22}
+                />
+                <text
+                  x={cx}
+                  y={cy}
+                  textAnchor="middle"
+                  fill="#d1d5db"
+                  fontSize="1.35"
+                  fontFamily="Inter, sans-serif"
+                >
+                  {room.label}
+                </text>
+              </g>
+            );
+          })}
 
           {/* Selectable Corridors */}
-          {visibleGroups.structure &&
-            floorCorridors.map((corr) => {
-              const corrEnt = entityMap.get(`corridor-${corr.id}`);
-              const isSelected = selectedId === `corridor-${corr.id}`;
-              return (
-                <g
-                  key={`cr-${corr.id}`}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Corridor ${corr.label}`}
-                  className="cursor-pointer"
-                  onClick={() => corrEnt && handleSelectEntity(corrEnt)}
-                  onMouseEnter={() => corrEnt && setHoveredId(corrEnt.id)}
-                  onMouseLeave={() => setHoveredId((h) => (h === corrEnt?.id ? null : h))}
-                >
-                  <line
-                    x1={corr.start.x}
-                    y1={corr.start.z}
-                    x2={corr.end.x}
-                    y2={corr.end.z}
-                    stroke={isSelected ? '#3b82f6' : '#374151'}
-                    strokeWidth={corr.widthM * 0.42}
-                    strokeOpacity={isSelected ? 0.55 : 0.28}
-                    strokeDasharray="1.2 0.8"
-                  />
-                </g>
-              );
-            })}
+          {floorCorridors.map((corr) => {
+            const corrEnt = entityMap.get(`corridor-${corr.id}`);
+            const isSelected = selectedId === `corridor-${corr.id}`;
+            return (
+              <g
+                key={`cr-${corr.id}`}
+                role="button"
+                tabIndex={0}
+                aria-label={`Corridor ${corr.label}`}
+                className="cursor-pointer"
+                onClick={() => corrEnt && handleSelectEntity(corrEnt)}
+                onMouseEnter={() => corrEnt && setHoveredId(corrEnt.id)}
+                onMouseLeave={() => setHoveredId((h) => (h === corrEnt?.id ? null : h))}
+              >
+                <line
+                  x1={corr.start.x}
+                  y1={corr.start.z}
+                  x2={corr.end.x}
+                  y2={corr.end.z}
+                  stroke={isSelected ? '#3b82f6' : '#374151'}
+                  strokeWidth={corr.widthM * 0.42}
+                  strokeOpacity={isSelected ? 0.55 : 0.28}
+                  strokeDasharray="1.2 0.8"
+                />
+              </g>
+            );
+          })}
 
-          {/* Expanding Smoke & Gas Plume Polygons synchronized with live simulation */}
-          {visibleGroups.hazards &&
+          {/* Expanding Smoke & Gas Plume Polygons */}
+          {overlays.hazards &&
             iconEntities
               .filter((e) => e.kind === 'Smoke' || e.kind === 'Gas')
               .map((haz) => {
@@ -382,7 +419,7 @@ export function TacticalBuildingMap({
                 );
               })}
 
-          {/* Interactive Tactical Asset & Agent Icons */}
+          {/* Interactive Human Responders & Tactical Asset Icons */}
           {iconEntities.map((ent) => {
             const glyph = ENTITY_GLYPH[ent.kind];
             const color = ent.disabled ? '#ef4444' : severityHex(ent.severity, glyph.color);
@@ -487,8 +524,8 @@ export function TacticalBuildingMap({
           ) : (
             <div className="flex items-center justify-between font-mono text-[10px] text-gray-400">
               <span>
-                Hover or click any room, corridor, door, stair, elevator, hazard, unit, or asset for
-                live CAD inspection (Read-Only).
+                Hover or click any room, corridor, door, stair, elevator, hazard, human team, or
+                asset for live CAD inspection (Read-Only).
               </span>
               <span className="text-gray-500">INFO ONLY • NO ACTIONS</span>
             </div>

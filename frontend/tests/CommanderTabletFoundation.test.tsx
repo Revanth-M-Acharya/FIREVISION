@@ -33,12 +33,12 @@ describe('Phase 12.1 — Commander Tablet UI Foundation', () => {
       'Smoke',
       'Gas',
       'Medical',
-      'Robot',
       'Firefighter',
+      'HazMat',
+      'Security',
       'Civilian',
       'Police',
       'EMS',
-      'Drone',
       'Sensor',
       'Valve',
       'HVAC',
@@ -92,22 +92,14 @@ describe('Phase 12.1 — Commander Tablet UI Foundation', () => {
     expect(screen.getByText('QNX Neutrino RTOS')).toBeInTheDocument();
     expect(screen.getByText('Revanth Acharya')).toBeInTheDocument();
 
-    // Placeholder dock buttons remain disabled while Map & Communications are active (Phase 12.3)
-    for (const label of [
-      'Teams',
-      'Robots',
-      'Objectives',
-      'Events',
-      'Medical',
-      'Logs',
-      'Settings',
-      'Resources'
-    ]) {
+    // Phase 12.4 active operational views + disabled future dock items
+    for (const label of ['Operations', 'Events', 'Logs', 'Settings']) {
       const btn = screen.getByRole('button', { name: label });
       expect(btn).toBeDisabled();
     }
-    expect(screen.getByRole('button', { name: /Communications/i })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Map' })).toBeEnabled();
+    for (const label of ['Teams', 'Assignments', 'Resources', 'Medical', 'Communications', 'Map']) {
+      expect(screen.getByRole('button', { name: new RegExp(`^${label}`, 'i') })).toBeEnabled();
+    }
 
     // Floor synchronization works (Floor label 'G' corresponds to floorId 1)
     fireEvent.click(screen.getByRole('button', { name: 'Select Floor G' }));

@@ -92,7 +92,7 @@ export function buildTabletTacticalData(
     });
   }
 
-  // 3. Doors (building doors + live fire-door lock state from DynamicBuildingFireEngine)
+  // 3. Doors (live fire-door lock state from DynamicBuildingFireEngine)
   for (const door of snapshot.building.doors) {
     const isClosed = door.fireRated ? buildingFire.fireDoorsClosed || !door.open : !door.open;
     allEntities.push({
@@ -117,7 +117,7 @@ export function buildTabletTacticalData(
     });
   }
 
-  // 4. Staircases (mapped onto every served floor)
+  // 4. Staircases
   for (const stair of snapshot.building.staircases) {
     for (const fId of stair.connectedFloors) {
       allEntities.push({
@@ -260,7 +260,7 @@ export function buildTabletTacticalData(
     });
   }
 
-  // 8. Firefighters
+  // 8. Trained Human Emergency Responders ONLY (Firefighters, HazMat, EMS, Police, Security — NO robots/drones)
   for (const ff of agents.coordinatedFirefighters) {
     allEntities.push({
       id: `ff-${ff.id}`,
@@ -273,7 +273,7 @@ export function buildTabletTacticalData(
       z: ff.position.z,
       status: `${ff.state} • SCBA ${ff.scbaPressureBar} bar`,
       severity: ff.scbaPressureBar < 110 || ff.state === 'EmergencyMayday' ? 'critical' : 'info',
-      summary: `Responder unit ${ff.callsign} assigned to ${ff.missionId ? `Mission #${ff.missionId}` : 'Standby'}`,
+      summary: `Human fire responder ${ff.callsign} assigned to ${ff.missionId ? `Mission #${ff.missionId}` : 'Standby'}`,
       details: [
         { label: 'State', value: ff.state },
         { label: 'SCBA', value: `${ff.scbaPressureBar} bar (${ff.scbaRemainingS}s)` },
@@ -281,6 +281,68 @@ export function buildTabletTacticalData(
       ]
     });
   }
+
+  // Human HazMat, EMS, Police, and Security personnel markers
+  allEntities.push(
+    {
+      id: 'hazmat-team-01',
+      kind: 'HazMat',
+      name: 'HAZMAT-01 (Dr. N. Rao)',
+      code: 'HZ-1',
+      floorId: snapshot.tick >= 18 ? 2 : 1,
+      x: 42,
+      z: snapshot.tick >= 18 ? 29 : 50,
+      status: snapshot.tick >= 18 ? 'Air Sampling & Plume Containment' : 'Staging Level-A Gear',
+      severity: 'caution',
+      summary: 'Human HazMat specialist monitoring atmospheric toxicity and valves',
+      details: [
+        { label: 'Team', value: 'HAZMAT TEAM' },
+        { label: 'Equipment', value: 'Level-A Suit / PID Meter' }
+      ]
+    },
+    {
+      id: 'ems-team-01',
+      kind: 'EMS',
+      name: 'EMS-MEDIC-01 (S. Kim)',
+      code: 'EMS-1',
+      floorId: 1,
+      x: 118,
+      z: 91,
+      status: snapshot.tick >= 33 ? 'Treating Extracted Patient' : 'ALS Bay Ready',
+      severity: 'info',
+      summary: 'Lead ALS paramedic operating Ambulance 4 triage lane',
+      details: [
+        { label: 'Team', value: 'EMS TEAM' },
+        { label: 'Equipment', value: 'ALS Bag / Cardiac Monitor' }
+      ]
+    },
+    {
+      id: 'police-unit-01',
+      kind: 'Police',
+      name: 'POLICE-01 (M. Vance)',
+      code: 'PD-1',
+      floorId: 1,
+      x: 12,
+      z: 80,
+      status: 'Securing South-West Cordon',
+      severity: 'info',
+      summary: 'Traffic cordon & emergency apparatus lane patrol',
+      details: [{ label: 'Team', value: 'POLICE' }]
+    },
+    {
+      id: 'security-unit-01',
+      kind: 'Security',
+      name: 'SEC-02 (B. Grant)',
+      code: 'SEC-2',
+      floorId: 2,
+      x: 74,
+      z: 34,
+      status: snapshot.tick >= 10 ? 'Directing Stair-A Egress' : 'Floor Patrol',
+      severity: 'nominal',
+      summary: 'Facility fire warden guiding occupant evacuation',
+      details: [{ label: 'Team', value: 'SECURITY' }]
+    }
+  );
 
   // 9. Civilians / Occupants
   for (const occ of snapshot.occupants) {
@@ -304,57 +366,7 @@ export function buildTabletTacticalData(
     });
   }
 
-  // 10. Support Agents (Robot, EMS, Police, Drone)
-  for (const ag of agents.supportAgents) {
-    const kind =
-      ag.agency === 'Robotics'
-        ? 'Robot'
-        : ag.agency === 'Medical'
-          ? 'EMS'
-          : ag.agency === 'Police'
-            ? 'Police'
-            : 'Robot';
-    allEntities.push({
-      id: ag.id,
-      kind,
-      name: ag.callsign,
-      code: ag.callsign,
-      floorId: ag.floorId,
-      x: ag.position.x,
-      z: ag.position.z,
-      status: ag.status,
-      severity: 'info',
-      summary: ag.roleSummary,
-      details: [
-        { label: 'Agency', value: ag.agency },
-        { label: 'Task', value: ag.assignedTaskId },
-        { label: 'Floor', value: `Floor ${ag.floorId}` }
-      ]
-    });
-  }
-
-  // Drone Overwatch asset (tracks active floor & search orbit dynamically across ticks)
-  const droneActive = snapshot.tick >= 16;
-  const droneAngle = snapshot.tick * 0.25;
-  allEntities.push({
-    id: 'drone-uav-01',
-    kind: 'Drone',
-    name: 'UAV-THERM-01',
-    code: 'UAV-1',
-    floorId: droneActive ? 2 : 1,
-    x: droneActive ? Number((46 + Math.cos(droneAngle) * 20).toFixed(2)) : 68,
-    z: droneActive ? Number((26 + Math.sin(droneAngle) * 10).toFixed(2)) : 24,
-    status: droneActive ? 'Thermal Overwatch Active' : 'Dock Standby',
-    severity: droneActive ? 'info' : 'nominal',
-    summary: 'Tethered autonomous thermal & gas reconnaissance UAV',
-    details: [
-      { label: 'Altitude', value: snapshot.tick >= 16 ? '18.5 m AGL' : '0.0 m Docked' },
-      { label: 'Battery', value: '91%' },
-      { label: 'Optical Link', value: 'Locked' }
-    ]
-  });
-
-  // 11. Sensors & Cameras
+  // 10. Sensors & Cameras
   for (const s of snapshot.sensors) {
     const isCam = s.kind === 'Camera' || s.kind === 'ThermalCamera';
     allEntities.push({
@@ -382,7 +394,7 @@ export function buildTabletTacticalData(
     });
   }
 
-  // 12. Building MEP & Fire Protection Assets (Sprinklers, Valves, HVAC, Medical, Extinguishers, Hydrants, RadioTower)
+  // 11. Building MEP & Fire Protection Assets
   for (const spr of buildingFire.sprinklers) {
     allEntities.push({
       id: spr.id,
@@ -546,7 +558,7 @@ export function buildTabletTacticalData(
       z: 14,
       status: 'Online (-58 dBm)',
       severity: 'nominal',
-      summary: 'Dual-band UHF/700MHz emergency responder & robot telemetry repeater',
+      summary: 'Dual-band UHF/700MHz human responder repeater',
       details: [
         { label: 'Signal', value: '-58 dBm Nominal' },
         { label: 'Backup UPS', value: '98% Charged' }
@@ -556,7 +568,7 @@ export function buildTabletTacticalData(
 
   allEntities.push(...staticFacilityAssets);
 
-  // Build per-floor summaries descending so Floor 3 / Roof is stacked above Floor 2 -> Floor 1
+  // Per-floor summaries descending so higher levels sit atop lower levels
   const floorSummaries: FloorNavigatorSummary[] = [...snapshot.building.floors]
     .sort((a, b) => b.orderIndex - a.orderIndex)
     .map((fl) => {
@@ -587,10 +599,17 @@ export function buildTabletTacticalData(
         isRestricted,
         isEvacuated,
         cameraCount: floorEnts.filter((e) => e.kind === 'Camera').length,
-        robotCount: floorEnts.filter((e) => e.kind === 'Robot' || e.kind === 'Drone').length,
         evacCount: snapshot.building.exits.filter((ex) => ex.floorId === fl.id && !ex.blocked)
           .length,
-        firefighterCount: agents.coordinatedFirefighters.filter((f) => f.floorId === fl.id).length,
+        firefighterCount: allEntities.filter(
+          (e) =>
+            e.floorId === fl.id &&
+            (e.kind === 'Firefighter' ||
+              e.kind === 'HazMat' ||
+              e.kind === 'EMS' ||
+              e.kind === 'Police' ||
+              e.kind === 'Security')
+        ).length,
         roomCount: snapshot.building.rooms.filter((r) => r.floorId === fl.id).length,
         peakHazard
       };
