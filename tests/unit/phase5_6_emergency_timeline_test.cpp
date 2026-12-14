@@ -66,6 +66,7 @@ void test_lifecycle_playback_scaling_and_milestones() {
         }
     }
     assert(any_milestone_triggered);
+    (void)any_milestone_triggered;
     assert(bus.dispatch_pending() > 0U);
 }
 

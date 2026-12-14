@@ -231,6 +231,7 @@ void test_200_node_grid_performance() {
     assert(res.primary_route.waypoint_nodes.front() == 1U);
     assert(res.primary_route.waypoint_nodes.back() == 200U);
     assert(elapsed_us < 50'000);
+    (void)elapsed_us;
 }
 
 } // namespace

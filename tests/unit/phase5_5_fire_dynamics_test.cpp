@@ -87,6 +87,7 @@ void test_materials_growth_flashover_room_ignition_and_floor_spread() {
     assert(m.affected_floors >= 2U);
     assert(spread.hvac_state().smoke_dampers_closed);
     assert(m.bus_published_count > 0U);
+    (void)m;
     assert(bus.dispatch_pending() > 0U);
 }
 
@@ -131,6 +132,7 @@ void test_suppression_doors_backdraft_and_window_ventilation() {
     const auto after_bd = bd.find_room(10U).value();
     assert(after_bd.backdraft_occurred);
     assert(after_bd.pressure_kpa > p_before + 10.0);
+    (void)p_before;
     assert(bd.metrics().backdraft_events >= 1U);
 
     // Open window vents smoke quickly & improves visibility
@@ -141,6 +143,7 @@ void test_suppression_doors_backdraft_and_window_ventilation() {
         bd.step(1.0);
     }
     assert(bd.find_room(10U)->visibility_m > vis_before);
+    (void)vis_before;
 }
 
 void test_closed_loop_multi_floor_scenario_and_tsan() {
@@ -178,6 +181,7 @@ void test_closed_loop_multi_floor_scenario_and_tsan() {
         total_frames += sensor_sim.step(2.0, stim).size();
     }
     assert(total_frames > 0U);
+    (void)total_frames;
     assert(fire_sim.metrics().total_hrr_kw > 0.0);
 
     // Deterministic reset check

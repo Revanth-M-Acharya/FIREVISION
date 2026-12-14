@@ -129,6 +129,7 @@ void test_all_eight_buckets_and_ordering() {
         assert(MissionValidator::validate_decision(d).valid);
         assert(d.decision_version == 7U);
         assert(d.decision_source == "RuleBasedVictimScoringStrategy");
+        (void)d;
     }
 
     // Verify terminal victims (safe / rescued) are sorted to the end
@@ -206,6 +207,7 @@ void test_scale_1000_victims_performance() {
     assert(res.decisions.size() == 1000U);
     // Must stay well below 10 ms budget even on unoptimized/sanitizer builds
     assert(elapsed_us < 50'000);
+    (void)elapsed_us;
 }
 
 } // namespace

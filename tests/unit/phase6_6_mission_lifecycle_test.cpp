@@ -43,6 +43,8 @@ void test_fsm_transitions_and_rejections() {
 
     assert(mgr.register_mission(make_mission(1U), t0, 1U));
     assert(!mgr.register_mission(make_mission(1U), t0, 1U)); // duplicate rejected
+    (void)t0;
+    (void)&make_mission;
     assert(mgr.active_count() == 1U);
 
     // Invalid jump Created -> Completed rejected
@@ -77,6 +79,12 @@ void test_fsm_transitions_and_rejections() {
 
     // Terminal state cannot transition further
     assert(!mgr.transition(MissionID{1U}, MissionStatus::Cancelled, t8, 10U, "too late").accepted);
+    (void)t3;
+    (void)t4;
+    (void)t5;
+    (void)t6;
+    (void)t7;
+    (void)t8;
 
     const auto exec = mgr.execution_state(MissionID{1U});
     assert(exec.has_value());
@@ -107,6 +115,7 @@ void test_timeouts_and_replay_lockout() {
     mgr.set_replay_mode(true);
     assert(mgr.is_replay_mode());
     assert(!mgr.register_mission(make_mission(12U), t0, 7U));
+    (void)t0;
     const auto locked = mgr.transition(
         MissionID{11U},
         MissionStatus::Cancelled,
@@ -133,12 +142,16 @@ void test_concurrent_thread_safety() {
     for (std::uint64_t i = 1U; i <= 16U; ++i) {
         assert(mgr.register_mission(make_mission(i), t0, 1U));
     }
+    (void)t0;
 
     std::vector<std::thread> threads;
     for (std::uint64_t w = 0U; w < 4U; ++w) {
         threads.emplace_back([&mgr, w]() {
+            (void)mgr;
             const auto t1 = time::Timestamp(2'000'000'000ULL, time::ClockDomain::Steady);
             const auto t2 = time::Timestamp(3'000'000'000ULL, time::ClockDomain::Steady);
+            (void)t1;
+            (void)t2;
             for (std::uint64_t k = 1U; k <= 4U; ++k) {
                 const MissionID mid{(w * 4U) + k};
                 assert(mgr.transition(mid, MissionStatus::Assigned, t1, 2U, "assign").accepted);

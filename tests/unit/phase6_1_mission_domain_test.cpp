@@ -122,6 +122,7 @@ void test_all_32_domain_types_and_validators() {
     assert(mout.mission_id == m1.mission_id && pstate.initialized &&
            estate.status == MissionStatus::Executing && mev.event_id == 1U &&
            mhist.entries.size() == 1U && rmeta.append_only && !in_snap.victims.empty());
+    (void)pstate;
 }
 
 void test_immutable_snapshot_fvmn_codec_and_tamper() {

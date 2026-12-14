@@ -148,6 +148,7 @@ void test_all_nine_mission_kinds_and_dag() {
     }
     assert(kinds.size() == kMissionKindCount);
     assert(saw_medical_child);
+    (void)saw_medical_child;
     assert(!out.snapshot->assignments.empty());
     assert(!out.snapshot->route_plans.empty());
     assert(!out.snapshot->decision_evidence.empty());
@@ -186,6 +187,7 @@ void test_scale_500_missions_cap() {
     assert(out.validation_report.valid);
     assert(out.snapshot->mission_list.size() == 500U);
     assert(elapsed_us < 100'000);
+    (void)elapsed_us;
 }
 
 } // namespace

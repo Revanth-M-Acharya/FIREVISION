@@ -43,6 +43,7 @@ void test_blackbox_recording_tamper_detection_and_file_roundtrip() {
     const std::uint64_t bm_id =
         recorder.add_bookmark(7000000000ULL, "Flashover Onset", "Critical");
     assert(bm_id == 1U);
+    (void)bm_id;
 
     assert(recorder.record_count() == 15U);
     assert(recorder.keyframe_count() == 3U); // Indices 0, 5, 10

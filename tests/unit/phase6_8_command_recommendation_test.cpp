@@ -139,6 +139,7 @@ void test_all_eleven_recommendation_kinds() {
     assert(report.validation_report.valid);
     assert(report.recommendations.size() == report.decisions.size());
     assert(elapsed_us < 10'000);
+    (void)elapsed_us;
 
     std::set<CommandRecommendationKind> kinds;
     for (const auto& rec : report.recommendations) {
@@ -150,6 +151,7 @@ void test_all_eleven_recommendation_kinds() {
 
     for (const auto& d : report.decisions) {
         assert(MissionValidator::validate_decision(d).valid);
+        (void)d;
     }
 
     const auto top3 = engine.top_k(report, 3U);

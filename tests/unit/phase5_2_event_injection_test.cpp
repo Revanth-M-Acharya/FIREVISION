@@ -71,12 +71,14 @@ void test_all_16_event_kinds_and_bus_publication() {
 
     const std::size_t dispatched = injector.step_until(10.0);
     assert(dispatched == kInjectedEventKindCount);
+    (void)dispatched;
     assert(injector.journal().size() == kInjectedEventKindCount);
 
     const auto st = injector.statistics();
     assert(st.executed_count == kInjectedEventKindCount);
     assert(st.bus_published_count == kInjectedEventKindCount);
     assert(st.bus_rejected_count == 0U);
+    (void)st;
 
     const auto world = injector.world_effects();
     assert(world.environment_tag == kSimulatedEnvironmentTag);
@@ -100,6 +102,7 @@ void test_all_16_event_kinds_and_bus_publication() {
 
     const std::size_t delivered = bus.dispatch_pending();
     assert(delivered == kInjectedEventKindCount);
+    (void)delivered;
     assert(received.size() == kInjectedEventKindCount);
     for (const auto& ev : received) {
         assert(ev.metadata.source.component == "firevision.simulation.event_injector");
@@ -110,6 +113,7 @@ void test_all_16_event_kinds_and_bus_publication() {
             }
         }
         assert(has_sim);
+        (void)has_sim;
     }
     bus.unsubscribe(sub_id);
 }
@@ -213,6 +217,7 @@ void test_replay_fvej_codec_timeline_and_tsan() {
 
     const std::size_t run1_count = engine_a.step_until(1000.0);
     assert(run1_count == scenario.timeline.size());
+    (void)run1_count;
     const auto world1 = engine_a.world_effects();
     const auto journal1 = engine_a.journal();
 

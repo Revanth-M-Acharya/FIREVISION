@@ -25,6 +25,7 @@ void test_benchmarks_all_16_presets_and_scaled_stress() {
         assert(r.ticks_executed >= 3U);
         assert(r.ticks_per_second > 0.0);
         assert(std::isfinite(r.avg_tick_us) && std::isfinite(r.p95_tick_us));
+        (void)r;
     }
 
     // Large facility scale benchmark (20 floors, 160 rooms, 500 simulated occupants)
@@ -70,6 +71,7 @@ void test_monte_carlo_sweep_determinism_and_trace_comparison() {
     for (const auto& t : rep.trials) {
         assert(t.invariants_ok);
         assert(t.determinism_verified);
+        (void)t;
     }
 
     assert(MonteCarloVerifier::verify_determinism(
@@ -120,6 +122,7 @@ void test_simulation_to_world_state_manager_pipeline() {
     assert(mgr_res.ok());
     auto& wsm = *mgr_res.value();
     const std::uint64_t initial_ver = wsm.bsm_version();
+    (void)initial_ver;
 
     const auto& model = wsm.static_digital_model().model();
     assert(!model.floors.floors.empty());

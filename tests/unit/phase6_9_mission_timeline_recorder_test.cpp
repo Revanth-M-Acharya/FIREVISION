@@ -110,6 +110,9 @@ void test_bounded_retention_and_thread_safety() {
             for (int k = 1; k <= 5; ++k) {
                 const auto tick = static_cast<std::uint64_t>(t * 10 + k);
                 assert(rec.record_snapshot(make_snapshot(tick, tick)));
+                (void)rec;
+                (void)tick;
+                (void)&make_snapshot;
             }
         });
     }

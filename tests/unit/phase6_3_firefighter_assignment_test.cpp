@@ -191,6 +191,7 @@ void test_scale_100_responders_50_missions() {
 
     assert(batch.assigned_count == 50U);
     assert(elapsed_us < 50'000);
+    (void)elapsed_us;
 }
 
 } // namespace

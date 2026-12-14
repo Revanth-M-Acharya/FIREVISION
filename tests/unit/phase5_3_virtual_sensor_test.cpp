@@ -52,6 +52,7 @@ void test_all_18_sensor_kinds_and_facility_bus_bridge() {
     for (std::size_t i = 0U; i < kVirtualSensorKindCount; ++i) {
         const auto kind = static_cast<VirtualSensorKind>(i);
         assert(sim.register_sensor(make_prof(static_cast<std::uint64_t>(i + 1U), kind, 1.0, 0.0)).ok());
+        (void)kind;
     }
 
     VirtualEnvironmentStimulus stim{};
@@ -84,6 +85,7 @@ void test_all_18_sensor_kinds_and_facility_bus_bridge() {
         assert(f.sample.simulated);
         assert(f.sample.quality == sensors::SensorDataQuality::Simulated);
         assert(f.sample.confidence > 0.5);
+        (void)f;
     }
     // Check SCBA + FirefighterBiometrics + Vision + Scalar values
     assert(std::fabs(frames[16].scba_pressure_bar - 195.0) < 1e-6);
@@ -184,6 +186,7 @@ void test_noise_delay_packet_loss_drift_false_pos_neg_battery_offline_and_cadenc
         if (f.sensor_id == 14U) emitted_14 = true;
     }
     assert(!emitted_14); // Drained to 0% -> offline
+    (void)emitted_14;
     assert(!fault_sim.find_sensor(14U)->online);
 
     // Phase 5.2 effects -> offline camera + sensor + power failure

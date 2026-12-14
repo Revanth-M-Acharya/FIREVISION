@@ -101,6 +101,7 @@ void test_engine_canonical_facility_snapshot_outcomes_and_tsan() {
     assert(!fac.initial_occupants.empty());
     assert(!fac.initial_firefighters.empty());
     assert(fac.initial_firefighters[0].initial_behavior == SimulatedResponderBehavior::Staging);
+    (void)fac;
 
     // Advance deterministic SimulationClock
     engine.step_clock(5.0);
