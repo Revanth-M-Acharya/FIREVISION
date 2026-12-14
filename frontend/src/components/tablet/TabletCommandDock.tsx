@@ -1,6 +1,5 @@
 import {
   Box,
-  ClipboardList,
   HeartPulse,
   ListChecks,
   Map,
@@ -8,6 +7,7 @@ import {
   Radio,
   Settings,
   ShieldAlert,
+  Target,
   Users
 } from 'lucide-react';
 
@@ -15,6 +15,7 @@ export type TabletCenterModule =
   | 'map'
   | 'decisions'
   | 'advisor'
+  | 'objectives'
   | 'teams'
   | 'assignments'
   | 'resources'
@@ -26,6 +27,7 @@ interface TabletCommandDockProps {
   readonly unreadRadioCount?: number;
   readonly activeTeamsCount?: number;
   readonly pendingDecisionsCount?: number;
+  readonly activeObjectivesCount?: number;
   readonly onSelectModule?: (module: TabletCenterModule) => void;
 }
 
@@ -38,7 +40,7 @@ const DOCK_MODULES = [
   { id: 'communications', label: 'Communications', icon: Radio, enabled: true },
   { id: 'map', label: 'Map', icon: Map, enabled: true },
   { id: 'advisor', label: 'Advisor', icon: Radar, enabled: true },
-  { id: 'logs', label: 'Logs', icon: ClipboardList, enabled: false },
+  { id: 'objectives', label: 'Objectives', icon: Target, enabled: true },
   { id: 'settings', label: 'Settings', icon: Settings, enabled: false }
 ] as const;
 
@@ -47,6 +49,7 @@ export function TabletCommandDock({
   unreadRadioCount = 0,
   activeTeamsCount = 0,
   pendingDecisionsCount = 0,
+  activeObjectivesCount = 0,
   onSelectModule
 }: TabletCommandDockProps) {
   return (
@@ -65,7 +68,9 @@ export function TabletCommandDock({
                 ? unreadRadioCount
                 : mod.id === 'teams'
                   ? activeTeamsCount
-                  : 0;
+                  : mod.id === 'objectives'
+                    ? activeObjectivesCount
+                    : 0;
           return (
             <button
               key={mod.id}

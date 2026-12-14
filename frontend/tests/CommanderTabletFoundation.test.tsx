@@ -92,8 +92,8 @@ describe('Phase 12.1 — Commander Tablet UI Foundation', () => {
     expect(screen.getByText('QNX Neutrino RTOS')).toBeInTheDocument();
     expect(screen.getByText('Revanth Acharya')).toBeInTheDocument();
 
-    // Phase 12.6 active operational views + disabled future dock items
-    for (const label of ['Logs', 'Settings']) {
+    // Phase 12.7 active operational views + disabled future dock items
+    for (const label of ['Settings']) {
       const btn = screen.getByRole('button', { name: label });
       expect(btn).toBeDisabled();
     }
@@ -105,7 +105,8 @@ describe('Phase 12.1 — Commander Tablet UI Foundation', () => {
       'Medical',
       'Communications',
       'Map',
-      'Advisor'
+      'Advisor',
+      'Objectives'
     ]) {
       expect(screen.getByRole('button', { name: new RegExp(`^${label}`, 'i') })).toBeEnabled();
     }

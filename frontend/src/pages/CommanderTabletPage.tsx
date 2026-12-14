@@ -7,6 +7,8 @@ import { evaluateQnxAdvisorState } from '../components/tablet/advisor/QnxAdvisor
 import { evaluateCommanderDecisionEngine } from '../components/tablet/decisions/CommanderDecisionEngine';
 import { DecisionCommandPanel } from '../components/tablet/decisions/DecisionCommandPanel';
 import { GlobalSearchBar, type GlobalSearchMatch } from '../components/tablet/GlobalSearchBar';
+import { evaluateDynamicMissionState } from '../components/tablet/mission/MissionHistoryEngine';
+import { ObjectivesPanel } from '../components/tablet/mission/ObjectivesPanel';
 import { MiniBuildingNavigator } from '../components/tablet/MiniBuildingNavigator';
 import { AssignmentsPanel } from '../components/tablet/operations/AssignmentsPanel';
 import { MedicalOperationsPanel } from '../components/tablet/operations/MedicalOperationsPanel';
@@ -317,6 +319,35 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
     ]
   );
 
+  // Phase 12.7 Deterministic Dynamic Mission Objectives & Incident Evolution
+  const missionState = useMemo(
+    () =>
+      evaluateDynamicMissionState({
+        scenario,
+        chapterIndex,
+        chapterProgress,
+        missionElapsedS,
+        snapshot,
+        decisionState,
+        issuedCommands,
+        facilitySystems,
+        radioDelivered: radioState.delivered,
+        advisorState
+      }),
+    [
+      scenario,
+      chapterIndex,
+      chapterProgress,
+      missionElapsedS,
+      snapshot,
+      decisionState,
+      issuedCommands,
+      facilitySystems,
+      radioState.delivered,
+      advisorState
+    ]
+  );
+
   const resetAllSynchronizedState = (nextScenarioId?: string) => {
     if (nextScenarioId !== undefined) {
       setScenarioId(nextScenarioId);
@@ -565,6 +596,8 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
                 />
               ) : activeCenterModule === 'advisor' ? (
                 <AdvisorPanel advisor={advisorState} />
+              ) : activeCenterModule === 'objectives' ? (
+                <ObjectivesPanel missionState={missionState} />
               ) : (
                 <TacticalBuildingMap
                   snapshot={snapshot}
@@ -609,6 +642,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             unreadRadioCount={radioState.unreadCount}
             activeTeamsCount={operationsModel.telemetry.activeTeams}
             pendingDecisionsCount={decisionState.pendingCount}
+            activeObjectivesCount={missionState.currentObjectives.length}
             onSelectModule={setActiveCenterModule}
           />
 
