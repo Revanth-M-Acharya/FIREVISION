@@ -173,7 +173,7 @@ export const WorldEventCallouts = memo(function WorldEventCallouts({
           zIndexRange={[10, 0]}
         >
           {c.kind === 'event' ? (
-            <div className="pointer-events-none flex flex-col items-center">
+            <div className="pointer-events-none flex flex-col items-center transition-all duration-300">
               <div
                 className={`w-[240px] rounded border bg-[#090b10]/94 px-2.5 py-1.5 text-left shadow-xl backdrop-blur-sm ${
                   c.critical

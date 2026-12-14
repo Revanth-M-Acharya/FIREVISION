@@ -230,8 +230,8 @@ export function CameraRig({
       const shot = evaluateChapterCameraSpline(chapter, clockFrame.cameraProgress);
       scratchPos.set(shot.position[0], shot.position[1], shot.position[2]);
       scratchTarget.set(shot.target[0], shot.target[1], shot.target[2]);
-      camera.position.lerp(scratchPos, alpha * 0.38);
-      controls.target.lerp(scratchTarget, alpha * 0.55);
+      camera.position.lerp(scratchPos, alpha * 0.32);
+      controls.target.lerp(scratchTarget, alpha * 0.45);
       controls.update();
       return;
     }
