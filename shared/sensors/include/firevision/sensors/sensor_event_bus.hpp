@@ -145,6 +145,11 @@ public:
     [[nodiscard]] SensorEventBusMetrics metrics() const noexcept;
 
 private:
+    // TODO(QNX-RTOS): Temporary workaround for GCC 12.2 -Wmaybe-uninitialized false positive
+    // when moving std::optional<SensorSample> inside SensorEvent by value. This std::unique_ptr
+    // queue storage is NOT the intended final RTOS architecture. Once QNX SDP 8.0 verification
+    // is complete, refactor SensorEventBus to use a deterministic fixed-capacity preallocated
+    // object pool or ring buffer while preserving the current public API.
     struct QueuedEntry {
         std::unique_ptr<SensorEvent> event{};
         std::uint64_t arrival_order{0U};
