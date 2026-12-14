@@ -385,11 +385,65 @@ const SCENARIO_04_VOICE_SCRIPTS: readonly (readonly string[])[] = [
   ]
 ];
 
+const SCENARIO_05_VOICE_SCRIPTS: readonly (readonly string[])[] = [
+  [
+    'Warehouse operations are running smoothly as forklifts, automated vehicles, and workers move inventory across the facility.',
+    'Behind every movement, QNX continuously monitors equipment, power systems, and safety sensors without slowing operations.',
+    'The warehouse stays productive while critical safety systems remain ready for any emergency.'
+  ],
+  [
+    'A storage rack begins showing an unusual rise in temperature.',
+    'Multiple thermal sensors confirm the increase before visible flames appear.',
+    'QNX immediately classifies the event as a developing fire risk and begins emergency coordination.'
+  ],
+  [
+    'Smoke detectors activate as the first signs of fire spread through the storage aisle.',
+    'QNX validates thermal and smoke data together to eliminate false alarms.',
+    'The exact location of the fire is confirmed within seconds, allowing rapid containment.'
+  ],
+  [
+    'The warehouse fire is confirmed as multiple emergency systems activate together.',
+    'QNX immediately prioritizes every life-critical task without delaying any emergency response.',
+    'Fire doors close, conveyor systems stop safely, and ventilation isolates the affected storage zone.'
+  ],
+  [
+    'Workers are guided safely away from the burning storage area.',
+    'QNX continuously updates evacuation routes as smoke spreads through nearby aisles.',
+    'Everyone reaches the assembly point safely while firefighters receive a clear path inside.'
+  ],
+  [
+    'Fire engines and emergency crews arrive with complete knowledge of the incident.',
+    'Live building intelligence identifies the exact warehouse aisle, fire location, and safest access route.',
+    'Response teams move directly toward the emergency without wasting valuable time.'
+  ],
+  [
+    'A reconnaissance robot enters the warehouse before firefighters move deeper inside.',
+    'It scans storage racks, maps heat intensity, and identifies safe approach paths around the fire.',
+    'QNX continuously shares live thermal intelligence with every responding team.'
+  ],
+  [
+    'Firefighters attack the warehouse fire while overhead sprinkler systems operate together.',
+    'QNX monitors fire growth, water coverage, and surrounding temperatures in real time.',
+    'The flames are rapidly contained before they spread across nearby storage racks.'
+  ],
+  [
+    'Firefighters complete a final search across the warehouse after the fire is brought under control.',
+    'QNX continuously verifies safe environmental conditions while guiding rescue teams through every storage aisle.',
+    'The warehouse is cleared safely with no casualties and no remaining danger.'
+  ],
+  [
+    'Thermal inspections confirm that every hotspot has been fully extinguished.',
+    'QNX restores warehouse operations only after every safety system has been verified.',
+    'Every decision made during the emergency is permanently recorded for future review and compliance.'
+  ]
+];
+
 const SCENARIO_VOICE_SCRIPT_OVERRIDES: Readonly<Record<string, readonly (readonly string[])[]>> = {
   'battery-lab-fire': SCENARIO_01_VOICE_SCRIPTS,
   'chemical-leak': SCENARIO_02_VOICE_SCRIPTS,
   'electrical-fire': SCENARIO_03_VOICE_SCRIPTS,
-  'server-room-fire': SCENARIO_04_VOICE_SCRIPTS
+  'server-room-fire': SCENARIO_04_VOICE_SCRIPTS,
+  'warehouse-fire': SCENARIO_05_VOICE_SCRIPTS
 };
 
 function buildChaptersForTemplate(tpl: ScenarioTemplate): readonly ScenarioChapter[] {

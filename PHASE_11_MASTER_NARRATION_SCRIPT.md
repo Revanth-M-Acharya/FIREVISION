@@ -602,10 +602,10 @@
 - **Sound Cue:** Subtle Server Hum & Conveyor Cadence
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `Production nominal. QNX safety active.`
 - **Voice Script:**
-  1. Production is running normally inside Chemical Lab 202, where automated systems handle sensitive industrial chemicals.
-  2. Every storage tank, valve, and air sensor is monitored continuously by QNX without interrupting production.
-  3. The factory operates efficiently while safety remains active in the background.
-- **Judge Takeaway:** QNX protects critical operations without affecting productivity.
+  1. Warehouse operations are running smoothly as forklifts, automated vehicles, and workers move inventory across the facility.
+  2. Behind every movement, QNX continuously monitors equipment, power systems, and safety sensors without slowing operations.
+  3. The warehouse stays productive while critical safety systems remain ready for any emergency.
+- **Judge Takeaway:** QNX protects warehouse operations without affecting productivity.
 
 ### Chapter 02: Heat Anomaly Detected (`warehouse-fire-ch-02`)
 - **Scene Objective:** Isolate localized anomaly at Warehouse & Receiving
@@ -616,10 +616,10 @@
 - **Sound Cue:** Subtle Electrical Hum -> Soft Alert Chime
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `Heat spike confirmed. Priority elevated.`
 - **Voice Script:**
-  1. Inside Warehouse & Receiving, temperatures suddenly climb past normal limits.
-  2. Multiple sensors confirm this is no glitch — something is overheating fast.
-  3. QNX immediately raises alert priority so the building gains fourteen critical extra seconds.
-- **Judge Takeaway:** Early deterministic warning buys 14 extra seconds.
+  1. A storage rack begins showing an unusual rise in temperature.
+  2. Multiple thermal sensors confirm the increase before visible flames appear.
+  3. QNX immediately classifies the event as a developing fire risk and begins emergency coordination.
+- **Judge Takeaway:** Early deterministic detection creates valuable response time.
 
 ### Chapter 03: Smoke & Gas Detected (`warehouse-fire-ch-03`)
 - **Scene Objective:** Cross-validate smoke, gas, and thermal signatures
@@ -630,10 +630,10 @@
 - **Sound Cue:** Ventilation Hiss + Three-Channel Confirm Chime
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `Smoke and gas verified at 99%.`
 - **Voice Script:**
-  1. Multiple gas sensors verify the leak while air quality begins to deteriorate.
-  2. QNX confirms the hazard using independent sensor data instead of relying on a single detector.
-  3. The system predicts how the toxic gas could spread through the facility.
-- **Judge Takeaway:** Sensor fusion prevents false alarms while accurately locating the hazard.
+  1. Smoke detectors activate as the first signs of fire spread through the storage aisle.
+  2. QNX validates thermal and smoke data together to eliminate false alarms.
+  3. The exact location of the fire is confirmed within seconds, allowing rapid containment.
+- **Judge Takeaway:** Sensor fusion identifies the fire quickly and accurately.
 
 ### Chapter 04: AI Confirms Fire & QNX Takeover (`warehouse-fire-ch-04`)
 - **Scene Objective:** Activate facility alarm, E-Stop, and QNX deterministic dispatch
@@ -644,10 +644,10 @@
 - **Sound Cue:** Control Room Klaxon -> Fire Door Pneumatic Lock
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `QNX seals FD-12. HVAC shutdown active.`
 - **Voice Script:**
-  1. QNX immediately seals Chemical Lab 202 to stop the leak from spreading.
-  2. Ventilation is reconfigured to contain contaminated air inside the affected laboratory.
-  3. Nearby production equipment enters a safe shutdown while emergency systems remain fully operational.
-- **Judge Takeaway:** Critical containment actions execute simultaneously without delay.
+  1. The warehouse fire is confirmed as multiple emergency systems activate together.
+  2. QNX immediately prioritizes every life-critical task without delaying any emergency response.
+  3. Fire doors close, conveyor systems stop safely, and ventilation isolates the affected storage zone.
+- **Judge Takeaway:** QNX guarantees deterministic execution during simultaneous emergencies.
 
 ### Chapter 05: Factory Evacuation (`warehouse-fire-ch-05`)
 - **Scene Objective:** Evacuate all non-emergency personnel to Muster Zone A
@@ -658,10 +658,10 @@
 - **Sound Cue:** Footsteps + Crowd Egress Flow + Door Seals
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `Corridor blocked. Green exit paths active.`
 - **Voice Script:**
-  1. Employees are guided away from contaminated areas using safe evacuation routes.
-  2. QNX continuously updates exit paths as air quality changes throughout the building.
-  3. Everyone reaches the assembly area safely while the hazard remains isolated.
-- **Judge Takeaway:** Dynamic evacuation keeps personnel away from toxic exposure.
+  1. Workers are guided safely away from the burning storage area.
+  2. QNX continuously updates evacuation routes as smoke spreads through nearby aisles.
+  3. Everyone reaches the assembly point safely while firefighters receive a clear path inside.
+- **Judge Takeaway:** Dynamic evacuation protects people while accelerating emergency response.
 
 ### Chapter 06: Fire Department Dispatched (`warehouse-fire-ch-06`)
 - **Scene Objective:** Stage suppression apparatus, ALS ambulance, and traffic cordon
@@ -672,10 +672,10 @@
 - **Sound Cue:** Approaching Fire Engine + Distance-Scaled Siren
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `Fire and EMS staged. Ingress clear.`
 - **Voice Script:**
-  1. HazMat teams, firefighters, and emergency medical crews arrive with full situational awareness.
-  2. Responders already know the chemical involved, its hazards, and the safest entry route.
-  3. Valuable response time is saved before anyone enters the building.
-- **Judge Takeaway:** Emergency responders arrive informed instead of investigating from scratch.
+  1. Fire engines and emergency crews arrive with complete knowledge of the incident.
+  2. Live building intelligence identifies the exact warehouse aisle, fire location, and safest access route.
+  3. Response teams move directly toward the emergency without wasting valuable time.
+- **Judge Takeaway:** Responders begin acting immediately instead of searching for information.
 
 ### Chapter 07: Robot Reconnaissance (`warehouse-fire-ch-07`)
 - **Scene Objective:** Maintain live thermal mapping despite GAS-201 sensor degradation
@@ -686,10 +686,10 @@
 - **Sound Cue:** Radio Telemetry Chirp + Robot Tread Servo
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `Fault isolated. Scout guides safe bypass.`
 - **Voice Script:**
-  1. Instead of sending people into the contaminated zone, a reconnaissance robot enters first.
-  2. It maps gas concentration, confirms the leak location, and checks surrounding equipment.
-  3. QNX provides responders with a live hazard map while keeping personnel out of danger.
-- **Judge Takeaway:** Robotic inspection reduces responder risk while improving situational awareness.
+  1. A reconnaissance robot enters the warehouse before firefighters move deeper inside.
+  2. It scans storage racks, maps heat intensity, and identifies safe approach paths around the fire.
+  3. QNX continuously shares live thermal intelligence with every responding team.
+- **Judge Takeaway:** Robotic reconnaissance improves firefighter safety and situational awareness.
 
 ### Chapter 08: Fire Suppression (`warehouse-fire-ch-08`)
 - **Scene Objective:** Contain fire origin and protect adjacent Server Facility 202
@@ -700,10 +700,10 @@
 - **Sound Cue:** Crackling Flame -> High-Pressure Pump & Steam Hiss
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `90% knockdown. Critical servers protected.`
 - **Voice Script:**
-  1. Automated valves close to isolate the damaged pipeline.
-  2. Exhaust systems safely remove contaminated air while filtration units begin purification.
-  3. Gas levels steadily decrease as the laboratory returns to a safe condition.
-- **Judge Takeaway:** QNX coordinates containment, ventilation, and purification in real time.
+  1. Firefighters attack the warehouse fire while overhead sprinkler systems operate together.
+  2. QNX monitors fire growth, water coverage, and surrounding temperatures in real time.
+  3. The flames are rapidly contained before they spread across nearby storage racks.
+- **Judge Takeaway:** QNX coordinates suppression systems to stop the fire from spreading.
 
 ### Chapter 09: Victim Rescue (`warehouse-fire-ch-09`)
 - **Scene Objective:** Complete victim extraction, ALS airway care, and hospital transfer
@@ -714,10 +714,10 @@
 - **Sound Cue:** SCBA Breathing Cadence + Stretcher Handover + EMS Ready
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `Victim rescued safely. Zero fatalities.`
 - **Voice Script:**
-  1. Workers exposed to the chemical receive immediate medical assessment.
-  2. Decontamination procedures begin before patients are transferred for further treatment.
-  3. The incident is resolved without any loss of life or secondary contamination.
-- **Judge Takeaway:** Coordinated medical response minimizes injuries and prevents contamination spread.
+  1. Firefighters complete a final search across the warehouse after the fire is brought under control.
+  2. QNX continuously verifies safe environmental conditions while guiding rescue teams through every storage aisle.
+  3. The warehouse is cleared safely with no casualties and no remaining danger.
+- **Judge Takeaway:** Deterministic coordination ensures safe and efficient rescue operations.
 
 ### Chapter 10: Recovery & Production Restart (`warehouse-fire-ch-10`)
 - **Scene Objective:** Verify zero hotspots, restore 480V power, and clear facility restart
@@ -728,10 +728,10 @@
 - **Sound Cue:** Roof Exhaust Spindown + Black Box Seal Tone
 - **Subtitle (2-line max):** `WAREHOUSE & RECEIVING` / `Zero hotspots. Audit trail sealed.`
 - **Voice Script:**
-  1. Air quality sensors confirm the laboratory is completely safe to re-enter.
-  2. QNX restores factory operations only after every safety requirement has been verified.
-  3. Every action is permanently recorded, providing a complete audit trail for future review.
-- **Judge Takeaway:** QNX restores operations only after safety has been fully verified and documented.
+  1. Thermal inspections confirm that every hotspot has been fully extinguished.
+  2. QNX restores warehouse operations only after every safety system has been verified.
+  3. Every decision made during the emergency is permanently recorded for future review and compliance.
+- **Judge Takeaway:** QNX enables safe recovery through verification, accountability, and deterministic control.
 
 ---
 
