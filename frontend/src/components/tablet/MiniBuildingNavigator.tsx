@@ -53,12 +53,22 @@ export function MiniBuildingNavigator({
                 <span className="text-gray-400">{fl.elevationM}m</span>
               </div>
 
-              {/* Status Indicators: Incident & Selected Team */}
+              {/* Status Indicators: Incident, Restricted, Evacuated, Selected Team, Responder */}
               <div className="mt-1 flex flex-wrap items-center gap-1 font-mono text-[9px]">
                 {fl.hasIncident && (
                   <span className="inline-flex items-center gap-0.5 rounded-sm bg-red-950 px-1 py-0.5 text-red-300">
                     <AlertTriangle className="h-2.5 w-2.5 text-red-400" aria-hidden="true" />
                     INCIDENT
+                  </span>
+                )}
+                {fl.isRestricted && (
+                  <span className="rounded-sm bg-amber-950 px-1 py-0.5 text-amber-300">
+                    RESTRICTED
+                  </span>
+                )}
+                {fl.isEvacuated && (
+                  <span className="rounded-sm bg-emerald-950 px-1 py-0.5 text-emerald-300">
+                    EVACUATED
                   </span>
                 )}
                 {fl.hasSelectedTeam && (
@@ -67,7 +77,12 @@ export function MiniBuildingNavigator({
                     SEL TEAM
                   </span>
                 )}
-                {!fl.hasIncident && !fl.hasSelectedTeam && (
+                {fl.firefighterCount > 0 && !fl.hasSelectedTeam && (
+                  <span className="rounded-sm bg-[#162238] px-1 py-0.5 text-blue-300">
+                    {fl.firefighterCount} FF
+                  </span>
+                )}
+                {!fl.hasIncident && !fl.isRestricted && !fl.isEvacuated && !fl.hasSelectedTeam && (
                   <span className="rounded-sm bg-[#0c0e12] px-1 py-0.5 text-gray-400">
                     {fl.roomCount} ROOMS
                   </span>

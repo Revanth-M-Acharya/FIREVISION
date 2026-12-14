@@ -39,6 +39,7 @@ interface ScenarioDirectorState {
   readonly voiceSpeaking: boolean;
   readonly activeVoiceSentenceIndex: number | null;
   readonly voiceReplayNonce: number;
+  readonly resetNonce: number;
   readonly subtitlesVisible: boolean;
   readonly worldCalloutsVisible: boolean;
 
@@ -85,6 +86,7 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
   voiceSpeaking: false,
   activeVoiceSentenceIndex: null,
   voiceReplayNonce: 0,
+  resetNonce: 0,
   subtitlesVisible: true,
   worldCalloutsVisible: true,
 
@@ -117,7 +119,7 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
           : { directorMode, narratorVisible: s.narratorVisible }
     ),
   setScenarioId: (scenarioId) =>
-    set({
+    set((s) => ({
       scenarioId,
       chapterIndex: 0,
       chapterProgress: 0,
@@ -127,8 +129,9 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       voiceSpeaking: false,
       voiceState: 'WAITING_FOR_PLAY',
       awaitingManualContinue: false,
-      activeVoiceSentenceIndex: null
-    }),
+      activeVoiceSentenceIndex: null,
+      resetNonce: s.resetNonce + 1
+    })),
   setChapterIndex: (index) => {
     const scenario = getScenarioById(get().scenarioId);
     const clamped = Math.max(0, Math.min(scenario.chapters.length - 1, index));
@@ -187,7 +190,7 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
     });
   },
   restartScenario: () =>
-    set({
+    set((s) => ({
       chapterIndex: 0,
       chapterProgress: 0,
       playing: false,
@@ -196,10 +199,11 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       voiceSpeaking: false,
       voiceState: 'STOPPED',
       awaitingManualContinue: false,
-      activeVoiceSentenceIndex: null
-    }),
+      activeVoiceSentenceIndex: null,
+      resetNonce: s.resetNonce + 1
+    })),
   stopStory: () =>
-    set({
+    set((s) => ({
       chapterIndex: 0,
       chapterProgress: 0,
       playing: false,
@@ -208,8 +212,9 @@ export const useScenarioDirectorStore = create<ScenarioDirectorState>((set, get)
       voiceSpeaking: false,
       voiceState: 'READY',
       awaitingManualContinue: false,
-      activeVoiceSentenceIndex: null
-    }),
+      activeVoiceSentenceIndex: null,
+      resetNonce: s.resetNonce + 1
+    })),
   setPlaying: (playing) =>
     set((s) => ({
       playing,

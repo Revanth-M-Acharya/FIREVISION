@@ -1,7 +1,12 @@
 import type { ScenarioChapter } from '../../director/ScenarioCatalog';
-import type { QnxOrchestrationState } from '../../simulation/QnxOrchestrationEngine';
 import type { DynamicBuildingFireState } from '../../simulation/DynamicBuildingFireEngine';
+import type { QnxOrchestrationState } from '../../simulation/QnxOrchestrationEngine';
 import type { DigitalTwinSnapshot } from '../../types/snapshot';
+import type {
+  MissionLogEntry,
+  SystemHealthMetric,
+  TabletEmergencyLevel
+} from './tabletSyncSelectors';
 
 interface SituationOverviewPanelProps {
   readonly snapshot: DigitalTwinSnapshot;
@@ -11,6 +16,9 @@ interface SituationOverviewPanelProps {
   readonly activeFloorLabel: string;
   readonly qnx: QnxOrchestrationState;
   readonly buildingFire: DynamicBuildingFireState;
+  readonly emergencyLevel: TabletEmergencyLevel;
+  readonly systemHealth: readonly SystemHealthMetric[];
+  readonly missionLog: readonly MissionLogEntry[];
 }
 
 export function SituationOverviewPanel({
@@ -20,7 +28,10 @@ export function SituationOverviewPanel({
   chapter,
   activeFloorLabel,
   qnx,
-  buildingFire
+  buildingFire,
+  emergencyLevel,
+  systemHealth,
+  missionLog
 }: SituationOverviewPanelProps) {
   const affectedFloors = Array.from(
     new Set([
@@ -57,18 +68,22 @@ export function SituationOverviewPanel({
   if (snapshot.gasClouds.length > 0) hazardsList.push(`${snapshot.gasClouds.length} Gas Pocket`);
 
   const severityTone =
-    qnx.missionState.threatLevel === 'Critical'
+    emergencyLevel === 'CRITICAL' || emergencyLevel === 'RED'
       ? 'text-red-400'
-      : qnx.missionState.threatLevel === 'Elevated' || qnx.missionState.threatLevel === 'High'
+      : emergencyLevel === 'ORANGE' || emergencyLevel === 'YELLOW'
         ? 'text-amber-400'
         : 'text-emerald-400';
 
   const rows: readonly { label: string; value: string; accentClass?: string }[] = [
-    { label: 'Current Scenario', value: scenarioTitle },
-    { label: 'Incident Severity', value: qnx.missionState.threatLevel, accentClass: severityTone },
-    { label: 'Current Zone', value: originZone, accentClass: 'text-amber-300' },
+    { label: 'Scenario', value: scenarioTitle },
     {
-      label: 'Detected Hazards',
+      label: 'Severity',
+      value: `${emergencyLevel} (${qnx.missionState.threatLevel})`,
+      accentClass: severityTone
+    },
+    { label: 'Zone', value: originZone, accentClass: 'text-amber-300' },
+    {
+      label: 'Hazards',
       value: hazardsList.length > 0 ? hazardsList.join(' • ') : 'None Detected',
       accentClass: hazardsList.length > 0 ? 'text-red-300' : 'text-emerald-300'
     },
@@ -77,28 +92,22 @@ export function SituationOverviewPanel({
       value: affectedFloors.length > 0 ? affectedFloors.join(', ') : `F${activeFloorLabel}`
     },
     {
-      label: 'Temperature',
-      value: `${peakTempC} °C Peak`,
+      label: 'Temp / Air',
+      value: `${peakTempC}°C • ${airQualityLabel}`,
       accentClass:
         peakTempC > 120 ? 'text-red-400' : peakTempC > 55 ? 'text-amber-400' : 'text-gray-100'
     },
-    { label: 'Air Quality', value: airQualityLabel },
     { label: 'Visibility', value: `${buildingFire.visibilityM.toFixed(1)} m` },
     {
-      label: 'Sensor Health',
-      value: `${healthySensors}/${snapshot.sensors.length} Online`,
-      accentClass: healthySensors < snapshot.sensors.length ? 'text-amber-400' : 'text-emerald-400'
+      label: 'Sensors / Bldg',
+      value: `${healthySensors}/${snapshot.sensors.length} • ${buildingHealthPct}%`,
+      accentClass:
+        healthySensors < snapshot.sensors.length || buildingHealthPct < 65
+          ? 'text-amber-400'
+          : 'text-emerald-400'
     },
-    {
-      label: 'Building Health',
-      value: `${buildingHealthPct}% Structural`,
-      accentClass: buildingHealthPct < 65 ? 'text-amber-400' : 'text-emerald-400'
-    },
-    { label: 'Mission Phase', value: chapter.leftOverlay.objective },
-    {
-      label: 'Current Chapter',
-      value: `Ch ${String(chapter.index).padStart(2, '0')} — ${chapter.title}`
-    },
+    { label: 'Phase', value: chapter.leftOverlay.objective },
+    { label: 'Chapter', value: `Ch ${String(chapter.index).padStart(2, '0')} — ${chapter.title}` },
     {
       label: 'System State',
       value: `${qnx.missionState.schedulerState} • ${qnx.missionState.currentMode}`
@@ -108,31 +117,91 @@ export function SituationOverviewPanel({
   return (
     <aside
       aria-label="Situation Overview"
-      className="flex flex-col border-t border-[#2b313d] bg-[#111318] lg:border-l lg:border-t-0"
+      className="flex min-h-0 flex-col border-t border-[#2b313d] bg-[#111318] lg:border-l lg:border-t-0"
     >
-      <div className="border-b border-[#2b313d] bg-[#0d0f14] px-3 py-2">
+      {/* Situation Overview Header */}
+      <div className="border-b border-[#2b313d] bg-[#0d0f14] px-2.5 py-1.5">
         <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-300">
           Situation Overview
         </div>
-        <div className="mt-0.5 font-mono text-[10px] text-gray-400">
-          Live Read-Only QNX Telemetry
-        </div>
       </div>
 
-      <dl className="flex-1 divide-y divide-[#1f242e] overflow-y-auto px-3 py-1 text-[11px]">
+      {/* Key-Value Telemetry List */}
+      <dl className="divide-y divide-[#1d222c] px-2.5 py-0.5 text-[10px]">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-start justify-between gap-2 py-1.5">
-            <dt className="shrink-0 text-[10px] uppercase tracking-wide text-gray-400">
+          <div key={row.label} className="flex items-start justify-between gap-2 py-1">
+            <dt className="shrink-0 text-[9px] uppercase tracking-wide text-gray-400">
               {row.label}
             </dt>
             <dd
-              className={`text-right font-mono text-[10px] font-semibold ${row.accentClass ?? 'text-gray-100'}`}
+              className={`text-right font-mono text-[9.5px] font-semibold ${row.accentClass ?? 'text-gray-100'}`}
             >
               {row.value}
             </dd>
           </div>
         ))}
       </dl>
+
+      {/* Live System Health */}
+      <div className="border-y border-[#2b313d] bg-[#0d0f14] px-2.5 py-1.5">
+        <div className="mb-1 text-[9px] font-semibold uppercase tracking-wider text-gray-300">
+          System Health
+        </div>
+        <div className="grid grid-cols-2 gap-1 font-mono text-[9px]">
+          {systemHealth.map((m) => (
+            <div
+              key={m.id}
+              className="flex items-center justify-between rounded-sm border border-[#222834] bg-[#11141b] px-1.5 py-0.5"
+            >
+              <span className="text-gray-400">{m.label}</span>
+              <span
+                className={
+                  m.status === 'crit'
+                    ? 'text-red-400'
+                    : m.status === 'warn'
+                      ? 'text-amber-400'
+                      : 'text-emerald-400'
+                }
+              >
+                {m.value}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Live Auto-Generated Read-Only Mission Log */}
+      <div
+        aria-label="Mission Log"
+        className="flex min-h-[120px] flex-1 flex-col overflow-hidden bg-[#0c0e12]"
+      >
+        <div className="flex items-center justify-between border-b border-[#222834] bg-[#0e1015] px-2.5 py-1">
+          <span className="text-[9px] font-semibold uppercase tracking-wider text-gray-300">
+            Mission Log (Read-Only)
+          </span>
+          <span className="font-mono text-[9px] text-gray-400">{missionLog.length} entries</span>
+        </div>
+        <ul className="flex-1 divide-y divide-[#1a1f28] overflow-y-auto px-2.5 py-1 font-mono text-[9.5px]">
+          {[...missionLog].reverse().map((entry) => (
+            <li key={entry.id} className="flex items-start gap-2 py-1">
+              <span className="shrink-0 text-amber-400">{entry.timestampLabel}</span>
+              <span
+                className={
+                  entry.severity === 'critical'
+                    ? 'text-red-300'
+                    : entry.severity === 'warning'
+                      ? 'text-amber-200'
+                      : entry.severity === 'success'
+                        ? 'text-emerald-300'
+                        : 'text-gray-300'
+                }
+              >
+                {entry.summary}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </aside>
   );
 }

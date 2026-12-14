@@ -7,8 +7,16 @@ import { SituationOverviewPanel } from '../components/tablet/SituationOverviewPa
 import { TabletCommandDock } from '../components/tablet/TabletCommandDock';
 import { TabletHeaderBar } from '../components/tablet/TabletHeaderBar';
 import { TabletStatusBar } from '../components/tablet/TabletStatusBar';
+import {
+  deriveEmergencyLevel,
+  deriveMissionLogEntries,
+  deriveMissionStatus,
+  deriveSystemHealthMetrics
+} from '../components/tablet/tabletSyncSelectors';
 import { TacticalBuildingMap } from '../components/tablet/TacticalBuildingMap';
 import { getScenarioById, SCENARIO_CATALOG } from '../director/ScenarioCatalog';
+import { computeScenarioElapsedSeconds } from '../director/StoryClock';
+import { useFpsMonitor } from '../hooks/useFpsMonitor';
 import { computeDynamicBuildingFireState } from '../simulation/DynamicBuildingFireEngine';
 import { computeQnxOrchestrationState } from '../simulation/QnxOrchestrationEngine';
 import { useScenarioDirectorStore } from '../state/useScenarioDirectorStore';
@@ -25,6 +33,8 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
   const chapterIndex = useScenarioDirectorStore((s) => s.chapterIndex);
   const chapterProgress = useScenarioDirectorStore((s) => s.chapterProgress);
   const playing = useScenarioDirectorStore((s) => s.playing);
+  const speed = useScenarioDirectorStore((s) => s.speed);
+  const resetNonce = useScenarioDirectorStore((s) => s.resetNonce);
   const setScenarioId = useScenarioDirectorStore((s) => s.setScenarioId);
   const setPlaying = useScenarioDirectorStore((s) => s.setPlaying);
   const restartScenario = useScenarioDirectorStore((s) => s.restartScenario);
@@ -34,24 +44,65 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
   const selectedFirefighterId = useUiStore((s) => s.selectedFirefighterId);
   const selectFloor = useUiStore((s) => s.selectFloor);
   const selectRoom = useUiStore((s) => s.selectRoom);
+  const selectMission = useUiStore((s) => s.selectMission);
   const selectFirefighter = useUiStore((s) => s.selectFirefighter);
+  const setFloorIsolationOnly = useUiStore((s) => s.setFloorIsolationOnly);
+  const triggerCameraReset = useUiStore((s) => s.triggerCameraReset);
   const setCurrentTick = useUiStore((s) => s.setCurrentTick);
 
+  const fps = useFpsMonitor(true);
   const [tabletExpanded, setTabletExpanded] = useState(false);
+
+  const scenario = getScenarioById(scenarioId);
+  const chapter = scenario.chapters[chapterIndex] ?? scenario.chapters[0]!;
+
+  // Authoritative StoryClock Mission Timer & Progress (zero local intervals)
+  const { elapsedS: missionElapsedS } = useMemo(
+    () => computeScenarioElapsedSeconds(scenario.chapters, chapterIndex, chapterProgress),
+    [scenario.chapters, chapterIndex, chapterProgress]
+  );
+  const storyProgressPct = Math.round(
+    ((chapterIndex + chapterProgress) / scenario.chapters.length) * 100
+  );
 
   const qnx = useMemo(() => computeQnxOrchestrationState(snapshot), [snapshot]);
   const buildingFire = useMemo(() => computeDynamicBuildingFireState(snapshot), [snapshot]);
   const tacticalData = useMemo(
-    () => buildTabletTacticalData(snapshot, selectedFloorId, selectedFirefighterId),
-    [snapshot, selectedFloorId, selectedFirefighterId]
+    () => buildTabletTacticalData(snapshot, selectedFloorId, selectedFirefighterId, selectedRoomId),
+    [snapshot, selectedFloorId, selectedFirefighterId, selectedRoomId]
   );
 
-  const scenario = getScenarioById(scenarioId);
-  const chapter = scenario.chapters[chapterIndex] ?? scenario.chapters[0]!;
-  const storyProgressPct = Math.round(
-    ((chapterIndex + chapterProgress) / scenario.chapters.length) * 100
+  const missionStatus = useMemo(
+    () => deriveMissionStatus(playing, chapterIndex, chapterProgress, snapshot),
+    [playing, chapterIndex, chapterProgress, snapshot]
   );
-  const missionElapsedS = Math.round(snapshot.tick * 1.5);
+  const emergencyLevel = useMemo(
+    () => deriveEmergencyLevel(scenarioId, chapterIndex, chapterProgress, snapshot),
+    [scenarioId, chapterIndex, chapterProgress, snapshot]
+  );
+  const systemHealth = useMemo(
+    () => deriveSystemHealthMetrics(snapshot, playing, speed, fps, qnx),
+    [snapshot, playing, speed, fps, qnx]
+  );
+  const missionLog = useMemo(
+    () => deriveMissionLogEntries(scenario, chapterIndex, missionElapsedS, snapshot),
+    [scenario, chapterIndex, missionElapsedS, snapshot]
+  );
+
+  const resetAllSynchronizedState = (nextScenarioId?: string) => {
+    if (nextScenarioId !== undefined) {
+      setScenarioId(nextScenarioId);
+    } else {
+      restartScenario();
+    }
+    setCurrentTick(0);
+    selectFloor(2);
+    selectRoom(null);
+    selectMission(null);
+    selectFirefighter(1);
+    setFloorIsolationOnly(false);
+    triggerCameraReset();
+  };
 
   return (
     <motion.div
@@ -83,10 +134,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
                 <select
                   id="tablet-scenario-sync"
                   value={scenarioId}
-                  onChange={(e) => {
-                    setScenarioId(e.target.value);
-                    setCurrentTick(0);
-                  }}
+                  onChange={(e) => resetAllSynchronizedState(e.target.value)}
                   className="rounded-sm border border-[#2b313d] bg-[#0c0e12] px-1.5 py-0.5 text-[10px] text-gray-200"
                 >
                   {SCENARIO_CATALOG.map((sc) => (
@@ -115,10 +163,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    restartScenario();
-                    setCurrentTick(0);
-                  }}
+                  onClick={() => resetAllSynchronizedState()}
                   aria-label="Reset Simulation"
                   className="inline-flex items-center rounded-sm border border-[#2b313d] bg-[#161920] p-1 text-gray-300 hover:border-gray-400"
                 >
@@ -173,7 +218,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
           {/* TOP HEADER */}
           <TabletHeaderBar
             scenarioTitle={scenario.title}
-            missionMode={qnx.missionState.currentMode}
+            missionStatus={missionStatus}
             feedStatus={snapshot.feedStatus}
             activeFloorLabel={tacticalData.activeFloor.label}
             commanderName="Revanth Acharya"
@@ -198,6 +243,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
                 activeFloor={tacticalData.activeFloor}
                 entitiesOnFloor={tacticalData.entitiesOnFloor}
                 selectedRoomId={selectedRoomId}
+                resetNonce={resetNonce}
                 onSelectRoom={(roomId, floorId) => {
                   selectRoom(roomId);
                   selectFloor(floorId);
@@ -215,6 +261,9 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
                 activeFloorLabel={tacticalData.activeFloor.label}
                 qnx={qnx}
                 buildingFire={buildingFire}
+                emergencyLevel={emergencyLevel}
+                systemHealth={systemHealth}
+                missionLog={missionLog}
               />
             </div>
           </div>
@@ -230,9 +279,10 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             totalChapters={scenario.chapters.length}
             storyProgressPct={storyProgressPct}
             playing={playing}
-            threatLevel={qnx.missionState.threatLevel}
+            emergencyLevel={emergencyLevel}
             qnxStatus={qnx.missionState.determinismStatus}
             snapshotVersion={snapshot.versions.snapshotVersion}
+            fps={fps}
           />
         </section>
       </div>

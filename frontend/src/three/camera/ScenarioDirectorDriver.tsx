@@ -15,6 +15,11 @@ export function ScenarioDirectorDriver() {
   const enabled = useScenarioDirectorStore((s) => s.enabled);
   const scenarioId = useScenarioDirectorStore((s) => s.scenarioId);
   const chapterIndex = useScenarioDirectorStore((s) => s.chapterIndex);
+  const resetNonce = useScenarioDirectorStore((s) => s.resetNonce);
+
+  useEffect(() => {
+    lastIntTickRef.current = -1;
+  }, [scenarioId, resetNonce]);
 
   useEffect(() => {
     if (!enabled) return;

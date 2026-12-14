@@ -42,6 +42,9 @@ export interface TacticalEntity {
   readonly status: string;
   readonly severity: TacticalSeverity;
   readonly roomId?: number;
+  readonly radiusM?: number;
+  readonly intensity?: number;
+  readonly disabled?: boolean;
   readonly summary: string;
   readonly details: readonly TacticalDetailRow[];
 }
@@ -53,6 +56,9 @@ export interface FloorNavigatorSummary {
   readonly elevationM: number;
   readonly hasIncident: boolean;
   readonly hasSelectedTeam: boolean;
+  readonly hasSelectedRoom: boolean;
+  readonly isRestricted: boolean;
+  readonly isEvacuated: boolean;
   readonly cameraCount: number;
   readonly robotCount: number;
   readonly evacCount: number;

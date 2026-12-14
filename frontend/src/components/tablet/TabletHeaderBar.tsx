@@ -1,9 +1,10 @@
 import { BatteryCharging, Radio, Shield, Wifi } from 'lucide-react';
 import { formatDurationSeconds, formatUtcTimestamp } from '../../utils/formatters';
+import type { TabletMissionStatus } from './tabletSyncSelectors';
 
 interface TabletHeaderBarProps {
   readonly scenarioTitle: string;
-  readonly missionMode: string;
+  readonly missionStatus: TabletMissionStatus;
   readonly feedStatus: string;
   readonly activeFloorLabel: string;
   readonly commanderName: string;
@@ -13,7 +14,7 @@ interface TabletHeaderBarProps {
 
 export function TabletHeaderBar({
   scenarioTitle,
-  missionMode,
+  missionStatus,
   feedStatus,
   activeFloorLabel,
   commanderName,
@@ -21,11 +22,18 @@ export function TabletHeaderBar({
   timestampMs
 }: TabletHeaderBarProps) {
   const modeColor =
-    missionMode === 'Emergency' || missionMode === 'Authoritative'
+    missionStatus === 'SUPPRESSION' ||
+    missionStatus === 'CONTAINMENT' ||
+    missionStatus === 'EVACUATION'
       ? 'border-red-600/80 bg-red-950 text-red-200'
-      : missionMode === 'Alert'
+      : missionStatus === 'HAZARD DETECTED' ||
+          missionStatus === 'ACTIVE' ||
+          missionStatus === 'SEARCH' ||
+          missionStatus === 'RESCUE'
         ? 'border-amber-600/80 bg-amber-950 text-amber-200'
-        : 'border-emerald-700/80 bg-emerald-950 text-emerald-200';
+        : missionStatus === 'RECOVERY' || missionStatus === 'MISSION COMPLETE'
+          ? 'border-emerald-700/80 bg-emerald-950 text-emerald-200'
+          : 'border-[#323946] bg-[#161920] text-gray-200';
 
   const feedOk = feedStatus === 'Nominal';
 
@@ -49,7 +57,7 @@ export function TabletHeaderBar({
         <span
           className={`rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${modeColor}`}
         >
-          {missionMode}
+          {missionStatus}
         </span>
       </div>
 

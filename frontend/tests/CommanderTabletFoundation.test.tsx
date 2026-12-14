@@ -2,7 +2,14 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { buildTabletTacticalData } from '../src/components/tablet/buildTabletTacticalData';
+import {
+  deriveEmergencyLevel,
+  deriveMissionLogEntries,
+  deriveMissionStatus
+} from '../src/components/tablet/tabletSyncSelectors';
 import type { TacticalEntityKind } from '../src/components/tablet/tabletTypes';
+import { getScenarioById } from '../src/director/ScenarioCatalog';
+import { computeScenarioElapsedSeconds } from '../src/director/StoryClock';
 import CommanderTabletPage from '../src/pages/CommanderTabletPage';
 import { generateScenarioArchive } from '../src/services/MockSnapshotProvider';
 import { useScenarioDirectorStore } from '../src/state/useScenarioDirectorStore';
@@ -113,5 +120,60 @@ describe('Phase 12.1 — Commander Tablet UI Foundation', () => {
       fireEvent.click(roomBtn);
       expect(useUiStore.getState().selectedRoomId).toBe(floor1Rooms[0].id);
     }
+  });
+
+  it('synchronizes Mission Timer, Status, Emergency Level, Mission Log, Play/Pause, Scenario Switch, and Reset via StoryClock (Phase 12.2)', () => {
+    const frames = generateScenarioArchive(40);
+    const snapT0 = frames[0]!;
+    const snapT18 = frames[18]!;
+    const scenario = getScenarioById('battery-lab-fire');
+
+    // StoryClock mission timer starts at 0 and advances deterministically
+    expect(computeScenarioElapsedSeconds(scenario.chapters, 0, 0).elapsedS).toBe(0);
+    const ch3Mid = computeScenarioElapsedSeconds(scenario.chapters, 3, 0.5).elapsedS;
+    expect(ch3Mid).toBeGreaterThan(30);
+
+    // Status & Emergency Level progression
+    expect(deriveMissionStatus(false, 0, 0, snapT0)).toBe('STANDBY');
+    expect(deriveMissionStatus(true, 3, 0.4, snapT18)).toBe('CONTAINMENT');
+    expect(deriveMissionStatus(true, 9, 0.99, frames[39]!)).toBe('MISSION COMPLETE');
+
+    expect(deriveEmergencyLevel('battery-lab-fire', 0, 0, snapT0)).toBe('GREEN');
+    expect(deriveEmergencyLevel('battery-lab-fire', 1, 0.5, frames[3]!)).toBe('YELLOW');
+    expect(deriveEmergencyLevel('battery-lab-fire', 3, 0.5, snapT18)).toBe('RED');
+    expect(deriveEmergencyLevel('explosion', 4, 0.5, snapT18)).toBe('CRITICAL');
+    expect(deriveEmergencyLevel('battery-lab-fire', 9, 0.85, frames[39]!)).toBe('GREEN');
+
+    // Mission Log is deterministic and resets cleanly when elapsedS returns to 0
+    const logInit = deriveMissionLogEntries(scenario, 0, 0, snapT0);
+    expect(logInit).toHaveLength(1);
+    expect(logInit[0]!.summary).toContain('Mission Initialized');
+
+    const logActive = deriveMissionLogEntries(scenario, 4, ch3Mid, snapT18);
+    expect(logActive.length).toBeGreaterThan(3);
+
+    // Live UI Scenario Switch + Reset clears selected room & resets clock
+    useScenarioDirectorStore.getState().restartScenario();
+    useUiStore.setState({ selectedFloorId: 2, selectedRoomId: 201, currentTick: 12 });
+    render(
+      <MemoryRouter>
+        <CommanderTabletPage snapshot={snapT0} />
+      </MemoryRouter>
+    );
+
+    const scenarioSelect = screen.getByLabelText('Synchronized Scenario');
+    fireEvent.change(scenarioSelect, { target: { value: 'chemical-leak' } });
+    expect(useScenarioDirectorStore.getState().scenarioId).toBe('chemical-leak');
+    expect(useUiStore.getState().currentTick).toBe(0);
+    expect(useUiStore.getState().selectedRoomId).toBeNull();
+
+    // Play/Pause synchronization updates PLAYING/PAUSED indicator
+    fireEvent.click(screen.getByRole('button', { name: 'Start Simulation' }));
+    expect(useScenarioDirectorStore.getState().playing).toBe(true);
+    expect(screen.getByText('PLAYING')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Simulation' }));
+    expect(useScenarioDirectorStore.getState().playing).toBe(false);
+    expect(screen.getByText('PAUSED')).toBeInTheDocument();
   });
 });

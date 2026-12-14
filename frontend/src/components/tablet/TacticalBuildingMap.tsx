@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import type { DigitalTwinSnapshot, FloorModel } from '../../types/snapshot';
 import type { TacticalEntity, TacticalEntityKind, TacticalSeverity } from './tabletTypes';
@@ -8,6 +8,7 @@ interface TacticalBuildingMapProps {
   readonly activeFloor: FloorModel;
   readonly entitiesOnFloor: readonly TacticalEntity[];
   readonly selectedRoomId: number | null;
+  readonly resetNonce: number;
   readonly onSelectRoom: (roomId: number, floorId: number) => void;
   readonly onSelectFirefighter?: (ffId: number) => void;
 }
@@ -87,6 +88,7 @@ export function TacticalBuildingMap({
   activeFloor,
   entitiesOnFloor,
   selectedRoomId,
+  resetNonce,
   onSelectRoom,
   onSelectFirefighter
 }: TacticalBuildingMapProps) {
@@ -103,6 +105,14 @@ export function TacticalBuildingMap({
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(
     null
   );
+
+  // Restore clean map zoom, pan, hover, and selection whenever scenario resets or switches
+  useEffect(() => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+    setSelectedId(null);
+    setHoveredId(null);
+  }, [resetNonce]);
 
   const floorRooms = useMemo(
     () => snapshot.building.rooms.filter((r) => r.floorId === activeFloor.id),
@@ -286,11 +296,21 @@ export function TacticalBuildingMap({
                     fill={
                       isSelected
                         ? 'rgba(37, 99, 235, 0.22)'
-                        : isCritical
-                          ? 'rgba(220, 38, 38, 0.16)'
-                          : 'rgba(22, 25, 32, 0.9)'
+                        : roomEnt?.status === 'Isolated'
+                          ? 'rgba(217, 119, 6, 0.18)'
+                          : isCritical
+                            ? 'rgba(220, 38, 38, 0.16)'
+                            : 'rgba(22, 25, 32, 0.9)'
                     }
-                    stroke={isSelected ? '#3b82f6' : isCritical ? '#ef4444' : '#323946'}
+                    stroke={
+                      isSelected
+                        ? '#3b82f6'
+                        : roomEnt?.status === 'Isolated'
+                          ? '#f59e0b'
+                          : isCritical
+                            ? '#ef4444'
+                            : '#323946'
+                    }
                     strokeWidth={isSelected ? 0.48 : 0.22}
                   />
                   <text
@@ -337,19 +357,48 @@ export function TacticalBuildingMap({
               );
             })}
 
+          {/* Expanding Smoke & Gas Plume Polygons synchronized with live simulation */}
+          {visibleGroups.hazards &&
+            iconEntities
+              .filter((e) => e.kind === 'Smoke' || e.kind === 'Gas')
+              .map((haz) => {
+                const rad = Math.max(3, haz.radiusM ?? 6);
+                const opacity = Math.min(0.45, Math.max(0.14, (haz.intensity ?? 0.4) * 0.42));
+                const isGas = haz.kind === 'Gas';
+                return (
+                  <ellipse
+                    key={`poly-${haz.id}`}
+                    cx={haz.x}
+                    cy={haz.z}
+                    rx={rad * 1.15}
+                    ry={rad * 0.85}
+                    fill={isGas ? '#eab308' : '#6b7280'}
+                    fillOpacity={opacity}
+                    stroke={isGas ? '#facc15' : '#9ca3af'}
+                    strokeOpacity={0.35}
+                    strokeWidth={0.18}
+                    strokeDasharray="0.9 0.6"
+                  />
+                );
+              })}
+
           {/* Interactive Tactical Asset & Agent Icons */}
           {iconEntities.map((ent) => {
             const glyph = ENTITY_GLYPH[ent.kind];
-            const color = severityHex(ent.severity, glyph.color);
+            const color = ent.disabled ? '#ef4444' : severityHex(ent.severity, glyph.color);
             const isSelected = selectedId === ent.id;
             const isHovered = hoveredId === ent.id;
+            const fireScale =
+              ent.kind === 'Fire'
+                ? Math.min(1.65, Math.max(0.9, 0.85 + (ent.intensity ?? 0.5) * 0.7))
+                : 1;
             return (
               <g
                 key={ent.id}
                 role="button"
                 tabIndex={0}
                 aria-label={`${ent.kind}: ${ent.name}`}
-                transform={`translate(${ent.x}, ${ent.z})`}
+                transform={`translate(${ent.x}, ${ent.z}) scale(${fireScale})`}
                 className="cursor-pointer"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -375,10 +424,21 @@ export function TacticalBuildingMap({
                   width={3.0}
                   height={2.3}
                   rx={0.35}
-                  fill="#0b0d12"
+                  fill={ent.disabled ? '#1a0e10' : '#0b0d12'}
                   stroke={color}
                   strokeWidth={0.32}
                 />
+                {ent.disabled && (
+                  <line
+                    x1={-1.3}
+                    y1={-0.95}
+                    x2={1.3}
+                    y2={0.95}
+                    stroke="#ef4444"
+                    strokeWidth={0.22}
+                    strokeOpacity={0.7}
+                  />
+                )}
                 <text
                   y={0.35}
                   textAnchor="middle"

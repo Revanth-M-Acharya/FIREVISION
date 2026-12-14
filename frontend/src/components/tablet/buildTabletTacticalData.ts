@@ -25,7 +25,8 @@ export interface TabletTacticalData {
 export function buildTabletTacticalData(
   snapshot: DigitalTwinSnapshot,
   selectedFloorId: number,
-  selectedFirefighterId: number | null
+  selectedFirefighterId: number | null,
+  selectedRoomId: number | null = null
 ): TabletTacticalData {
   const activeFloor =
     snapshot.building.floors.find((f) => f.id === selectedFloorId) ?? snapshot.building.floors[0]!;
@@ -33,6 +34,7 @@ export function buildTabletTacticalData(
   const agents = computeMultiAgentResponseState(snapshot);
 
   const selectedFf = snapshot.firefighters.find((f) => f.id === selectedFirefighterId) ?? null;
+  const selectedRoomObj = snapshot.building.rooms.find((r) => r.id === selectedRoomId) ?? null;
 
   const allEntities: TacticalEntity[] = [];
 
@@ -90,8 +92,9 @@ export function buildTabletTacticalData(
     });
   }
 
-  // 3. Doors (building doors + fire doors)
+  // 3. Doors (building doors + live fire-door lock state from DynamicBuildingFireEngine)
   for (const door of snapshot.building.doors) {
+    const isClosed = door.fireRated ? buildingFire.fireDoorsClosed || !door.open : !door.open;
     allEntities.push({
       id: `door-${door.id}`,
       kind: 'Door',
@@ -100,14 +103,15 @@ export function buildTabletTacticalData(
       floorId: door.floorId,
       x: door.position.x,
       z: door.position.z,
-      status: door.open ? 'Open' : 'Closed / Sealed',
-      severity: door.fireRated && !door.open ? 'caution' : 'nominal',
+      status: isClosed ? 'Closed / Sealed' : 'Open',
+      severity: door.fireRated && isClosed ? 'caution' : 'nominal',
+      disabled: isClosed,
       summary: door.fireRated
         ? '2-hour fire-rated magnetic hold-open portal'
         : 'Standard interior personnel door',
       details: [
         { label: 'Rating', value: door.fireRated ? 'Fire-Rated' : 'Standard' },
-        { label: 'Position', value: door.open ? 'Open' : 'Closed' },
+        { label: 'Position', value: isClosed ? 'Closed / Sealed' : 'Open' },
         { label: 'Width', value: `${door.widthM} m` }
       ]
     });
@@ -148,8 +152,9 @@ export function buildTabletTacticalData(
         floorId: fId,
         x: elev.position.x,
         z: elev.position.y,
-        status: recalled ? 'Phase-I Recall Active' : 'In Service',
+        status: recalled ? 'Disabled (Phase-I Recall)' : 'In Service',
         severity: recalled ? 'caution' : 'nominal',
+        disabled: recalled,
         summary: elev.firefighterServiceCapable
           ? 'Phase-II firefighter service capable elevator shaft'
           : 'Passenger lift shaft (Locked during fire alarm)',
@@ -198,6 +203,8 @@ export function buildTabletTacticalData(
       z: fire.position.z,
       status: `Active (${Math.round(fire.heatReleaseKw)} kW)`,
       severity: 'critical',
+      radiusM: fire.radiusM,
+      intensity: fire.intensity,
       summary: `Active combustion cell inside Room ${fire.roomId}`,
       details: [
         { label: 'Heat Release', value: `${Math.round(fire.heatReleaseKw)} kW` },
@@ -219,6 +226,8 @@ export function buildTabletTacticalData(
       z: smoke.position.z,
       status: `Opacity ${Math.round(smoke.opacity * 100)}%`,
       severity: smoke.opacity > 0.55 ? 'critical' : 'caution',
+      radiusM: smoke.radiusM,
+      intensity: smoke.opacity,
       summary: `Volumetric smoke layer spanning ${smoke.radiusM.toFixed(1)}m`,
       details: [
         { label: 'Opacity', value: `${Math.round(smoke.opacity * 100)}%` },
@@ -240,6 +249,8 @@ export function buildTabletTacticalData(
       z: gas.position.z,
       status: `${Math.round(gas.coPpm)} ppm CO`,
       severity: gas.coPpm > 150 ? 'critical' : 'caution',
+      radiusM: gas.radiusM,
+      intensity: gas.density,
       summary: `Toxic gas pocket inside Room ${gas.roomId}`,
       details: [
         { label: 'CO Level', value: `${Math.round(gas.coPpm)} ppm` },
@@ -322,17 +333,19 @@ export function buildTabletTacticalData(
     });
   }
 
-  // Drone Overwatch asset (tracks active floor during incident)
+  // Drone Overwatch asset (tracks active floor & search orbit dynamically across ticks)
+  const droneActive = snapshot.tick >= 16;
+  const droneAngle = snapshot.tick * 0.25;
   allEntities.push({
     id: 'drone-uav-01',
     kind: 'Drone',
     name: 'UAV-THERM-01',
     code: 'UAV-1',
-    floorId: snapshot.tick >= 16 ? 2 : 1,
-    x: 68,
-    z: 24,
-    status: snapshot.tick >= 16 ? 'Thermal Overwatch Active' : 'Dock Standby',
-    severity: snapshot.tick >= 16 ? 'info' : 'nominal',
+    floorId: droneActive ? 2 : 1,
+    x: droneActive ? Number((46 + Math.cos(droneAngle) * 20).toFixed(2)) : 68,
+    z: droneActive ? Number((26 + Math.sin(droneAngle) * 10).toFixed(2)) : 24,
+    status: droneActive ? 'Thermal Overwatch Active' : 'Dock Standby',
+    severity: droneActive ? 'info' : 'nominal',
     summary: 'Tethered autonomous thermal & gas reconnaissance UAV',
     details: [
       { label: 'Altitude', value: snapshot.tick >= 16 ? '18.5 m AGL' : '0.0 m Docked' },
@@ -555,6 +568,14 @@ export function buildTabletTacticalData(
         snapshot.smoke.some((s) => s.floorId === fl.id) ||
         snapshot.gasClouds.some((g) => g.floorId === fl.id) ||
         peakHazard >= 0.45;
+      const isRestricted =
+        zones.some((z) => z.isolated) ||
+        (fl.id === 2 && (buildingFire.fireDoorsClosed || snapshot.tick >= 9));
+      const floorOccupants = snapshot.occupants.filter((o) => o.floorId === fl.id);
+      const isEvacuated =
+        snapshot.tick >= 18 &&
+        (floorOccupants.length === 0 ||
+          floorOccupants.every((o) => o.bucket === 'AlreadySafe' || o.bucket === 'AlreadyRescued'));
       return {
         floorId: fl.id,
         label: fl.label,
@@ -562,6 +583,9 @@ export function buildTabletTacticalData(
         elevationM: fl.elevationM,
         hasIncident,
         hasSelectedTeam: selectedFf?.floorId === fl.id,
+        hasSelectedRoom: selectedRoomObj?.floorId === fl.id,
+        isRestricted,
+        isEvacuated,
         cameraCount: floorEnts.filter((e) => e.kind === 'Camera').length,
         robotCount: floorEnts.filter((e) => e.kind === 'Robot' || e.kind === 'Drone').length,
         evacCount: snapshot.building.exits.filter((ex) => ex.floorId === fl.id && !ex.blocked)

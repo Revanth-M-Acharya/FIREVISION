@@ -144,3 +144,33 @@ export function resolveSpokenSentenceIndex(
   }
   return sentences.length - 1;
 }
+
+/**
+ * Computes authoritative total elapsed mission seconds and total scenario duration
+ * strictly from StoryClock chapter durations and current progress.
+ */
+export function computeScenarioElapsedSeconds(
+  chapters: readonly ScenarioChapter[],
+  chapterIndex: number,
+  chapterProgress: number
+): { readonly elapsedS: number; readonly totalDurationS: number } {
+  const clampedIdx = Math.max(0, Math.min(chapters.length - 1, chapterIndex));
+  const clampedProgress = Math.max(0, Math.min(1, chapterProgress));
+  let totalDurationS = 0;
+  let elapsedS = 0;
+
+  for (let i = 0; i < chapters.length; i++) {
+    const dur = Math.max(1, chapters[i]!.estimatedDurationS);
+    totalDurationS += dur;
+    if (i < clampedIdx) {
+      elapsedS += dur;
+    } else if (i === clampedIdx) {
+      elapsedS += dur * clampedProgress;
+    }
+  }
+
+  return {
+    elapsedS: Math.floor(elapsedS),
+    totalDurationS
+  };
+}

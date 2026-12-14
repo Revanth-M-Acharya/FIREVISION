@@ -1,4 +1,5 @@
 import { formatDurationSeconds } from '../../utils/formatters';
+import type { TabletEmergencyLevel } from './tabletSyncSelectors';
 
 interface TabletStatusBarProps {
   readonly missionElapsedS: number;
@@ -7,9 +8,10 @@ interface TabletStatusBarProps {
   readonly totalChapters: number;
   readonly storyProgressPct: number;
   readonly playing: boolean;
-  readonly threatLevel: string;
+  readonly emergencyLevel: TabletEmergencyLevel;
   readonly qnxStatus: string;
   readonly snapshotVersion: number;
+  readonly fps: number;
 }
 
 export function TabletStatusBar({
@@ -19,10 +21,18 @@ export function TabletStatusBar({
   totalChapters,
   storyProgressPct,
   playing,
-  threatLevel,
+  emergencyLevel,
   qnxStatus,
-  snapshotVersion
+  snapshotVersion,
+  fps
 }: TabletStatusBarProps) {
+  const emergencyClass =
+    emergencyLevel === 'CRITICAL' || emergencyLevel === 'RED'
+      ? 'text-red-400'
+      : emergencyLevel === 'ORANGE' || emergencyLevel === 'YELLOW'
+        ? 'text-amber-400'
+        : 'text-emerald-400';
+
   return (
     <footer
       role="status"
@@ -62,22 +72,20 @@ export function TabletStatusBar({
         </span>
 
         <span className="border-l border-[#262c37] pl-2.5">
-          EMERGENCY{' '}
+          LEVEL{' '}
           <strong
-            className={
-              threatLevel === 'Critical'
-                ? 'text-red-400'
-                : threatLevel === 'Elevated'
-                  ? 'text-amber-400'
-                  : 'text-emerald-400'
-            }
+            className={`${emergencyClass} ${emergencyLevel === 'CRITICAL' ? 'animate-pulse' : ''}`}
           >
-            {threatLevel.toUpperCase()}
+            {emergencyLevel}
           </strong>
         </span>
 
         <span className="hidden border-l border-[#262c37] pl-2.5 md:inline">
           QNX <strong className="text-emerald-400">{qnxStatus}</strong>
+        </span>
+
+        <span className="hidden border-l border-[#262c37] pl-2.5 lg:inline">
+          <strong className="text-gray-200">{fps} FPS</strong>
         </span>
 
         <span className="border-l border-[#262c37] pl-2.5 text-emerald-400">
