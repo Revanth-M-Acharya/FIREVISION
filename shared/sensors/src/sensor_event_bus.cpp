@@ -153,7 +153,7 @@ time::Timestamp SensorEventBus::current_timestamp() const noexcept {
 
 void SensorEventBus::insert_queue_locked(SensorEvent event) {
     const std::size_t idx = bucket_index(event.priority);
-    QueuedEntry entry{std::move(event), next_arrival_++};
+    QueuedEntry entry{std::make_unique<SensorEvent>(std::move(event)), next_arrival_++};
     auto& bucket = buckets_[idx];
 
     if (!config_.timestamp_ordered) {
@@ -163,11 +163,11 @@ void SensorEventBus::insert_queue_locked(SensorEvent event) {
         auto pos = std::upper_bound(
             bucket.begin(), bucket.end(), entry,
             [](const QueuedEntry& a, const QueuedEntry& b) {
-                if (a.event.event_time.nanoseconds() != b.event.event_time.nanoseconds()) {
-                    return a.event.event_time.nanoseconds() < b.event.event_time.nanoseconds();
+                if (a.event->event_time.nanoseconds() != b.event->event_time.nanoseconds()) {
+                    return a.event->event_time.nanoseconds() < b.event->event_time.nanoseconds();
                 }
-                if (a.event.sequence != b.event.sequence) {
-                    return a.event.sequence < b.event.sequence;
+                if (a.event->sequence != b.event->sequence) {
+                    return a.event->sequence < b.event->sequence;
                 }
                 return a.arrival_order < b.arrival_order;
             });
@@ -208,16 +208,17 @@ bool SensorEventBus::evict_locked(events::EventPriority incoming_priority) noexc
     return false;
 }
 
-void SensorEventBus::pop_next_into_locked(std::vector<SensorEvent>& out) {
+std::unique_ptr<SensorEvent> SensorEventBus::pop_next_locked() noexcept {
     for (int p = 3; p >= 0; --p) {
         auto& bucket = buckets_[static_cast<std::size_t>(p)];
         if (!bucket.empty()) {
-            out.push_back(std::move(bucket.front().event));
+            std::unique_ptr<SensorEvent> out = std::move(bucket.front().event);
             bucket.erase(bucket.begin());
             --queue_depth_;
-            return;
+            return out;
         }
     }
+    return nullptr;
 }
 
 void SensorEventBus::record_journal_locked(const SensorEvent& event) {
@@ -519,17 +520,16 @@ void SensorEventBus::deliver_event(SensorEvent event) {
 std::size_t SensorEventBus::dispatch_up_to(std::size_t max_events) {
     std::size_t count = 0U;
     while (count < max_events) {
-        std::vector<SensorEvent> ready;
-        ready.reserve(1U);
+        std::unique_ptr<SensorEvent> next;
         {
             std::lock_guard<std::mutex> lock(queue_mutex_);
-            pop_next_into_locked(ready);
+            next = pop_next_locked();
         }
-        if (ready.empty()) {
+        if (!next) {
             break;
         }
         queue_cv_.notify_all();
-        deliver_event(std::move(ready.front()));
+        deliver_event(std::move(*next));
         ++count;
     }
     return count;
@@ -550,8 +550,7 @@ void SensorEventBus::start_async() {
     }
     async_thread_ = std::thread([this]() {
         while (async_running_.load(std::memory_order_acquire)) {
-            std::vector<SensorEvent> ready;
-            ready.reserve(1U);
+            std::unique_ptr<SensorEvent> next;
             {
                 std::unique_lock<std::mutex> lock(queue_mutex_);
                 queue_cv_.wait(lock, [this]() {
@@ -561,11 +560,11 @@ void SensorEventBus::start_async() {
                 if (!async_running_.load(std::memory_order_acquire) && queue_depth_ == 0U) {
                     break;
                 }
-                pop_next_into_locked(ready);
+                next = pop_next_locked();
             }
-            if (!ready.empty()) {
+            if (next) {
                 queue_cv_.notify_all();
-                deliver_event(std::move(ready.front()));
+                deliver_event(std::move(*next));
             }
         }
     });

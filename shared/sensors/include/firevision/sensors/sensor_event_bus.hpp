@@ -146,7 +146,7 @@ public:
 
 private:
     struct QueuedEntry {
-        SensorEvent event{};
+        std::unique_ptr<SensorEvent> event{};
         std::uint64_t arrival_order{0U};
     };
 
@@ -160,7 +160,7 @@ private:
 
     [[nodiscard]] time::Timestamp current_timestamp() const noexcept;
     [[nodiscard]] bool evict_locked(events::EventPriority incoming_priority) noexcept;
-    void pop_next_into_locked(std::vector<SensorEvent>& out);
+    [[nodiscard]] std::unique_ptr<SensorEvent> pop_next_locked() noexcept;
     void insert_queue_locked(SensorEvent event);
     void record_journal_locked(const SensorEvent& event);
     void push_dead_letter_locked(SensorEvent event);
