@@ -20,6 +20,14 @@ import { evaluateCommanderConsequences } from '../components/tablet/analytics/Co
 import { MissionAnalyticsPanel } from '../components/tablet/analytics/MissionAnalyticsPanel';
 import { evaluateCommanderDecisionEngine } from '../components/tablet/decisions/CommanderDecisionEngine';
 import { DecisionCommandPanel } from '../components/tablet/decisions/DecisionCommandPanel';
+import type { DecisionChoiceOption } from '../components/tablet/decisions/decisionTypes';
+import {
+  buildGuidedCheckpointPackage,
+  buildMissionBriefingModel
+} from '../components/tablet/gameplay/GuidedTacticalDirector';
+import { MissionBriefingCard } from '../components/tablet/gameplay/MissionBriefingCard';
+import { MissionCompleteOverlay } from '../components/tablet/gameplay/MissionCompleteOverlay';
+import { TacticalIncidentOverlay } from '../components/tablet/gameplay/TacticalIncidentOverlay';
 import { GlobalSearchBar, type GlobalSearchMatch } from '../components/tablet/GlobalSearchBar';
 import { evaluateDynamicMissionState } from '../components/tablet/mission/MissionHistoryEngine';
 import { ObjectivesPanel } from '../components/tablet/mission/ObjectivesPanel';
@@ -64,6 +72,7 @@ import {
   type IssueCommandInput,
   useCommanderDecisionStore
 } from '../state/useCommanderDecisionStore';
+import { useGuidedGameplayStore } from '../state/useGuidedGameplayStore';
 import { useScenarioDirectorStore } from '../state/useScenarioDirectorStore';
 import { useUiStore } from '../state/useUiStore';
 import { DigitalTwinCanvas } from '../three/scene/DigitalTwinCanvas';
@@ -123,6 +132,18 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
   const [activeCenterModule, setActiveCenterModule] = useState<TabletCenterModule>('map');
   const [selectedResponderId, setSelectedResponderId] = useState<string | null>(null);
   const [uiAudioEnabled, setUiAudioEnabled] = useState(false);
+
+  const guidedModeEnabled = useGuidedGameplayStore((s) => s.guidedModeEnabled);
+  const briefingAcknowledged = useGuidedGameplayStore((s) => s.briefingAcknowledged);
+  const pausedCheckpointIds = useGuidedGameplayStore((s) => s.pausedCheckpointIds);
+  const acceptedBanner = useGuidedGameplayStore((s) => s.acceptedBanner);
+  const missionCompleteDismissed = useGuidedGameplayStore((s) => s.missionCompleteDismissed);
+  const setGuidedModeEnabled = useGuidedGameplayStore((s) => s.setGuidedModeEnabled);
+  const acknowledgeBriefing = useGuidedGameplayStore((s) => s.acknowledgeBriefing);
+  const markCheckpointPaused = useGuidedGameplayStore((s) => s.markCheckpointPaused);
+  const setAcceptedBanner = useGuidedGameplayStore((s) => s.setAcceptedBanner);
+  const dismissMissionComplete = useGuidedGameplayStore((s) => s.dismissMissionComplete);
+  const resetGuidedGameplay = useGuidedGameplayStore((s) => s.resetGuidedGameplay);
 
   const handleSelectModule = useCallback(
     (mod: TabletCenterModule) => {
@@ -481,6 +502,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
       restartScenario();
     }
     resetCommanderDecisions();
+    resetGuidedGameplay();
     setCurrentTick(0);
     selectFloor(2);
     selectRoom(null);
@@ -490,6 +512,92 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
     setSelectedResponderId(null);
     triggerCameraReset();
   };
+
+  // Phase 13.1 Guided Tactical Gameplay Loop Models & Auto-Pause Synchronization
+  const briefingModel = useMemo(
+    () => buildMissionBriefingModel(scenario, 'Revanth Acharya', operationsModel, missionState),
+    [scenario, operationsModel, missionState]
+  );
+
+  const guidedCheckpointPkg = useMemo(() => {
+    if (!decisionState.activeCheckpoint) return null;
+    return buildGuidedCheckpointPackage(
+      decisionState.activeCheckpoint,
+      scenario,
+      chapter,
+      missionElapsedS,
+      snapshot,
+      advisorState,
+      radioState,
+      decisionState,
+      missionState
+    );
+  }, [
+    decisionState,
+    scenario,
+    chapter,
+    missionElapsedS,
+    snapshot,
+    advisorState,
+    radioState,
+    missionState
+  ]);
+
+  const activeCp = decisionState.activeCheckpoint;
+  const isGuidedCheckpointPause =
+    guidedModeEnabled && activeCp !== null && pausedCheckpointIds.includes(activeCp.id) && !playing;
+
+  // Step 1 & 2: Auto-pause StoryClock & focus Digital Twin floor when a new tactical checkpoint triggers during playback
+  useEffect(() => {
+    if (!guidedModeEnabled || !playing || !activeCp) return;
+    if (!pausedCheckpointIds.includes(activeCp.id)) {
+      markCheckpointPaused(activeCp.id);
+      setPlaying(false);
+      selectFloor(activeCp.affectedFloors[0] ?? 2);
+      playTabletUiCue('radio', uiAudioEnabled);
+    }
+  }, [
+    guidedModeEnabled,
+    playing,
+    activeCp,
+    pausedCheckpointIds,
+    markCheckpointPaused,
+    setPlaying,
+    selectFloor,
+    uiAudioEnabled
+  ]);
+
+  // Freeze StoryClock at Mission Complete
+  useEffect(() => {
+    if (guidedModeEnabled && missionStatus === 'MISSION COMPLETE' && playing) {
+      setPlaying(false);
+      playTabletUiCue('complete', uiAudioEnabled);
+    }
+  }, [guidedModeEnabled, missionStatus, playing, setPlaying, uiAudioEnabled]);
+
+  const handleGuidedChoice = useCallback(
+    (opt: DecisionChoiceOption) => {
+      if (!activeCp) return;
+      handleCommandWithCue({
+        missionElapsedS,
+        command: opt.command,
+        team: opt.team,
+        targetLabel: opt.targetLabel,
+        floorId: opt.floorId,
+        checkpointId: activeCp.id
+      });
+      setAcceptedBanner({
+        command: opt.label,
+        team: opt.team,
+        radioReply: `${opt.team} copies. Mobilizing — executing ${opt.command.toLowerCase()}.`
+      });
+      setPlaying(true);
+      window.setTimeout(() => {
+        setAcceptedBanner(null);
+      }, 4200);
+    },
+    [activeCp, handleCommandWithCue, missionElapsedS, setAcceptedBanner, setPlaying]
+  );
 
   const handleSelectResponder = (responder: EmergencyResponder) => {
     setSelectedResponderId(responder.id);
@@ -581,6 +689,17 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
 
             <div className="relative min-h-[320px] flex-1">
               <DigitalTwinCanvas snapshot={snapshot} />
+              {isGuidedCheckpointPause && (
+                <div
+                  aria-label="Digital Twin Incident Focus Overlay"
+                  className="pointer-events-none absolute inset-0 bg-black/35 ring-2 ring-inset ring-red-500/70 transition-opacity duration-200"
+                >
+                  <div className="m-2 inline-flex items-center gap-1.5 rounded-sm border border-red-500/80 bg-[#1a0d10]/90 px-2 py-0.5 font-mono text-[9px] font-bold text-red-200">
+                    <span className="h-2 w-2 animate-ping rounded-full bg-red-500" />
+                    INCIDENT FOCUS: {scenario.originZone.toUpperCase()} (PAUSED FOR COMMAND)
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="flex items-center justify-between border-t border-[#2b313d] bg-[#0e1015] px-3 py-1 font-mono text-[10px] text-gray-400">
@@ -603,6 +722,19 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
           <div className="flex items-center justify-between border-b border-[#1f242e] bg-[#08090c] px-3 py-1 font-mono text-[9px] text-gray-400">
             <span>QNX SDP 8.0 FIELD COMMAND TERMINAL • UNIT #IC-01</span>
             <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setGuidedModeEnabled(!guidedModeEnabled)}
+                aria-pressed={guidedModeEnabled}
+                aria-label="Toggle Guided Tactical Loop"
+                className={`inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[9px] ${
+                  guidedModeEnabled
+                    ? 'border-emerald-600/80 bg-emerald-950/60 text-emerald-200'
+                    : 'border-[#2b313d] bg-[#14171f] text-gray-300'
+                }`}
+              >
+                Guided Loop {guidedModeEnabled ? 'ON' : 'OFF'}
+              </button>
               <button
                 type="button"
                 onClick={() => setUiAudioEnabled((v) => !v)}
@@ -698,6 +830,16 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
           )}
 
           {/* Subtle Inline Command Execution Status Bar (Zero Popups) */}
+          {acceptedBanner && (
+            <div
+              role="status"
+              aria-label="Command Accepted Confirmation"
+              className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-600/80 bg-[#0d1c15] px-3 py-1 font-mono text-[10px] text-emerald-200"
+            >
+              <span className="font-bold">COMMAND ACCEPTED: {acceptedBanner.command}</span>
+              <span className="italic text-emerald-300">"{acceptedBanner.radioReply}"</span>
+            </div>
+          )}
           {issuedCommands.length > 0 && (
             <div
               role="status"
@@ -784,7 +926,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
               />
             </div>
 
-            <div className="flex min-h-0 flex-col lg:col-span-6">
+            <div className="relative flex min-h-0 flex-col lg:col-span-6">
               <motion.div
                 key={activeCenterModule}
                 initial={{ opacity: 0, y: 4 }}
@@ -853,6 +995,51 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
                   />
                 )}
               </motion.div>
+
+              {/* Phase 13.1 Guided Tactical Gameplay Overlays (Non-destructive over center pane) */}
+              {guidedModeEnabled &&
+                !briefingAcknowledged &&
+                !playing &&
+                missionElapsedS === 0 &&
+                activeCenterModule === 'map' && (
+                  <div className="absolute inset-0 z-20 flex flex-col">
+                    <MissionBriefingCard
+                      briefing={briefingModel}
+                      onBeginMission={() => {
+                        acknowledgeBriefing();
+                        setPlaying(true);
+                        playTabletUiCue('command', uiAudioEnabled);
+                      }}
+                      onSwitchToClassic={() => acknowledgeBriefing()}
+                    />
+                  </div>
+                )}
+
+              {isGuidedCheckpointPause && guidedCheckpointPkg && (
+                <div className="absolute inset-0 z-30 flex flex-col">
+                  <TacticalIncidentOverlay
+                    pkg={guidedCheckpointPkg}
+                    onSelectChoice={handleGuidedChoice}
+                  />
+                </div>
+              )}
+
+              {guidedModeEnabled &&
+                missionStatus === 'MISSION COMPLETE' &&
+                !missionCompleteDismissed && (
+                  <div className="absolute inset-0 z-30 flex flex-col">
+                    <MissionCompleteOverlay
+                      scenarioTitle={scenario.title}
+                      aar={aarState}
+                      onOpenModule={(mod) => {
+                        dismissMissionComplete();
+                        handleSelectModule(mod);
+                      }}
+                      onReplayMission={() => resetAllSynchronizedState()}
+                      onDismiss={dismissMissionComplete}
+                    />
+                  </div>
+                )}
             </div>
 
             <div className="lg:col-span-3 lg:flex lg:min-h-0 lg:flex-col">
