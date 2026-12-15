@@ -9,6 +9,8 @@ import type { FireHazardCell, GasCloud, SmokePlume } from '../../types/snapshot'
 import { buildSeededParticleBuffer } from '../geometryPool';
 import { computeSuppressionVisualState } from '../renderers/EventCinematics';
 
+export type HazardParticleLodTier = 'high' | 'medium' | 'low';
+
 interface ProceduralHazardsProps {
   readonly fires: readonly FireHazardCell[];
   readonly smoke: readonly SmokePlume[];
@@ -20,6 +22,13 @@ interface ProceduralHazardsProps {
   readonly selectedFloorId: number;
   readonly floorIsolationOnly: boolean;
   readonly animated: boolean;
+  readonly lodTier?: HazardParticleLodTier;
+}
+
+function resolveLodScale(lodTier: HazardParticleLodTier): number {
+  if (lodTier === 'low') return 0.35;
+  if (lodTier === 'medium') return 0.6;
+  return 1.0;
 }
 
 export const ProceduralHazards = memo(function ProceduralHazards({
@@ -32,8 +41,10 @@ export const ProceduralHazards = memo(function ProceduralHazards({
   showGas,
   selectedFloorId,
   floorIsolationOnly,
-  animated
+  animated,
+  lodTier = 'high'
 }: ProceduralHazardsProps) {
+  const lodScale = resolveLodScale(lodTier);
   const suppression = useMemo(() => computeSuppressionVisualState(tick), [tick]);
   const setHoveredObject = useUiStore((s) => s.setHoveredObject);
   const visibleFires = useMemo(
@@ -70,30 +81,45 @@ export const ProceduralHazards = memo(function ProceduralHazards({
     () =>
       visibleFires.map((fire) => ({
         fire,
-        geometry: buildSeededParticleBuffer(96, fire.radiusM * 0.75, 0.5, fire.id + 10),
+        geometry: buildSeededParticleBuffer(
+          Math.max(16, Math.round(96 * lodScale)),
+          fire.radiusM * 0.75,
+          0.5,
+          fire.id + 10
+        ),
         material: createFireShaderMaterial(fire.intensity)
       })),
-    [visibleFires]
+    [visibleFires, lodScale]
   );
 
   const smokeRenderers = useMemo(
     () =>
       visibleSmoke.map((plume) => ({
         plume,
-        geometry: buildSeededParticleBuffer(80, plume.radiusM * 0.7, 0.8, plume.id + 100),
+        geometry: buildSeededParticleBuffer(
+          Math.max(16, Math.round(80 * lodScale)),
+          plume.radiusM * 0.7,
+          0.8,
+          plume.id + 100
+        ),
         material: createSmokeShaderMaterial(plume.opacity * suppression.smokeReductionFactor)
       })),
-    [visibleSmoke, suppression.smokeReductionFactor]
+    [visibleSmoke, suppression.smokeReductionFactor, lodScale]
   );
 
   const gasRenderers = useMemo(
     () =>
       visibleGas.map((cloud) => ({
         cloud,
-        geometry: buildSeededParticleBuffer(72, cloud.radiusM * 0.8, 1.4, cloud.id + 200),
+        geometry: buildSeededParticleBuffer(
+          Math.max(16, Math.round(72 * lodScale)),
+          cloud.radiusM * 0.8,
+          1.4,
+          cloud.id + 200
+        ),
         material: createGasShaderMaterial(cloud.density)
       })),
-    [visibleGas]
+    [visibleGas, lodScale]
   );
 
   const lightRefs = useRef<Array<THREE.PointLight | null>>([]);
@@ -103,9 +129,18 @@ export const ProceduralHazards = memo(function ProceduralHazards({
   const waterSprayRef = useRef<THREE.Points>(null);
   const steamPlumeRef = useRef<THREE.Points>(null);
 
-  const emberGeometry = useMemo(() => buildSeededParticleBuffer(90, 6.5, 2.8, 901), []);
-  const waterGeometry = useMemo(() => buildSeededParticleBuffer(110, 4.2, 2.6, 902), []);
-  const steamGeometry = useMemo(() => buildSeededParticleBuffer(95, 5.4, 3.8, 903), []);
+  const emberGeometry = useMemo(
+    () => buildSeededParticleBuffer(Math.max(16, Math.round(90 * lodScale)), 6.5, 2.8, 901),
+    [lodScale]
+  );
+  const waterGeometry = useMemo(
+    () => buildSeededParticleBuffer(Math.max(20, Math.round(110 * lodScale)), 4.2, 2.6, 902),
+    [lodScale]
+  );
+  const steamGeometry = useMemo(
+    () => buildSeededParticleBuffer(Math.max(16, Math.round(95 * lodScale)), 5.4, 3.8, 903),
+    [lodScale]
+  );
 
   const emberMaterial = useMemo(
     () =>

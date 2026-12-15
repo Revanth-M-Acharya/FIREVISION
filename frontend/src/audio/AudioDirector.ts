@@ -87,7 +87,7 @@ class AudioDirectorService {
     );
 
     const activeChannels: AudioPriorityChannel[] = [];
-    let activeVoiceProfile: string | null = null;
+    let activeVoiceProfile: ReturnType<typeof mapRadioChannelToVoiceProfile> | null = null;
     if (input.activeTransmission) {
       const profileId = mapRadioChannelToVoiceProfile(input.activeTransmission.channel);
       activeVoiceProfile = profileId;
@@ -134,14 +134,13 @@ class AudioDirectorService {
       canPlay
     );
 
-    if (canPlay && input.activeTransmission) {
-      const profileId = mapRadioChannelToVoiceProfile(input.activeTransmission.channel);
+    if (canPlay && input.activeTransmission && activeVoiceProfile) {
       this.radioProcessor.processTransmission(
         this.ctx,
         this.masterGain,
         {
           id: input.activeTransmission.id,
-          profileId,
+          profileId: activeVoiceProfile,
           transcript: input.activeTransmission.transcript,
           gainMultiplier: settings.radioVolume * duckingPlan.radioGain
         },

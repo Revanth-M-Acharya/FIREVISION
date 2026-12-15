@@ -13,8 +13,10 @@ export function useFpsMonitor(active = true): number {
 
     const tick = (now: number) => {
       frames += 1;
-      if (now - last >= 500) {
-        setFps(Math.min(120, Math.round((frames * 1000) / (now - last))));
+      const elapsed = now - last;
+      if (elapsed >= 500) {
+        const nextFps = Math.min(120, Math.round((frames * 1000) / elapsed));
+        setFps((prev) => (Math.abs(prev - nextFps) >= 2 ? nextFps : prev));
         frames = 0;
         last = now;
       }

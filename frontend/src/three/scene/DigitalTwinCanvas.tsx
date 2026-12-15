@@ -1,7 +1,11 @@
-import { useMemo, Suspense, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useMemo, Suspense, useEffect, useRef, useState } from 'react';
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
+import {
+  DeveloperPerfMonitor,
+  ThreeSceneStatsProbe
+} from '../../components/dev/DeveloperPerfMonitor';
 import { useFpsMonitor } from '../../hooks/useFpsMonitor';
 import { computeBaselineFactoryState } from '../../simulation/BaselineFactoryLifeEngine';
 import { computeDynamicBuildingFireState } from '../../simulation/DynamicBuildingFireEngine';
@@ -40,6 +44,8 @@ import { StaticPropModels } from '../renderers/StaticPropModels';
 import { ScenarioDirectorBar } from '../../widgets/ScenarioDirectorBar';
 import { StoryNarratorBox } from '../../widgets/StoryNarratorBox';
 
+const IS_DEV = Boolean((import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV);
+
 function isWebGlAvailable(): boolean {
   try {
     const canvas = document.createElement('canvas');
@@ -55,7 +61,9 @@ interface DigitalTwinCanvasProps {
   readonly snapshot: DigitalTwinSnapshot;
 }
 
-export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
+export const DigitalTwinCanvas = memo(function DigitalTwinCanvas({
+  snapshot
+}: DigitalTwinCanvasProps) {
   const selectedFloorId = useUiStore((s) => s.selectedFloorId);
   const selectedRoomId = useUiStore((s) => s.selectedRoomId);
   const selectedMissionId = useUiStore((s) => s.selectedMissionId);
@@ -108,8 +116,20 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
     return () => mq.removeEventListener?.('change', onChange);
   }, []);
 
-  const fps = useFpsMonitor(developerMode);
   const animateEffects = !reducedMotion && !osReducedMotion && !effectsPaused;
+  const fps = useFpsMonitor(developerMode || animateEffects);
+  const lodTier = fps >= 48 ? 'high' : fps >= 28 ? 'medium' : 'low';
+  const renderCountRef = useRef(0);
+  renderCountRef.current += 1;
+  const [threeStats, setThreeStats] = useState<{ count: number; renderMs: number }>({
+    count: 0,
+    renderMs: 0
+  });
+  const handleThreeStatsSample = useCallback((count: number, renderMs: number) => {
+    setThreeStats((prev) =>
+      prev.count === count && prev.renderMs === renderMs ? prev : { count, renderMs }
+    );
+  }, []);
   const factoryState = useMemo(
     () => computeBaselineFactoryState(snapshot.tick, snapshot.building),
     [snapshot.tick, snapshot.building]
@@ -367,7 +387,11 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
                 selectedFloorId={selectedFloorId}
                 floorIsolationOnly={floorIsolationOnly}
                 animated={animateEffects}
+                lodTier={lodTier}
               />
+              {IS_DEV && developerMode && (
+                <ThreeSceneStatsProbe enabled={true} onSample={handleThreeStatsSample} />
+              )}
 
               {layers.occupants && (
                 <ProceduralOccupants
@@ -496,7 +520,15 @@ export function DigitalTwinCanvas({ snapshot }: DigitalTwinCanvasProps) {
             onToggleAnimation={() => setEffectsPaused((p) => !p)}
           />
         )}
+        {IS_DEV && developerMode && (
+          <DeveloperPerfMonitor
+            fps={fps}
+            threeObjectCount={threeStats.count}
+            renderTimeMs={threeStats.renderMs}
+            reactRenderCount={renderCountRef.current}
+          />
+        )}
       </div>
     </section>
   );
-}
+});

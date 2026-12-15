@@ -19,7 +19,15 @@ const SettingsSchema = z.object({
 type SettingsFormValues = z.infer<typeof SettingsSchema>;
 
 export default function SettingsPage() {
-  const settings = useSettingsStore();
+  const themeMode = useSettingsStore((s) => s.themeMode);
+  const reducedMotion = useSettingsStore((s) => s.reducedMotion);
+  const fontScale = useSettingsStore((s) => s.fontScale);
+  const locale = useSettingsStore((s) => s.locale);
+  const defaultReplayRate = useSettingsStore((s) => s.defaultReplayRate);
+  const developerMode = useSettingsStore((s) => s.developerMode);
+  const gatewayUrl = useSettingsStore((s) => s.gatewayUrl);
+  const updateSettings = useSettingsStore((s) => s.updateSettings);
+  const resetDefaults = useSettingsStore((s) => s.resetDefaults);
   const [savedNotice, setSavedNotice] = useState(false);
 
   const {
@@ -30,18 +38,18 @@ export default function SettingsPage() {
   } = useForm<SettingsFormValues>({
     resolver: zodResolver(SettingsSchema),
     defaultValues: {
-      themeMode: settings.themeMode,
-      reducedMotion: settings.reducedMotion,
-      fontScale: settings.fontScale,
-      locale: settings.locale,
-      defaultReplayRate: settings.defaultReplayRate,
-      developerMode: settings.developerMode,
-      gatewayUrl: settings.gatewayUrl
+      themeMode,
+      reducedMotion,
+      fontScale,
+      locale,
+      defaultReplayRate,
+      developerMode,
+      gatewayUrl
     }
   });
 
   const onSubmit = handleSubmit((values) => {
-    settings.updateSettings(values);
+    updateSettings(values);
     setSavedNotice(true);
   });
 
@@ -153,7 +161,7 @@ export default function SettingsPage() {
           <button
             type="button"
             onClick={() => {
-              settings.resetDefaults();
+              resetDefaults();
               reset({
                 themeMode: 'dark',
                 reducedMotion: false,

@@ -21,7 +21,8 @@ export default defineConfig({
           react_vendor: ['react', 'react-dom', 'react-router-dom'],
           three_core: ['three'],
           r3f_vendor: ['@react-three/fiber', '@react-three/drei', 'three-stdlib'],
-          charts_vendor: ['recharts', '@tanstack/react-table']
+          charts_vendor: ['recharts', '@tanstack/react-table'],
+          framer_vendor: ['framer-motion']
         }
       }
     }
