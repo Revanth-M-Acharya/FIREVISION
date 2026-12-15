@@ -129,7 +129,7 @@ export default function SettingsPage() {
             id="gatewayUrl"
             type="text"
             {...register('gatewayUrl')}
-            placeholder="http://127.0.0.1:8000"
+            placeholder="https://gateway.example.com"
             className="fv-input mt-1 w-full font-mono"
           />
           {errors.gatewayUrl && <p className="mt-1 text-fv-danger">{errors.gatewayUrl.message}</p>}
