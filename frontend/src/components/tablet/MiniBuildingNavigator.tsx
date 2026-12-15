@@ -27,14 +27,9 @@ export function MiniBuildingNavigator({
       </div>
 
       {/* Simple Floor List with Contextual Expand on Selection */}
-      <div className="flex flex-1 flex-col gap-1.5 overflow-y-auto px-2.5 pb-2">
+      <div className="grid grid-cols-2 gap-2 px-3 pb-3 sm:grid-cols-4">
         {floorSummaries.map((fl) => {
           const isCurrent = fl.floorId === selectedFloorId;
-          const dotColor = fl.hasIncident
-            ? 'bg-red-500'
-            : fl.isEvacuated
-              ? 'bg-emerald-400'
-              : 'bg-gray-500';
           return (
             <button
               key={fl.floorId}
@@ -49,20 +44,18 @@ export function MiniBuildingNavigator({
               }`}
             >
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="flex items-center gap-2 font-semibold">
-                  <span className={`h-2 w-2 rounded-full ${dotColor}`} aria-hidden="true" />F
-                  {fl.label}
+                <span className="flex items-center gap-1.5 font-semibold">
+                  <span>F{fl.label}</span>
+                  {fl.hasIncident && <span aria-label="Incident active">🔴</span>}
                 </span>
-                <span className="inline-flex items-center gap-2 font-mono text-xs text-gray-400 tabular-nums">
-                  <span title="Responders on floor" className="inline-flex items-center gap-1">
-                    <Users className="h-3 w-3 text-blue-400" aria-hidden="true" />
-                    {fl.firefighterCount}
-                  </span>
+                <span className="inline-flex items-center gap-1 font-mono text-xs text-gray-400 tabular-nums">
+                  <Users className="h-3 w-3 text-blue-400" aria-hidden="true" />
+                  {fl.firefighterCount}
                 </span>
               </div>
 
               {isCurrent && (
-                <div className="mt-1.5 flex items-center justify-between text-[11px] text-gray-400">
+                <div className="mt-1 flex items-center justify-between text-[11px] text-gray-400">
                   <span>{fl.roomCount} rooms</span>
                   <span>{fl.evacCount} exits</span>
                 </div>

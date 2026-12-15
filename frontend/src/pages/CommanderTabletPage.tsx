@@ -835,13 +835,17 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
         activeHopIndex={Math.floor(missionElapsedS * 2 + snapshot.tick)}
         onClose={() => setQnxArchOverlayOpen(false)}
       />
-      {/* Synchronized Split-Screen Workspace */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 lg:grid-cols-12">
-        {/* LEFT PANE: Real-Time Synchronized Factory Digital Twin */}
+      {/* Synchronized Split-Screen Workspace: 65% Digital Twin Hero / 35% Commander Panel */}
+      <div
+        className={`grid min-h-0 flex-1 grid-cols-1 gap-3 ${
+          tabletExpanded ? 'lg:grid-cols-1' : 'lg:grid-cols-[65fr_35fr]'
+        }`}
+      >
+        {/* LEFT PANE (65%): Dominant Real-Time Factory Digital Twin */}
         {!tabletExpanded && (
           <section
             aria-label="Synchronized Factory Simulation View"
-            className="fv-bezel flex min-h-[380px] flex-col overflow-hidden rounded-md bg-[#0b0d12] lg:col-span-5"
+            className="fv-bezel flex min-h-[420px] flex-col overflow-hidden rounded-md bg-[#0b0d12]"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2b313d] bg-[#111318] px-3 py-1.5 text-[11px]">
               <div className="flex items-center gap-2">
@@ -923,16 +927,14 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
           </section>
         )}
 
-        {/* RIGHT PANE: Rugged Industrial Commander Tablet Hardware Frame */}
+        {/* RIGHT PANE (35%): Calm Incident Commander Terminal */}
         <section
           aria-label="Incident Commander Tactical Tablet"
-          className={`flex min-h-[540px] flex-col overflow-hidden rounded-md border-2 border-[#2c3340] bg-[#0c0e12] ${
-            tabletExpanded ? 'lg:col-span-12' : 'lg:col-span-7'
-          }`}
+          className="fv-bezel flex min-h-[540px] flex-col overflow-hidden rounded-md bg-[#0c0e12]"
         >
-          {/* Tablet Hardware Top Bezel Strip with UI Audio & Split/Expand Toggle */}
-          <div className="flex items-center justify-between border-b border-[#1f242e] bg-[#08090c] px-3 py-1 font-mono text-[9px] text-gray-400">
-            <span>QNX SDP 8.0 FIELD COMMAND TERMINAL • UNIT #IC-01</span>
+          {/* Minimal Commander Bezel Controls */}
+          <div className="flex items-center justify-between bg-[#08090c] px-4 py-1.5 font-mono text-[10px] text-gray-400">
+            <span className="font-semibold tracking-wider text-gray-300">INCIDENT COMMAND</span>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
@@ -1062,44 +1064,15 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             </div>
           )}
 
-          {/* Subtle Inline Command Execution Status Bar (Zero Popups) */}
+          {/* Subtle Inline Command Confirmation (Zero Popups) */}
           {acceptedBanner && (
             <div
               role="status"
               aria-label="Command Accepted Confirmation"
-              className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-600/80 bg-[#0d1c15] px-3 py-1 font-mono text-[10px] text-emerald-200"
+              className="flex flex-wrap items-center justify-between gap-2 bg-[#0d1c15] px-4 py-1.5 font-mono text-xs text-emerald-200"
             >
               <span className="font-bold">COMMAND ACCEPTED: {acceptedBanner.command}</span>
               <span className="italic text-emerald-300">"{acceptedBanner.radioReply}"</span>
-            </div>
-          )}
-          {issuedCommands.length > 0 && (
-            <div
-              role="status"
-              aria-label="Command Confirmation Pipeline"
-              className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1f2633] bg-[#0e131b] px-3 py-1 font-mono text-[9px] text-gray-300"
-            >
-              <span className="truncate">
-                CMD LINK:{' '}
-                <strong className="text-emerald-300">
-                  {issuedCommands[issuedCommands.length - 1]!.command}
-                </strong>{' '}
-                → {issuedCommands[issuedCommands.length - 1]!.team}
-              </span>
-              <div className="flex items-center gap-1">
-                {decisionState.confirmationPipeline.slice(0, 6).map((stage, idx) => (
-                  <span
-                    key={stage}
-                    className={`rounded-sm border px-1 py-0.5 text-[8px] ${
-                      idx <= decisionState.latestConfirmationIndex
-                        ? 'border-emerald-600/80 bg-emerald-950/60 text-emerald-200'
-                        : 'border-[#252c38] bg-[#0b0d12] text-gray-500'
-                    }`}
-                  >
-                    {stage}
-                  </span>
-                ))}
-              </div>
             </div>
           )}
 
@@ -1148,9 +1121,37 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             onOpenCommunications={() => setActiveCenterModule('communications')}
           />
 
-          {/* 3-COLUMN LANDSCAPE BODY */}
-          <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
-            <div className="lg:col-span-3 lg:flex lg:min-h-0 lg:flex-col">
+          {/* COMMANDER BODY: Clean Vertical Stack in 35% Pane / Multi-Column when Expanded */}
+          <div
+            className={`min-h-0 flex-1 overflow-y-auto ${
+              tabletExpanded ? 'grid grid-cols-1 lg:grid-cols-12' : 'flex flex-col'
+            }`}
+          >
+            <div
+              className={
+                tabletExpanded ? 'lg:order-3 lg:col-span-4 lg:flex lg:min-h-0 lg:flex-col' : ''
+              }
+            >
+              <SituationOverviewPanel
+                snapshot={snapshot}
+                scenarioTitle={scenario.title}
+                originZone={scenario.originZone}
+                chapter={chapter}
+                activeFloorLabel={tacticalData.activeFloor.label}
+                qnx={qnx}
+                buildingFire={buildingFire}
+                emergencyLevel={emergencyLevel}
+                systemHealth={systemHealth}
+                missionLog={missionLog}
+                liveTelemetry={operationsModel.telemetry}
+              />
+            </div>
+
+            <div
+              className={
+                tabletExpanded ? 'lg:order-1 lg:col-span-2 lg:flex lg:min-h-0 lg:flex-col' : ''
+              }
+            >
               <MiniBuildingNavigator
                 floorSummaries={tacticalData.floorSummaries}
                 selectedFloorId={tacticalData.activeFloor.id}
@@ -1159,7 +1160,11 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
               />
             </div>
 
-            <div className="relative flex min-h-0 flex-col lg:col-span-6">
+            <div
+              className={`relative flex min-h-[340px] flex-col ${
+                tabletExpanded ? 'lg:order-2 lg:col-span-6' : 'flex-1'
+              }`}
+            >
               <motion.div
                 key={qnxShowcaseOpen ? 'qnx-rtos' : activeCenterModule}
                 initial={{ opacity: 0, y: 4 }}
@@ -1289,22 +1294,6 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
                     />
                   </div>
                 )}
-            </div>
-
-            <div className="lg:col-span-3 lg:flex lg:min-h-0 lg:flex-col">
-              <SituationOverviewPanel
-                snapshot={snapshot}
-                scenarioTitle={scenario.title}
-                originZone={scenario.originZone}
-                chapter={chapter}
-                activeFloorLabel={tacticalData.activeFloor.label}
-                qnx={qnx}
-                buildingFire={buildingFire}
-                emergencyLevel={emergencyLevel}
-                systemHealth={systemHealth}
-                missionLog={missionLog}
-                liveTelemetry={operationsModel.telemetry}
-              />
             </div>
           </div>
 

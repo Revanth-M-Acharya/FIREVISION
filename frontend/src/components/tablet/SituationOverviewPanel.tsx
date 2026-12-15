@@ -86,24 +86,26 @@ export function SituationOverviewPanel({
         ? 'text-amber-400'
         : 'text-emerald-400';
 
+  const evacTotal = Math.max(1, liveTelemetry.personnelInside + liveTelemetry.personnelEvacuated);
+  const evacPct = Math.round((liveTelemetry.personnelEvacuated / evacTotal) * 100);
+  const totalVictims = Math.max(liveTelemetry.personnelInside, snapshot.occupants.length);
+
+  const confirmDone = chapter.index >= 2;
+  const rescueDone = liveTelemetry.personnelInside === 0 && chapter.index >= 6;
+  const suppressDone = snapshot.fires.length === 0 && chapter.index >= 7;
+
+  const topObjectives = [
+    { id: 'confirm', label: 'Confirm Incident', done: confirmDone },
+    { id: 'rescue', label: 'Rescue Victims', done: rescueDone },
+    { id: 'suppress', label: 'Suppress Fire', done: suppressDone }
+  ] as const;
+
   const coreItems = [
     {
       label: 'Severity',
       value: emergencyLevel,
       icon: AlertTriangle,
       tone: severityTone
-    },
-    {
-      label: 'Active Floor',
-      value: `F${activeFloorLabel}`,
-      icon: Layers,
-      tone: 'text-blue-300'
-    },
-    {
-      label: 'People at Risk',
-      value: `${liveTelemetry.personnelInside}`,
-      icon: Users,
-      tone: liveTelemetry.personnelInside > 0 ? 'text-amber-300' : 'text-emerald-300'
     },
     {
       label: 'Fire Status',
@@ -118,60 +120,103 @@ export function SituationOverviewPanel({
       tone: snapshot.smoke.length > 0 ? 'text-gray-200' : 'text-emerald-400'
     },
     {
-      label: 'Medical Needed',
+      label: 'Victims',
+      value: `${liveTelemetry.personnelInside}`,
+      icon: Users,
+      tone: liveTelemetry.personnelInside > 0 ? 'text-amber-300' : 'text-emerald-300'
+    },
+    {
+      label: 'Medical Required',
       value: `${liveTelemetry.medicalCases}`,
       icon: HeartPulse,
       tone: liveTelemetry.medicalCases > 0 ? 'text-red-300' : 'text-emerald-300'
+    },
+    {
+      label: 'Evacuation',
+      value: `${evacPct}%`,
+      icon: Layers,
+      tone: evacPct >= 80 ? 'text-emerald-400' : 'text-blue-300'
     }
   ] as const;
 
   return (
-    <aside
-      aria-label="Situation Overview"
-      className="flex min-h-0 flex-col bg-[#111318] lg:border-l lg:border-[#232834]"
-    >
-      <div className="px-3 py-2.5">
-        <div className="text-xs font-semibold uppercase tracking-wider text-gray-300">
-          Situation Overview
+    <aside aria-label="Situation Overview" className="flex min-h-0 flex-col gap-3 bg-[#111318] p-4">
+      {/* HERO MISSION SUMMARY CARD */}
+      <section aria-label="Mission Summary" className="rounded-md bg-[#161922] p-4">
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="text-lg font-bold leading-snug text-white">🔥 {scenarioTitle}</h2>
+          <span
+            className={`shrink-0 rounded px-2 py-0.5 font-mono text-xs font-semibold uppercase ${
+              emergencyLevel === 'CRITICAL' || emergencyLevel === 'RED'
+                ? 'bg-red-950 text-red-300'
+                : emergencyLevel === 'ORANGE' || emergencyLevel === 'YELLOW'
+                  ? 'bg-amber-950 text-amber-300'
+                  : 'bg-emerald-950 text-emerald-300'
+            }`}
+          >
+            {emergencyLevel}
+          </span>
         </div>
-        <div className="mt-0.5 truncate text-xs text-gray-400">{originZone}</div>
-      </div>
+
+        <p className="mt-1.5 text-sm text-gray-300">{chapter.leftOverlay.objective}</p>
+
+        <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-xs text-gray-300 tabular-nums">
+          <span>Floor F{activeFloorLabel}</span>
+          <span>•</span>
+          <span>{totalVictims} Victims</span>
+          <span>•</span>
+          <span>{liveTelemetry.activeTeams} Teams Deployed</span>
+        </div>
+
+        {/* ONLY THREE CORE OBJECTIVES */}
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {topObjectives.map((obj) => (
+            <div
+              key={obj.id}
+              className={`rounded px-2.5 py-1.5 text-xs font-medium ${
+                obj.done ? 'bg-emerald-950/60 text-emerald-300' : 'bg-[#0e1117] text-gray-200'
+              }`}
+            >
+              <span className="mr-1.5 font-mono">{obj.done ? '✔' : '□'}</span>
+              {obj.label}
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* Horizontal 6-Stage Mission Timeline */}
-      <div className="px-3 pb-2">
-        <div className="flex items-center justify-between gap-1 overflow-x-auto rounded bg-[#0c0e13] px-2 py-1.5">
-          {TIMELINE_STAGES.map((stage, idx) => {
-            const active = idx === stageIndex;
-            const done = idx < stageIndex;
-            return (
-              <span
-                key={stage}
-                className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${
-                  active
-                    ? 'bg-blue-600 font-semibold text-white'
-                    : done
-                      ? 'text-emerald-400'
-                      : 'text-gray-500'
-                }`}
-              >
-                {stage}
-              </span>
-            );
-          })}
-        </div>
+      <div className="flex items-center justify-between gap-1 overflow-x-auto rounded bg-[#0c0e13] px-2.5 py-2">
+        {TIMELINE_STAGES.map((stage, idx) => {
+          const active = idx === stageIndex;
+          const done = idx < stageIndex;
+          return (
+            <span
+              key={stage}
+              className={`shrink-0 rounded px-2 py-0.5 text-xs font-medium ${
+                active
+                  ? 'bg-blue-600 font-semibold text-white'
+                  : done
+                    ? 'text-emerald-400'
+                    : 'text-gray-500'
+              }`}
+            >
+              {stage}
+            </span>
+          );
+        })}
       </div>
 
-      {/* 6 Core Emergency Metrics (3-Second Readability) */}
-      <div className="grid grid-cols-2 gap-2 px-3 pb-2.5">
+      {/* 6 Core Emergency Metrics */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         {coreItems.map((item) => {
           const Icon = item.icon;
           return (
-            <div key={item.label} className="rounded bg-[#151820] px-2.5 py-2">
-              <div className="flex items-center gap-1.5 text-[11px] text-gray-400">
+            <div key={item.label} className="rounded bg-[#151820] px-3 py-2.5">
+              <div className="flex items-center gap-1.5 text-xs text-gray-400">
                 <Icon className="h-3.5 w-3.5 text-gray-400" aria-hidden="true" />
                 <span>{item.label}</span>
               </div>
-              <div className={`mt-1 font-mono text-sm font-semibold tabular-nums ${item.tone}`}>
+              <div className={`mt-1 font-mono text-base font-semibold tabular-nums ${item.tone}`}>
                 {item.value}
               </div>
             </div>
@@ -180,8 +225,8 @@ export function SituationOverviewPanel({
       </div>
 
       {/* Responder Chips (Tap to Expand) */}
-      <div className="px-3 pb-2.5">
-        <div className="flex flex-wrap gap-1.5">
+      <div>
+        <div className="flex flex-wrap gap-2">
           {RESPONDER_CHIPS.map((chip) => {
             const isExpanded = expandedChip === chip.id;
             return (
@@ -190,7 +235,7 @@ export function SituationOverviewPanel({
                 type="button"
                 aria-expanded={isExpanded}
                 onClick={() => setExpandedChip(isExpanded ? null : chip.id)}
-                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-xs transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium transition-colors ${
                   isExpanded
                     ? 'bg-[#1a2436] text-white'
                     : 'bg-[#151820] text-gray-300 hover:bg-[#191d27]'
@@ -203,7 +248,7 @@ export function SituationOverviewPanel({
           })}
         </div>
         {expandedChip && (
-          <div className="mt-1.5 rounded bg-[#0c0e13] px-2.5 py-1.5 text-xs text-gray-300">
+          <div className="mt-2 rounded bg-[#0c0e13] px-3 py-2 text-xs text-gray-300">
             {RESPONDER_CHIPS.find((c) => c.id === expandedChip)?.detail} •{' '}
             {liveTelemetry.activeTeams} teams active ({liveTelemetry.avgAirRemainingPct}% avg air)
           </div>
@@ -211,31 +256,31 @@ export function SituationOverviewPanel({
       </div>
 
       {/* Progressive Disclosure: View Details */}
-      <div className="px-3 pb-2">
+      <div>
         <button
           type="button"
           onClick={() => setShowDetails((v) => !v)}
           aria-expanded={showDetails}
-          className="flex w-full items-center justify-between rounded bg-[#151820] px-2.5 py-1.5 text-xs font-medium text-gray-300 hover:bg-[#191d27] hover:text-white"
+          className="flex w-full items-center justify-between rounded bg-[#151820] px-3 py-2 text-xs font-medium text-gray-300 hover:bg-[#191d27] hover:text-white"
         >
           <span>{showDetails ? 'Hide Details' : 'View Details'}</span>
           {showDetails ? (
-            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+            <ChevronUp className="h-4 w-4" aria-hidden="true" />
           ) : (
-            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+            <ChevronDown className="h-4 w-4" aria-hidden="true" />
           )}
         </button>
       </div>
 
       {showDetails && (
-        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 pb-3 text-xs">
-          <dl className="space-y-1 rounded bg-[#0c0e13] p-2.5">
+        <div className="flex flex-col gap-2.5 text-xs">
+          <dl className="space-y-1.5 rounded bg-[#0c0e13] p-3">
             <div className="flex justify-between gap-2">
-              <dt className="text-gray-400">Scenario</dt>
-              <dd className="text-gray-200">{scenarioTitle}</dd>
+              <dt className="text-gray-400">Origin Zone</dt>
+              <dd className="text-gray-200">{originZone}</dd>
             </div>
             <div className="flex justify-between gap-2">
-              <dt className="text-gray-400">Threat</dt>
+              <dt className="text-gray-400">Threat Level</dt>
               <dd className="text-gray-200">{qnx.missionState.threatLevel}</dd>
             </div>
             <div className="flex justify-between gap-2">
@@ -252,11 +297,11 @@ export function SituationOverviewPanel({
             </div>
           </dl>
 
-          <div className="rounded bg-[#0c0e13] p-2.5">
-            <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+          <div className="rounded bg-[#0c0e13] p-3">
+            <div className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-400">
               System Health
             </div>
-            <div className="grid grid-cols-2 gap-1.5 font-mono text-[11px]">
+            <div className="grid grid-cols-2 gap-1.5 font-mono text-xs">
               {systemHealth.map((m) => (
                 <div key={m.id} className="flex items-center justify-between text-gray-300">
                   <span className="text-gray-400">{m.label}</span>
@@ -276,12 +321,12 @@ export function SituationOverviewPanel({
             </div>
           </div>
 
-          <div aria-label="Mission Log" className="rounded bg-[#0c0e13] p-2.5">
-            <div className="mb-1 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+          <div aria-label="Mission Log" className="rounded bg-[#0c0e13] p-3">
+            <div className="mb-1.5 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-gray-400">
               <span>Mission Log</span>
               <span>{missionLog.length}</span>
             </div>
-            <ul className="max-h-36 space-y-1 overflow-y-auto font-mono text-[11px]">
+            <ul className="max-h-36 space-y-1 overflow-y-auto font-mono text-xs">
               {[...missionLog]
                 .reverse()
                 .slice(0, 12)
