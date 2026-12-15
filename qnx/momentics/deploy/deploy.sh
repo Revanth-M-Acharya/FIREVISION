@@ -81,22 +81,26 @@ SERVICES=(
 for entry in "${SERVICES[@]}"; do
   NAME="${entry%%:*}"
   REL="${entry#*:}"
+  INST_BIN="$REPO_ROOT/build/install/$BUILD_SUBDIR/bin/$NAME"
   SRC_BIN="$BUILD_DIR/$REL"
-  if [[ ! -f "$SRC_BIN" ]]; then
-    echo "ERROR: Missing built executable $SRC_BIN" >&2
+  if [[ -f "$INST_BIN" ]]; then
+    SRC_BIN="$INST_BIN"
+  elif [[ ! -f "$SRC_BIN" ]]; then
+    echo "ERROR: Missing built executable $SRC_BIN (and $INST_BIN)" >&2
     exit 1
   fi
   cp "$SRC_BIN" "$STAGE_DIR/$NAME"
   chmod +x "$STAGE_DIR/$NAME"
 done
+mkdir -p "$STAGE_DIR/fixtures"
 cp "$REPO_ROOT/config/development.conf" "$STAGE_DIR/development.conf"
-cp "$REPO_ROOT/tests/fixtures/synthetic_building_v1.json" "$STAGE_DIR/synthetic_building_v1.json"
+cp "$REPO_ROOT/tests/fixtures/synthetic_building_v1.json" "$STAGE_DIR/fixtures/synthetic_building_v1.json"
 
 if [[ "$MODE" != "local" ]]; then
   "$REPO_ROOT/qnx/momentics/targets/check-qconn-target.sh" "$TARGET_HOST" "$QCONN_PORT" || true
   if [[ -n "$SSH_TARGET" ]]; then
     ssh "$SSH_TARGET" "mkdir -p '$REMOTE_DIR'"
-    scp -q "$STAGE_DIR"/* "$SSH_TARGET:$REMOTE_DIR/"
+    scp -qr "$STAGE_DIR"/* "$SSH_TARGET:$REMOTE_DIR/"
     echo "Uploaded bundle via scp to $SSH_TARGET:$REMOTE_DIR"
   else
     OPEN_GATES+=("Remote upload via scp skipped (set QNX_SSH_TARGET=<user@host> or use Momentics qconn AUTO_UPLOAD)")
