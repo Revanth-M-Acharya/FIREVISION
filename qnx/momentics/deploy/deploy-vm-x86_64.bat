@@ -28,16 +28,16 @@ if "%TARGET%"=="" (
 )
 
 echo Uploading bundle to %TARGET%:%REMOTE_DIR% ...
-ssh "%TARGET%" "mkdir -p %REMOTE_DIR%/fixtures"
+ssh -o StrictHostKeyChecking=accept-new "%TARGET%" "mkdir -p %REMOTE_DIR%/fixtures"
 if errorlevel 1 exit /b 1
 
-scp "%STAGE_DIR%\LoggerService" "%STAGE_DIR%\ConfigurationService" "%STAGE_DIR%\IPCService" "%STAGE_DIR%\BuildingStateService" "%STAGE_DIR%\HealthMonitorService" "%STAGE_DIR%\development.conf" "%TARGET%:%REMOTE_DIR%/"
+scp -o StrictHostKeyChecking=accept-new "%STAGE_DIR%\LoggerService" "%STAGE_DIR%\ConfigurationService" "%STAGE_DIR%\IPCService" "%STAGE_DIR%\BuildingStateService" "%STAGE_DIR%\HealthMonitorService" "%STAGE_DIR%\development.conf" "%TARGET%:%REMOTE_DIR%/"
 if errorlevel 1 exit /b 1
 
-scp "%STAGE_DIR%\fixtures\synthetic_building_v1.json" "%TARGET%:%REMOTE_DIR%/fixtures/"
+scp -o StrictHostKeyChecking=accept-new "%STAGE_DIR%\fixtures\synthetic_building_v1.json" "%TARGET%:%REMOTE_DIR%/fixtures/"
 if errorlevel 1 exit /b 1
 
-ssh "%TARGET%" "chmod +x %REMOTE_DIR%/LoggerService %REMOTE_DIR%/ConfigurationService %REMOTE_DIR%/IPCService %REMOTE_DIR%/BuildingStateService %REMOTE_DIR%/HealthMonitorService && ls -la %REMOTE_DIR%"
+ssh -o StrictHostKeyChecking=accept-new "%TARGET%" "chmod +x %REMOTE_DIR%/LoggerService %REMOTE_DIR%/ConfigurationService %REMOTE_DIR%/IPCService %REMOTE_DIR%/BuildingStateService %REMOTE_DIR%/HealthMonitorService && ls -la %REMOTE_DIR%"
 if errorlevel 1 exit /b 1
 
 echo DEPLOY_OK: All 5 QNX services deployed to %TARGET%:%REMOTE_DIR%
