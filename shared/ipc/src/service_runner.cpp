@@ -130,8 +130,14 @@ core::Status ManagedService::start(const std::string& config_path,
         return err;
     }
 
-    const std::string ns = config_.get_string("ipc_namespace").value();
-    const std::string endpoint = ns + "/" + attach_suffix_;
+    std::string ns = config_.get_string("ipc_namespace").value();
+    while (!ns.empty() && ns.front() == '/') {
+        ns.erase(ns.begin());
+    }
+    while (!ns.empty() && ns.back() == '/') {
+        ns.pop_back();
+    }
+    const std::string endpoint = ns.empty() ? attach_suffix_ : (ns + "/" + attach_suffix_);
     const core::Status ipc_status = ipc_server->start(endpoint);
     if (!ipc_status.ok()) {
         logger_.error("IPCStartFailed", ipc_status.message);
@@ -141,6 +147,9 @@ core::Status ManagedService::start(const std::string& config_path,
 
     ipc_server_ = std::move(ipc_server);
     logger_.log_ipc_started(endpoint);
+#ifdef __QNXNTO__
+    logger_.info("QnxNameAttached", "/dev/name/local/" + endpoint);
+#endif
     lifecycle_.mark_healthy();
     last_heartbeat_uptime_ms_ = lifecycle_.uptime_ms();
     return core::Status::success();

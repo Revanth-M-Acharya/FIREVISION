@@ -23,6 +23,36 @@ namespace firevision::ipc {
 namespace {
 
 inline constexpr std::size_t kMaxIpcBufferBytes = 4096U;
+inline constexpr const char* kQnxLocalNamePrefix = "/dev/name/local/";
+
+std::string normalize_qnx_attach_name(const std::string& raw) {
+    std::string out;
+    out.reserve(raw.size());
+    bool prev_slash = false;
+    for (const char ch : raw) {
+        if (ch == '/') {
+            if (!out.empty() && !prev_slash) {
+                out.push_back('/');
+            }
+            prev_slash = true;
+        } else {
+            out.push_back(ch);
+            prev_slash = false;
+        }
+    }
+    while (!out.empty() && out.back() == '/') {
+        out.pop_back();
+    }
+    return out;
+}
+
+std::string format_qnx_errno_detail(const char* api_name,
+                                    int err_num,
+                                    const std::string& full_path,
+                                    const std::string& requested_name) {
+    return std::string(api_name) + " failed: errno=" + std::to_string(err_num) + " (" +
+           std::strerror(err_num) + "), path=" + full_path + ", requested=" + requested_name;
+}
 
 class QnxIpcServer final : public IIpcServer {
 public:
@@ -33,13 +63,24 @@ public:
     core::Status start(const std::string& attach_name) override {
         if (attach_ != nullptr) {
             return core::Status::failure(core::ErrorCode::AlreadyExists,
-                                         "QNX IPC server already attached");
+                                         "QNX IPC server already attached at " + attach_path_);
         }
-        attach_ = ::name_attach(nullptr, attach_name.c_str(), 0U);
+        const std::string normalized = normalize_qnx_attach_name(attach_name);
+        if (normalized.empty()) {
+            return core::Status::failure(core::ErrorCode::InvalidArgument,
+                                         "name_attach aborted: empty IPC attach name");
+        }
+        const std::string full_path = std::string(kQnxLocalNamePrefix) + normalized;
+        errno = 0;
+        attach_ = ::name_attach(nullptr, normalized.c_str(), 0U);
         if (attach_ == nullptr) {
-            return core::Status::failure(core::ErrorCode::IpcError,
-                                         std::string("name_attach failed: ") + std::strerror(errno));
+            const int err = errno;
+            return core::Status::failure(
+                core::ErrorCode::IpcError,
+                format_qnx_errno_detail("name_attach", err, full_path, attach_name));
         }
+        requested_name_ = attach_name;
+        attach_path_ = full_path;
         return core::Status::success();
     }
 
@@ -50,17 +91,26 @@ public:
         }
 
         const std::uint64_t timeout_ns = static_cast<std::uint64_t>(timeout_ms) * 1000000ULL;
-        ::TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_RECEIVE, nullptr, &timeout_ns, nullptr);
+        errno = 0;
+        if (::TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_RECEIVE, nullptr, &timeout_ns, nullptr) == -1) {
+            const int err = errno;
+            return core::Status::failure(
+                core::ErrorCode::IpcError,
+                format_qnx_errno_detail("TimerTimeout", err, attach_path_, requested_name_));
+        }
 
         std::vector<std::uint8_t> req_buf(kMaxIpcBufferBytes);
         struct _msg_info info {};
+        errno = 0;
         const rcvid_t rcvid = ::MsgReceive(attach_->chid, req_buf.data(), req_buf.size(), &info);
         if (rcvid == -1) {
-            if (errno == ETIMEDOUT || errno == EINTR) {
+            const int err = errno;
+            if (err == ETIMEDOUT || err == EINTR) {
                 return core::Status::failure(core::ErrorCode::Timeout, "MsgReceive timed out");
             }
-            return core::Status::failure(core::ErrorCode::IpcError,
-                                         std::string("MsgReceive failed: ") + std::strerror(errno));
+            return core::Status::failure(
+                core::ErrorCode::IpcError,
+                format_qnx_errno_detail("MsgReceive", err, attach_path_, requested_name_));
         }
 
         if (rcvid == 0) {
@@ -76,21 +126,33 @@ public:
             rep_buf.size(), out_rep_bytes);
 
         if (!handle_status.ok()) {
-            ::MsgError(rcvid, EINVAL);
+            errno = 0;
+            if (::MsgError(rcvid, EINVAL) == -1) {
+                const int err = errno;
+                return core::Status::failure(
+                    core::ErrorCode::IpcError,
+                    handle_status.message + "; " +
+                        format_qnx_errno_detail("MsgError", err, attach_path_, requested_name_));
+            }
             return handle_status;
         }
 
+        errno = 0;
         if (::MsgReply(rcvid, EOK, rep_buf.data(), out_rep_bytes) == -1) {
-            return core::Status::failure(core::ErrorCode::IpcError,
-                                         std::string("MsgReply failed: ") + std::strerror(errno));
+            const int err = errno;
+            return core::Status::failure(
+                core::ErrorCode::IpcError,
+                format_qnx_errno_detail("MsgReply", err, attach_path_, requested_name_));
         }
         return core::Status::success();
     }
 
     void stop() noexcept override {
         if (attach_ != nullptr) {
-            ::name_detach(attach_, 0U);
+            (void)::name_detach(attach_, 0U);
             attach_ = nullptr;
+            attach_path_.clear();
+            requested_name_.clear();
         }
     }
 
@@ -100,6 +162,8 @@ public:
 
 private:
     name_attach_t* attach_{nullptr};
+    std::string requested_name_{};
+    std::string attach_path_{};
 };
 
 class QnxIpcClient final : public IIpcClient {
@@ -112,11 +176,22 @@ public:
         if (coid_ != -1) {
             close();
         }
-        coid_ = ::name_open(target_name.c_str(), 0U);
-        if (coid_ == -1) {
-            return core::Status::failure(core::ErrorCode::IpcError,
-                                         std::string("name_open failed: ") + std::strerror(errno));
+        const std::string normalized = normalize_qnx_attach_name(target_name);
+        if (normalized.empty()) {
+            return core::Status::failure(core::ErrorCode::InvalidArgument,
+                                         "name_open aborted: empty IPC target name");
         }
+        const std::string full_path = std::string(kQnxLocalNamePrefix) + normalized;
+        errno = 0;
+        coid_ = ::name_open(normalized.c_str(), 0U);
+        if (coid_ == -1) {
+            const int err = errno;
+            return core::Status::failure(
+                core::ErrorCode::IpcError,
+                format_qnx_errno_detail("name_open", err, full_path, target_name));
+        }
+        requested_name_ = target_name;
+        connected_path_ = full_path;
         return core::Status::success();
     }
 
@@ -128,18 +203,23 @@ public:
             return core::Status::failure(core::ErrorCode::NotInitialized,
                                          "QNX IPC client not connected");
         }
+        errno = 0;
         const auto rc = ::MsgSend(coid_, req_buf, req_bytes, rep_buf, rep_bytes);
         if (rc == -1) {
-            return core::Status::failure(core::ErrorCode::IpcError,
-                                         std::string("MsgSend failed: ") + std::strerror(errno));
+            const int err = errno;
+            return core::Status::failure(
+                core::ErrorCode::IpcError,
+                format_qnx_errno_detail("MsgSend", err, connected_path_, requested_name_));
         }
         return core::Status::success();
     }
 
     void close() noexcept override {
         if (coid_ != -1) {
-            ::name_close(coid_);
+            (void)::name_close(coid_);
             coid_ = -1;
+            connected_path_.clear();
+            requested_name_.clear();
         }
     }
 
@@ -149,6 +229,8 @@ public:
 
 private:
     int coid_{-1};
+    std::string requested_name_{};
+    std::string connected_path_{};
 };
 
 } // namespace
