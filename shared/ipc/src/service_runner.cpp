@@ -148,7 +148,7 @@ core::Status ManagedService::start(const std::string& config_path,
     ipc_server_ = std::move(ipc_server);
     logger_.log_ipc_started(endpoint);
 #ifdef __QNXNTO__
-    logger_.info("QnxNameAttached", "/dev/name/local/" + endpoint);
+    logger_.log(logger::LogLevel::Info, "QnxNameAttached", "/dev/name/local/" + endpoint);
 #endif
     lifecycle_.mark_healthy();
     last_heartbeat_uptime_ms_ = lifecycle_.uptime_ms();
