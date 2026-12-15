@@ -10,6 +10,7 @@ import {
 } from './AmbientAudioEngine';
 import { useAudioSettingsStore } from './AudioSettingsStore';
 import { type BuildingAudioZonePlan, evaluateBuildingAudioZones } from './BuildingAudioZones';
+import { type IncidentAudioSeverity, MissionVoice } from './MissionAudioCueEngine';
 import { type MusicMoodState, MusicDirector } from './MusicDirector';
 import { RadioVoiceProcessor } from './RadioVoiceProcessor';
 import { SpatialAudioEngine } from './SpatialAudioEngine';
@@ -31,6 +32,8 @@ export interface AudioDirectorSyncInput {
   readonly facilitySystems: FacilitySystemStates;
   readonly activeTransmission: RadioTransmission | null;
   readonly cameraPosition?: readonly [number, number, number];
+  readonly aiNarrationActive?: boolean;
+  readonly severity?: IncidentAudioSeverity;
 }
 
 export interface AudioDirectorFrameState {
@@ -98,8 +101,29 @@ class AudioDirectorService {
       else activeChannels.push('Firefighter');
     }
 
+    const aiSpeaking = Boolean(input.aiNarrationActive) || MissionVoice.isAiNarrationActive();
     const alarmActive = buildingZones.activeAlarms.length > 0 && input.chapterIndex >= 2;
-    const duckingPlan = evaluateVoicePriorityDucking(activeChannels, alarmActive);
+    const baseDucking = evaluateVoicePriorityDucking(activeChannels, alarmActive);
+    const duckingPlan: DuckingGainPlan = aiSpeaking
+      ? {
+          dominantChannel: 'Commander',
+          voiceGain: 1,
+          radioGain: baseDucking.radioGain * 0.28,
+          musicGain: baseDucking.musicGain * 0.3,
+          ambientGain: baseDucking.ambientGain * 0.35
+        }
+      : baseDucking;
+
+    const severityMultiplier =
+      input.severity === 'CRITICAL_EMERGENCY'
+        ? 1.15
+        : input.severity === 'FIRE_CONFIRMED'
+          ? 0.95
+          : input.severity === 'RECOVERY_PHASE'
+            ? 0.65
+            : input.stage === 'BRIEFING'
+              ? 0.5
+              : 0.7;
 
     const hasCtx = canPlay ? this.ensureContext() : false;
     if (this.masterGain && this.ctx) {
@@ -111,7 +135,7 @@ class AudioDirectorService {
       this.masterGain,
       input.stage,
       input.inAarView,
-      Boolean(input.activeTransmission),
+      Boolean(input.activeTransmission) || aiSpeaking,
       settings.musicVolume * duckingPlan.musicGain,
       canPlay
     );
@@ -120,8 +144,8 @@ class AudioDirectorService {
       hasCtx ? this.ctx : null,
       this.masterGain,
       ambientMix,
-      settings.ambientVolume * duckingPlan.ambientGain,
-      canPlay && input.stage !== 'BRIEFING'
+      settings.ambientVolume * duckingPlan.ambientGain * severityMultiplier,
+      canPlay
     );
 
     if (input.cameraPosition) {
@@ -157,6 +181,59 @@ class AudioDirectorService {
     };
   }
 
+  public triggerRadioEffect(
+    id: string,
+    channel: RadioTransmission['channel'],
+    transcript: string
+  ): void {
+    const settings = useAudioSettingsStore.getState();
+    const canPlay = settings.audioEnabled && !settings.muted;
+    if (!canPlay || !this.ensureContext() || !this.ctx || !this.masterGain) return;
+    const profileId = mapRadioChannelToVoiceProfile(channel);
+    const duckFactor = MissionVoice.isAiNarrationActive() ? 0.28 : 1;
+    this.radioProcessor.processTransmission(
+      this.ctx,
+      this.masterGain,
+      {
+        id,
+        profileId,
+        transcript,
+        gainMultiplier: settings.radioVolume * duckFactor
+      },
+      true
+    );
+  }
+
+  public playEmergencyAlarmPulse(): void {
+    const settings = useAudioSettingsStore.getState();
+    if (!settings.audioEnabled || settings.muted) return;
+    if (!this.ensureContext() || !this.ctx || !this.masterGain) return;
+    try {
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(660, now);
+      osc.frequency.setValueAtTime(520, now + 0.14);
+      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.onended = () => {
+        try {
+          osc.disconnect();
+          gain.disconnect();
+        } catch {
+          // Ignore already disconnected
+        }
+      };
+      osc.start(now);
+      osc.stop(now + 0.36);
+    } catch {
+      // Safe fallback in stubbed environments
+    }
+  }
+
   public async unlockAutoplay(): Promise<'running' | 'blocked'> {
     if (!this.ensureContext() || !this.ctx) {
       return 'blocked';
@@ -172,6 +249,7 @@ class AudioDirectorService {
   }
 
   public disposeAll(): void {
+    MissionVoice.reset(false);
     this.ambientEngine.stop();
     this.musicDirector.stop();
     this.spatialEngine.dispose();

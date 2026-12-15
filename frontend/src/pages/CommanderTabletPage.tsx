@@ -12,6 +12,16 @@ import {
 } from 'lucide-react';
 import { AudioDirector } from '../audio/AudioDirector';
 import { useAudioSettingsStore } from '../audio/AudioSettingsStore';
+import {
+  type AudioCaptionState,
+  classifyIncidentAudioSeverity,
+  evaluateCommanderAudioEvents,
+  MissionVoice,
+  OPENING_SEQUENCE_CUES,
+  RADIO_CHATTER_LIBRARY,
+  resolveCameraDirectorAnnouncement,
+  resolveRadioChatterIntervalMs
+} from '../audio/MissionAudioCueEngine';
 import { QnxArchitectureOverlay } from '../components/qnx/QnxArchitectureOverlay';
 import { QnxSystemMonitorPanel } from '../components/qnx/QnxSystemMonitorPanel';
 import { buildTabletTacticalData } from '../components/tablet/buildTabletTacticalData';
@@ -128,6 +138,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
   const selectedFloorId = useUiStore((s) => s.selectedFloorId);
   const selectedRoomId = useUiStore((s) => s.selectedRoomId);
   const selectedFirefighterId = useUiStore((s) => s.selectedFirefighterId);
+  const cameraPreset = useUiStore((s) => s.cameraPreset);
   const selectFloor = useUiStore((s) => s.selectFloor);
   const selectRoom = useUiStore((s) => s.selectRoom);
   const selectMission = useUiStore((s) => s.selectMission);
@@ -144,7 +155,11 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
   const [qnxShowcaseOpen, setQnxShowcaseOpen] = useState(false);
   const [qnxArchOverlayOpen, setQnxArchOverlayOpen] = useState(false);
   const uiAudioEnabled = useAudioSettingsStore((s) => s.audioEnabled);
+  const audioMuted = useAudioSettingsStore((s) => s.muted);
+  const captionsEnabled = useAudioSettingsStore((s) => s.captionsEnabled);
   const setUiAudioEnabled = useAudioSettingsStore((s) => s.setAudioEnabled);
+  const [audioCaption, setAudioCaption] = useState<AudioCaptionState | null>(null);
+  const [aiNarrationActive, setAiNarrationActive] = useState(false);
 
   const guidedModeEnabled = useGuidedGameplayStore((s) => s.guidedModeEnabled);
   const briefingAcknowledged = useGuidedGameplayStore((s) => s.briefingAcknowledged);
@@ -510,6 +525,8 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
   );
 
   const resetAllSynchronizedState = (nextScenarioId?: string) => {
+    MissionVoice.reset(false);
+    playTabletUiCue('mapSync', uiAudioEnabled);
     if (nextScenarioId !== undefined) {
       setScenarioId(nextScenarioId);
     } else {
@@ -736,6 +753,17 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
             ? 'BRIEFING'
             : 'RUNNING';
 
+  const incidentAudioSeverity = useMemo(
+    () =>
+      classifyIncidentAudioSeverity(
+        chapterIndex,
+        advisorState.buildingAnalysis,
+        synchronizedSnapshot,
+        missionStatus === 'MISSION COMPLETE'
+      ),
+    [chapterIndex, advisorState.buildingAnalysis, synchronizedSnapshot, missionStatus]
+  );
+
   useEffect(() => {
     AudioDirector.syncFrame({
       scenarioId: scenario.id,
@@ -746,7 +774,9 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
       snapshot: synchronizedSnapshot,
       buildingAnalysis: advisorState.buildingAnalysis,
       facilitySystems,
-      activeTransmission: radioState.activeTransmission
+      activeTransmission: radioState.activeTransmission,
+      aiNarrationActive,
+      severity: incidentAudioSeverity
     });
   }, [
     scenario.id,
@@ -757,8 +787,116 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
     synchronizedSnapshot,
     advisorState.buildingAnalysis,
     facilitySystems,
-    radioState.activeTransmission
+    radioState.activeTransmission,
+    aiNarrationActive,
+    incidentAudioSeverity
   ]);
+
+  useEffect(() => {
+    const unsubCap = MissionVoice.subscribeCaption(setAudioCaption);
+    const unsubSpeak = MissionVoice.subscribeAiSpeaking(setAiNarrationActive);
+    return () => {
+      unsubCap();
+      unsubSpeak();
+    };
+  }, []);
+
+  const audioPlayable = uiAudioEnabled && !audioMuted;
+
+  useEffect(() => {
+    MissionVoice.syncAudioEnabled(audioPlayable);
+  }, [audioPlayable]);
+
+  // Mission Opening Sequence (triggers once when WebAudio is active during boot/briefing)
+  useEffect(() => {
+    if (!audioPlayable || playing || missionElapsedS > 0) return;
+    AudioDirector.playEmergencyAlarmPulse();
+    for (const cue of OPENING_SEQUENCE_CUES) {
+      MissionVoice.enqueue(cue, true);
+    }
+    MissionVoice.enqueue(
+      {
+        key: `open-scenario-${scenario.id}`,
+        priority: 'ai-narration',
+        speaker: 'COMMAND AI',
+        text: `${scenario.originZone}.`
+      },
+      true
+    );
+  }, [audioPlayable, playing, missionElapsedS, scenario.id, scenario.originZone]);
+
+  // Event-Based AI Incident Commander Narration (deduplicated per scenario)
+  useEffect(() => {
+    if (!audioPlayable) return;
+    const cues = evaluateCommanderAudioEvents({
+      scenarioId: scenario.id,
+      scenarioTitle: scenario.title,
+      chapterIndex,
+      snapshot: synchronizedSnapshot,
+      analysis: advisorState.buildingAnalysis,
+      playing,
+      missionComplete: missionStatus === 'MISSION COMPLETE'
+    });
+    for (const cue of cues) {
+      if (cue.priority === 'emergency-alert') {
+        AudioDirector.playEmergencyAlarmPulse();
+      }
+      MissionVoice.enqueue(cue, true);
+    }
+  }, [
+    audioPlayable,
+    scenario.id,
+    scenario.title,
+    chapterIndex,
+    synchronizedSnapshot,
+    advisorState.buildingAnalysis,
+    playing,
+    missionStatus
+  ]);
+
+  // Auto Director synchronized camera callouts
+  useEffect(() => {
+    if (!playing) return;
+    playTabletUiCue('cameraFocus', audioPlayable);
+    const camCue = resolveCameraDirectorAnnouncement(cameraPreset);
+    if (camCue && audioPlayable) {
+      MissionVoice.enqueue(camCue, true, true);
+    }
+  }, [cameraPreset, playing, audioPlayable]);
+
+  // Floor switch UI tactile audio
+  useEffect(() => {
+    if (!audioPlayable || missionElapsedS === 0) return;
+    playTabletUiCue('floorChanged', true);
+  }, [selectedFloorId, audioPlayable, missionElapsedS]);
+
+  // Layer 2: Continuous Severity-Paced Background Radio Chatter
+  useEffect(() => {
+    if (!audioPlayable || !playing || missionStatus === 'MISSION COMPLETE') return undefined;
+    let cursor = Math.floor(missionElapsedS) % RADIO_CHATTER_LIBRARY.length;
+    const intervalMs = resolveRadioChatterIntervalMs(incidentAudioSeverity);
+
+    const timer = window.setInterval(() => {
+      const clip = RADIO_CHATTER_LIBRARY[cursor % RADIO_CHATTER_LIBRARY.length]!;
+      cursor += 1;
+      AudioDirector.triggerRadioEffect(
+        `${clip.key}-${cursor}`,
+        clip.channel ?? 'ALPHA TEAM',
+        clip.text
+      );
+      MissionVoice.enqueue(
+        {
+          ...clip,
+          key: `${clip.key}-loop-${cursor}`,
+          priority: 'radio-chatter'
+        },
+        true,
+        true
+      );
+    }, intervalMs);
+
+    return () => window.clearInterval(timer);
+  }, [audioPlayable, playing, missionStatus, incidentAudioSeverity, missionElapsedS]);
 
   const [audioAutoplayBlocked, setAudioAutoplayBlocked] = useState(false);
 
@@ -824,6 +962,27 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
           Click anywhere to enable mission audio.
         </div>
       )}
+      {captionsEnabled && audioCaption && (
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label="Live EOC Audio Caption"
+          className="flex items-center justify-center gap-2 rounded bg-[#10151f] px-3 py-1 font-mono text-xs text-gray-100"
+        >
+          <span
+            className={`font-semibold ${
+              audioCaption.priority === 'emergency-alert'
+                ? 'text-red-400'
+                : audioCaption.priority === 'radio-chatter'
+                  ? 'text-blue-300'
+                  : 'text-emerald-300'
+            }`}
+          >
+            [{audioCaption.speaker}]
+          </span>
+          <span>{audioCaption.text}</span>
+        </div>
+      )}
       <QnxBootOverlay
         audioEnabled={uiAudioEnabled}
         commanderName="Revanth Acharya"
@@ -872,7 +1031,10 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
                 </select>
                 <button
                   type="button"
-                  onClick={() => setPlaying(!playing)}
+                  onClick={() => {
+                    playTabletUiCue(playing ? 'missionPause' : 'missionResume', uiAudioEnabled);
+                    setPlaying(!playing);
+                  }}
                   aria-label={playing ? 'Pause Simulation' : 'Start Simulation'}
                   className="inline-flex items-center gap-1 rounded-sm border border-[#2b313d] bg-[#161920] px-2 py-0.5 text-gray-100 hover:border-blue-500"
                 >
@@ -1263,6 +1425,15 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
                         acknowledgeBriefing();
                         setPlaying(true);
                         playTabletUiCue('command', uiAudioEnabled);
+                        MissionVoice.enqueue(
+                          {
+                            key: `deploy-resp-${scenario.id}`,
+                            priority: 'ai-narration',
+                            speaker: 'COMMAND AI',
+                            text: 'Deploying emergency response.'
+                          },
+                          uiAudioEnabled && !audioMuted
+                        );
                       }}
                       onSwitchToClassic={() => acknowledgeBriefing()}
                     />

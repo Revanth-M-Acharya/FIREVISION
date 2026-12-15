@@ -114,4 +114,195 @@ describe('Phase 13.3 — Cinematic Audio & Voice Production', () => {
     expect(frame.ambientMix.layers.length).toBeGreaterThan(0);
     AudioDirector.disposeAll();
   });
+
+  it('classifies severity, deduplicates cues, interrupts radio for AI narration, and ducks AudioDirector layers', async () => {
+    const {
+      classifyIncidentAudioSeverity,
+      resolveRadioChatterIntervalMs,
+      resolveCameraDirectorAnnouncement,
+      evaluateCommanderAudioEvents,
+      MissionVoiceCoordinator
+    } = await import('../src/audio/MissionAudioCueEngine');
+    const { buildSimulatedSnapshotAtTick } = await import('../src/services/MockSnapshotProvider');
+    const { evaluateBuildingAnalysis } = await import(
+      '../src/components/tablet/advisor/RiskAssessmentEngine'
+    );
+    const { SCENARIO_CATALOG } = await import('../src/director/ScenarioCatalog');
+
+    const scenario = SCENARIO_CATALOG[0]!;
+    const baseSnapshot = buildSimulatedSnapshotAtTick(20);
+    const quietSnapshot = { ...baseSnapshot, fires: [] };
+    const facility = {
+      fireDoorsSealed: false,
+      lockedZones: [],
+      dampersClosed: false,
+      ventilationOpen: true,
+      positivePressureActive: false,
+      hvacShutdown: false,
+      sprinklersEnabled: false,
+      powerIsolated: false,
+      safeZonesDeclared: []
+    };
+    const baseAnalysis = evaluateBuildingAnalysis(quietSnapshot, scenario, 0, 0.2, facility);
+    const quietAnalysis = {
+      ...baseAnalysis,
+      fireGrowthKw: 0,
+      smokeSpreadPct: 0,
+      victimRiskPct: 0,
+      structuralStabilityPct: 100
+    };
+
+    expect(classifyIncidentAudioSeverity(0, quietAnalysis, quietSnapshot, false)).toBe(
+      'NORMAL_MONITORING'
+    );
+    expect(classifyIncidentAudioSeverity(1, quietAnalysis, quietSnapshot, false)).toBe(
+      'FIRE_CONFIRMED'
+    );
+    expect(
+      classifyIncidentAudioSeverity(
+        4,
+        { ...quietAnalysis, fireGrowthKw: 400, victimRiskPct: 70 },
+        baseSnapshot,
+        false
+      )
+    ).toBe('CRITICAL_EMERGENCY');
+    expect(classifyIncidentAudioSeverity(8, quietAnalysis, quietSnapshot, true)).toBe(
+      'RECOVERY_PHASE'
+    );
+
+    expect(resolveRadioChatterIntervalMs('CRITICAL_EMERGENCY')).toBe(5500);
+    expect(resolveRadioChatterIntervalMs('FIRE_CONFIRMED')).toBe(8500);
+    expect(resolveRadioChatterIntervalMs('RECOVERY_PHASE')).toBe(12000);
+    expect(resolveRadioChatterIntervalMs('NORMAL_MONITORING')).toBe(15000);
+
+    expect(resolveCameraDirectorAnnouncement('IncidentFocus')?.key).toBe('cam-fire-origin');
+    expect(resolveCameraDirectorAnnouncement('FloorIsolation')?.key).toBe('cam-smoke-vent');
+    expect(resolveCameraDirectorAnnouncement('MissionFocus')?.key).toBe('cam-evac-route');
+    expect(resolveCameraDirectorAnnouncement('VehicleFollow')?.key).toBe('cam-team-deploy');
+    expect(resolveCameraDirectorAnnouncement('RoomFocus')?.key).toBe('cam-hazard-zone');
+
+    expect(
+      evaluateCommanderAudioEvents({
+        scenarioId: scenario.id,
+        scenarioTitle: scenario.title,
+        chapterIndex: 2,
+        snapshot: baseSnapshot,
+        analysis: quietAnalysis,
+        playing: false,
+        missionComplete: false
+      })
+    ).toHaveLength(0);
+
+    const activeEvents = evaluateCommanderAudioEvents({
+      scenarioId: scenario.id,
+      scenarioTitle: scenario.title,
+      chapterIndex: 7,
+      snapshot: {
+        ...baseSnapshot,
+        routes: [
+          {
+            id: 901,
+            label: 'East Corridor',
+            missionId: null,
+            floorId: 1,
+            kind: 'Blocked',
+            waypoints: [],
+            totalDistanceM: 14,
+            estimatedTimeS: 18,
+            maxHazard: 0.9
+          },
+          {
+            id: 902,
+            label: 'North Exit',
+            missionId: null,
+            floorId: 1,
+            kind: 'Safe',
+            waypoints: [],
+            totalDistanceM: 22,
+            estimatedTimeS: 26,
+            maxHazard: 0.1
+          }
+        ]
+      },
+      analysis: {
+        ...quietAnalysis,
+        smokeSpreadPct: 35,
+        fireGrowthKw: 310,
+        structuralStabilityPct: 80,
+        victimRiskPct: 50
+      },
+      playing: true,
+      missionComplete: false
+    });
+    expect(activeEvents.some((c) => c.key === `evt-detected-${scenario.id}`)).toBe(true);
+    expect(activeEvents.some((c) => c.key === `evt-exit-${scenario.id}`)).toBe(true);
+    expect(activeEvents.some((c) => c.key === `evt-route-${scenario.id}`)).toBe(true);
+    expect(activeEvents.some((c) => c.key === `evt-decreasing-${scenario.id}`)).toBe(true);
+
+    const coordinator = new MissionVoiceCoordinator();
+    const captions: Array<{ speaker: string; text: string; priority: string } | null> = [];
+    const speakingStates: boolean[] = [];
+    coordinator.subscribeCaption((cap) => captions.push(cap));
+    coordinator.subscribeAiSpeaking((s) => speakingStates.push(s));
+
+    const radioCue = {
+      key: 'radio-1',
+      priority: 'radio-chatter' as const,
+      speaker: 'ALPHA ONE',
+      text: 'Alpha One to Command.'
+    };
+    const queuedRadioCue = {
+      key: 'radio-2',
+      priority: 'radio-chatter' as const,
+      speaker: 'COMMAND',
+      text: 'Copy.'
+    };
+    expect(coordinator.enqueue(radioCue, false)).toBe(true);
+    expect(coordinator.enqueue(radioCue, false)).toBe(false);
+    expect(coordinator.enqueue(queuedRadioCue, false)).toBe(true);
+    expect(coordinator.enqueue(queuedRadioCue, false, true)).toBe(false);
+
+    const aiCue = {
+      key: 'ai-1',
+      priority: 'ai-narration' as const,
+      speaker: 'COMMAND AI',
+      text: 'Incident detected.'
+    };
+    expect(coordinator.enqueue(aiCue, false)).toBe(true);
+    expect(coordinator.isAiNarrationActive()).toBe(true);
+    expect(captions[captions.length - 1]?.text).toBe('Incident detected.');
+    expect(speakingStates).toContain(true);
+    coordinator.dispose();
+
+    const baseFrame = AudioDirector.syncFrame({
+      scenarioId: scenario.id,
+      chapterIndex: 2,
+      missionElapsedS: 45,
+      stage: 'RUNNING',
+      inAarView: false,
+      snapshot: baseSnapshot,
+      buildingAnalysis: baseAnalysis,
+      facilitySystems: facility,
+      activeTransmission: null,
+      aiNarrationActive: false,
+      severity: 'NORMAL_MONITORING'
+    });
+    const duckedFrame = AudioDirector.syncFrame({
+      scenarioId: scenario.id,
+      chapterIndex: 5,
+      missionElapsedS: 90,
+      stage: 'RUNNING',
+      inAarView: false,
+      snapshot: baseSnapshot,
+      buildingAnalysis: baseAnalysis,
+      facilitySystems: facility,
+      activeTransmission: null,
+      aiNarrationActive: true,
+      severity: 'CRITICAL_EMERGENCY'
+    });
+    expect(duckedFrame.duckingPlan.radioGain).toBeLessThan(baseFrame.duckingPlan.radioGain);
+    expect(duckedFrame.duckingPlan.musicGain).toBeLessThan(baseFrame.duckingPlan.musicGain);
+    expect(duckedFrame.duckingPlan.ambientGain).toBeLessThan(baseFrame.duckingPlan.ambientGain);
+    AudioDirector.disposeAll();
+  });
 });

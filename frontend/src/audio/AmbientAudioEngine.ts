@@ -74,8 +74,32 @@ export function selectScenarioAmbientLayers(
 }
 
 export class AmbientAudioEngine {
-  private oscNode: OscillatorNode | null = null;
-  private gainNode: GainNode | null = null;
+  private humOsc: OscillatorNode | null = null;
+  private humGain: GainNode | null = null;
+  private airSource: AudioBufferSourceNode | null = null;
+  private airFilter: BiquadFilterNode | null = null;
+  private airGain: GainNode | null = null;
+  private noiseBuffer: AudioBuffer | null = null;
+
+  private ensureNoiseBuffer(ctx: AudioContext): AudioBuffer | null {
+    if (this.noiseBuffer && this.noiseBuffer.sampleRate === ctx.sampleRate) {
+      return this.noiseBuffer;
+    }
+    if (typeof ctx.createBuffer !== 'function') return null;
+    const len = Math.max(1024, Math.floor(ctx.sampleRate * 2));
+    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    // Deterministic filtered pink-like rumble (zero abrupt loop click)
+    let b0 = 0;
+    for (let i = 0; i < len; i += 1) {
+      const white = ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 2 - 1;
+      b0 = 0.96 * b0 + 0.04 * white;
+      const fade = Math.min(1, i / 256, (len - 1 - i) / 256);
+      data[i] = b0 * fade;
+    }
+    this.noiseBuffer = buffer;
+    return buffer;
+  }
 
   public syncAmbientBed(
     ctx: AudioContext | null,
@@ -90,35 +114,63 @@ export class AmbientAudioEngine {
     }
 
     const totalLevel = mix.layers.reduce((s, l) => s + l.gain, 0) / Math.max(1, mix.layers.length);
-    const targetGain = Math.min(0.06, totalLevel * masterAmbientGain * 0.08);
+    const humTarget = Math.min(0.032, totalLevel * masterAmbientGain * 0.045);
+    const airTarget = Math.min(0.055, totalLevel * masterAmbientGain * 0.09);
 
     try {
-      if (!this.oscNode || !this.gainNode) {
-        this.oscNode = ctx.createOscillator();
-        this.gainNode = ctx.createGain();
-        this.oscNode.type = 'sine';
-        this.oscNode.frequency.value = 62;
-        this.gainNode.gain.value = targetGain;
-        this.oscNode.connect(this.gainNode);
-        this.gainNode.connect(destination);
-        this.oscNode.start();
+      if (!this.humOsc || !this.humGain) {
+        this.humOsc = ctx.createOscillator();
+        this.humGain = ctx.createGain();
+        this.humOsc.type = 'sine';
+        this.humOsc.frequency.value = 60;
+        this.humGain.gain.value = humTarget;
+        this.humOsc.connect(this.humGain);
+        this.humGain.connect(destination);
+        this.humOsc.start();
       } else {
-        this.gainNode.gain.setTargetAtTime(targetGain, ctx.currentTime, 0.2);
+        this.humGain.gain.setTargetAtTime(humTarget, ctx.currentTime, 0.25);
+      }
+
+      if (!this.airSource && typeof ctx.createBufferSource === 'function') {
+        const buf = this.ensureNoiseBuffer(ctx);
+        if (buf) {
+          this.airSource = ctx.createBufferSource();
+          this.airFilter = ctx.createBiquadFilter();
+          this.airGain = ctx.createGain();
+          this.airSource.buffer = buf;
+          this.airSource.loop = true;
+          this.airFilter.type = 'lowpass';
+          this.airFilter.frequency.value = 380;
+          this.airGain.gain.value = airTarget;
+          this.airSource.connect(this.airFilter);
+          this.airFilter.connect(this.airGain);
+          this.airGain.connect(destination);
+          this.airSource.start();
+        }
+      } else if (this.airGain) {
+        this.airGain.gain.setTargetAtTime(airTarget, ctx.currentTime, 0.25);
       }
     } catch {
-      // Safe fallback
+      // Safe fallback when Web Audio methods are stubbed
     }
   }
 
   public stop(): void {
     try {
-      this.oscNode?.stop();
-      this.oscNode?.disconnect();
-      this.gainNode?.disconnect();
+      this.humOsc?.stop();
+      this.humOsc?.disconnect();
+      this.humGain?.disconnect();
+      this.airSource?.stop();
+      this.airSource?.disconnect();
+      this.airFilter?.disconnect();
+      this.airGain?.disconnect();
     } catch {
       // Ignore already stopped
     }
-    this.oscNode = null;
-    this.gainNode = null;
+    this.humOsc = null;
+    this.humGain = null;
+    this.airSource = null;
+    this.airFilter = null;
+    this.airGain = null;
   }
 }
