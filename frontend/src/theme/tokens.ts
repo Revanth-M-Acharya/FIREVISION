@@ -12,7 +12,21 @@ export const THEME_TOKENS = {
   warning: '#F59E0B',
   success: '#2E8B57',
   text: '#F3F4F6',
-  muted: '#9CA3AF'
+  muted: '#9CA3AF',
+  // Standardized Industrial Domain & Mission Status Palette
+  missionSafe: '#10B981',
+  missionWarning: '#F59E0B',
+  missionCritical: '#EF4444',
+  missionFailure: '#B91C1C',
+  missionComplete: '#22C55E',
+  information: '#38BDF8',
+  qnx: '#06B6D4',
+  commander: '#3B82F6',
+  fire: '#EF4444',
+  smoke: '#94A3B8',
+  medical: '#10B981',
+  police: '#6366F1',
+  engineering: '#F59E0B'
 } as const;
 
 export const SPACING_TOKENS = {

@@ -38,7 +38,7 @@ export const TabletStatusBar = memo(function TabletStatusBar({
     <footer
       role="status"
       aria-label="Commander Tablet Synchronization Status Bar"
-      className="flex flex-wrap items-center justify-between gap-2 border-t border-[#2b313d] bg-[#08090c] px-3 py-1.5 font-mono text-[10px] tabular-nums text-gray-300"
+      className="flex flex-wrap items-center justify-between gap-2 border-t border-[#2b313d] bg-gradient-to-b from-[#0b0d12] to-[#07080b] px-3 py-1.5 font-mono text-[10px] tabular-nums text-gray-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
     >
       <div className="flex flex-wrap items-center gap-3">
         <span>

@@ -56,7 +56,7 @@ export const TabletHeaderBar = memo(function TabletHeaderBar({
   return (
     <header
       aria-label="Commander Tablet Hardware Header"
-      className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2b313d] bg-[#0a0c10] px-3 py-2 text-[11px]"
+      className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2b313d] bg-gradient-to-b from-[#0f131a] to-[#0a0c10] px-3 py-2 text-[11px] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
     >
       {/* Left Brand + RTOS + Scenario */}
       <div className="flex flex-wrap items-center gap-2">

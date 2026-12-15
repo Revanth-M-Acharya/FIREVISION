@@ -791,7 +791,7 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
         {!tabletExpanded && (
           <section
             aria-label="Synchronized Factory Simulation View"
-            className="flex min-h-[380px] flex-col overflow-hidden rounded-sm border border-[#2b313d] bg-[#0b0d12] lg:col-span-5"
+            className="fv-bezel flex min-h-[380px] flex-col overflow-hidden rounded-md bg-[#0b0d12] lg:col-span-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2b313d] bg-[#111318] px-3 py-1.5 text-[11px]">
               <div className="flex items-center gap-2">
@@ -1118,81 +1118,81 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
                 className="flex min-h-0 flex-1 flex-col"
               >
                 {qnxShowcaseOpen ? (
-                    <QnxSystemMonitorPanel
-                      qnx={qnx}
-                      scenario={scenario}
-                      chapterIndex={chapterIndex}
-                      missionElapsedS={missionElapsedS}
-                      snapshot={synchronizedSnapshot}
-                      activeCheckpointPresent={Boolean(decisionState.activeCheckpoint)}
-                      fps={fps}
-                      synchronized={syncValidation.synchronized}
-                      onHighlightRoom={(roomId, floorId) => {
-                        selectRoom(roomId);
-                        selectFloor(floorId);
-                      }}
-                      onOpenArchitectureOverlay={() => setQnxArchOverlayOpen(true)}
-                    />
-                  ) : activeCenterModule === 'decisions' ? (
-                    <DecisionCommandPanel
-                      missionElapsedS={missionElapsedS}
-                      decisionState={decisionState}
-                      operations={operationsModel}
-                      snapshot={snapshot}
-                      issuedCommands={issuedCommands}
-                      facilitySystems={facilitySystems}
-                      onIssueCommand={handleCommandWithCue}
-                    />
-                  ) : activeCenterModule === 'teams' ? (
-                    <TeamsManagementPanel
-                      responders={operationsModel.responders}
-                      selectedResponderId={selectedResponderId}
-                      missionElapsedS={missionElapsedS}
-                      teamAvailability={decisionState.teamAvailability}
-                      onSelectResponder={handleSelectResponder}
-                      onIssueCommand={handleCommandWithCue}
-                    />
-                  ) : activeCenterModule === 'assignments' ? (
-                    <AssignmentsPanel assignments={operationsModel.assignments} />
-                  ) : activeCenterModule === 'resources' ? (
-                    <ResourcesPanel resources={operationsModel.resources} />
-                  ) : activeCenterModule === 'medical' ? (
-                    <MedicalOperationsPanel medical={operationsModel.medical} />
-                  ) : activeCenterModule === 'communications' ? (
-                    <CommunicationsPanel
-                      radioState={radioState}
-                      onAcknowledge={acknowledgeRadioTransmission}
-                      onMarkRead={markRadioTransmissionRead}
-                    />
-                  ) : activeCenterModule === 'advisor' ? (
-                    <AdvisorPanel advisor={advisorState} />
-                  ) : activeCenterModule === 'objectives' ? (
-                    <ObjectivesPanel missionState={missionState} />
-                  ) : activeCenterModule === 'analytics' ? (
-                    <MissionAnalyticsPanel analytics={analyticsState} />
-                  ) : activeCenterModule === 'aar' ? (
-                    <AfterActionReviewPanel aar={aarState} commanderName="Revanth Acharya" />
-                  ) : activeCenterModule === 'report' ? (
-                    <MissionReportPreview report={aarState.report} />
-                  ) : (
-                    <TacticalBuildingMap
-                      snapshot={snapshot}
-                      activeFloor={tacticalData.activeFloor}
-                      entitiesOnFloor={tacticalData.entitiesOnFloor}
-                      selectedRoomId={selectedRoomId}
-                      resetNonce={resetNonce}
-                      missionElapsedS={missionElapsedS}
-                      selectedMapTeam={selectedMapTeam}
-                      teamAvailability={decisionState.teamAvailability}
-                      onSelectMapTeam={setSelectedMapTeam}
-                      onIssueCommand={handleCommandWithCue}
-                      onSelectRoom={(roomId, floorId) => {
-                        selectRoom(roomId);
-                        selectFloor(floorId);
-                      }}
-                      onSelectFirefighter={(ffId) => selectFirefighter(ffId)}
-                    />
-                  )}
+                  <QnxSystemMonitorPanel
+                    qnx={qnx}
+                    scenario={scenario}
+                    chapterIndex={chapterIndex}
+                    missionElapsedS={missionElapsedS}
+                    snapshot={synchronizedSnapshot}
+                    activeCheckpointPresent={Boolean(decisionState.activeCheckpoint)}
+                    fps={fps}
+                    synchronized={syncValidation.synchronized}
+                    onHighlightRoom={(roomId, floorId) => {
+                      selectRoom(roomId);
+                      selectFloor(floorId);
+                    }}
+                    onOpenArchitectureOverlay={() => setQnxArchOverlayOpen(true)}
+                  />
+                ) : activeCenterModule === 'decisions' ? (
+                  <DecisionCommandPanel
+                    missionElapsedS={missionElapsedS}
+                    decisionState={decisionState}
+                    operations={operationsModel}
+                    snapshot={snapshot}
+                    issuedCommands={issuedCommands}
+                    facilitySystems={facilitySystems}
+                    onIssueCommand={handleCommandWithCue}
+                  />
+                ) : activeCenterModule === 'teams' ? (
+                  <TeamsManagementPanel
+                    responders={operationsModel.responders}
+                    selectedResponderId={selectedResponderId}
+                    missionElapsedS={missionElapsedS}
+                    teamAvailability={decisionState.teamAvailability}
+                    onSelectResponder={handleSelectResponder}
+                    onIssueCommand={handleCommandWithCue}
+                  />
+                ) : activeCenterModule === 'assignments' ? (
+                  <AssignmentsPanel assignments={operationsModel.assignments} />
+                ) : activeCenterModule === 'resources' ? (
+                  <ResourcesPanel resources={operationsModel.resources} />
+                ) : activeCenterModule === 'medical' ? (
+                  <MedicalOperationsPanel medical={operationsModel.medical} />
+                ) : activeCenterModule === 'communications' ? (
+                  <CommunicationsPanel
+                    radioState={radioState}
+                    onAcknowledge={acknowledgeRadioTransmission}
+                    onMarkRead={markRadioTransmissionRead}
+                  />
+                ) : activeCenterModule === 'advisor' ? (
+                  <AdvisorPanel advisor={advisorState} />
+                ) : activeCenterModule === 'objectives' ? (
+                  <ObjectivesPanel missionState={missionState} />
+                ) : activeCenterModule === 'analytics' ? (
+                  <MissionAnalyticsPanel analytics={analyticsState} />
+                ) : activeCenterModule === 'aar' ? (
+                  <AfterActionReviewPanel aar={aarState} commanderName="Revanth Acharya" />
+                ) : activeCenterModule === 'report' ? (
+                  <MissionReportPreview report={aarState.report} />
+                ) : (
+                  <TacticalBuildingMap
+                    snapshot={snapshot}
+                    activeFloor={tacticalData.activeFloor}
+                    entitiesOnFloor={tacticalData.entitiesOnFloor}
+                    selectedRoomId={selectedRoomId}
+                    resetNonce={resetNonce}
+                    missionElapsedS={missionElapsedS}
+                    selectedMapTeam={selectedMapTeam}
+                    teamAvailability={decisionState.teamAvailability}
+                    onSelectMapTeam={setSelectedMapTeam}
+                    onIssueCommand={handleCommandWithCue}
+                    onSelectRoom={(roomId, floorId) => {
+                      selectRoom(roomId);
+                      selectFloor(floorId);
+                    }}
+                    onSelectFirefighter={(ffId) => selectFirefighter(ffId)}
+                  />
+                )}
               </motion.div>
 
               {/* Phase 13.1 Guided Tactical Gameplay Overlays (Non-destructive over center pane) */}

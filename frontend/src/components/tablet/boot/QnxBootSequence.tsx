@@ -27,9 +27,9 @@ export function QnxBootSequence({
       aria-label="QNX Terminal Boot Sequence"
       className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center bg-black/80 p-4 backdrop-blur-[2px]"
     >
-      <div className="pointer-events-auto relative w-full max-w-2xl overflow-hidden rounded-sm border border-[#2b313d] bg-[#05070a] p-5 font-mono shadow-2xl">
+      <div className="fv-bezel pointer-events-auto relative w-full max-w-2xl overflow-hidden rounded-md bg-[#05070a] p-5 font-mono">
         {/* Top Control Bar */}
-        <div className="mb-3 flex items-center justify-between border-b border-[#19202b] pb-2 text-[9px] text-gray-400">
+        <div className="mb-3 flex items-center justify-between border-b border-[#19202b] pb-2 text-[9px] tabular-nums text-gray-400">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
             <span>QNX SDP 8.0 • STAGE {stage}/7 • TACTICAL BOOT</span>
