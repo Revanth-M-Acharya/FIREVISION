@@ -118,9 +118,28 @@ public:
             return core::Status::success();
         }
 
+        const std::size_t msg_len = (info.srcmsglen > 0) ? static_cast<std::size_t>(info.srcmsglen) : 0U;
+        if (msg_len >= sizeof(std::uint16_t)) {
+            std::uint16_t io_type = 0U;
+            std::memcpy(&io_type, req_buf.data(), sizeof(io_type));
+            if (io_type == _IO_CONNECT) {
+                errno = 0;
+                if (::MsgReply(rcvid, EOK, nullptr, 0U) == -1) {
+                    const int err = errno;
+                    return core::Status::failure(
+                        core::ErrorCode::IpcError,
+                        format_qnx_errno_detail("MsgReply(_IO_CONNECT)", err, attach_path_, requested_name_));
+                }
+                return core::Status::success();
+            }
+            if (io_type >= _IO_BASE && io_type <= _IO_MAX) {
+                (void)::MsgError(rcvid, ENOSYS);
+                return core::Status::success();
+            }
+        }
+
         std::vector<std::uint8_t> rep_buf(kMaxIpcBufferBytes);
         std::size_t out_rep_bytes = 0U;
-        const std::size_t msg_len = (info.srcmsglen > 0) ? static_cast<std::size_t>(info.srcmsglen) : 0U;
         const core::Status handle_status = handler(
             req_buf.data(), msg_len, rep_buf.data(),
             rep_buf.size(), out_rep_bytes);
