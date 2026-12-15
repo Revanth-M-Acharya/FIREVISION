@@ -1,5 +1,5 @@
 import { Search, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { EmergencyResponder } from './tabletTeamModels';
 import type { TacticalEntity } from './tabletTypes';
 
@@ -21,6 +21,8 @@ interface GlobalSearchBarProps {
 
 export function GlobalSearchBar({ responders, entities, onSelectResult }: GlobalSearchBarProps) {
   const [query, setQuery] = useState('');
+  const [expanded, setExpanded] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const matches = useMemo<readonly GlobalSearchMatch[]>(() => {
     const q = query.trim().toLowerCase();
@@ -60,26 +62,52 @@ export function GlobalSearchBar({ responders, entities, onSelectResult }: Global
     return out.slice(0, 12);
   }, [query, responders, entities]);
 
+  const isOpen = expanded || query.length > 0;
+
   return (
-    <div className="relative border-b border-[#2b313d] bg-[#0e1015] px-3 py-1">
-      <div className="flex items-center gap-2">
-        <Search className="h-3 w-3 text-gray-400" aria-hidden="true" />
+    <div className="relative flex items-center justify-end bg-[#0e1015] px-3 py-1">
+      <div
+        className={`flex items-center gap-2 rounded bg-[#141820] px-2 py-1 transition-all duration-150 ${
+          isOpen ? 'w-full' : 'w-8 overflow-hidden'
+        }`}
+      >
+        <button
+          type="button"
+          aria-label="Toggle Search"
+          onClick={() => {
+            setExpanded((prev) => !prev);
+            window.setTimeout(() => inputRef.current?.focus(), 0);
+          }}
+          className="shrink-0 text-gray-400 hover:text-white"
+        >
+          <Search className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
         <input
+          ref={inputRef}
           type="text"
           value={query}
+          onFocus={() => setExpanded(true)}
+          onBlur={() => {
+            if (!query) setExpanded(false);
+          }}
           onChange={(e) => setQuery(e.target.value)}
           aria-label="Global Tactical Search"
-          placeholder="Global Search: responder, team, room, floor, hazard, camera, sensor, exit, medical, equipment..."
-          className="flex-1 bg-transparent font-mono text-[10px] text-gray-100 placeholder:text-gray-500 focus:outline-none"
+          placeholder="Search responders, rooms, floors, hazards..."
+          className={`bg-transparent text-xs text-gray-100 placeholder:text-gray-500 focus:outline-none ${
+            isOpen ? 'flex-1' : 'w-0 opacity-0'
+          }`}
         />
         {query && (
           <button
             type="button"
             aria-label="Clear global search"
-            onClick={() => setQuery('')}
-            className="text-gray-400 hover:text-white"
+            onClick={() => {
+              setQuery('');
+              setExpanded(false);
+            }}
+            className="shrink-0 text-gray-400 hover:text-white"
           >
-            <X className="h-3 w-3" aria-hidden="true" />
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         )}
       </div>

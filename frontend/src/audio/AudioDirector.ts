@@ -157,6 +157,20 @@ class AudioDirectorService {
     };
   }
 
+  public async unlockAutoplay(): Promise<'running' | 'blocked'> {
+    if (!this.ensureContext() || !this.ctx) {
+      return 'blocked';
+    }
+    try {
+      if (this.ctx.state === 'suspended' && typeof this.ctx.resume === 'function') {
+        await this.ctx.resume();
+      }
+      return this.ctx.state === 'running' ? 'running' : 'blocked';
+    } catch {
+      return 'blocked';
+    }
+  }
+
   public disposeAll(): void {
     this.ambientEngine.stop();
     this.musicDirector.stop();

@@ -1,3 +1,14 @@
+import {
+  AlertTriangle,
+  ChevronDown,
+  ChevronUp,
+  Flame,
+  HeartPulse,
+  Layers,
+  Users,
+  Wind
+} from 'lucide-react';
+import { useState } from 'react';
 import type { ScenarioChapter } from '../../director/ScenarioCatalog';
 import type { DynamicBuildingFireState } from '../../simulation/DynamicBuildingFireEngine';
 import type { QnxOrchestrationState } from '../../simulation/QnxOrchestrationEngine';
@@ -23,6 +34,22 @@ interface SituationOverviewPanelProps {
   readonly liveTelemetry: LiveTabletTelemetry;
 }
 
+const TIMELINE_STAGES = [
+  'Detection',
+  'Verification',
+  'Dispatch',
+  'Evacuation',
+  'Suppression',
+  'Recovery'
+] as const;
+
+const RESPONDER_CHIPS = [
+  { id: 'alpha', label: 'Alpha', icon: '🚒', detail: 'Interior fire attack & primary search' },
+  { id: 'ems', label: 'EMS', icon: '🚑', detail: 'Triage, medical aid & casualty transport' },
+  { id: 'police', label: 'Police', icon: '🚓', detail: 'Perimeter control & access security' },
+  { id: 'hazmat', label: 'Hazmat', icon: '🧯', detail: 'Containment, air monitoring & isolation' }
+] as const;
+
 export function SituationOverviewPanel({
   snapshot,
   scenarioTitle,
@@ -36,12 +63,12 @@ export function SituationOverviewPanel({
   missionLog,
   liveTelemetry
 }: SituationOverviewPanelProps) {
-  const affectedFloors = Array.from(
-    new Set([
-      ...snapshot.fires.map((f) => `F${f.floorId}`),
-      ...snapshot.smoke.filter((s) => s.opacity > 0.35).map((s) => `F${s.floorId}`),
-      ...snapshot.gasClouds.filter((g) => g.coPpm > 80).map((g) => `F${g.floorId}`)
-    ])
+  const [showDetails, setShowDetails] = useState(false);
+  const [expandedChip, setExpandedChip] = useState<string | null>(null);
+
+  const stageIndex = Math.min(
+    TIMELINE_STAGES.length - 1,
+    Math.floor((Math.max(1, chapter.index) - 1) / 2)
   );
 
   const peakTempC = Math.round(
@@ -50,25 +77,7 @@ export function SituationOverviewPanel({
   const peakCoPpm = Math.round(
     snapshot.gasClouds.reduce((max, gas) => Math.max(max, gas.coPpm), 0)
   );
-  const avgSmokeOpacity =
-    snapshot.smoke.reduce((acc, s) => acc + s.opacity, 0) / Math.max(1, snapshot.smoke.length);
-  const airQualityLabel =
-    peakCoPpm > 180 || avgSmokeOpacity > 0.5
-      ? `Hazardous (${peakCoPpm} ppm)`
-      : peakCoPpm > 40 || avgSmokeOpacity > 0.2
-        ? `Degraded (${peakCoPpm} ppm)`
-        : 'Nominal Clean';
-
   const healthySensors = snapshot.sensors.filter((s) => s.health === 'Healthy').length;
-  const avgHazard =
-    snapshot.building.zones.reduce((acc, z) => acc + z.hazardScore, 0) /
-    Math.max(1, snapshot.building.zones.length);
-  const buildingHealthPct = Math.max(12, Math.round((1 - avgHazard * 0.65) * 100));
-
-  const hazardsList: string[] = [];
-  if (snapshot.fires.length > 0) hazardsList.push(`${snapshot.fires.length} Fire`);
-  if (snapshot.smoke.length > 0) hazardsList.push(`${snapshot.smoke.length} Smoke`);
-  if (snapshot.gasClouds.length > 0) hazardsList.push(`${snapshot.gasClouds.length} Gas`);
 
   const severityTone =
     emergencyLevel === 'CRITICAL' || emergencyLevel === 'RED'
@@ -77,139 +86,215 @@ export function SituationOverviewPanel({
         ? 'text-amber-400'
         : 'text-emerald-400';
 
-  const rows: readonly { label: string; value: string; accentClass?: string }[] = [
-    { label: 'Scenario', value: scenarioTitle },
+  const coreItems = [
     {
       label: 'Severity',
-      value: `${emergencyLevel} (${qnx.missionState.threatLevel})`,
-      accentClass: severityTone
+      value: emergencyLevel,
+      icon: AlertTriangle,
+      tone: severityTone
     },
     {
-      label: 'Zone / Floors',
-      value: `${originZone} (${affectedFloors.join(', ') || `F${activeFloorLabel}`})`,
-      accentClass: 'text-amber-300'
+      label: 'Active Floor',
+      value: `F${activeFloorLabel}`,
+      icon: Layers,
+      tone: 'text-blue-300'
     },
     {
-      label: 'Hazards',
-      value: hazardsList.length > 0 ? hazardsList.join(' • ') : 'None',
-      accentClass: hazardsList.length > 0 ? 'text-red-300' : 'text-emerald-300'
+      label: 'People at Risk',
+      value: `${liveTelemetry.personnelInside}`,
+      icon: Users,
+      tone: liveTelemetry.personnelInside > 0 ? 'text-amber-300' : 'text-emerald-300'
     },
     {
-      label: 'Temp / Air / Vis',
-      value: `${peakTempC}°C • ${airQualityLabel} • ${buildingFire.visibilityM.toFixed(1)}m`
+      label: 'Fire Status',
+      value: snapshot.fires.length > 0 ? `${snapshot.fires.length} Active` : 'Clear',
+      icon: Flame,
+      tone: snapshot.fires.length > 0 ? 'text-red-400' : 'text-emerald-400'
     },
     {
-      label: 'Inside / Evacuated',
-      value: `${liveTelemetry.personnelInside} In / ${liveTelemetry.personnelEvacuated} Evac`
+      label: 'Smoke Status',
+      value: snapshot.smoke.length > 0 ? `${snapshot.smoke.length} Plumes` : 'Clear',
+      icon: Wind,
+      tone: snapshot.smoke.length > 0 ? 'text-gray-200' : 'text-emerald-400'
     },
     {
-      label: 'Teams / Avg SCBA',
-      value: `${liveTelemetry.activeTeams} Teams • ${liveTelemetry.avgAirRemainingPct}% Air`,
-      accentClass: liveTelemetry.avgAirRemainingPct < 45 ? 'text-amber-400' : 'text-blue-300'
-    },
-    {
-      label: 'Medical / Bldg',
-      value: `${liveTelemetry.medicalCases} Cases • ${buildingHealthPct}% Structural`,
-      accentClass: liveTelemetry.criticalPersonnel > 0 ? 'text-red-300' : 'text-emerald-300'
-    },
-    {
-      label: 'Sensor Network',
-      value: `${healthySensors}/${snapshot.sensors.length} Online`
-    },
-    {
-      label: 'Chapter / Phase',
-      value: `Ch ${String(chapter.index).padStart(2, '0')} • ${chapter.leftOverlay.objective}`
+      label: 'Medical Needed',
+      value: `${liveTelemetry.medicalCases}`,
+      icon: HeartPulse,
+      tone: liveTelemetry.medicalCases > 0 ? 'text-red-300' : 'text-emerald-300'
     }
-  ];
+  ] as const;
 
   return (
     <aside
       aria-label="Situation Overview"
-      className="flex min-h-0 flex-col border-t border-[#2b313d] bg-[#111318] lg:border-l lg:border-t-0"
+      className="flex min-h-0 flex-col bg-[#111318] lg:border-l lg:border-[#232834]"
     >
-      {/* Situation Overview Header */}
-      <div className="border-b border-[#2b313d] bg-[#0d0f14] px-2.5 py-1.5">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-300">
+      <div className="px-3 py-2.5">
+        <div className="text-xs font-semibold uppercase tracking-wider text-gray-300">
           Situation Overview
         </div>
+        <div className="mt-0.5 truncate text-xs text-gray-400">{originZone}</div>
       </div>
 
-      {/* Live Telemetry Key-Value Summary */}
-      <dl className="divide-y divide-[#1d222c] px-2.5 py-0.5 text-[10px]">
-        {rows.map((row) => (
-          <div key={row.label} className="flex items-start justify-between gap-2 py-1">
-            <dt className="shrink-0 text-[9px] uppercase tracking-wide text-gray-400">
-              {row.label}
-            </dt>
-            <dd
-              className={`text-right font-mono text-[9px] font-semibold ${row.accentClass ?? 'text-gray-100'}`}
-            >
-              {row.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
-
-      {/* Live System Health */}
-      <div className="border-y border-[#2b313d] bg-[#0d0f14] px-2.5 py-1.5">
-        <div className="mb-1 text-[9px] font-semibold uppercase tracking-wider text-gray-300">
-          QNX & Radio System Health
-        </div>
-        <div className="grid grid-cols-2 gap-1 font-mono text-[8.5px]">
-          {systemHealth.map((m) => (
-            <div
-              key={m.id}
-              className="flex items-center justify-between rounded-sm border border-[#222834] bg-[#11141b] px-1.5 py-0.5"
-            >
-              <span className="text-gray-400">{m.label}</span>
+      {/* Horizontal 6-Stage Mission Timeline */}
+      <div className="px-3 pb-2">
+        <div className="flex items-center justify-between gap-1 overflow-x-auto rounded bg-[#0c0e13] px-2 py-1.5">
+          {TIMELINE_STAGES.map((stage, idx) => {
+            const active = idx === stageIndex;
+            const done = idx < stageIndex;
+            return (
               <span
-                className={
-                  m.status === 'crit'
-                    ? 'text-red-400'
-                    : m.status === 'warn'
-                      ? 'text-amber-400'
-                      : 'text-emerald-400'
-                }
+                key={stage}
+                className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                  active
+                    ? 'bg-blue-600 font-semibold text-white'
+                    : done
+                      ? 'text-emerald-400'
+                      : 'text-gray-500'
+                }`}
               >
-                {m.value}
+                {stage}
               </span>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 6 Core Emergency Metrics (3-Second Readability) */}
+      <div className="grid grid-cols-2 gap-2 px-3 pb-2.5">
+        {coreItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div key={item.label} className="rounded bg-[#151820] px-2.5 py-2">
+              <div className="flex items-center gap-1.5 text-[11px] text-gray-400">
+                <Icon className="h-3.5 w-3.5 text-gray-400" aria-hidden="true" />
+                <span>{item.label}</span>
+              </div>
+              <div className={`mt-1 font-mono text-sm font-semibold tabular-nums ${item.tone}`}>
+                {item.value}
+              </div>
             </div>
-          ))}
-        </div>
+          );
+        })}
       </div>
 
-      {/* Live Auto-Generated Read-Only Mission Log */}
-      <div
-        aria-label="Mission Log"
-        className="flex min-h-[110px] flex-1 flex-col overflow-hidden bg-[#0c0e12]"
-      >
-        <div className="flex items-center justify-between border-b border-[#222834] bg-[#0e1015] px-2.5 py-1">
-          <span className="text-[9px] font-semibold uppercase tracking-wider text-gray-300">
-            Mission Log (Read-Only)
-          </span>
-          <span className="font-mono text-[9px] text-gray-400">{missionLog.length} entries</span>
-        </div>
-        <ul className="flex-1 divide-y divide-[#1a1f28] overflow-y-auto px-2.5 py-1 font-mono text-[9.5px]">
-          {[...missionLog].reverse().map((entry) => (
-            <li key={entry.id} className="flex items-start gap-2 py-1">
-              <span className="shrink-0 text-amber-400">{entry.timestampLabel}</span>
-              <span
-                className={
-                  entry.severity === 'critical'
-                    ? 'text-red-300'
-                    : entry.severity === 'warning'
-                      ? 'text-amber-200'
-                      : entry.severity === 'success'
-                        ? 'text-emerald-300'
-                        : 'text-gray-300'
-                }
+      {/* Responder Chips (Tap to Expand) */}
+      <div className="px-3 pb-2.5">
+        <div className="flex flex-wrap gap-1.5">
+          {RESPONDER_CHIPS.map((chip) => {
+            const isExpanded = expandedChip === chip.id;
+            return (
+              <button
+                key={chip.id}
+                type="button"
+                aria-expanded={isExpanded}
+                onClick={() => setExpandedChip(isExpanded ? null : chip.id)}
+                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-xs transition-colors ${
+                  isExpanded
+                    ? 'bg-[#1a2436] text-white'
+                    : 'bg-[#151820] text-gray-300 hover:bg-[#191d27]'
+                }`}
               >
-                {entry.summary}
-              </span>
-            </li>
-          ))}
-        </ul>
+                <span aria-hidden="true">{chip.icon}</span>
+                <span>{chip.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        {expandedChip && (
+          <div className="mt-1.5 rounded bg-[#0c0e13] px-2.5 py-1.5 text-xs text-gray-300">
+            {RESPONDER_CHIPS.find((c) => c.id === expandedChip)?.detail} •{' '}
+            {liveTelemetry.activeTeams} teams active ({liveTelemetry.avgAirRemainingPct}% avg air)
+          </div>
+        )}
       </div>
+
+      {/* Progressive Disclosure: View Details */}
+      <div className="px-3 pb-2">
+        <button
+          type="button"
+          onClick={() => setShowDetails((v) => !v)}
+          aria-expanded={showDetails}
+          className="flex w-full items-center justify-between rounded bg-[#151820] px-2.5 py-1.5 text-xs font-medium text-gray-300 hover:bg-[#191d27] hover:text-white"
+        >
+          <span>{showDetails ? 'Hide Details' : 'View Details'}</span>
+          {showDetails ? (
+            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
+        </button>
+      </div>
+
+      {showDetails && (
+        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 pb-3 text-xs">
+          <dl className="space-y-1 rounded bg-[#0c0e13] p-2.5">
+            <div className="flex justify-between gap-2">
+              <dt className="text-gray-400">Scenario</dt>
+              <dd className="text-gray-200">{scenarioTitle}</dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt className="text-gray-400">Threat</dt>
+              <dd className="text-gray-200">{qnx.missionState.threatLevel}</dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt className="text-gray-400">Temp / CO / Vis</dt>
+              <dd className="font-mono text-gray-200 tabular-nums">
+                {peakTempC}°C • {peakCoPpm} ppm • {buildingFire.visibilityM.toFixed(1)}m
+              </dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt className="text-gray-400">Sensors Online</dt>
+              <dd className="font-mono text-gray-200 tabular-nums">
+                {healthySensors}/{snapshot.sensors.length}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="rounded bg-[#0c0e13] p-2.5">
+            <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+              System Health
+            </div>
+            <div className="grid grid-cols-2 gap-1.5 font-mono text-[11px]">
+              {systemHealth.map((m) => (
+                <div key={m.id} className="flex items-center justify-between text-gray-300">
+                  <span className="text-gray-400">{m.label}</span>
+                  <span
+                    className={
+                      m.status === 'crit'
+                        ? 'text-red-400'
+                        : m.status === 'warn'
+                          ? 'text-amber-400'
+                          : 'text-emerald-400'
+                    }
+                  >
+                    {m.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div aria-label="Mission Log" className="rounded bg-[#0c0e13] p-2.5">
+            <div className="mb-1 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+              <span>Mission Log</span>
+              <span>{missionLog.length}</span>
+            </div>
+            <ul className="max-h-36 space-y-1 overflow-y-auto font-mono text-[11px]">
+              {[...missionLog]
+                .reverse()
+                .slice(0, 12)
+                .map((entry) => (
+                  <li key={entry.id} className="flex items-start gap-2">
+                    <span className="shrink-0 text-gray-500">{entry.timestampLabel}</span>
+                    <span className="text-gray-300">{entry.summary}</span>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        </div>
+      )}
     </aside>
   );
 }

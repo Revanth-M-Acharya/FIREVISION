@@ -760,8 +760,49 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
     radioState.activeTransmission
   ]);
 
+  const [audioAutoplayBlocked, setAudioAutoplayBlocked] = useState(false);
+
   useEffect(() => {
+    let active = true;
+    const hasWebAudio =
+      typeof window !== 'undefined' &&
+      Boolean(
+        window.AudioContext ??
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+      );
+
+    if (hasWebAudio) {
+      void AudioDirector.unlockAutoplay().then((status) => {
+        if (!active) return;
+        if (status === 'running') {
+          useAudioSettingsStore.getState().setAudioEnabled(true);
+        } else {
+          setAudioAutoplayBlocked(true);
+        }
+      });
+    }
+
+    const handleFirstInteraction = () => {
+      if (hasWebAudio) {
+        useAudioSettingsStore.getState().setAudioEnabled(true);
+        void AudioDirector.unlockAutoplay().then((status) => {
+          if (active && status === 'running') {
+            setAudioAutoplayBlocked(false);
+          }
+        });
+      }
+      setAudioAutoplayBlocked(false);
+      window.removeEventListener('pointerdown', handleFirstInteraction);
+      window.removeEventListener('keydown', handleFirstInteraction);
+    };
+
+    window.addEventListener('pointerdown', handleFirstInteraction, { once: true });
+    window.addEventListener('keydown', handleFirstInteraction, { once: true });
+
     return () => {
+      active = false;
+      window.removeEventListener('pointerdown', handleFirstInteraction);
+      window.removeEventListener('keydown', handleFirstInteraction);
       AudioDirector.disposeAll();
     };
   }, []);
@@ -774,6 +815,15 @@ export default function CommanderTabletPage({ snapshot }: CommanderTabletPagePro
       aria-label="Commander Tablet Console"
       className="relative flex h-full min-h-[620px] flex-col gap-2 text-xs text-gray-100"
     >
+      {audioAutoplayBlocked && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center justify-center rounded bg-[#141a24] px-3 py-1.5 text-xs text-blue-200"
+        >
+          Click anywhere to enable mission audio.
+        </div>
+      )}
       <QnxBootOverlay
         audioEnabled={uiAudioEnabled}
         commanderName="Revanth Acharya"

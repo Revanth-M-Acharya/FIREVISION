@@ -1,4 +1,4 @@
-import { AlertTriangle, Camera, DoorOpen, Users } from 'lucide-react';
+import { Users } from 'lucide-react';
 import type { FloorNavigatorSummary } from './tabletTypes';
 
 interface MiniBuildingNavigatorProps {
@@ -17,123 +17,59 @@ export function MiniBuildingNavigator({
   return (
     <aside
       aria-label="Mini Building Navigator"
-      className="flex flex-col border-b border-[#2b313d] bg-[#111318] lg:border-b-0 lg:border-r"
+      className="flex flex-col bg-[#111318] lg:border-r lg:border-[#232834]"
     >
-      <div className="border-b border-[#2b313d] bg-[#0d0f14] px-2.5 py-2">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-300">
-          Building Navigator
-        </div>
-        <div className="mt-0.5 truncate font-mono text-[10px] text-amber-400" title={originZone}>
-          Origin: {originZone}
+      <div className="px-3 py-2.5">
+        <div className="text-xs font-semibold uppercase tracking-wider text-gray-300">Floors</div>
+        <div className="mt-0.5 truncate text-xs text-gray-400" title={originZone}>
+          {originZone}
         </div>
       </div>
 
-      {/* Building Floor Cross-Section Stack */}
-      <div className="flex flex-1 flex-col gap-1.5 overflow-y-auto p-2">
+      {/* Simple Floor List with Contextual Expand on Selection */}
+      <div className="flex flex-1 flex-col gap-1.5 overflow-y-auto px-2.5 pb-2">
         {floorSummaries.map((fl) => {
           const isCurrent = fl.floorId === selectedFloorId;
+          const dotColor = fl.hasIncident
+            ? 'bg-red-500'
+            : fl.isEvacuated
+              ? 'bg-emerald-400'
+              : 'bg-gray-500';
           return (
             <button
               key={fl.floorId}
               type="button"
               onClick={() => onSelectFloor(fl.floorId)}
+              aria-label={`Select Floor ${fl.label}`}
               aria-pressed={isCurrent}
-              className={`w-full rounded-sm border p-2 text-left transition-colors ${
+              className={`w-full rounded px-2.5 py-2 text-left transition-colors ${
                 isCurrent
-                  ? 'border-blue-500 bg-[#182030]'
-                  : fl.hasIncident
-                    ? 'border-red-700/80 bg-[#1d1215] hover:border-red-500'
-                    : 'border-[#2b313d] bg-[#15181f] hover:border-gray-500'
+                  ? 'bg-[#1a2436] text-white'
+                  : 'bg-[#151820] text-gray-300 hover:bg-[#191d27]'
               }`}
             >
-              <div className="flex items-center justify-between gap-1 font-mono text-[10px]">
-                <span className="font-bold text-white">
-                  FL {fl.label} • {fl.kind}
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="flex items-center gap-2 font-semibold">
+                  <span className={`h-2 w-2 rounded-full ${dotColor}`} aria-hidden="true" />F
+                  {fl.label}
                 </span>
-                <span className="text-gray-400">{fl.elevationM}m</span>
+                <span className="inline-flex items-center gap-2 font-mono text-xs text-gray-400 tabular-nums">
+                  <span title="Responders on floor" className="inline-flex items-center gap-1">
+                    <Users className="h-3 w-3 text-blue-400" aria-hidden="true" />
+                    {fl.firefighterCount}
+                  </span>
+                </span>
               </div>
 
-              {/* Status Indicators */}
-              <div className="mt-1 flex flex-wrap items-center gap-1 font-mono text-[9px]">
-                {fl.hasIncident && (
-                  <span className="inline-flex items-center gap-0.5 rounded-sm bg-red-950 px-1 py-0.5 text-red-300">
-                    <AlertTriangle className="h-2.5 w-2.5 text-red-400" aria-hidden="true" />
-                    INCIDENT
-                  </span>
-                )}
-                {fl.isRestricted && (
-                  <span className="rounded-sm bg-amber-950 px-1 py-0.5 text-amber-300">
-                    RESTRICTED
-                  </span>
-                )}
-                {fl.isEvacuated && (
-                  <span className="rounded-sm bg-emerald-950 px-1 py-0.5 text-emerald-300">
-                    EVACUATED
-                  </span>
-                )}
-                {fl.hasSelectedTeam && (
-                  <span className="inline-flex items-center gap-0.5 rounded-sm bg-blue-950 px-1 py-0.5 text-blue-300">
-                    <Users className="h-2.5 w-2.5 text-blue-400" aria-hidden="true" />
-                    SEL TEAM
-                  </span>
-                )}
-                {!fl.hasIncident && !fl.isRestricted && !fl.isEvacuated && !fl.hasSelectedTeam && (
-                  <span className="rounded-sm bg-[#0c0e12] px-1 py-0.5 text-gray-400">
-                    {fl.roomCount} ROOMS
-                  </span>
-                )}
-              </div>
-
-              {/* Per-Floor Human Responders, Cameras & Evacuation Exits */}
-              <div className="mt-1.5 flex items-center justify-between border-t border-[#232834] pt-1 font-mono text-[9px] text-gray-300">
-                <span className="inline-flex items-center gap-1" title="Cameras on floor">
-                  <Camera className="h-2.5 w-2.5 text-blue-400" aria-hidden="true" />
-                  {fl.cameraCount}
-                </span>
-                <span
-                  className="inline-flex items-center gap-1"
-                  title="Human Responder Units on floor"
-                >
-                  <Users className="h-2.5 w-2.5 text-amber-400" aria-hidden="true" />
-                  {fl.firefighterCount}
-                </span>
-                <span className="inline-flex items-center gap-1" title="Clear evacuation exits">
-                  <DoorOpen className="h-2.5 w-2.5 text-emerald-400" aria-hidden="true" />
-                  {fl.evacCount}
-                </span>
-              </div>
+              {isCurrent && (
+                <div className="mt-1.5 flex items-center justify-between text-[11px] text-gray-400">
+                  <span>{fl.roomCount} rooms</span>
+                  <span>{fl.evacCount} exits</span>
+                </div>
+              )}
             </button>
           );
         })}
-      </div>
-
-      {/* Explicit Floor Selector Strip */}
-      <div className="border-t border-[#2b313d] bg-[#0d0f14] p-2">
-        <div className="mb-1 text-[9px] font-semibold uppercase tracking-wider text-gray-400">
-          Floor Selector
-        </div>
-        <div className="grid grid-cols-3 gap-1">
-          {[...floorSummaries]
-            .sort((a, b) => a.floorId - b.floorId)
-            .map((fl) => {
-              const active = fl.floorId === selectedFloorId;
-              return (
-                <button
-                  key={`sel-${fl.floorId}`}
-                  type="button"
-                  onClick={() => onSelectFloor(fl.floorId)}
-                  aria-label={`Select Floor ${fl.label}`}
-                  className={`rounded-sm border py-1 font-mono text-[10px] font-semibold transition-colors ${
-                    active
-                      ? 'border-blue-500 bg-blue-600 text-white'
-                      : 'border-[#2b313d] bg-[#161920] text-gray-300 hover:border-gray-500'
-                  }`}
-                >
-                  F{fl.label}
-                </button>
-              );
-            })}
-        </div>
       </div>
     </aside>
   );
